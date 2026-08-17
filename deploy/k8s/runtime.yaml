@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aocha-runtime
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: aocha-runtime
+  template:
+    metadata:
+      labels:
+        app: aocha-runtime
+    spec:
+      containers:
+        - name: runtime
+          image: aocha/runtime:latest
+          ports:
+            - containerPort: 8011
+          env:
+            - name: APP_ENV
+              value: production
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aocha-runtime
+spec:
+  type: ClusterIP
+  selector:
+    app: aocha-runtime
+  ports:
+    - port: 8011
+      targetPort: 8011

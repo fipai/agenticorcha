@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aocha-infrastructure
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: aocha-infrastructure
+  template:
+    metadata:
+      labels:
+        app: aocha-infrastructure
+    spec:
+      containers:
+        - name: infrastructure
+          image: aocha/infrastructure:latest
+          ports:
+            - containerPort: 8020
+          env:
+            - name: APP_ENV
+              value: production
+            - name: INTERNAL_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: aocha-secrets
+                  key: internal_api_token
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: aocha-secrets
+                  key: jwt_secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aocha-infrastructure
+spec:
+  type: ClusterIP
+  selector:
+    app: aocha-infrastructure
+  ports:
+    - port: 8020
+      targetPort: 8020

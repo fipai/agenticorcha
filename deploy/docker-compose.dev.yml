@@ -1,0 +1,117 @@
+services:
+  platform-control:
+    build:
+      context: ../services/platform-control
+      dockerfile: Dockerfile
+    container_name: fipai-platform-control
+    ports:
+      - "${CONTROL_PORT:-8010}:8010"
+    volumes:
+      - ../services/platform-control:/app
+      - ../services/platform-control/data:/app/data
+    environment:
+      - CONTROL_API_TOKEN=${CONTROL_API_TOKEN:-dev-control-token}
+      - INTERNAL_API_TOKEN=${INTERNAL_API_TOKEN:-dev-internal-token}
+      - CONTROL_DB_PATH=${CONTROL_DB_PATH:-/app/data/control.db}
+      - APP_ENV=${APP_ENV:-dev}
+      - INFRA_BASE_URL=http://infrastructure:8020
+
+  platform-runtime:
+    build:
+      context: ..
+      dockerfile: services/platform-runtime/Dockerfile
+    container_name: fipai-platform-runtime
+    ports:
+      - "${RUNTIME_PORT:-8011}:8011"
+    volumes:
+      - ../services/platform-runtime:/app/services/platform-runtime
+    environment:
+      - DEBUG=True
+      - RUNTIME_HTTP_FALLBACK_ENABLED=${RUNTIME_HTTP_FALLBACK_ENABLED:-false}
+      - INFRA_BASE_URL=http://infrastructure:8020
+      - RUNTIME_MODEL_VIA_INFRA_ENABLED=${RUNTIME_MODEL_VIA_INFRA_ENABLED:-true}
+      - RUNTIME_RUNS_BACKEND=${RUNTIME_RUNS_BACKEND:-sqlite}
+      - RUNTIME_RUNS_SQLITE_PATH=${RUNTIME_RUNS_SQLITE_PATH:-/tmp/platform-runtime-runs.db}
+      - RUNTIME_RUNS_PG_HOST=${RUNTIME_RUNS_PG_HOST:-}
+      - RUNTIME_RUNS_PG_PORT=${RUNTIME_RUNS_PG_PORT:-5432}
+      - RUNTIME_RUNS_PG_DATABASE=${RUNTIME_RUNS_PG_DATABASE:-}
+      - RUNTIME_RUNS_PG_USER=${RUNTIME_RUNS_PG_USER:-}
+      - RUNTIME_RUNS_PG_PASSWORD=${RUNTIME_RUNS_PG_PASSWORD:-}
+      - RUNTIME_RUNS_PG_SSLMODE=${RUNTIME_RUNS_PG_SSLMODE:-disable}
+
+  appbuilder:
+    build:
+      context: ../services/appbuilder
+      dockerfile: Dockerfile
+    container_name: aocha-appbuilder
+    ports:
+      - "${APPBUILDER_PORT:-8030}:8030"
+    volumes:
+      - ../services/appbuilder:/app
+    environment:
+      - APPBUILDER_DB_PATH=${APPBUILDER_DB_PATH:-/tmp/aocha_appbuilder.db}
+      - APPBUILDER_DATABASE_URL=${APPBUILDER_DATABASE_URL:-}
+
+  gateway:
+    build:
+      context: ../services/gateway
+      dockerfile: Dockerfile
+    container_name: fipai-gateway
+    depends_on:
+      - appbuilder
+      - platform-control
+      - platform-runtime
+      - infrastructure
+    ports:
+      - "${GATEWAY_PORT:-8000}:8000"
+    volumes:
+      - ../services/gateway:/app
+    environment:
+      - DEBUG=true
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - RUNTIME_BASE_URL=http://platform-runtime:8011
+      - CONTROL_BASE_URL=http://platform-control:8010
+      - APPBUILDER_BASE_URL=http://appbuilder:8030
+      - CONTROL_API_TOKEN=${CONTROL_API_TOKEN:-dev-control-token}
+      - INFRA_BASE_URL=http://infrastructure:8020
+      - INFRA_AUTH_ENABLED=${INFRA_AUTH_ENABLED:-false}
+      - INFRA_INTERNAL_TOKEN=${INFRA_INTERNAL_TOKEN:-dev-internal-token}
+      - JWT_AUTH_MIDDLEWARE_ENABLED=${JWT_AUTH_MIDDLEWARE_ENABLED:-false}
+      - ORCHA_PROXY_BASE_URL=${ORCHA_PROXY_BASE_URL:-http://localhost:8000}
+      - DATACOGNIS_PROXY_BASE_URL=${DATACOGNIS_PROXY_BASE_URL:-http://localhost:8081}
+      - DECISIONOPS_PROXY_BASE_URL=${DECISIONOPS_PROXY_BASE_URL:-http://localhost:8080}
+
+  console:
+    build:
+      context: ../services/console
+      dockerfile: Dockerfile
+    container_name: fipai-console
+    depends_on:
+      - gateway
+    ports:
+      - "${CONSOLE_PORT:-5173}:5173"
+    volumes:
+      - ../services/console:/app
+      - /app/node_modules
+    environment:
+      - VITE_GW_BASE=http://localhost:${GATEWAY_PORT:-8000}/api/v1
+
+  infrastructure:
+    build:
+      context: ../services/infrastructure
+      dockerfile: Dockerfile
+    container_name: aocha-infrastructure
+    ports:
+      - "${INFRA_PORT:-8020}:8020"
+    volumes:
+      - ../services/infrastructure:/app
+    environment:
+      - INFRA_DB_PATH=${INFRA_DB_PATH:-/tmp/aocha_infrastructure.db}
+      - INFRA_DATABASE_URL=${INFRA_DATABASE_URL:-}
+      - APP_ENV=${APP_ENV:-dev}
+      - INTERNAL_API_TOKEN=${INTERNAL_API_TOKEN:-dev-internal-token}
+      - JWT_SECRET=${JWT_SECRET:-agenticorcha-secret-key-2026}
+
+networks:
+  default:
+    name: fipai-platform-dev

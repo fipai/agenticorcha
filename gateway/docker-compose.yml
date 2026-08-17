@@ -1,0 +1,108 @@
+version: '3.8'
+
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${GATEWAY_PORT:-8000}:8000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - AGENTBUILDER_BASE_URL=http://agentbuilder:8030
+      - RUNTIME_BASE_URL=http://runtime:8011
+      - CONTROL_BASE_URL=http://control:8010
+      - INFRA_BASE_URL=http://infrastructure:8020
+      - DEBUG=true
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      agentbuilder:
+        condition: service_healthy
+      runtime:
+        condition: service_healthy
+      control:
+        condition: service_healthy
+      infrastructure:
+        condition: service_healthy
+
+  agentbuilder:
+    image: aocha/agentbuilder:latest
+    ports:
+      - "8030:8030"
+    environment:
+      - APP_ENV=dev
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8030/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  runtime:
+    image: aocha/runtime:latest
+    ports:
+      - "8011:8011"
+    environment:
+      - APP_ENV=dev
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8011/runtime/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  control:
+    image: aocha/control:latest
+    ports:
+      - "8010:8010"
+    environment:
+      - APP_ENV=dev
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8010/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  infrastructure:
+    image: aocha/infrastructure:latest
+    ports:
+      - "8020:8020"
+    environment:
+      - APP_ENV=dev
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8020/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: aocha
+      POSTGRES_USER: aocha
+      POSTGRES_PASSWORD: aocha
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aocha"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:

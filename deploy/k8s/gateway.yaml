@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aocha-gateway
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: aocha-gateway
+  template:
+    metadata:
+      labels:
+        app: aocha-gateway
+    spec:
+      containers:
+        - name: gateway
+          image: aocha/gateway:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: APP_ENV
+              value: production
+            - name: JWT_AUTH_MIDDLEWARE_ENABLED
+              value: "true"
+            - name: INFRA_AUTH_ENABLED
+              value: "true"
+            - name: INFRA_INTERNAL_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: aocha-secrets
+                  key: infra_internal_token
+            - name: CONTROL_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: aocha-secrets
+                  key: control_api_token
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aocha-gateway
+spec:
+  type: LoadBalancer
+  selector:
+    app: aocha-gateway
+  ports:
+    - port: 80
+      targetPort: 8000
