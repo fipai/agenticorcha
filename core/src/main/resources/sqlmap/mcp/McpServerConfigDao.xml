@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nxin.chatbot.mcp.dao.McpServerConfigDao">
+
+  <resultMap id="BaseResultMap" type="com.nxin.chatbot.mcp.domain.McpServerConfig">
+    <id column="id" jdbcType="BIGINT" property="id"/>
+    <result column="enterprise_id" jdbcType="BIGINT" property="enterpriseId"/>
+    <result column="name" jdbcType="VARCHAR" property="name"/>
+    <result column="alias" jdbcType="VARCHAR" property="alias"/>
+    <result column="description" jdbcType="VARCHAR" property="description"/>
+    <result column="enabled" jdbcType="BOOLEAN" property="enabled"/>
+    <result column="transport_type" jdbcType="VARCHAR" property="transportType"/>
+    <result column="url" jdbcType="VARCHAR" property="url"/>
+    <result column="headers_json" jdbcType="LONGVARCHAR" property="headersJson"/>
+    <result column="auth_type" jdbcType="VARCHAR" property="authType"/>
+    <result column="auth_config_json" jdbcType="LONGVARCHAR" property="authConfigJson"/>
+    <result column="advanced_config_json" jdbcType="LONGVARCHAR" property="advancedConfigJson"/>
+    <result column="status" jdbcType="BOOLEAN" property="status"/>
+    <result column="create_by" jdbcType="BIGINT" property="createBy"/>
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+    <result column="update_by" jdbcType="BIGINT" property="updateBy"/>
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, enterprise_id, name, alias, description, enabled, transport_type, url,
+    headers_json, auth_type, auth_config_json, advanced_config_json, `status`,
+    create_by, create_time, update_by, update_time
+  </sql>
+
+  <insert id="insertSelective" keyColumn="id" keyProperty="id"
+          parameterType="com.nxin.chatbot.mcp.domain.McpServerConfig" useGeneratedKeys="true">
+    insert into mcp_server_config
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="enterpriseId != null">enterprise_id,</if>
+      <if test="name != null">name,</if>
+      <if test="alias != null">alias,</if>
+      <if test="description != null">description,</if>
+      <if test="enabled != null">enabled,</if>
+      <if test="transportType != null">transport_type,</if>
+      <if test="url != null">url,</if>
+      <if test="headersJson != null">headers_json,</if>
+      <if test="authType != null">auth_type,</if>
+      <if test="authConfigJson != null">auth_config_json,</if>
+      <if test="advancedConfigJson != null">advanced_config_json,</if>
+      <if test="status != null">`status`,</if>
+      <if test="createBy != null">create_by,</if>
+      <if test="createTime != null">create_time,</if>
+      <if test="updateBy != null">update_by,</if>
+      <if test="updateTime != null">update_time,</if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="enterpriseId != null">#{enterpriseId,jdbcType=BIGINT},</if>
+      <if test="name != null">#{name,jdbcType=VARCHAR},</if>
+      <if test="alias != null">#{alias,jdbcType=VARCHAR},</if>
+      <if test="description != null">#{description,jdbcType=VARCHAR},</if>
+      <if test="enabled != null">#{enabled,jdbcType=BOOLEAN},</if>
+      <if test="transportType != null">#{transportType,jdbcType=VARCHAR},</if>
+      <if test="url != null">#{url,jdbcType=VARCHAR},</if>
+      <if test="headersJson != null">#{headersJson,jdbcType=LONGVARCHAR},</if>
+      <if test="authType != null">#{authType,jdbcType=VARCHAR},</if>
+      <if test="authConfigJson != null">#{authConfigJson,jdbcType=LONGVARCHAR},</if>
+      <if test="advancedConfigJson != null">#{advancedConfigJson,jdbcType=LONGVARCHAR},</if>
+      <if test="status != null">#{status,jdbcType=BOOLEAN},</if>
+      <if test="createBy != null">#{createBy,jdbcType=BIGINT},</if>
+      <if test="createTime != null">#{createTime,jdbcType=TIMESTAMP},</if>
+      <if test="updateBy != null">#{updateBy,jdbcType=BIGINT},</if>
+      <if test="updateTime != null">#{updateTime,jdbcType=TIMESTAMP},</if>
+    </trim>
+  </insert>
+
+  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.mcp.domain.McpServerConfig">
+    update mcp_server_config
+    <set>
+      <if test="enterpriseId != null">enterprise_id = #{enterpriseId,jdbcType=BIGINT},</if>
+      <if test="name != null">name = #{name,jdbcType=VARCHAR},</if>
+      <if test="alias != null">alias = #{alias,jdbcType=VARCHAR},</if>
+      <if test="description != null">description = #{description,jdbcType=VARCHAR},</if>
+      <if test="enabled != null">enabled = #{enabled,jdbcType=BOOLEAN},</if>
+      <if test="transportType != null">transport_type = #{transportType,jdbcType=VARCHAR},</if>
+      <if test="url != null">url = #{url,jdbcType=VARCHAR},</if>
+      <if test="headersJson != null">headers_json = #{headersJson,jdbcType=LONGVARCHAR},</if>
+      <if test="authType != null">auth_type = #{authType,jdbcType=VARCHAR},</if>
+      <if test="authConfigJson != null">auth_config_json = #{authConfigJson,jdbcType=LONGVARCHAR},</if>
+      <if test="advancedConfigJson != null">advanced_config_json = #{advancedConfigJson,jdbcType=LONGVARCHAR},</if>
+      <if test="status != null">`status` = #{status,jdbcType=BOOLEAN},</if>
+      <if test="updateBy != null">update_by = #{updateBy,jdbcType=BIGINT},</if>
+      <if test="updateTime != null">update_time = #{updateTime,jdbcType=TIMESTAMP},</if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+  <select id="selectByPrimaryKey" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from mcp_server_config
+    where id = #{id,jdbcType=BIGINT}
+      and `status` = 1
+  </select>
+
+  <select id="selectByEnterpriseAndName" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from mcp_server_config
+    where enterprise_id = #{enterpriseId,jdbcType=BIGINT}
+      and name = #{name,jdbcType=VARCHAR}
+      and `status` = 1
+    limit 1
+  </select>
+
+  <select id="selectByEnterpriseAndAlias" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from mcp_server_config
+    where enterprise_id = #{enterpriseId,jdbcType=BIGINT}
+      and alias = #{alias,jdbcType=VARCHAR}
+      and `status` = 1
+    limit 1
+  </select>
+
+  <select id="selectByEnterpriseScope" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from mcp_server_config
+    where `status` = 1
+    <choose>
+      <when test="includePlatform and enterpriseId != null">
+        and enterprise_id in (#{enterpriseId,jdbcType=BIGINT}, 0)
+      </when>
+      <when test="enterpriseId != null">
+        and enterprise_id = #{enterpriseId,jdbcType=BIGINT}
+      </when>
+    </choose>
+    <if test="enabled != null">
+      and enabled = #{enabled,jdbcType=BOOLEAN}
+    </if>
+    <if test="keyword != null and keyword != ''">
+      and (name like concat('%', #{keyword,jdbcType=VARCHAR}, '%')
+        or alias like concat('%', #{keyword,jdbcType=VARCHAR}, '%'))
+    </if>
+    order by enterprise_id asc, id desc
+  </select>
+
+  <select id="selectByIds" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from mcp_server_config
+    where `status` = 1
+      and id in
+    <foreach collection="ids" item="id" open="(" separator="," close=")">
+      #{id,jdbcType=BIGINT}
+    </foreach>
+  </select>
+
+</mapper>

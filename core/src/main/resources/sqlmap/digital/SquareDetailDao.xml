@@ -1,0 +1,845 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nxin.chatbot.digital.dao.SquareDetailDao">
+  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.function.FunctionDetail">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="code" jdbcType="VARCHAR" property="code" />
+    <result column="name" jdbcType="VARCHAR" property="name" />
+    <result column="channel_id" jdbcType="BIGINT" property="channelId" />
+    <result column="description" jdbcType="VARCHAR" property="description" />
+    <result column="prompt" jdbcType="VARCHAR" property="prompt" />
+    <result column="role_definition" jdbcType="VARCHAR" property="roleDefinition" />
+    <result column="instruction" jdbcType="LONGVARCHAR" property="instruction" />
+    <result column="category_simple_description" jdbcType="VARCHAR" property="categorySimpleDescription" />
+    <result column="color" jdbcType="VARCHAR" property="color" />
+    <result column="handle_name" jdbcType="VARCHAR" property="handleName" />
+    <result column="human_id" jdbcType="BIGINT" property="humanId" />
+    <result column="data_url" jdbcType="VARCHAR" property="dataUrl" />
+    <result column="icon" jdbcType="VARCHAR" property="icon" />
+    <result column="is_farm_function" jdbcType="TINYINT" property="isFarmFunction" />
+    <result column="state" jdbcType="INTEGER" property="state" />
+    <result column="create_state" jdbcType="INTEGER" property="createState" />
+    <result column="order" jdbcType="INTEGER" property="order" />
+    <result column="create_bo_id" jdbcType="BIGINT" property="createBoId" />
+    <result column="update_bo_id" jdbcType="BIGINT" property="updateBoId" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+  </resultMap>
+
+  <resultMap id="VoResultMap" type="com.nxin.chatbot.digital.vo.FunctionDetailVo" extends="BaseResultMap">
+    <!-- 配置嵌套对象 Contact：使用 association 标签 -->
+    <result column="type" jdbcType="INTEGER" property="type" />
+    <result column="business_type_code" jdbcType="VARCHAR" property="businessTypeCode" />
+    <result column="business_type_name" jdbcType="VARCHAR" property="businessTypeName" />
+    <result column="data_permission_name" jdbcType="VARCHAR" property="dataPermissionName" />
+    <result column="data_permission_description" jdbcType="VARCHAR" property="dataPermissionDescription" />
+    <result column="free_use" jdbcType="TINYINT" property="freeUse" />
+    <association property="functionPropertyParam" javaType="com.nxin.chatbot.digital.domain.param.FunctionPropertyParam">
+      <!-- 嵌套对象的属性与数据库字段的映射 -->
+      <result column="free_use" property="freeUse"/>
+      <result column="frequent_questions" property="frequentQuestions"/>
+      <result column="introduce" property="introduce"/>
+      <result column="showcase_badge_text" property="showcaseBadgeText"/>
+      <result column="is_recommended" property="isRecommended"/>
+      <result column="recommend_update_time" property="recommendUpdateTime"/>
+      <result column="virtual_num" property="virtualNum"/>
+      <result column="ex" property="ex"/>
+    </association>
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, `code`, `name`, channel_id, `description`, `prompt`, role_definition, instruction,
+    category_simple_description,color, handle_name, human_id, icon, is_farm_function,
+    data_url, `state`, create_state, `order`, create_bo_id, update_bo_id,
+    create_time, update_time
+  </sql>
+
+  <sql id="Business_Page_Sql">
+    -- 第一步 合并符合的数据
+    WITH combined_data AS (
+    -- 企业id为0（个人身份时） 默认所有功能都不能用
+    <if test="enterpriseId == null or enterpriseId != 0">
+    select
+    fd1.id,
+    fd1.code,
+    fd1.name,
+    fd1.description,
+    fd1.icon,
+    fd1.order as `order`,
+    1 as type,
+    fp1.business_type_code,
+    fd1.update_time,
+    fd1.name as data_permission_name,
+    fd1.description as data_permission_description,
+    fp1.free_use
+    from function_detail fd1
+    Left Join function_property fp1 ON (fd1.id = fp1.function_id)
+    where fd1.id in (
+    SELECT distinct fd.id
+    FROM function_detail fd
+    left join digital_function df on ( fd.code = df.function_code and df.status = 1)
+    Left Join function_property fp ON (fd.id = fp.function_id)
+    <if test="enterpriseId != null">
+      left join activation_record ar on (ar.function_id  = fd.id and ar.status = 1)
+    </if>
+    where df.human_id is not null and ( fp.business_type_code is not null and fp.business_type_code != '')
+      and fd.state in (1, 2)
+    <if test="isFarm != null and isFarm">
+      AND fd.is_farm_function = 1
+    </if>
+    <if test="businessTypeList != null and businessTypeList.size() > 0">
+      AND fp.business_type_code IN
+      <foreach collection="businessTypeList" open="(" close=")" item="item" separator=",">
+        #{item,jdbcType=VARCHAR}
+      </foreach>
+    </if>
+    <if test="enterpriseId != null">
+      AND ar.enterprise_id = #{enterpriseId,jdbcType=BIGINT}
+    </if>
+    )
+    <if test="name != null and name != ''">
+      AND (fd1.name LIKE CONCAT('%', #{name,jdbcType=VARCHAR}, '%') OR fd1.description LIKE CONCAT('%', #{name,jdbcType=VARCHAR}, '%'))
+    </if>
+    UNION ALL
+    </if>
+    select
+    sd1.id,
+    sd1.name as code,
+    IF(sd1.summary IS NOT NULL AND sd1.summary != '', sd1.summary, sd1.description) AS name,
+    sd1.description,
+    sd1.sort as `order`,
+    '' as icon,
+    2 as type,
+    sp1.business_type_code,
+    sd1.update_time,
+    IF(sd1.summary IS NOT NULL AND sd1.summary != '', sd1.summary, sd1.description) AS data_permission_name,
+    IF(sp1.permission_description IS NOT NULL AND sp1.permission_description != '', sp1.permission_description,
+    sd1.description) AS data_permission_description,
+    1 as free_use
+    from skill_detail sd1
+    left join skill_property sp1 on (sp1.skill_id = sd1.id)
+    where sd1.id in (
+    SELECT distinct sd.id
+    FROM skill_detail sd
+    left join digital_skills ds on (ds.detail_id = sd.id and ds.status = 1)
+    left join skill_property sp on (sp.skill_id = sd.id)
+    where ds.human_id is not null and (sp.business_type_code is not null and sp.business_type_code != '')
+    and sd.status = 1 and sp.show_in_square = true
+    <if test="businessTypeList != null and businessTypeList.size() > 0">
+      AND sp.business_type_code IN
+      <foreach collection="businessTypeList" open="(" close=")" item="item" separator=",">
+        #{item,jdbcType=VARCHAR}
+      </foreach>
+    </if>
+    )
+    <if test="name != null and name != ''">
+      AND (sd1.name LIKE CONCAT('%', #{name,jdbcType=VARCHAR}, '%') OR sd1.description LIKE CONCAT('%', #{name,jdbcType=VARCHAR}, '%'))
+    </if>
+    )
+  </sql>
+
+  <sql id="Page_Condition_Sql">
+    <if test="code != null">
+      AND det.code = #{code,jdbcType=VARCHAR}
+    </if>
+    <if test="name != null">
+      AND  det.`name` LIKE concat('%', #{name,jdbcType=VARCHAR}, '%')
+    </if>
+    <if test="description != null">
+      AND  det.description LIKE concat('%', #{description,jdbcType=VARCHAR}, '%')
+    </if>
+    <if test="updateBoId != null">
+      AND det.update_bo_id = #{updateBoId,jdbcType=BIGINT}
+    </if>
+    <if test="stateList != null and stateList.size() > 0">
+      AND det.`state` in
+      <foreach collection="stateList" separator="," close=")" open="(" item="state">
+        #{state,jdbcType=INTEGER}
+      </foreach>
+    </if>
+  </sql>
+
+  <sql id="Category_Page_Condition_Sql">
+    <if test="categoryCode != null and categoryCode != ''">
+      AND fc.category_code =  #{categoryCode,jdbcType=VARCHAR}
+    </if>
+    <if test="humanId != null">
+      AND df.human_id = #{humanId,jdbcType=BIGINT}
+    </if>
+  </sql>
+
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from function_detail
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from function_detail
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.function.FunctionDetail" useGeneratedKeys="true">
+    insert into function_detail (code, `name`, channel_id, 
+      description, prompt, category_simple_description,  color, handle_name, human_id, data_url, icon, is_farm_function,  `state`, `order`,
+      create_bo_id, update_bo_id, create_time, 
+      update_time)
+    values (#{code,jdbcType=VARCHAR}, #{name,jdbcType=VARCHAR}, #{channelId,jdbcType=BIGINT}, 
+      #{description,jdbcType=VARCHAR},  #{prompt,jdbcType=VARCHAR}, #{categorySimpleDescription,jdbcType=VARCHAR}, #{color,jdbcType=VARCHAR},
+            #{handleName,jdbcType=VARCHAR}, #{humanId,jdbcType=BIGINT}, #{dataUrl,jdbcType=VARCHAR}, #{icon,jdbcType=VARCHAR},
+            #{isFarmFunction,jdbcType=TINYINT},
+            #{state,jdbcType=INTEGER}, #{order,jdbcType=INTEGER},
+      #{createBoId,jdbcType=BIGINT}, #{updateBoId,jdbcType=BIGINT}, #{createTime,jdbcType=TIMESTAMP}, 
+      #{updateTime,jdbcType=TIMESTAMP})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.function.FunctionDetail" useGeneratedKeys="true">
+    insert into function_detail
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="code != null">
+        code,
+      </if>
+      <if test="name != null">
+        `name`,
+      </if>
+      <if test="channelId != null">
+        channel_id,
+      </if>
+      <if test="description != null">
+        `description`,
+      </if>
+      <if test="prompt != null">
+        `prompt`,
+      </if>
+      <if test="categorySimpleDescription != null">
+        category_simple_description,
+      </if>
+      <if test="color != null">
+        color,
+      </if>
+      <if test="handleName != null">
+        handle_name,
+      </if>
+      <if test="humanId != null">
+        human_id,
+      </if>
+      <if test="dataUrl != null">
+        data_url,
+      </if>
+      <if test="icon != null">
+        icon,
+      </if>
+      <if test="isFarmFunction != null">
+        is_farm_function,
+      </if>
+      <if test="state != null">
+        `state`,
+      </if>
+      <if test="order != null">
+        `order`,
+      </if>
+      <if test="createBoId != null">
+        create_bo_id,
+      </if>
+      <if test="updateBoId != null">
+        update_bo_id,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+      <if test="updateTime != null">
+        update_time,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="code != null">
+        #{code,jdbcType=VARCHAR},
+      </if>
+      <if test="name != null">
+        #{name,jdbcType=VARCHAR},
+      </if>
+      <if test="channelId != null">
+        #{channelId,jdbcType=BIGINT},
+      </if>
+      <if test="description != null">
+        #{description,jdbcType=VARCHAR},
+      </if>
+      <if test="prompt != null">
+        #{prompt,jdbcType=VARCHAR},
+      </if>
+      <if test="categorySimpleDescription != null">
+        #{categorySimpleDescription,jdbcType=VARCHAR},
+      </if>
+      <if test="color != null">
+        #{color,jdbcType=VARCHAR},
+      </if>
+      <if test="handleName != null">
+        #{handleName,jdbcType=VARCHAR},
+      </if>
+      <if test="humanId != null">
+        #{humanId,jdbcType=BIGINT},
+      </if>
+      <if test="dataUrl != null">
+        #{dataUrl,jdbcType=VARCHAR},
+      </if>
+      <if test="icon != null">
+        #{icon,jdbcType=VARCHAR},
+      </if>
+      <if test="isFarmFunction != null">
+        #{isFarmFunction,jdbcType=TINYINT},
+      </if>
+      <if test="state != null">
+        #{state,jdbcType=INTEGER},
+      </if>
+      <if test="order != null">
+        #{order,jdbcType=INTEGER},
+      </if>
+      <if test="createBoId != null">
+        #{createBoId,jdbcType=BIGINT},
+      </if>
+      <if test="updateBoId != null">
+        #{updateBoId,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.function.FunctionDetail">
+    update function_detail
+    <set>
+      <if test="code != null">
+        code = #{code,jdbcType=VARCHAR},
+      </if>
+      <if test="name != null">
+        `name` = #{name,jdbcType=VARCHAR},
+      </if>
+      <if test="channelId != null">
+        channel_id = #{channelId,jdbcType=BIGINT},
+      </if>
+      <if test="description != null">
+        `description` = #{description,jdbcType=VARCHAR},
+      </if>
+      <if test="prompt != null">
+        `prompt` = #{prompt,jdbcType=VARCHAR},
+      </if>
+      <if test="categorySimpleDescription != null">
+          category_simple_description = #{categorySimpleDescription,jdbcType=VARCHAR},
+      </if>
+      <if test="color != null">
+       color =  #{color,jdbcType=VARCHAR},
+      </if>
+      <if test="handleName != null">
+       handle_name = #{handleName,jdbcType=VARCHAR},
+      </if>
+      <if test="humanId != null">
+       human_id = #{humanId,jdbcType=BIGINT},
+      </if>
+      <if test="dataUrl != null">
+       data_url = #{dataUrl,jdbcType=VARCHAR},
+      </if>
+      <if test="icon != null">
+       icon = #{icon,jdbcType=VARCHAR},
+      </if>
+      <if test="isFarmFunction != null">
+        is_farm_function = #{isFarmFunction,jdbcType=TINYINT},
+      </if>
+      <if test="state != null">
+        `state` = #{state,jdbcType=INTEGER},
+      </if>
+      <if test="order != null">
+        `order` = #{order,jdbcType=INTEGER},
+      </if>
+      <if test="createBoId != null">
+        create_bo_id = #{createBoId,jdbcType=BIGINT},
+      </if>
+      <if test="updateBoId != null">
+        update_bo_id = #{updateBoId,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        update_time = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.function.FunctionDetail">
+    update function_detail
+    set code = #{code,jdbcType=VARCHAR},
+      `name` = #{name,jdbcType=VARCHAR},
+      channel_id = #{channelId,jdbcType=BIGINT},
+      description = #{description,jdbcType=VARCHAR},
+      prompt = #{prompt,jdbcType=VARCHAR},
+      category_simple_description = #{categorySimpleDescription,jdbcType=VARCHAR},
+      color =  #{color,jdbcType=VARCHAR},
+      handle_name = #{handleName,jdbcType=VARCHAR},
+      human_id = #{humanId,jdbcType=BIGINT},
+      data_url = #{dataUrl,jdbcType=VARCHAR},
+      icon = #{icon,jdbcType=VARCHAR},
+      is_farm_function = #{isFarmFunction,jdbcType=TINYINT},
+      `state` = #{state,jdbcType=INTEGER},
+      `order` = #{order,jdbcType=INTEGER},
+      create_bo_id = #{createBoId,jdbcType=BIGINT},
+      update_bo_id = #{updateBoId,jdbcType=BIGINT},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_time = #{updateTime,jdbcType=TIMESTAMP}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+
+  <select id="selectMaxOrder"  resultType="java.lang.Integer">
+    SELECT
+      MAX(`order`)
+    FROM function_detail
+  </select>
+
+  <select id="selectTotalAmount" parameterType="com.nxin.chatbot.digital.domain.param.FunctionDetailParam" resultType="int">
+    select
+    count(*)
+    from function_detail det
+    <if test="categoryList != null and categoryList.size() > 0">
+      INNER JOIN (
+                     SELECT function_id,  GROUP_CONCAT(category_name SEPARATOR ',') AS function_category_name
+                      FROM  function_category
+                      WHERE category_code in
+                        <foreach collection="categoryList" item="categoryCode" open="(" close=")" separator=",">
+                          #{categoryCode,jdbcType=VARCHAR}
+                          </foreach>
+                         GROUP BY function_id
+                          ) fc   ON fc.function_id = det.id
+    </if>
+    where 1 = 1
+    <include refid="Page_Condition_Sql"/>
+  </select>
+
+
+  <select id="selectTotalAmountByCategory" parameterType="com.nxin.chatbot.digital.domain.param.FunctionDetailParam"
+          resultType="int">
+    select
+    count(*)
+    from digital_function df
+    left join function_detail fd  on df.function_code = fd.`code`
+    INNER JOIN (
+    SELECT function_id, GROUP_CONCAT(category_name SEPARATOR ',') AS function_category_name
+    FROM function_category WhERE category_code = #{categoryCode,jdbcType=VARCHAR}
+    GROUP BY function_id
+    ) fc on fc.function_id = fd.id
+    where  df.human_id = #{humanId,jdbcType=BIGINT}
+    AND fd.state in (1, 2)
+    <if test="pigFarmId ==  null or pigFarmId == ''">
+      AND is_farm_function = 0
+    </if>
+  </select>
+
+
+  <select id="selectPageList" parameterType="com.nxin.chatbot.digital.domain.param.FunctionDetailParam" resultMap="BaseResultMap">
+    select
+    det.id,
+    det.`code`,
+    det.`name`,
+    det.channel_id,
+    det.`description`,
+    det.`prompt`,
+    det.category_simple_description,
+    det.color,
+    det.handle_name,
+    det.human_id,
+    det.icon,
+    det.is_farm_function,
+    det.data_url,
+    det.`state`,
+    det.`order`,
+    det.create_bo_id,
+    det.update_bo_id,
+    det.create_time,
+    det.update_time
+    from function_detail det
+    <if test="categoryList != null and categoryList.size() > 0">
+      INNER JOIN (
+                  SELECT function_id,  GROUP_CONCAT(category_name SEPARATOR ',') AS function_category_name
+                   FROM  function_category
+                    WHERE category_code in
+                    <foreach collection="categoryList" item="categoryCode" open="(" close=")" separator=",">
+                      #{categoryCode,jdbcType=VARCHAR}
+                    </foreach>
+                     GROUP BY function_id
+                     ) fc   ON fc.function_id = det.id
+    </if>
+    where 1 = 1
+    <include refid="Page_Condition_Sql"/>
+    <choose>
+      <when test="sortDesc">
+        order by det.`order` desc, det.update_time desc
+      </when>
+      <otherwise>
+        order by det.`order` asc, det.update_time desc
+      </otherwise>
+    </choose>
+    LIMIT #{pageNum},#{pageSize}
+  </select>
+
+
+  <select id="selectPageListByCategory" parameterType="com.nxin.chatbot.digital.domain.param.FunctionDetailParam" resultMap="BaseResultMap">
+    select
+    fd.*
+    from digital_function df
+    left join function_detail fd  on df.function_code = fd.`code`
+    INNER JOIN (
+        SELECT function_id, GROUP_CONCAT(category_name SEPARATOR ',') AS function_category_name
+        FROM function_category WhERE  category_code = #{categoryCode,jdbcType=VARCHAR}
+        GROUP BY function_id
+     ) fc on fc.function_id = fd.id
+    where df.human_id = #{humanId,jdbcType=BIGINT}
+      AND fd.state in (1,2)
+    <if test="pigFarmId ==  null or pigFarmId == ''">
+      AND is_farm_function = 0
+    </if>
+    <choose>
+      <when test="sortDesc">
+        order by fd.`order` desc, fd.update_time desc
+      </when>
+      <otherwise>
+        order by fd.`order` asc, fd.update_time desc
+      </otherwise>
+    </choose>
+    LIMIT #{pageNum},#{pageSize}
+  </select>
+
+  <update id="updateStateByCode">
+    update function_detail
+    set `state` = #{state,jdbcType=INTEGER}
+    where code = #{code,jdbcType=VARCHAR}
+  </update>
+
+  <select id="selectBatchOfId" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from function_detail
+    where id in
+    <foreach collection="list" open="(" close=")" item="item" separator=",">
+      #{item,jdbcType=BIGINT}
+    </foreach>
+  </select>
+
+
+  <select id="selectByCode" parameterType="java.lang.String" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from function_detail
+    where code = #{code,jdbcType=VARCHAR}
+  </select>
+
+  <delete id="deleteByCode" parameterType="java.lang.String">
+    delete from function_detail
+    where code = #{code,jdbcType=VARCHAR}
+  </delete>
+
+
+  <select id="selectVoListByIdList" resultMap="VoResultMap">
+    SELECT fd.id, fd.`code`, fd.`name`, fd.`description`,
+    fp.free_use,
+    fp.frequent_questions,
+    fp.introduce,
+    fp.showcase_badge_text,
+    fp.is_recommended,
+    fp.recommend_update_time,
+    fp.virtual_num,
+    fp.ex,
+    fp.free_use
+    FROM `function_detail` fd
+    LEFT JOIN `function_property` fp ON fd.id = fp.function_id
+    Left Join `function_category` fc ON (fd.id = fc.function_id AND fc.status = 1)
+    WHERE fd.state in (1,2)
+    AND fd.id IN
+    <foreach collection="list" open="(" close=")" item="item" separator=",">
+      #{item,jdbcType=BIGINT}
+    </foreach>
+    AND fc.category_code IN
+    <foreach collection="categoryCodeList" open="(" close=")" item="item" separator=",">
+      #{item,jdbcType=VARCHAR}
+    </foreach>
+  </select>
+
+  <select id="selectSquareVoCount" resultType="java.lang.Integer">
+    SELECT COUNT(DISTINCT(fd.id))
+    FROM `function_detail` fd
+    Left Join `function_category` fc ON (fd.id = fc.function_id AND fc.status = 1)
+    LEFT JOIN `digital_function` df ON (df.`function_code` = fd.`code` AND df.status = 1)
+    WHERE fd.state in (1,2) AND df.id IS NOT NULL
+    <if test="categoryCodeList != null and categoryCodeList.size() > 0">
+      AND fc.category_code IN
+      <foreach collection="categoryCodeList" open="(" close=")" item="item" separator=",">
+        #{item,jdbcType=VARCHAR}
+      </foreach>
+    </if>
+  </select>
+
+    <select id="selectSquareHomePageOfBusinessType" resultMap="VoResultMap">
+      -- 第一步 合并符合的数据
+      WITH combined_data AS (
+      select fd1.id, fd1.code, fd1.name, fd1.description, fd1.icon, 1 as type, fp1.business_type_code,
+             fd1.update_time, fp1.free_use
+      from function_detail fd1
+      Left Join function_property fp1 ON (fd1.id = fp1.function_id) where fd1.id in (
+      SELECT distinct fd.id FROM
+      function_detail fd
+      left join digital_function df on ( fd.code = df.function_code and df.status = 1)
+      Left Join function_property fp ON (fd.id = fp.function_id)
+      where df.human_id is not null and ( fp.business_type_code is not null and fp.business_type_code != '') and fd.state in (1,2)
+      <if test="isFarm != null and isFarm == true">
+        AND fd.is_farm_function = 1
+      </if>
+      <if test="businessTypeList != null and businessTypeList.size() > 0">
+        AND fp.business_type_code IN
+        <foreach collection="businessTypeList" open="(" close=")" item="item" separator=",">
+          #{item,jdbcType=VARCHAR}
+        </foreach>
+      </if>
+      )
+      UNION ALL
+      select sd1.id, sd1.name as code,
+      IF(sd1.summary IS NOT NULL AND sd1.summary != '', sd1.summary, sd1.description) AS name, sd1.description, '' as icon, 2 as type,
+      sp1.business_type_code ,
+      sd1.update_time,
+      1 as free_use
+      from skill_detail sd1
+      left join skill_property sp1 on (sp1.skill_id = sd1.id)
+       where sd1.id in (
+      SELECT distinct sd.id
+      FROM skill_detail sd
+      left join digital_skills ds on (ds.detail_id = sd.id and ds.status = 1)
+      left join  skill_property sp ON (sd.id = sp.skill_id)
+      where ds.human_id is not null and (sp.business_type_code is not null and sp.business_type_code != '')
+        and sp.show_in_square  = true and sd.status  = 1
+      <if test="businessTypeList != null and businessTypeList.size() > 0">
+        AND sp.business_type_code IN
+        <foreach collection="businessTypeList" open="(" close=")" item="item" separator=",">
+          #{item,jdbcType=VARCHAR}
+        </foreach>
+      </if>
+      ) ),
+      ranked_data AS (
+      -- 第二步：为每个分类的记录编号（组内按创建时间倒序）
+      SELECT *,
+      ROW_NUMBER() OVER (
+      PARTITION BY business_type_code  -- 按分类分组
+      ORDER BY update_time  DESC  -- 组内排序规则（如最新的在前）
+      ) AS rn
+      FROM combined_data
+      )
+      -- 第三步：筛选出每个分类的前6条记录
+      SELECT *
+      FROM ranked_data
+      WHERE rn &lt;= 6
+      ORDER BY business_type_code, rn ;
+  </select>
+
+  <select id="selectSquareHomePageOfHomepageFunction" resultMap="VoResultMap">
+    -- 第一步 合并符合的数据
+    WITH combined_data AS (
+    select fd1.id,
+    fd1.code,
+    fd1.name,
+    fd1.description,
+    fd1.icon,
+    1 as type,
+    -- 这里把id当做business_type_code方便后续使用
+    fr1.relation_id as business_type_code,
+    fr1.relation_id,
+    hf1.name as business_type_name,
+    fd1.update_time,
+    fp1.free_use
+    from function_detail fd1
+    Left Join function_relation fr1 ON (fr1.function_id = fd1.id and fr1.relation_type = 1)
+    left join homepage_function hf1 on (hf1.id = fr1.relation_id and hf1.state = 1 and hf1.is_show = true and hf1.classification_type = 2)
+    left join function_property fp1 on (fp1.function_id = fd1.id)
+    where fd1.id in (
+    SELECT distinct fd.id FROM
+    function_detail fd
+    left join digital_function df on ( fd.code = df.function_code and df.status = 1)
+    Left Join function_relation fr ON (fr.function_id = fd.id and fr.relation_type = 1)
+    Left join homepage_function hf on (hf.id = fr.relation_id and hf.state = 1 and hf.is_show = true and hf.classification_type = 2)
+    where df.human_id is not null and fr.id is not null and fd.state in (1,2)
+    <if test="isFarm != null and isFarm == true">
+      AND fd.is_farm_function = 1
+    </if>
+    )
+    UNION ALL
+    select sd1.id,
+    sd1.name as code,
+    IF(sd1.summary IS NOT NULL AND sd1.summary != '', sd1.summary, sd1.description) AS name,
+    sd1.description, '' as icon,
+    2 as type,
+    sr1.relation_id as business_type_code,
+    sr1.relation_id,
+    hf1.name as business_type_name,
+    sd1.update_time,
+    1 as free_use
+    from skill_detail sd1
+    left join skill_relation sr1 on (sr1.skill_id = sd1.id and sr1.relation_type = 1)
+    left join homepage_function hf1 on (hf1.id = sr1.relation_id and hf1.state = 1 and hf1.is_show = true and hf1.classification_type = 2)
+    where sd1.id in (
+    SELECT distinct sd.id
+    FROM skill_detail sd
+    left join digital_skills ds on (ds.detail_id = sd.id and ds.status = 1)
+    left join skill_property sp ON (sd.id = sp.skill_id)
+    left join skill_relation sr on (sr.skill_id = sd.id and sr.relation_type = 1)
+    Left join homepage_function hf on (hf.id = sr.relation_id and hf.state = 1 and hf.is_show = true and hf.classification_type = 2)
+    where ds.human_id is not null and sr.id is not null and sp.show_in_square = true and sd.status = 1
+    ) ),
+    ranked_data AS (
+    -- 第二步：为每个分类的记录编号（组内按创建时间倒序）
+    SELECT *,
+    ROW_NUMBER() OVER (
+    PARTITION BY relation_id -- 按分类分组
+    ORDER BY update_time DESC -- 组内排序规则（如最新的在前）
+    ) AS rn
+    FROM combined_data
+    )
+    -- 第三步：筛选出每个分类的前6条记录
+    SELECT *
+    FROM ranked_data
+    WHERE rn &lt;= 6
+    ORDER BY relation_id, rn ;
+  </select>
+
+
+  <select id="selectVoDetail" parameterType="java.lang.String" resultMap="VoResultMap">
+    SELECT fd.*,
+    fp.free_use,
+    fp.frequent_questions,
+    fp.introduce,
+    fp.showcase_badge_text,
+    fp.is_recommended,
+    fp.recommend_update_time,
+    fp.virtual_num,
+    fp.ex,
+    fp.free_use
+    FROM `function_detail` fd
+    LEFT JOIN `function_property` fp ON fd.id = fp.function_id
+    WHERE fd.code = #{functionCode,jdbcType=VARCHAR}
+  </select>
+
+  <select id="selectSquarePageInfoByBusinessType" resultMap="VoResultMap">
+    <include refid="Business_Page_Sql"/>
+    -- 直接根据分页参数查询，按业务类型和更新时间排序
+    SELECT *
+    FROM combined_data
+    ORDER BY `order`, update_time DESC
+    LIMIT #{pageNum}, #{pageSize}
+  </select>
+
+
+  <select id="selectSquarePageCountByBusinessType" resultType="java.lang.Integer">
+    <include refid="Business_Page_Sql"/>
+    -- 直接根据分页参数查询，按业务类型和更新时间排序
+    SELECT count(*)
+    FROM combined_data
+  </select>
+
+  <sql id="Homepage_Function_Page_Sql">
+    -- 第一步 合并符合的数据
+    WITH combined_data AS (
+    select fd1.id,
+    fd1.code,
+    fd1.name,
+    fd1.description,
+    fd1.icon,
+    1 as type,
+    -- 这里把id当做business_type_code方便后续使用
+    fr1.relation_id as business_type_code,
+    fr1.relation_id,
+    hf1.name as business_type_name,
+    fd1.update_time,
+    fd1.`order` as `order`,
+    fp1.free_use
+    from function_detail fd1
+    Left Join function_relation fr1 ON (fr1.function_id = fd1.id and fr1.relation_type = 1)
+    left join homepage_function hf1 on (hf1.id = fr1.relation_id and hf1.state = 1 and hf1.is_show = true and hf1.classification_type = 2)
+    left join  function_property fp1 on (fp1.function_id = fd1.id)
+    where fd1.id in (
+    SELECT distinct fd.id FROM
+    function_detail fd
+    left join digital_function df on ( fd.code = df.function_code and df.status = 1)
+    Left Join function_relation fr ON (fr.function_id = fd.id and fr.relation_type = 1)
+    Left join homepage_function hf on (hf.id = fr.relation_id and hf.state = 1 and hf.is_show = true and hf.classification_type = 2)
+    LEFT JOIN  function_property fp on (fp.function_id = fd.id )
+    <if test="enterpriseId != null">
+      left join activation_record ar on (ar.function_id  = fd.id and ar.status = 1)
+    </if>
+    where df.human_id is not null and fr.id is not null and fd.state in (1,2)
+    <if test="isFarm != null and isFarm == true">
+      AND fd.is_farm_function = 1
+    </if>
+    <if test="typeList != null and typeList.size() > 0">
+      AND hf.code in
+      <foreach collection="typeList" open="(" close=")" item="item" separator=",">
+        #{item,jdbcType=VARCHAR}
+      </foreach>
+    </if>
+    <if test="enterpriseId != null">
+      AND ( ar.enterprise_id = #{enterpriseId,jdbcType=BIGINT} or fp.free_use = 1)
+    </if>
+    )
+    <if test="name != null and name != ''">
+      AND (fd1.name LIKE CONCAT('%', #{name,jdbcType=VARCHAR}, '%') OR fd1.description LIKE CONCAT('%', #{name,jdbcType=VARCHAR}, '%'))
+    </if>
+    UNION ALL
+    select sd1.id,
+    sd1.name as code,
+    IF(sd1.summary IS NOT NULL AND sd1.summary != '', sd1.summary, sd1.description) AS name,
+    sd1.description, '' as icon,
+    2 as type,
+    sr1.relation_id as business_type_code,
+    sr1.relation_id,
+    hf1.name as business_type_name,
+    sd1.update_time,
+    sd1.`sort` as `order`,
+    1 as free_use
+    from skill_detail sd1
+    left join skill_relation sr1 on (sr1.skill_id = sd1.id and sr1.relation_type = 1)
+    left join homepage_function hf1 on (hf1.id = sr1.relation_id and hf1.state = 1 and hf1.is_show = true and hf1.classification_type = 2)
+    where sd1.id in (
+    SELECT distinct sd.id
+    FROM skill_detail sd
+    left join digital_skills ds on (ds.detail_id = sd.id and ds.status = 1)
+    left join skill_property sp ON (sd.id = sp.skill_id)
+    left join skill_relation sr on (sr.skill_id = sd.id and sr.relation_type = 1)
+    Left join homepage_function hf on (hf.id = sr.relation_id and hf.state = 1 and hf.is_show = true and hf.classification_type = 2)
+    where ds.human_id is not null and sr.id is not null and sp.show_in_square = true and sd.status = 1
+    <if test="typeList != null and typeList.size() > 0">
+      AND hf.code in
+      <foreach collection="typeList" open="(" close=")" item="item" separator=",">
+        #{item,jdbcType=VARCHAR}
+      </foreach>
+    </if>
+    )
+    <if test="name != null and name != ''">
+      AND (sd1.name LIKE CONCAT('%', #{name,jdbcType=VARCHAR}, '%') OR sd1.description LIKE CONCAT('%', #{name,jdbcType=VARCHAR}, '%'))
+    </if>
+    )
+  </sql>
+
+
+  <select id="selectSquarePageInfoByHomepageFunction" resultMap="VoResultMap">
+    <include refid="Homepage_Function_Page_Sql"/>
+    -- 直接根据分页参数查询，按业务类型和更新时间排序
+    SELECT *
+    FROM combined_data
+    ORDER BY `order`, update_time DESC
+    LIMIT #{pageNum}, #{pageSize}
+  </select>
+
+  <select id="selectSquarePageCountByHomepageFunction" resultType="java.lang.Integer">
+    <include refid="Homepage_Function_Page_Sql"/>
+    -- 直接根据分页参数查询，按业务类型和更新时间排序
+    SELECT count(*)
+    FROM combined_data
+  </select>
+
+
+
+</mapper>

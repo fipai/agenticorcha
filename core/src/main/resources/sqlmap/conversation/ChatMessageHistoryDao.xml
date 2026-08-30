@@ -1,0 +1,448 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nxin.chatbot.conversation.dao.ChatMessageHistoryDao">
+  <resultMap id="BaseResultMap" type="com.nxin.chatbot.conversation.domain.ChatMessageHistory">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="user_id" jdbcType="BIGINT" property="userId" />
+    <result column="human_code" jdbcType="VARCHAR" property="humanCode" />
+    <result column="role_type" jdbcType="INTEGER" property="roleType" />
+    <result column="conversation_id" jdbcType="VARCHAR" property="conversationId" />
+    <result column="question_id" jdbcType="VARCHAR" property="questionId" />
+    <result column="params" jdbcType="LONGVARCHAR" property="params" />
+    <result column="content" jdbcType="VARCHAR" property="content" />
+    <result column="position" jdbcType="INTEGER" property="position" />
+    <result column="token_num" jdbcType="INTEGER" property="tokenNum" />
+    <result column="has_human_response" jdbcType="TINYINT" property="hasHumanResponse" />
+    <result column="is_read" jdbcType="TINYINT" property="isRead" />
+    <result column="read_time" jdbcType="TIMESTAMP" property="readTime" />
+    <result column="message_count" jdbcType="SMALLINT" property="messageCount" />
+    <result column="last_message_type" jdbcType="VARCHAR" property="lastMessageType" />
+    <result column="system_id" jdbcType="INTEGER" property="systemId" />
+    <result column="enterprise_id" jdbcType="VARCHAR" property="enterpriseId" />
+    <result column="group_id" jdbcType="VARCHAR" property="groupId" />
+    <result column="status" jdbcType="BOOLEAN" property="status" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+  </resultMap>
+
+  <resultMap id="StatisticMap" type="com.nxin.chatbot.digital.vo.StatisticTotalVo">
+    <result column="question_total_count" jdbcType="INTEGER" property="questionTotalCount" />
+    <result column="user_total_count" jdbcType="INTEGER" property="userTotalCount" />
+    <result column="token_total_count" jdbcType="BIGINT" property="tokenTotalCount" />
+    <result column="conversation_total_count" jdbcType="INTEGER" property="conversationTotalCount" />
+    <result column="human_total_count" jdbcType="INTEGER" property="humanTotalCount" />
+  </resultMap>
+
+  <resultMap id="DayDetailMap" type="com.nxin.chatbot.digital.vo.StatisticDayDetailVo">
+    <result column="question_count" jdbcType="INTEGER" property="questionCount" />
+    <result column="user_count" jdbcType="INTEGER" property="userCount" />
+    <result column="conversation_count" jdbcType="INTEGER" property="conversationCount" />
+    <result column="human_count" jdbcType="INTEGER" property="humanCount" />
+    <result column="token_count" jdbcType="BIGINT" property="tokenCount" />
+    <result column="date" jdbcType="DATE" property="date" />
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, user_id, human_code, role_type, conversation_id, question_id, params, content, `position`, token_num,
+    has_human_response, is_read, read_time, message_count, last_message_type, system_id, enterprise_id, group_id,
+    `status`, create_time, update_time
+  </sql>
+  <sql id="Sample_Column_List">
+    id, user_id, human_code, role_type, conversation_id, question_id, content, `position`,
+    has_human_response, is_read, read_time, message_count, last_message_type, create_time, update_time
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from chat_message_history
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+    <select id="getConversationQuestionCount" resultType="java.lang.Integer">
+    select count(1) from chat_message_history where conversation_id = #{conversationId}
+    </select>
+  <select id="selectBYQuestionId" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from chat_message_history
+    where question_id = #{questionId,jdbcType=VARCHAR}
+      and `status` = 1
+    order by id desc
+    limit 1
+  </select>
+  <sql id="Portal_Message_List_Extra">
+    <if test="params.endTimestamp != null">
+      and create_time &lt;= FROM_UNIXTIME(#{params.endTimestamp,jdbcType=BIGINT} / 1000)
+    </if>
+  </sql>
+    <select id="getPortalChatSessionMessageListByConversationIdCountTotal" resultType="java.lang.Integer">
+    select count(1) from chat_message_history where conversation_id = #{conversationId,jdbcType=VARCHAR}
+     <if test="userId != null">
+        and user_id = #{userId,jdbcType=BIGINT}
+      </if>
+    <include refid="Portal_Message_List_Extra"/>
+    </select>
+  <select id="getPortalChatSessionMessageListByConversationId" resultMap="BaseResultMap">
+    select
+    <include refid="Sample_Column_List" />
+    from chat_message_history
+    where `status` = 1 and conversation_id = #{conversationId,jdbcType=VARCHAR}
+      <if test="historyId != null">
+        and id &lt; #{historyId,jdbcType=BIGINT}
+      </if>
+      <if test="userId != null">
+        and user_id = #{userId,jdbcType=BIGINT}
+      </if>
+    <include refid="Portal_Message_List_Extra"/>
+    order by id desc
+    limit #{pageNum,jdbcType=INTEGER},#{pageSize,jdbcType=INTEGER}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from chat_message_history
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.conversation.domain.ChatMessageHistory" useGeneratedKeys="true">
+    insert into chat_message_history (user_id, human_code, role_type, 
+      conversation_id, question_id, params, content, 
+      `position`,token_num, has_human_response, is_read, read_time, message_count, last_message_type, system_id,
+      enterprise_id, group_id, `status`,
+      create_time, update_time)
+    values (#{userId,jdbcType=BIGINT}, #{humanCode,jdbcType=VARCHAR}, #{roleType,jdbcType=INTEGER}, 
+      #{conversationId,jdbcType=VARCHAR}, #{questionId,jdbcType=VARCHAR}, #{params,jdbcType=LONGVARCHAR}, #{content,jdbcType=VARCHAR}, 
+      #{position,jdbcType=INTEGER}, #{tokenNum,jdbcType=INTEGER}, #{hasHumanResponse,jdbcType=TINYINT}, #{isRead,jdbcType=TINYINT}, #{readTime,jdbcType=TIMESTAMP}, #{messageCount,jdbcType=SMALLINT}, #{lastMessageType,jdbcType=VARCHAR}, #{systemId,jdbcType=INTEGER},
+      #{enterpriseId,jdbcType=VARCHAR}, #{groupId,jdbcType=VARCHAR}, #{status,jdbcType=BOOLEAN},
+      #{createTime,jdbcType=TIMESTAMP}, #{updateTime,jdbcType=TIMESTAMP})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.conversation.domain.ChatMessageHistory" useGeneratedKeys="true">
+    insert into chat_message_history
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="userId != null">
+        user_id,
+      </if>
+      <if test="humanCode != null">
+        human_code,
+      </if>
+      <if test="roleType != null">
+        role_type,
+      </if>
+      <if test="conversationId != null">
+        conversation_id,
+      </if>
+      <if test="questionId != null">
+        question_id,
+      </if>
+      <if test="params != null">
+        params,
+      </if>
+      <if test="content != null">
+        content,
+      </if>
+      <if test="position != null">
+        `position`,
+      </if>
+      <if test="tokenNum != null">
+        token_num,
+      </if>
+      <if test="hasHumanResponse != null">
+        has_human_response,
+      </if>
+      <if test="isRead != null">
+        is_read,
+      </if>
+      <if test="readTime != null">
+        read_time,
+      </if>
+      <if test="messageCount != null">
+        message_count,
+      </if>
+      <if test="lastMessageType != null">
+        last_message_type,
+      </if>
+      <if test="systemId != null">
+        system_id,
+      </if>
+      <if test="enterpriseId != null">
+        enterprise_id,
+      </if>
+      <if test="groupId != null">
+        group_id,
+      </if>
+      <if test="status != null">
+        `status`,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+      <if test="updateTime != null">
+        update_time,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="userId != null">
+        #{userId,jdbcType=BIGINT},
+      </if>
+      <if test="humanCode != null">
+        #{humanCode,jdbcType=VARCHAR},
+      </if>
+      <if test="roleType != null">
+        #{roleType,jdbcType=INTEGER},
+      </if>
+      <if test="conversationId != null">
+        #{conversationId,jdbcType=VARCHAR},
+      </if>
+      <if test="questionId != null">
+        #{questionId,jdbcType=VARCHAR},
+      </if>
+      <if test="params != null">
+        #{params,jdbcType=LONGVARCHAR},
+      </if>
+      <if test="content != null">
+        #{content,jdbcType=VARCHAR},
+      </if>
+      <if test="position != null">
+        #{position,jdbcType=INTEGER},
+      </if>
+      <if test="tokenNum != null">
+        #{tokenNum,jdbcType=INTEGER},
+      </if>
+      <if test="hasHumanResponse != null">
+        #{hasHumanResponse,jdbcType=TINYINT},
+      </if>
+      <if test="isRead != null">
+        #{isRead,jdbcType=TINYINT},
+      </if>
+      <if test="readTime != null">
+        #{readTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="messageCount != null">
+        #{messageCount,jdbcType=SMALLINT},
+      </if>
+      <if test="lastMessageType != null">
+        #{lastMessageType,jdbcType=VARCHAR},
+      </if>
+      <if test="systemId != null">
+        #{systemId,jdbcType=INTEGER},
+      </if>
+      <if test="enterpriseId != null">
+        #{enterpriseId,jdbcType=VARCHAR},
+      </if>
+      <if test="groupId != null">
+        #{groupId,jdbcType=VARCHAR},
+      </if>
+      <if test="status != null">
+        #{status,jdbcType=BOOLEAN},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.conversation.domain.ChatMessageHistory">
+    update chat_message_history
+    <set>
+      <if test="userId != null">
+        user_id = #{userId,jdbcType=BIGINT},
+      </if>
+      <if test="humanCode != null">
+        human_code = #{humanCode,jdbcType=VARCHAR},
+      </if>
+      <if test="roleType != null">
+        role_type = #{roleType,jdbcType=INTEGER},
+      </if>
+      <if test="conversationId != null">
+        conversation_id = #{conversationId,jdbcType=VARCHAR},
+      </if>
+      <if test="questionId != null">
+        question_id = #{questionId,jdbcType=VARCHAR},
+      </if>
+      <if test="params != null">
+        params = #{params,jdbcType=LONGVARCHAR},
+      </if>
+      <if test="content != null">
+        content = #{content,jdbcType=VARCHAR},
+      </if>
+      <if test="position != null">
+        `position` = #{position,jdbcType=INTEGER},
+      </if>
+      <if test="tokenNum != null">
+        token_num = #{tokenNum,jdbcType=INTEGER},
+      </if>
+      <if test="hasHumanResponse != null">
+        has_human_response = #{hasHumanResponse,jdbcType=TINYINT},
+      </if>
+      <if test="isRead != null">
+        is_read = #{isRead,jdbcType=TINYINT},
+      </if>
+      <if test="readTime != null">
+        read_time = #{readTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="messageCount != null">
+        message_count = #{messageCount,jdbcType=SMALLINT},
+      </if>
+      <if test="lastMessageType != null">
+        last_message_type = #{lastMessageType,jdbcType=VARCHAR},
+      </if>
+      <if test="systemId != null">
+        system_id = #{systemId,jdbcType=INTEGER},
+      </if>
+      <if test="enterpriseId != null">
+        enterprise_id = #{enterpriseId,jdbcType=VARCHAR},
+      </if>
+      <if test="groupId != null">
+        group_id = #{groupId,jdbcType=VARCHAR},
+      </if>
+      <if test="status != null">
+        `status` = #{status,jdbcType=BOOLEAN},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        update_time = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.conversation.domain.ChatMessageHistory">
+    update chat_message_history
+    set user_id = #{userId,jdbcType=BIGINT},
+      human_code = #{humanCode,jdbcType=VARCHAR},
+      role_type = #{roleType,jdbcType=INTEGER},
+      conversation_id = #{conversationId,jdbcType=VARCHAR},
+      question_id = #{questionId,jdbcType=VARCHAR},
+      params = #{params,jdbcType=LONGVARCHAR},
+      content = #{content,jdbcType=VARCHAR},
+      `position` = #{position,jdbcType=INTEGER},
+      token_num = #{tokenNum,jdbcType=INTEGER},
+      has_human_response = #{hasHumanResponse,jdbcType=TINYINT},
+      is_read = #{isRead,jdbcType=TINYINT},
+      read_time = #{readTime,jdbcType=TIMESTAMP},
+      message_count = #{messageCount,jdbcType=SMALLINT},
+      last_message_type = #{lastMessageType,jdbcType=VARCHAR},
+      system_id = #{systemId,jdbcType=INTEGER},
+      enterprise_id = #{enterpriseId,jdbcType=VARCHAR},
+      group_id = #{groupId,jdbcType=VARCHAR},
+      `status` = #{status,jdbcType=BOOLEAN},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_time = #{updateTime,jdbcType=TIMESTAMP}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+
+  <sql id="Statistic_Where_Clause">
+    status = 1
+    <if test="startDay != null">
+      AND create_time &gt;= #{startDay}
+    </if>
+    <if test="endDay != null">
+      AND create_time &lt;= #{endDay}
+    </if>
+    <if test="humanCode != null and humanCode != ''">
+      AND human_code = #{humanCode}
+    </if>
+    <if test="systemId != null">
+      AND system_id = #{systemId}
+    </if>
+    <if test="userId != null">
+      AND user_id = #{userId}
+    </if>
+    <if test="enterpriseId != null and enterpriseId != ''">
+      AND enterprise_id = #{enterpriseId}
+    </if>
+    <if test="groupId != null and groupId != ''">
+      AND (group_id = #{groupId} OR group_id IS NULL OR group_id = '' OR group_id = '0')
+    </if>
+  </sql>
+
+  <select id="selectTotalCount" parameterType="com.nxin.chatbot.digital.domain.param.StatisticParam" resultMap="StatisticMap">
+    SELECT
+    COUNT(*) AS question_total_count,
+    COUNT(DISTINCT user_id) AS user_total_count,
+    COALESCE(SUM(token_num), 0) AS token_total_count,
+    COUNT(DISTINCT conversation_id) AS conversation_total_count,
+    COUNT(DISTINCT human_code) AS human_total_count
+    FROM chat_message_history
+    WHERE <include refid="Statistic_Where_Clause"/>
+  </select>
+
+  <select id="selectDayDetailList" parameterType="com.nxin.chatbot.digital.domain.param.StatisticParam" resultMap="DayDetailMap">
+      SELECT
+      COUNT(*) AS question_count,
+      COUNT(DISTINCT user_id) AS user_count,
+      DATE(create_time) AS date,
+      SUM(token_num) as token_count,
+      COUNT(DISTINCT human_code) as human_count,
+      COUNT(DISTINCT conversation_id) as conversation_count
+      FROM chat_message_history
+      WHERE <include refid="Statistic_Where_Clause"/>
+      GROUP BY date ORDER BY date
+  </select>
+
+  <select id="queryTokenNumByConversationIdLIst" resultMap="BaseResultMap">
+    select conversation_id, sum(token_num) as token_num
+    from  chat_message_history
+    where `status` = 1 and conversation_id in
+    <foreach collection="list" item="item" index="index" open="(" separator="," close=")">
+      #{item}
+    </foreach>
+    group by conversation_id
+  </select>
+
+  <select id="countUnreadHumanMessages" resultType="java.lang.Integer">
+    select count(1)
+    from chat_message_history
+    where `status` = 1 
+      and conversation_id = #{conversationId,jdbcType=VARCHAR}
+      and has_human_response = 1
+      and is_read = 0
+  </select>
+
+  <update id="batchUpdateUnreadToRead">
+    update chat_message_history
+    set is_read = 1,
+        read_time = #{readTime,jdbcType=TIMESTAMP}
+    where `status` = 1
+      and conversation_id = #{conversationId,jdbcType=VARCHAR}
+      and has_human_response = 1
+      and is_read = 0
+  </update>
+
+  <select id="selectAllByConversationId" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from chat_message_history
+    where `status` = 1 and conversation_id = #{conversationId,jdbcType=VARCHAR}
+    order by id desc
+  </select>
+
+  <select id="selectLastByConversationId" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from chat_message_history
+    where `status` = 1 and conversation_id = #{conversationId,jdbcType=VARCHAR}
+    order by id desc
+    limit 1
+  </select>
+
+  <update id="updateTokenNumByQuestionId" parameterType="com.nxin.chatbot.conversation.domain.ChatMessageHistory">
+    update chat_message_history
+    set token_num = #{tokenNum,jdbcType=INTEGER}
+    where question_id = #{questionId,jdbcType=VARCHAR}
+      and `status` = 1
+  </update>
+
+  <select id="selectRecentByConversationIdDesc" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from chat_message_history
+    where `status` = 1
+      and conversation_id = #{conversationId,jdbcType=VARCHAR}
+    <if test="excludeQuestionId != null and excludeQuestionId != ''">
+      and question_id != #{excludeQuestionId,jdbcType=VARCHAR}
+    </if>
+    order by id desc
+    limit #{maxRows,jdbcType=INTEGER}
+  </select>
+</mapper>

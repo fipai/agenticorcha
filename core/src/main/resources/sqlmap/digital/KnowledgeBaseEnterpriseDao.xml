@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nxin.chatbot.digital.dao.KnowledgeBaseEnterpriseDao">
+
+  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.KnowledgeBaseEnterprise">
+    <id column="id" jdbcType="BIGINT" property="id"/>
+    <result column="knowledge_id" jdbcType="BIGINT" property="knowledgeId"/>
+    <result column="enterprise_id" jdbcType="BIGINT" property="enterpriseId"/>
+    <result column="enterprise_name" jdbcType="VARCHAR" property="enterpriseName"/>
+    <result column="status" jdbcType="BOOLEAN" property="status"/>
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+  </resultMap>
+
+  <insert id="insertSelective" keyColumn="id" keyProperty="id"
+          parameterType="com.nxin.chatbot.digital.domain.KnowledgeBaseEnterprise" useGeneratedKeys="true">
+    insert into knowledge_base_enterprise
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="knowledgeId != null">knowledge_id,</if>
+      <if test="enterpriseId != null">enterprise_id,</if>
+      <if test="enterpriseName != null">enterprise_name,</if>
+      <if test="status != null">`status`,</if>
+      <if test="createTime != null">create_time,</if>
+      <if test="updateTime != null">update_time,</if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="knowledgeId != null">#{knowledgeId,jdbcType=BIGINT},</if>
+      <if test="enterpriseId != null">#{enterpriseId,jdbcType=BIGINT},</if>
+      <if test="enterpriseName != null">#{enterpriseName,jdbcType=VARCHAR},</if>
+      <if test="status != null">#{status,jdbcType=BOOLEAN},</if>
+      <if test="createTime != null">#{createTime,jdbcType=TIMESTAMP},</if>
+      <if test="updateTime != null">#{updateTime,jdbcType=TIMESTAMP},</if>
+    </trim>
+  </insert>
+
+  <insert id="insertIgnore">
+    insert ignore into knowledge_base_enterprise (knowledge_id, enterprise_id, enterprise_name, `status`)
+    values (
+      #{knowledgeId,jdbcType=BIGINT},
+      #{enterpriseId,jdbcType=BIGINT},
+      #{enterpriseName,jdbcType=VARCHAR},
+      1
+    )
+  </insert>
+
+  <delete id="deleteByKnowledgeId">
+    delete from knowledge_base_enterprise where knowledge_id = #{knowledgeId,jdbcType=BIGINT}
+  </delete>
+
+  <select id="selectEnterpriseIdsByKnowledgeId" resultType="long">
+    select enterprise_id
+    from knowledge_base_enterprise
+    where knowledge_id = #{knowledgeId,jdbcType=BIGINT}
+      and `status` = 1
+    order by enterprise_id
+  </select>
+
+  <select id="selectByKnowledgeIds" resultMap="BaseResultMap">
+    select id, knowledge_id, enterprise_id, enterprise_name, `status`, create_time, update_time
+    from knowledge_base_enterprise
+    where `status` = 1
+      and knowledge_id in
+    <foreach collection="knowledgeIds" item="kid" open="(" separator="," close=")">
+      #{kid,jdbcType=BIGINT}
+    </foreach>
+  </select>
+
+</mapper>

@@ -1,0 +1,394 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nxin.chatbot.conversation.dao.ChatMessageTokenDao">
+  <resultMap id="BaseResultMap" type="com.nxin.chatbot.conversation.domain.ChatMessageToken">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="user_id" jdbcType="BIGINT" property="userId" />
+    <result column="human_code" jdbcType="VARCHAR" property="humanCode" />
+    <result column="role_type" jdbcType="INTEGER" property="roleType" />
+    <result column="conversation_id" jdbcType="VARCHAR" property="conversationId" />
+    <result column="question_id" jdbcType="VARCHAR" property="questionId" />
+    <result column="model_name" jdbcType="VARCHAR" property="modelName" />
+    <result column="token_num" jdbcType="BIGINT" property="tokenNum" />
+    <result column="input_token_num" jdbcType="BIGINT" property="inputTokenNum" />
+    <result column="output_token_num" jdbcType="BIGINT" property="outputTokenNum" />
+    <result column="cache_hit_token_num" jdbcType="BIGINT" property="cacheHitTokenNum" />
+    <result column="cache_miss_token_num" jdbcType="BIGINT" property="cacheMissTokenNum" />
+    <result column="cache_write_token_num" jdbcType="BIGINT" property="cacheWriteTokenNum" />
+    <result column="thread_id" jdbcType="VARCHAR" property="threadId" />
+    <result column="channel_source" jdbcType="VARCHAR" property="channelSource" />
+    <result column="system_id" jdbcType="INTEGER" property="systemId" />
+    <result column="enterprise_id" jdbcType="VARCHAR" property="enterpriseId" />
+    <result column="group_id" jdbcType="VARCHAR" property="groupId" />
+    <result column="status" jdbcType="BOOLEAN" property="status" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id, user_id, human_code, role_type, conversation_id, question_id, model_name, token_num,
+    input_token_num, output_token_num, cache_hit_token_num, cache_miss_token_num, cache_write_token_num,
+    thread_id, channel_source, system_id, enterprise_id, group_id, `status`, create_time, update_time
+  </sql>
+  <resultMap id="TokenDetailMap" type="com.nxin.chatbot.digital.vo.StatisticDayDetailVo">
+    <result column="model_name" jdbcType="VARCHAR" property="modelName" />
+    <result column="token_count" jdbcType="BIGINT" property="tokenCount" />
+    <result column="input_token_count" jdbcType="BIGINT" property="inputTokenCount" />
+    <result column="output_token_count" jdbcType="BIGINT" property="outputTokenCount" />
+    <result column="cache_hit_token_count" jdbcType="BIGINT" property="cacheHitTokenCount" />
+    <result column="cache_miss_token_count" jdbcType="BIGINT" property="cacheMissTokenCount" />
+    <result column="question_id" jdbcType="VARCHAR" property="questionId" />
+    <result column="channel_source" jdbcType="VARCHAR" property="channelSource" />
+    <result column="date" jdbcType="DATE" property="date" />
+  </resultMap>
+  <resultMap id="TokenTotalMap" type="com.nxin.chatbot.digital.vo.StatisticTotalVo">
+    <result column="token_total_count" jdbcType="BIGINT" property="tokenTotalCount" />
+    <result column="input_token_total_count" jdbcType="BIGINT" property="inputTokenTotalCount" />
+    <result column="output_token_total_count" jdbcType="BIGINT" property="outputTokenTotalCount" />
+    <result column="cache_hit_token_total_count" jdbcType="BIGINT" property="cacheHitTokenTotalCount" />
+    <result column="cache_miss_token_total_count" jdbcType="BIGINT" property="cacheMissTokenTotalCount" />
+  </resultMap>
+
+  <resultMap id="TokenGroupMap" type="com.nxin.chatbot.digital.vo.TokenUsageGroupVo">
+    <result column="model_name" jdbcType="VARCHAR" property="modelName" />
+    <result column="channel_source" jdbcType="VARCHAR" property="channelSource" />
+    <result column="human_code" jdbcType="VARCHAR" property="humanCode" />
+    <result column="user_id" jdbcType="BIGINT" property="userId" />
+    <result column="token_count" jdbcType="BIGINT" property="tokenCount" />
+    <result column="input_token_count" jdbcType="BIGINT" property="inputTokenCount" />
+    <result column="output_token_count" jdbcType="BIGINT" property="outputTokenCount" />
+    <result column="cache_hit_token_count" jdbcType="BIGINT" property="cacheHitTokenCount" />
+    <result column="cache_miss_token_count" jdbcType="BIGINT" property="cacheMissTokenCount" />
+    <result column="cache_write_token_count" jdbcType="BIGINT" property="cacheWriteTokenCount" />
+  </resultMap>
+
+  <sql id="TokenGroup_Select_Columns">
+    COALESCE(SUM(token_num), 0) AS token_count,
+    COALESCE(SUM(input_token_num), 0) AS input_token_count,
+    COALESCE(SUM(output_token_num), 0) AS output_token_count,
+    COALESCE(SUM(cache_hit_token_num), 0) AS cache_hit_token_count,
+    COALESCE(SUM(cache_miss_token_num), 0) AS cache_miss_token_count,
+    COALESCE(SUM(cache_write_token_num), 0) AS cache_write_token_count
+  </sql>
+
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from chat_message_token
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from chat_message_token
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.conversation.domain.ChatMessageToken" useGeneratedKeys="true">
+    insert into chat_message_token (user_id, human_code, role_type,
+      conversation_id, question_id, model_name,
+      token_num, input_token_num, output_token_num, cache_hit_token_num, cache_miss_token_num, cache_write_token_num,
+      thread_id, channel_source, system_id, enterprise_id, group_id, `status`,
+      create_time, update_time)
+    values (#{userId,jdbcType=BIGINT}, #{humanCode,jdbcType=VARCHAR}, #{roleType,jdbcType=INTEGER},
+      #{conversationId,jdbcType=VARCHAR}, #{questionId,jdbcType=VARCHAR}, #{modelName,jdbcType=VARCHAR},
+      #{tokenNum,jdbcType=BIGINT}, #{inputTokenNum,jdbcType=BIGINT}, #{outputTokenNum,jdbcType=BIGINT},
+      #{cacheHitTokenNum,jdbcType=BIGINT}, #{cacheMissTokenNum,jdbcType=BIGINT}, #{cacheWriteTokenNum,jdbcType=BIGINT},
+      #{threadId,jdbcType=VARCHAR}, #{channelSource,jdbcType=VARCHAR}, #{systemId,jdbcType=INTEGER},
+      #{enterpriseId,jdbcType=VARCHAR}, #{groupId,jdbcType=VARCHAR}, #{status,jdbcType=BOOLEAN},
+      #{createTime,jdbcType=TIMESTAMP}, #{updateTime,jdbcType=TIMESTAMP})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.conversation.domain.ChatMessageToken" useGeneratedKeys="true">
+    insert into chat_message_token
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="userId != null">user_id,</if>
+      <if test="humanCode != null">human_code,</if>
+      <if test="roleType != null">role_type,</if>
+      <if test="conversationId != null">conversation_id,</if>
+      <if test="questionId != null">question_id,</if>
+      <if test="modelName != null">model_name,</if>
+      <if test="tokenNum != null">token_num,</if>
+      <if test="inputTokenNum != null">input_token_num,</if>
+      <if test="outputTokenNum != null">output_token_num,</if>
+      <if test="cacheHitTokenNum != null">cache_hit_token_num,</if>
+      <if test="cacheMissTokenNum != null">cache_miss_token_num,</if>
+      <if test="cacheWriteTokenNum != null">cache_write_token_num,</if>
+      <if test="threadId != null">thread_id,</if>
+      <if test="channelSource != null">channel_source,</if>
+      <if test="systemId != null">system_id,</if>
+      <if test="enterpriseId != null">enterprise_id,</if>
+      <if test="groupId != null">group_id,</if>
+      <if test="status != null">`status`,</if>
+      <if test="createTime != null">create_time,</if>
+      <if test="updateTime != null">update_time,</if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="userId != null">#{userId,jdbcType=BIGINT},</if>
+      <if test="humanCode != null">#{humanCode,jdbcType=VARCHAR},</if>
+      <if test="roleType != null">#{roleType,jdbcType=INTEGER},</if>
+      <if test="conversationId != null">#{conversationId,jdbcType=VARCHAR},</if>
+      <if test="questionId != null">#{questionId,jdbcType=VARCHAR},</if>
+      <if test="modelName != null">#{modelName,jdbcType=VARCHAR},</if>
+      <if test="tokenNum != null">#{tokenNum,jdbcType=BIGINT},</if>
+      <if test="inputTokenNum != null">#{inputTokenNum,jdbcType=BIGINT},</if>
+      <if test="outputTokenNum != null">#{outputTokenNum,jdbcType=BIGINT},</if>
+      <if test="cacheHitTokenNum != null">#{cacheHitTokenNum,jdbcType=BIGINT},</if>
+      <if test="cacheMissTokenNum != null">#{cacheMissTokenNum,jdbcType=BIGINT},</if>
+      <if test="cacheWriteTokenNum != null">#{cacheWriteTokenNum,jdbcType=BIGINT},</if>
+      <if test="threadId != null">#{threadId,jdbcType=VARCHAR},</if>
+      <if test="channelSource != null">#{channelSource,jdbcType=VARCHAR},</if>
+      <if test="systemId != null">#{systemId,jdbcType=INTEGER},</if>
+      <if test="enterpriseId != null">#{enterpriseId,jdbcType=VARCHAR},</if>
+      <if test="groupId != null">#{groupId,jdbcType=VARCHAR},</if>
+      <if test="status != null">#{status,jdbcType=BOOLEAN},</if>
+      <if test="createTime != null">#{createTime,jdbcType=TIMESTAMP},</if>
+      <if test="updateTime != null">#{updateTime,jdbcType=TIMESTAMP},</if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.conversation.domain.ChatMessageToken">
+    update chat_message_token
+    <set>
+      <if test="userId != null">user_id = #{userId,jdbcType=BIGINT},</if>
+      <if test="humanCode != null">human_code = #{humanCode,jdbcType=VARCHAR},</if>
+      <if test="roleType != null">role_type = #{roleType,jdbcType=INTEGER},</if>
+      <if test="conversationId != null">conversation_id = #{conversationId,jdbcType=VARCHAR},</if>
+      <if test="questionId != null">question_id = #{questionId,jdbcType=VARCHAR},</if>
+      <if test="modelName != null">model_name = #{modelName,jdbcType=VARCHAR},</if>
+      <if test="tokenNum != null">token_num = #{tokenNum,jdbcType=BIGINT},</if>
+      <if test="inputTokenNum != null">input_token_num = #{inputTokenNum,jdbcType=BIGINT},</if>
+      <if test="outputTokenNum != null">output_token_num = #{outputTokenNum,jdbcType=BIGINT},</if>
+      <if test="cacheHitTokenNum != null">cache_hit_token_num = #{cacheHitTokenNum,jdbcType=BIGINT},</if>
+      <if test="cacheMissTokenNum != null">cache_miss_token_num = #{cacheMissTokenNum,jdbcType=BIGINT},</if>
+      <if test="cacheWriteTokenNum != null">cache_write_token_num = #{cacheWriteTokenNum,jdbcType=BIGINT},</if>
+      <if test="threadId != null">thread_id = #{threadId,jdbcType=VARCHAR},</if>
+      <if test="channelSource != null">channel_source = #{channelSource,jdbcType=VARCHAR},</if>
+      <if test="systemId != null">system_id = #{systemId,jdbcType=INTEGER},</if>
+      <if test="enterpriseId != null">enterprise_id = #{enterpriseId,jdbcType=VARCHAR},</if>
+      <if test="groupId != null">group_id = #{groupId,jdbcType=VARCHAR},</if>
+      <if test="status != null">`status` = #{status,jdbcType=BOOLEAN},</if>
+      <if test="createTime != null">create_time = #{createTime,jdbcType=TIMESTAMP},</if>
+      <if test="updateTime != null">update_time = #{updateTime,jdbcType=TIMESTAMP},</if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.conversation.domain.ChatMessageToken">
+    update chat_message_token
+    set user_id = #{userId,jdbcType=BIGINT},
+      human_code = #{humanCode,jdbcType=VARCHAR},
+      role_type = #{roleType,jdbcType=INTEGER},
+      conversation_id = #{conversationId,jdbcType=VARCHAR},
+      question_id = #{questionId,jdbcType=VARCHAR},
+      model_name = #{modelName,jdbcType=VARCHAR},
+      token_num = #{tokenNum,jdbcType=BIGINT},
+      input_token_num = #{inputTokenNum,jdbcType=BIGINT},
+      output_token_num = #{outputTokenNum,jdbcType=BIGINT},
+      cache_hit_token_num = #{cacheHitTokenNum,jdbcType=BIGINT},
+      cache_miss_token_num = #{cacheMissTokenNum,jdbcType=BIGINT},
+      cache_write_token_num = #{cacheWriteTokenNum,jdbcType=BIGINT},
+      thread_id = #{threadId,jdbcType=VARCHAR},
+      channel_source = #{channelSource,jdbcType=VARCHAR},
+      system_id = #{systemId,jdbcType=INTEGER},
+      enterprise_id = #{enterpriseId,jdbcType=VARCHAR},
+      group_id = #{groupId,jdbcType=VARCHAR},
+      `status` = #{status,jdbcType=BOOLEAN},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_time = #{updateTime,jdbcType=TIMESTAMP}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+  <sql id="TokenStatistic_Where_Clause">
+    status = 1
+    <if test="startDay != null">
+      AND create_time &gt;= #{startDay}
+    </if>
+    <if test="endDay != null">
+      AND create_time &lt;= #{endDay}
+    </if>
+    <if test="modelName != null and modelName != ''">
+      AND model_name = #{modelName}
+    </if>
+    <if test="humanCode != null and humanCode != ''">
+      AND human_code = #{humanCode}
+    </if>
+    <if test="systemId != null">
+      AND system_id = #{systemId}
+    </if>
+    <if test="userId != null">
+      AND user_id = #{userId}
+    </if>
+    <if test="enterpriseId != null and enterpriseId != ''">
+      AND enterprise_id = #{enterpriseId}
+    </if>
+    <if test="groupId != null and groupId != ''">
+      AND (group_id = #{groupId} OR group_id IS NULL OR group_id = '' OR group_id = '0')
+    </if>
+  </sql>
+
+  <select id="selectTokenDayDetailList" parameterType="com.nxin.chatbot.digital.domain.param.StatisticParam"  resultMap="TokenDetailMap">
+    SELECT
+    model_name ,
+    DATE(create_time) AS date,
+    COALESCE(SUM(token_num), 0) as token_count,
+    COALESCE(SUM(input_token_num), 0) as input_token_count,
+    COALESCE(SUM(output_token_num), 0) as output_token_count,
+    COALESCE(SUM(cache_hit_token_num), 0) as cache_hit_token_count,
+    COALESCE(SUM(cache_miss_token_num), 0) as cache_miss_token_count
+    FROM chat_message_token WHERE <include refid="TokenStatistic_Where_Clause"/>
+    GROUP BY date, model_name ORDER BY date
+  </select>
+
+  <select id="selectDetailByQuestionIdList" parameterType="java.util.List" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from chat_message_token
+    where  status = 1
+    and question_id in
+    <foreach collection="list" item="item" index="index" open="(" separator="," close=")">
+      #{item}
+    </foreach>
+  </select>
+
+  <select id="selectTokenNumByQuestionIdList" parameterType="com.nxin.chatbot.digital.domain.param.StatisticParam"  resultMap="TokenDetailMap">
+    SELECT
+    SUM(token_num) as token_count,
+    question_id
+    FROM chat_message_token where status = 1
+    and question_id in
+    <foreach collection="list" item="item" index="index" open="(" separator="," close=")">
+      #{item}
+    </foreach>
+    GROUP BY question_id
+  </select>
+
+  <select id="selectByQuestionIdAndModelName" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from chat_message_token
+    where status = 1
+      and question_id = #{questionId,jdbcType=VARCHAR}
+      and model_name = #{modelName,jdbcType=VARCHAR}
+    limit 1
+  </select>
+
+  <select id="sumTokenNumByQuestionId" resultType="java.lang.Long">
+    select COALESCE(SUM(token_num), 0)
+    from chat_message_token
+    where status = 1
+      and question_id = #{questionId,jdbcType=VARCHAR}
+  </select>
+
+  <select id="selectTokenUsageTotal" parameterType="com.nxin.chatbot.digital.domain.param.StatisticParam" resultMap="TokenTotalMap">
+    SELECT
+    COALESCE(SUM(token_num), 0) AS token_total_count,
+    COALESCE(SUM(input_token_num), 0) AS input_token_total_count,
+    COALESCE(SUM(output_token_num), 0) AS output_token_total_count,
+    COALESCE(SUM(cache_hit_token_num), 0) AS cache_hit_token_total_count,
+    COALESCE(SUM(cache_miss_token_num), 0) AS cache_miss_token_total_count
+    FROM chat_message_token
+    WHERE <include refid="TokenStatistic_Where_Clause"/>
+  </select>
+
+  <select id="selectTokenModelSummaryList" parameterType="com.nxin.chatbot.digital.domain.param.StatisticParam" resultMap="TokenGroupMap">
+    SELECT model_name, <include refid="TokenGroup_Select_Columns"/>
+    FROM chat_message_token
+    WHERE <include refid="TokenStatistic_Where_Clause"/>
+      AND model_name IS NOT NULL AND model_name != ''
+    GROUP BY model_name
+    ORDER BY token_count DESC
+  </select>
+
+  <select id="selectTokenChannelSummaryList" parameterType="com.nxin.chatbot.digital.domain.param.StatisticParam" resultMap="TokenGroupMap">
+    SELECT IFNULL(NULLIF(channel_source, ''), 'unknown') AS channel_source, <include refid="TokenGroup_Select_Columns"/>
+    FROM chat_message_token
+    WHERE <include refid="TokenStatistic_Where_Clause"/>
+    GROUP BY IFNULL(NULLIF(channel_source, ''), 'unknown')
+    ORDER BY token_count DESC
+  </select>
+
+  <select id="selectTokenHumanRankingList" parameterType="com.nxin.chatbot.digital.domain.param.StatisticParam" resultMap="TokenGroupMap">
+    SELECT human_code, <include refid="TokenGroup_Select_Columns"/>
+    FROM chat_message_token
+    WHERE <include refid="TokenStatistic_Where_Clause"/>
+      AND human_code IS NOT NULL AND human_code != ''
+    GROUP BY human_code
+    ORDER BY token_count DESC
+    LIMIT #{rankLimit}
+  </select>
+
+  <select id="selectTokenUserRankingList" parameterType="com.nxin.chatbot.digital.domain.param.StatisticParam" resultMap="TokenGroupMap">
+    SELECT user_id, <include refid="TokenGroup_Select_Columns"/>
+    FROM chat_message_token
+    WHERE <include refid="TokenStatistic_Where_Clause"/>
+      AND user_id IS NOT NULL
+    GROUP BY user_id
+    ORDER BY token_count DESC
+    LIMIT #{rankLimit}
+  </select>
+
+  <select id="selectTokenStructureDayList" parameterType="com.nxin.chatbot.digital.domain.param.StatisticParam" resultMap="TokenDetailMap">
+    SELECT
+    DATE(create_time) AS date,
+    COALESCE(SUM(input_token_num), 0) AS input_token_count,
+    COALESCE(SUM(output_token_num), 0) AS output_token_count,
+    COALESCE(SUM(cache_hit_token_num), 0) AS cache_hit_token_count,
+    COALESCE(SUM(cache_miss_token_num), 0) AS cache_miss_token_count,
+    COALESCE(SUM(token_num), 0) AS token_count
+    FROM chat_message_token
+    WHERE <include refid="TokenStatistic_Where_Clause"/>
+    GROUP BY DATE(create_time)
+    ORDER BY date
+  </select>
+
+  <resultMap id="QuestionModelCountMap" type="com.nxin.chatbot.digital.vo.QuestionModelCountVo">
+    <result column="model_count" jdbcType="INTEGER" property="modelCount" />
+    <result column="question_count" jdbcType="BIGINT" property="questionCount" />
+  </resultMap>
+
+  <resultMap id="MultiModelQuestionMap" type="com.nxin.chatbot.digital.vo.TokenMultiModelQuestionVo">
+    <result column="question_id" jdbcType="VARCHAR" property="questionId" />
+    <result column="model_count" jdbcType="INTEGER" property="modelCount" />
+    <result column="token_count" jdbcType="BIGINT" property="tokenCount" />
+    <result column="user_id" jdbcType="BIGINT" property="userId" />
+    <result column="human_code" jdbcType="VARCHAR" property="humanCode" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+  </resultMap>
+
+  <select id="selectTokenChannelDayList" parameterType="com.nxin.chatbot.digital.domain.param.StatisticParam" resultMap="TokenDetailMap">
+    SELECT
+    DATE(create_time) AS date,
+    IFNULL(NULLIF(channel_source, ''), 'unknown') AS channel_source,
+    COALESCE(SUM(token_num), 0) AS token_count
+    FROM chat_message_token
+    WHERE <include refid="TokenStatistic_Where_Clause"/>
+    GROUP BY DATE(create_time), IFNULL(NULLIF(channel_source, ''), 'unknown')
+    ORDER BY date, channel_source
+  </select>
+
+  <select id="selectQuestionModelCountDistribution" parameterType="com.nxin.chatbot.digital.domain.param.StatisticParam" resultMap="QuestionModelCountMap">
+    SELECT model_cnt AS model_count, COUNT(*) AS question_count
+    FROM (
+      SELECT question_id, COUNT(DISTINCT model_name) AS model_cnt
+      FROM chat_message_token
+      WHERE <include refid="TokenStatistic_Where_Clause"/>
+        AND question_id IS NOT NULL AND question_id != ''
+        AND model_name IS NOT NULL AND model_name != ''
+      GROUP BY question_id
+    ) t
+    GROUP BY model_cnt
+    ORDER BY model_cnt
+  </select>
+
+  <select id="selectMultiModelQuestionList" parameterType="com.nxin.chatbot.digital.domain.param.StatisticParam" resultMap="MultiModelQuestionMap">
+    SELECT
+    question_id,
+    COUNT(DISTINCT model_name) AS model_count,
+    COALESCE(SUM(token_num), 0) AS token_count,
+    MIN(user_id) AS user_id,
+    MIN(human_code) AS human_code,
+    MIN(create_time) AS create_time
+    FROM chat_message_token
+    WHERE <include refid="TokenStatistic_Where_Clause"/>
+      AND question_id IS NOT NULL AND question_id != ''
+      AND model_name IS NOT NULL AND model_name != ''
+    GROUP BY question_id
+    HAVING COUNT(DISTINCT model_name) &gt; 1
+    ORDER BY token_count DESC
+    LIMIT #{rankLimit}
+  </select>
+</mapper>

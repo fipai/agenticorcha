@@ -1,0 +1,93 @@
+.title {
+    text-align: center;
+}
+.wrapper {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 16px;
+    background-color: #f5f5f5;
+    border: 1px solid #ddd;
+}
+
+#message-list {
+    height: 600px;
+    overflow-y: auto;
+}
+
+.message {
+    max-width: 100%;
+    margin-bottom: 10px;
+    padding: 10px;
+    border-radius: 5px;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.user-message {
+    text-align: -webkit-right;
+    margin-left: 50px;
+}
+.user-message .content {
+    background-color: #ddd;
+    border: 1px solid #3f9cff;
+    border-radius: 5px;
+    word-wrap: break-word;
+    word-break: normal;
+    padding: 10px 10px 10px 10px;
+    display: -webkit-inline-box;
+    text-align: -webkit-auto;
+}
+
+.bot-message {
+    text-align: left;
+    margin-right: 50px;
+    border: 1px solid rgba(221, 221, 221, 0.55);
+    background-color: #ddd;
+}
+.bot-message .content {
+    word-wrap: break-word;
+    word-break: normal;
+    padding: 10px 10px 10px 10px;
+    display: -webkit-box;
+    text-align: -webkit-auto;
+}
+.bot-message img {
+    width: 100%;
+    max-height: 60px;
+    object-fit: contain;
+}
+
+.input-box {
+    margin-top: 10px;
+}
+.button-item {
+    margin-left: 20px;
+    cursor: pointer;
+}
+
+#message-input {
+    width: 70%;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #ddd;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+#send-button {
+    width: 30%;
+    padding: 10px;
+    border-radius: 5px;
+    background-color: #3f9cff;
+    color: #fff;
+    font-size: 16px;
+    line-height: 1.5;
+    border: none;
+    cursor: pointer;
+    float: right;
+}
+#send-button:hover{
+    color: #fff;
+    background: #0a90f5;
+}
+

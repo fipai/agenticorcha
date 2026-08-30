@@ -1,0 +1,10 @@
+agenticorcha:
+  auth:
+    mode: JWT
+    mock:
+      enabled: false
+spring:
+  datasource:
+    url: ${PG_URL:jdbc:postgresql://localhost:5432/agenticorcha_console_pre}
+    username: ${PG_USER:agenticorcha}
+    password: ${PG_PASSWORD:pre_only_not_for_prod}

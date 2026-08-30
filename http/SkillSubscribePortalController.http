@@ -1,0 +1,46 @@
+### SkillSubscribePortalController — 技能订阅（必要联调）
+@portalHost = https://your-portal-host.example.com
+@portalCookie = your_portal_session_cookie_here
+@skillId = 123
+@groupId = 957025251000000
+@enterpriseId = 123456789000000
+
+
+### 订阅
+POST {{portalHost}}/api/portal/v1/skill/subscribe
+Content-Type: application/json
+Cookie: {{portalCookie}}
+
+{
+  "skillId": {{skillId}},
+  "enterpriseId": {{enterpriseId}},
+  "groupId": {{groupId}}
+}
+
+###
+
+### 退订
+POST {{portalHost}}/api/portal/v1/skill/subscribe/unsubscribe
+Content-Type: application/json
+Cookie: {{portalCookie}}
+
+{
+  "skillId": {{skillId}},
+  "enterpriseId": {{enterpriseId}},
+  "groupId": {{groupId}}
+}
+
+###
+
+### 是否已订阅
+POST {{portalHost}}/api/portal/v1/skill/subscribe/status
+Content-Type: application/json
+Cookie: {{portalCookie}}
+
+{
+  "skillId": {{skillId}},
+  "enterpriseId": {{enterpriseId}},
+  "groupId": {{groupId}}
+}
+
+###

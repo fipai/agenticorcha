@@ -1,0 +1,15 @@
+agenticorcha:
+  auth:
+    mode: MOCK
+    mock:
+      enabled: true
+      default-user: dev_admin
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/agenticorcha_console_dev
+    username: agenticorcha
+    password: dev_only_not_for_prod
+logging:
+  level:
+    com.nxin.agenticorcha.console: DEBUG
+    org.springframework.security: DEBUG

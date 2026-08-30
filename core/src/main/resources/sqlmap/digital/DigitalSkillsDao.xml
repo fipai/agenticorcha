@@ -1,0 +1,375 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nxin.chatbot.digital.dao.DigitalSkillsDao">
+  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.DigitalSkills">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="human_id" jdbcType="BIGINT" property="humanId" />
+    <result column="detail_id" jdbcType="BIGINT" property="detailId" />
+    <result column="strategy_id" jdbcType="VARCHAR" property="strategyId" />
+    <result column="type" jdbcType="INTEGER" property="type" />
+    <result column="strategy_content" jdbcType="VARCHAR" property="strategyContent" />
+    <result column="name" jdbcType="VARCHAR" property="name" />
+    <result column="description" jdbcType="VARCHAR" property="description" />
+    <result column="remark" jdbcType="VARCHAR" property="remark" />
+    <result column="create_by" jdbcType="BIGINT" property="createBy" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_by" jdbcType="BIGINT" property="updateBy" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+    <result column="status" jdbcType="BOOLEAN" property="status" />
+  </resultMap>
+
+  <resultMap id="VoResultMap" type="com.nxin.chatbot.digital.vo.DigitalSkillsVo">
+    <result column="skill_type" jdbcType="VARCHAR" property="skillType" />
+    <result column="summary" jdbcType="VARCHAR" property="summary" />
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, human_id, detail_id, strategy_id, `type`, strategy_content, `name`, description, remark,
+    create_by, create_time, update_by, update_time, `status`
+  </sql>
+
+  <sql id="Sample_Column_List">
+    id, human_id, detail_id, strategy_id, `type`, strategy_content, `name`
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from digital_skills
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+
+  <select id="getSkillsListByHumanId" resultMap="VoResultMap">
+    select d.id,
+           d.human_id,
+           d.detail_id,
+           d.strategy_id,
+           d.`type`,
+           d.strategy_content,
+           d.`name`,
+           d.description,
+           d.remark,
+           d.create_by,
+           d.create_time,
+           d.update_by,
+           d.update_time,
+           d.`status`,
+           s.skill_type,
+           s.summary
+    from digital_skills d
+           left join skill_detail s on d.detail_id = s.id
+    where s.`status` = 1
+      and d.`status` = 1
+      and d.human_id = #{humanId,jdbcType=BIGINT}
+     <if test="skillTypeList != null and skillTypeList.size() > 0">
+      and s.`type` in
+      <foreach collection="skillTypeList" item="item" open="(" close=")" separator=",">
+        #{item}
+      </foreach>
+    </if>
+  </select>
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from digital_skills
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.DigitalSkills" useGeneratedKeys="true">
+    insert into digital_skills (human_id, detail_id, strategy_id, `type`,
+      strategy_content, `name`, description, 
+      remark, create_by, create_time, 
+      update_by, update_time, `status`
+      )
+    values (#{humanId,jdbcType=BIGINT}, #{detailId,jdbcType=BIGINT},
+            #{strategyId,jdbcType=VARCHAR}, #{type,jdbcType=INTEGER},
+      #{strategyContent,jdbcType=VARCHAR}, #{name,jdbcType=VARCHAR}, #{description,jdbcType=VARCHAR}, 
+      #{remark,jdbcType=VARCHAR}, #{createBy,jdbcType=BIGINT}, #{createTime,jdbcType=TIMESTAMP}, 
+      #{updateBy,jdbcType=BIGINT}, #{updateTime,jdbcType=TIMESTAMP}, #{status,jdbcType=BOOLEAN}
+      )
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.DigitalSkills" useGeneratedKeys="true">
+    insert into digital_skills
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="humanId != null">
+        human_id,
+      </if>
+      <if test="detailId != null">
+        detail_id,
+      </if>
+      <if test="strategyId != null">
+        strategy_id,
+      </if>
+      <if test="type != null">
+        `type`,
+      </if>
+      <if test="strategyContent != null">
+        strategy_content,
+      </if>
+      <if test="name != null">
+        `name`,
+      </if>
+      <if test="description != null">
+        description,
+      </if>
+      <if test="remark != null">
+        remark,
+      </if>
+      <if test="createBy != null">
+        create_by,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+      <if test="updateBy != null">
+        update_by,
+      </if>
+      <if test="updateTime != null">
+        update_time,
+      </if>
+      <if test="status != null">
+        `status`,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="humanId != null">
+        #{humanId,jdbcType=BIGINT},
+      </if>
+      <if test="detailId != null">
+        #{detailId,jdbcType=BIGINT},
+      </if>
+      <if test="strategyId != null">
+        #{strategyId,jdbcType=VARCHAR},
+      </if>
+      <if test="type != null">
+        #{type,jdbcType=INTEGER},
+      </if>
+      <if test="strategyContent != null">
+        #{strategyContent,jdbcType=VARCHAR},
+      </if>
+      <if test="name != null">
+        #{name,jdbcType=VARCHAR},
+      </if>
+      <if test="description != null">
+        #{description,jdbcType=VARCHAR},
+      </if>
+      <if test="remark != null">
+        #{remark,jdbcType=VARCHAR},
+      </if>
+      <if test="createBy != null">
+        #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateBy != null">
+        #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateTime != null">
+        #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="status != null">
+        #{status,jdbcType=BOOLEAN},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.DigitalSkills">
+    update digital_skills
+    <set>
+      <if test="humanId != null">
+        human_id = #{humanId,jdbcType=BIGINT},
+      </if>
+      <if test="detailId != null">
+        detail_id = #{detailId,jdbcType=BIGINT},
+      </if>
+      <if test="strategyId != null">
+        strategy_id = #{strategyId,jdbcType=VARCHAR},
+      </if>
+      <if test="type != null">
+        `type` = #{type,jdbcType=INTEGER},
+      </if>
+      <if test="strategyContent != null">
+        strategy_content = #{strategyContent,jdbcType=VARCHAR},
+      </if>
+      <if test="name != null">
+        `name` = #{name,jdbcType=VARCHAR},
+      </if>
+      <if test="description != null">
+        description = #{description,jdbcType=VARCHAR},
+      </if>
+      <if test="remark != null">
+        remark = #{remark,jdbcType=VARCHAR},
+      </if>
+      <if test="createBy != null">
+        create_by = #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateBy != null">
+        update_by = #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateTime != null">
+        update_time = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="status != null">
+        `status` = #{status,jdbcType=BOOLEAN},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.DigitalSkills">
+    update digital_skills
+    set human_id = #{humanId,jdbcType=BIGINT},
+       detail_id = #{detailId,jdbcType=BIGINT},
+      strategy_id = #{strategyId,jdbcType=VARCHAR},
+      `type` = #{type,jdbcType=INTEGER},
+      strategy_content = #{strategyContent,jdbcType=VARCHAR},
+      `name` = #{name,jdbcType=VARCHAR},
+      description = #{description,jdbcType=VARCHAR},
+      remark = #{remark,jdbcType=VARCHAR},
+      create_by = #{createBy,jdbcType=BIGINT},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_by = #{updateBy,jdbcType=BIGINT},
+      update_time = #{updateTime,jdbcType=TIMESTAMP},
+      `status` = #{status,jdbcType=BOOLEAN}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+  <delete id="deleteByHumanId" parameterType="java.lang.Long">
+    delete from digital_skills
+    where human_id = #{humanId,jdbcType=BIGINT}
+  </delete>
+
+  <delete id="deleteByIdList" >
+    delete from digital_skills
+    where id in
+   <foreach collection="list" separator="," open="(" close=")" item = "item">
+     #{item}
+   </foreach>
+</delete>
+
+  <insert id="selectiveBatchInsert" parameterType="list">
+    <foreach collection="list" item="item">
+      insert into digital_skills
+      <trim prefix="(" suffix=")" suffixOverrides=",">
+        <if test="item.humanId != null">
+          human_id,
+        </if>
+        <if test="item.detailId != null">
+          detail_id,
+        </if>
+        <if test="item.strategyId != null">
+          strategy_id,
+        </if>
+        <if test="item.type != null">
+          `type`,
+        </if>
+        <if test="item.strategyContent != null">
+          strategy_content,
+        </if>
+        <if test="item.name != null">
+          `name`,
+        </if>
+        <if test="item.description != null">
+          description,
+        </if>
+        <if test="item.remark != null">
+          remark,
+        </if>
+        <if test="item.createBy != null">
+          create_by,
+        </if>
+        <if test="item.createTime != null">
+          create_time,
+        </if>
+        <if test="item.updateBy != null">
+          update_by,
+        </if>
+        <if test="item.updateTime != null">
+          update_time,
+        </if>
+        <if test="item.status != null">
+          `status`,
+        </if>
+      </trim>
+      <trim prefix="values (" suffix=")" suffixOverrides=",">
+        <if test="item.humanId != null">
+          #{item.humanId,jdbcType=BIGINT},
+        </if>
+        <if test="item.detailId != null">
+          #{item.detailId,jdbcType=BIGINT},
+        </if>
+        <if test="item.strategyId != null">
+          #{item.strategyId,jdbcType=VARCHAR},
+        </if>
+        <if test="item.type != null">
+          #{item.type,jdbcType=INTEGER},
+        </if>
+        <if test="item.strategyContent != null">
+          #{item.strategyContent,jdbcType=VARCHAR},
+        </if>
+        <if test="item.name != null">
+          #{item.name,jdbcType=VARCHAR},
+        </if>
+        <if test="item.description != null">
+          #{item.description,jdbcType=VARCHAR},
+        </if>
+        <if test="item.remark != null">
+          #{item.remark,jdbcType=VARCHAR},
+        </if>
+        <if test="item.createBy != null">
+          #{item.createBy,jdbcType=BIGINT},
+        </if>
+        <if test="item.createTime != null">
+          #{item.createTime,jdbcType=TIMESTAMP},
+        </if>
+        <if test="item.updateBy != null">
+          #{item.updateBy,jdbcType=BIGINT},
+        </if>
+        <if test="item.updateTime != null">
+          #{item.updateTime,jdbcType=TIMESTAMP},
+        </if>
+        <if test="item.status != null">
+          #{item.status,jdbcType=BOOLEAN},
+        </if>
+      </trim>
+          ;
+    </foreach>
+
+  </insert>
+
+
+  <select id="selectByHumanIdAndDetailId" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from digital_skills
+    where human_id = #{humanId,jdbcType=BIGINT}
+    and detail_id = #{detailId,jdbcType=BIGINT}
+  </select>
+
+  <select id="selectByDetailId" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from digital_skills
+    where `status` = 1
+    and detail_id = #{detailId,jdbcType=BIGINT}
+  </select>
+
+
+  <select id="selectMetabaseSkill"  resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from digital_skills
+    where `type` = 1 or  strategy_id != ''
+  </select>
+
+
+
+  <select id="selectByDetailIdList" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from digital_skills
+    where detail_id in
+    <foreach collection="detailIdList" separator="," open="(" close=")" item = "item">
+      #{item}
+    </foreach>
+  </select>
+
+</mapper>

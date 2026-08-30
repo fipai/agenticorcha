@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nxin.chatbot.digital.dao.ExpertMindsetTypeDao">
+  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.ExpertMindsetType">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="type_name" jdbcType="VARCHAR" property="typeName" />
+    <result column="creater_bo_id" jdbcType="BIGINT" property="createrBoId" />
+    <result column="creater_user_name" jdbcType="VARCHAR" property="createrUserName" />
+    <result column="update_bo_id" jdbcType="BIGINT" property="updateBoId" />
+    <result column="update_user_name" jdbcType="VARCHAR" property="updateUserName" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+    <result column="status" jdbcType="BOOLEAN" property="status" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id, type_name, creater_bo_id, creater_user_name, update_bo_id, update_user_name, 
+    create_time, update_time, `status`
+  </sql>
+
+  <sql id="Page_Condition_Sql">
+    <if test="typeName != null">
+     AND type_name LIKE concat ('%',  #{typeName,jdbcType=VARCHAR}, '%')
+    </if>
+  </sql>
+
+
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from expert_mindset_type
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from expert_mindset_type
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.ExpertMindsetType" useGeneratedKeys="true">
+    insert into expert_mindset_type (type_name, creater_bo_id, creater_user_name,
+      update_bo_id, update_user_name, create_time, 
+      update_time, `status`)
+    values (#{typeName,jdbcType=VARCHAR}, #{createrBoId,jdbcType=BIGINT}, #{createrUserName,jdbcType=VARCHAR}, 
+      #{updateBoId,jdbcType=BIGINT}, #{updateUserName,jdbcType=VARCHAR}, #{createTime,jdbcType=TIMESTAMP}, 
+      #{updateTime,jdbcType=TIMESTAMP}, #{status,jdbcType=BOOLEAN})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.ExpertMindsetType" useGeneratedKeys="true">
+    insert into expert_mindset_type
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="typeName != null">
+        type_name,
+      </if>
+      <if test="createrBoId != null">
+        creater_bo_id,
+      </if>
+      <if test="createrUserName != null">
+        creater_user_name,
+      </if>
+      <if test="updateBoId != null">
+        update_bo_id,
+      </if>
+      <if test="updateUserName != null">
+        update_user_name,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+      <if test="updateTime != null">
+        update_time,
+      </if>
+      <if test="status != null">
+        `status`,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="typeName != null">
+        #{typeName,jdbcType=VARCHAR},
+      </if>
+      <if test="createrBoId != null">
+        #{createrBoId,jdbcType=BIGINT},
+      </if>
+      <if test="createrUserName != null">
+        #{createrUserName,jdbcType=VARCHAR},
+      </if>
+      <if test="updateBoId != null">
+        #{updateBoId,jdbcType=BIGINT},
+      </if>
+      <if test="updateUserName != null">
+        #{updateUserName,jdbcType=VARCHAR},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="status != null">
+        #{status,jdbcType=BOOLEAN},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.ExpertMindsetType">
+    update expert_mindset_type
+    <set>
+      <if test="typeName != null">
+        type_name = #{typeName,jdbcType=VARCHAR},
+      </if>
+      <if test="createrBoId != null">
+        creater_bo_id = #{createrBoId,jdbcType=BIGINT},
+      </if>
+      <if test="createrUserName != null">
+        creater_user_name = #{createrUserName,jdbcType=VARCHAR},
+      </if>
+      <if test="updateBoId != null">
+        update_bo_id = #{updateBoId,jdbcType=BIGINT},
+      </if>
+      <if test="updateUserName != null">
+        update_user_name = #{updateUserName,jdbcType=VARCHAR},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        update_time = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="status != null">
+        `status` = #{status,jdbcType=BOOLEAN},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.ExpertMindsetType">
+    update expert_mindset_type
+    set type_name = #{typeName,jdbcType=VARCHAR},
+      creater_bo_id = #{createrBoId,jdbcType=BIGINT},
+      creater_user_name = #{createrUserName,jdbcType=VARCHAR},
+      update_bo_id = #{updateBoId,jdbcType=BIGINT},
+      update_user_name = #{updateUserName,jdbcType=VARCHAR},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_time = #{updateTime,jdbcType=TIMESTAMP},
+      `status` = #{status,jdbcType=BOOLEAN}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+  <select id="getList" parameterType="com.nxin.chatbot.digital.domain.ExpertMindsetTypeParam" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from expert_mindset_type
+    where 1 = 1
+    <include refid="Page_Condition_Sql"/>
+     order by update_time desc
+  </select>
+</mapper>

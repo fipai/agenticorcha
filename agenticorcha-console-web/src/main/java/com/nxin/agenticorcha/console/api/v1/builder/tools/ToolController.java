@@ -1,0 +1,63 @@
+package com.nxin.agenticorcha.console.api.v1.builder.tools;
+
+import com.nxin.agenticorcha.console.api.v1.builder.tools.dto.CreateToolRequest;
+import com.nxin.agenticorcha.console.api.v1.builder.tools.dto.ToolDto;
+import com.nxin.agenticorcha.console.api.v1.builder.tools.service.ToolService;
+import com.nxin.agenticorcha.console.common.page.PageRequest;
+import com.nxin.agenticorcha.console.common.page.PageResponse;
+import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * Phase 3 builder-tools surface.
+ */
+@RestController
+@RequestMapping("/api/v1/tools")
+@RequiredArgsConstructor
+@PreAuthorize("hasAnyRole('member','admin','owner')")
+public class ToolController {
+
+    private final ToolService toolService;
+
+    @GetMapping
+    public PageResponse<ToolDto> list(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @Valid PageRequest pageReq) {
+        return toolService.list(principal, pageReq);
+    }
+
+    @GetMapping("/{id}")
+    public ToolDto get(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable("id") String id) {
+        return toolService.get(principal, id);
+    }
+
+    @PostMapping
+    @PreAuthorize("hasAnyRole('admin','owner')")
+    public ToolDto create(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @Valid @RequestBody CreateToolRequest req) {
+        return toolService.create(principal, req);
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('admin','owner')")
+    public ResponseEntity<Void> delete(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable("id") String id) {
+        toolService.delete(principal, id);
+        return ResponseEntity.noContent().build();
+    }
+}

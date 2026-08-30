@@ -1,0 +1,57 @@
+### SkillAIBrainPortalV2Controller — 门户 AI 大脑 v2（必要联调）
+### 文档：docs/功能模块/接口文档/AI大脑门户v2分页接口.md
+@portalHost = https://your-portal-host.example.com
+@portalCookie = your_portal_session_cookie_here
+@groupId = 957025251000000
+@enterpriseId = 123456789000000
+
+
+### 我创建的 — 分页
+POST {{portalHost}}/api/portal/v2/skill/ai-brain/page/function/list/my-options
+Content-Type: application/json
+Cookie: {{portalCookie}}
+
+{
+  "pageNum": 1,
+  "pageSize": 10,
+  "groupId": {{groupId}}
+}
+
+###
+
+### 企业技能 — 分类 Tab
+POST {{portalHost}}/api/portal/v2/skill/ai-brain/home/enterprise/category/all
+Content-Type: application/json
+Cookie: {{portalCookie}}
+
+{
+  "groupId": {{groupId}},
+  "enterpriseId": {{enterpriseId}}
+}
+
+###
+
+### 企业技能 — 分页列表
+POST {{portalHost}}/api/portal/v2/skill/ai-brain/page/home/enterprise/skill/list
+Content-Type: application/json
+Cookie: {{portalCookie}}
+
+{
+  "pageNum": 1,
+  "pageSize": 10,
+  "groupId": {{groupId}},
+  "enterpriseId": {{enterpriseId}}
+}
+
+###
+
+### 推荐技能 — 分页（无需登录）
+POST {{portalHost}}/api/portal/v2/skill/ai-brain/page/list/recommended
+Content-Type: application/json
+
+{
+  "pageNum": 1,
+  "pageSize": 10
+}
+
+###

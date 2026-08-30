@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nxin.chatbot.usagequota.dao.OrgUsageQuotaConfigDao">
+
+  <resultMap id="BaseResultMap" type="com.nxin.chatbot.usagequota.domain.OrgUsageQuotaConfig">
+    <id column="id" jdbcType="BIGINT" property="id"/>
+    <result column="activation_id" jdbcType="BIGINT" property="activationId"/>
+    <result column="package_id" jdbcType="BIGINT" property="packageId"/>
+    <result column="scope_type" jdbcType="VARCHAR" property="scopeType"/>
+    <result column="scope_id" jdbcType="VARCHAR" property="scopeId"/>
+    <result column="metric_type" jdbcType="VARCHAR" property="metricType"/>
+    <result column="window_kind" jdbcType="VARCHAR" property="windowKind"/>
+    <result column="limit_value" jdbcType="BIGINT" property="limitValue"/>
+    <result column="soft_limit" jdbcType="BIGINT" property="softLimit"/>
+    <result column="policy_on_exceed" jdbcType="VARCHAR" property="policyOnExceed"/>
+    <result column="enabled" jdbcType="BOOLEAN" property="enabled"/>
+    <result column="create_by" jdbcType="BIGINT" property="createBy"/>
+    <result column="update_by" jdbcType="BIGINT" property="updateBy"/>
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, activation_id, package_id, scope_type, scope_id, metric_type, window_kind, limit_value,
+    soft_limit, policy_on_exceed, enabled, create_by, update_by, create_time, update_time
+  </sql>
+
+  <insert id="insertSelective" keyColumn="id" keyProperty="id"
+          parameterType="com.nxin.chatbot.usagequota.domain.OrgUsageQuotaConfig" useGeneratedKeys="true">
+    insert into org_usage_quota_config
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="activationId != null">activation_id,</if>
+      <if test="packageId != null">package_id,</if>
+      <if test="scopeType != null">scope_type,</if>
+      <if test="scopeId != null">scope_id,</if>
+      <if test="metricType != null">metric_type,</if>
+      <if test="windowKind != null">window_kind,</if>
+      <if test="limitValue != null">limit_value,</if>
+      <if test="softLimit != null">soft_limit,</if>
+      <if test="policyOnExceed != null">policy_on_exceed,</if>
+      <if test="enabled != null">enabled,</if>
+      <if test="createBy != null">create_by,</if>
+      <if test="updateBy != null">update_by,</if>
+      <if test="createTime != null">create_time,</if>
+      <if test="updateTime != null">update_time,</if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="activationId != null">#{activationId,jdbcType=BIGINT},</if>
+      <if test="packageId != null">#{packageId,jdbcType=BIGINT},</if>
+      <if test="scopeType != null">#{scopeType,jdbcType=VARCHAR},</if>
+      <if test="scopeId != null">#{scopeId,jdbcType=VARCHAR},</if>
+      <if test="metricType != null">#{metricType,jdbcType=VARCHAR},</if>
+      <if test="windowKind != null">#{windowKind,jdbcType=VARCHAR},</if>
+      <if test="limitValue != null">#{limitValue,jdbcType=BIGINT},</if>
+      <if test="softLimit != null">#{softLimit,jdbcType=BIGINT},</if>
+      <if test="policyOnExceed != null">#{policyOnExceed,jdbcType=VARCHAR},</if>
+      <if test="enabled != null">#{enabled,jdbcType=BOOLEAN},</if>
+      <if test="createBy != null">#{createBy,jdbcType=BIGINT},</if>
+      <if test="updateBy != null">#{updateBy,jdbcType=BIGINT},</if>
+      <if test="createTime != null">#{createTime,jdbcType=TIMESTAMP},</if>
+      <if test="updateTime != null">#{updateTime,jdbcType=TIMESTAMP},</if>
+    </trim>
+  </insert>
+
+  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.usagequota.domain.OrgUsageQuotaConfig">
+    update org_usage_quota_config
+    <set>
+      <if test="limitValue != null">limit_value = #{limitValue,jdbcType=BIGINT},</if>
+      <if test="softLimit != null">soft_limit = #{softLimit,jdbcType=BIGINT},</if>
+      <if test="policyOnExceed != null">policy_on_exceed = #{policyOnExceed,jdbcType=VARCHAR},</if>
+      <if test="enabled != null">enabled = #{enabled,jdbcType=BOOLEAN},</if>
+      <if test="updateBy != null">update_by = #{updateBy,jdbcType=BIGINT},</if>
+      <if test="updateTime != null">update_time = #{updateTime,jdbcType=TIMESTAMP},</if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+  <select id="selectByPrimaryKey" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List"/>
+    from org_usage_quota_config
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+
+  <select id="selectByActivationId" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List"/>
+    from org_usage_quota_config
+    where activation_id = #{activationId,jdbcType=BIGINT}
+    order by id asc
+  </select>
+
+  <select id="selectByPackageId" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List"/>
+    from org_usage_quota_config
+    where package_id = #{packageId,jdbcType=BIGINT}
+    order by id asc
+  </select>
+
+  <delete id="deleteByActivationId">
+    delete from org_usage_quota_config
+    where activation_id = #{activationId,jdbcType=BIGINT}
+  </delete>
+
+  <delete id="deleteByPackageId">
+    delete from org_usage_quota_config
+    where package_id = #{packageId,jdbcType=BIGINT}
+  </delete>
+</mapper>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nxin.chatbot.llm.openclaw.dao.UserOpenClawBindingDao">
+
+    <resultMap id="BaseResultMap" type="com.nxin.chatbot.llm.openclaw.domain.UserOpenClawBinding">
+        <id column="id" jdbcType="BIGINT" property="id"/>
+        <result column="system_id" jdbcType="INTEGER" property="systemId"/>
+        <result column="user_id" jdbcType="BIGINT" property="userId"/>
+        <result column="base_url" jdbcType="VARCHAR" property="baseUrl"/>
+        <result column="api_key_enc" jdbcType="VARCHAR" property="apiKeyEnc"/>
+        <result column="api_key_digest" jdbcType="VARCHAR" property="apiKeyDigest"/>
+        <result column="k8s_state" jdbcType="INTEGER" property="k8sState"/>
+        <result column="last_time" jdbcType="TIMESTAMP" property="lastTime"/>
+        <result column="status" jdbcType="INTEGER" property="status"/>
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+        <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+    </resultMap>
+
+    <insert id="insertSelective" parameterType="com.nxin.chatbot.llm.openclaw.domain.UserOpenClawBinding" useGeneratedKeys="true" keyColumn="id" keyProperty="id">
+        insert into user_openclaw_binding
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="systemId != null">system_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="baseUrl != null">base_url,</if>
+            <if test="apiKeyEnc != null">api_key_enc,</if>
+            <if test="apiKeyDigest != null">api_key_digest,</if>
+            <if test="k8sState != null">k8s_state,</if>
+            <if test="lastTime != null">last_time,</if>
+            <if test="status != null">status,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="systemId != null">#{systemId,jdbcType=INTEGER},</if>
+            <if test="userId != null">#{userId,jdbcType=BIGINT},</if>
+            <if test="baseUrl != null">#{baseUrl,jdbcType=VARCHAR},</if>
+            <if test="apiKeyEnc != null">#{apiKeyEnc,jdbcType=VARCHAR},</if>
+            <if test="apiKeyDigest != null">#{apiKeyDigest,jdbcType=VARCHAR},</if>
+            <if test="k8sState != null">#{k8sState,jdbcType=INTEGER},</if>
+            <if test="lastTime != null">#{lastTime,jdbcType=TIMESTAMP},</if>
+            <if test="status != null">#{status,jdbcType=INTEGER},</if>
+            <if test="createTime != null">#{createTime,jdbcType=TIMESTAMP},</if>
+            <if test="updateTime != null">#{updateTime,jdbcType=TIMESTAMP},</if>
+        </trim>
+    </insert>
+
+    <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.llm.openclaw.domain.UserOpenClawBinding">
+        update user_openclaw_binding
+        <set>
+            <if test="systemId != null">system_id = #{systemId,jdbcType=INTEGER},</if>
+            <if test="userId != null">user_id = #{userId,jdbcType=BIGINT},</if>
+            <if test="baseUrl != null">base_url = #{baseUrl,jdbcType=VARCHAR},</if>
+            <if test="apiKeyEnc != null">api_key_enc = #{apiKeyEnc,jdbcType=VARCHAR},</if>
+            <if test="apiKeyDigest != null">api_key_digest = #{apiKeyDigest,jdbcType=VARCHAR},</if>
+            <if test="k8sState != null">k8s_state = #{k8sState,jdbcType=INTEGER},</if>
+            <if test="lastTime != null">last_time = #{lastTime,jdbcType=TIMESTAMP},</if>
+            <if test="status != null">status = #{status,jdbcType=INTEGER},</if>
+            <if test="createTime != null">create_time = #{createTime,jdbcType=TIMESTAMP},</if>
+            <if test="updateTime != null">update_time = #{updateTime,jdbcType=TIMESTAMP},</if>
+        </set>
+        where id = #{id,jdbcType=BIGINT}
+    </update>
+
+    <select id="selectBySystemIdAndUserId" resultMap="BaseResultMap">
+        select id, system_id, user_id, base_url, api_key_enc, api_key_digest, k8s_state, last_time, status, create_time, update_time
+        from user_openclaw_binding
+        where system_id = #{systemId,jdbcType=INTEGER}
+          and user_id = #{userId,jdbcType=BIGINT}
+        limit 1
+    </select>
+</mapper>
+

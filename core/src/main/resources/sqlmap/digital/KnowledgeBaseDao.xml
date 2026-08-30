@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nxin.chatbot.digital.dao.KnowledgeBaseDao">
+  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.KnowledgeBase">
+    <id column="knowledge_id" jdbcType="BIGINT" property="knowledgeId" />
+    <result column="knowledge_name" jdbcType="VARCHAR" property="knowledgeName" />
+    <result column="knowledge_title" jdbcType="VARCHAR" property="knowledgeTitle" />
+    <result column="business_id" jdbcType="VARCHAR" property="businessId" />
+    <result column="base_type" jdbcType="INTEGER" property="baseType" />
+    <result column="encode_title_only" jdbcType="INTEGER" property="encodeTitleOnly" />
+    <result column="form_code" jdbcType="VARCHAR" property="formCode" />
+    <result column="form_type" jdbcType="INTEGER" property="formType" />
+    <result column="create_name" jdbcType="VARCHAR" property="createName" />
+    <result column="create_by" jdbcType="BIGINT" property="createBy" />
+    <result column="update_name" jdbcType="VARCHAR" property="updateName" />
+    <result column="update_by" jdbcType="BIGINT" property="updateBy" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+    <result column="status" jdbcType="BOOLEAN" property="status" />
+    <result column="belong_type" property="belongType" />
+  </resultMap>
+  <resultMap id="VoHumanMap" type="com.nxin.chatbot.digital.vo.KnowledgeBaseVo" extends="BaseResultMap">
+    <result column="humanNameStr" jdbcType="VARCHAR" property="humanNameStr" />
+    <association property="humanNameStr" javaType="string" column="knowledge_id" select="com.nxin.chatbot.digital.dao.DigitalKnowledgeDao.selectHumanNameStr" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    knowledge_id, knowledge_name, knowledge_title, business_id, base_type, encode_title_only, form_code, form_type, create_name,
+    create_by, update_name, update_by, create_time, update_time, `status`, belong_type
+  </sql>
+
+  <sql id="Page_condition_Sql">
+      AND status  = 1
+     <if test="knowledgeName != null and knowledgeName != ''">
+       AND knowledge_name like concat('%', #{knowledgeName,jdbcType=VARCHAR}, '%')
+     </if>
+    <if test="knowledgeTitle != null and knowledgeTitle != ''">
+       AND knowledge_title like concat('%', #{knowledgeTitle,jdbcType=VARCHAR},'%')
+    </if>
+    <if test="baseType != null ">
+      AND base_type  =  #{baseType,jdbcType=INTEGER}
+    </if>
+    <if test="belongType!= null ">
+      AND belong_type  =  #{belongType}
+    </if>
+    <if test="enterpriseId != null and enterpriseId != ''">
+      AND EXISTS (
+        SELECT 1 FROM knowledge_base_enterprise kbe
+        WHERE kbe.knowledge_id = knowledge_base.knowledge_id
+          AND kbe.status = 1
+          AND kbe.enterprise_id = #{enterpriseId}
+      )
+    </if>
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from knowledge_base
+    where knowledge_id = #{knowledgeId,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from knowledge_base
+    where knowledge_id = #{knowledgeId,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="knowledge_id" keyProperty="knowledgeId" parameterType="com.nxin.chatbot.digital.domain.KnowledgeBase" useGeneratedKeys="true">
+    insert into knowledge_base (knowledge_name, knowledge_title, business_id, base_type, encode_title_only, form_code,
+      form_type, create_name, create_by, 
+      update_name, update_by, create_time, 
+      update_time, `status`, belong_type)
+    values (#{knowledgeName,jdbcType=VARCHAR}, #{knowledgeTitle,jdbcType=VARCHAR}, #{businessId,jdbcType=VARCHAR},
+            #{baseType,jdbcType=INTEGER}, #{encodeTitleOnly,jdbcType=INTEGER}
+       ,#{formCode,jdbcType=VARCHAR},
+      #{formType,jdbcType=INTEGER}, #{createName,jdbcType=VARCHAR}, #{createBy,jdbcType=BIGINT}, 
+      #{updateName,jdbcType=VARCHAR}, #{updateBy,jdbcType=BIGINT}, #{createTime,jdbcType=TIMESTAMP}, 
+      #{updateTime,jdbcType=TIMESTAMP}, #{status,jdbcType=BOOLEAN}, #{belongType})
+  </insert>
+  <insert id="insertSelective" keyColumn="knowledge_id" keyProperty="knowledgeId" parameterType="com.nxin.chatbot.digital.domain.KnowledgeBase" useGeneratedKeys="true">
+    insert into knowledge_base
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="knowledgeName != null">
+        knowledge_name,
+      </if>
+      <if test="knowledgeTitle != null">
+        knowledge_title,
+      </if>
+      <if test="businessId != null">
+        business_id,
+      </if>
+      <if test="baseType != null">
+        base_type,
+      </if>
+      <if test="encodeTitleOnly != null">
+        encode_title_only,
+      </if>
+      <if test="formCode != null">
+        form_code,
+      </if>
+      <if test="formType != null">
+        form_type,
+      </if>
+      <if test="createName != null">
+        create_name,
+      </if>
+      <if test="createBy != null">
+        create_by,
+      </if>
+      <if test="updateName != null">
+        update_name,
+      </if>
+      <if test="updateBy != null">
+        update_by,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+      <if test="updateTime != null">
+        update_time,
+      </if>
+      <if test="status != null">
+        `status`,
+      </if>
+      <if test="belongType!= null">
+        belong_type,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="knowledgeName != null">
+        #{knowledgeName,jdbcType=VARCHAR},
+      </if>
+      <if test="knowledgeTitle != null">
+        #{knowledgeTitle,jdbcType=VARCHAR},
+      </if>
+      <if test="businessId != null">
+        #{businessId,jdbcType=VARCHAR},
+      </if>
+      <if test="baseType != null">
+        #{baseType,jdbcType=INTEGER},
+      </if>
+      <if test="encodeTitleOnly != null">
+        #{encodeTitleOnly,jdbcType=INTEGER},
+      </if>
+      <if test="formCode != null">
+        #{formCode,jdbcType=VARCHAR},
+      </if>
+      <if test="formType != null">
+        #{formType,jdbcType=INTEGER},
+      </if>
+      <if test="createName != null">
+        #{createName,jdbcType=VARCHAR},
+      </if>
+      <if test="createBy != null">
+        #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateName != null">
+        #{updateName,jdbcType=VARCHAR},
+      </if>
+      <if test="updateBy != null">
+        #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="status != null">
+        #{status,jdbcType=BOOLEAN},
+      </if>
+      <if test="belongType!= null">
+        #{belongType},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.KnowledgeBase">
+    update knowledge_base
+    <set>
+      <if test="knowledgeName != null">
+        knowledge_name = #{knowledgeName,jdbcType=VARCHAR},
+      </if>
+      <if test="knowledgeTitle != null">
+        knowledge_title = #{knowledgeTitle,jdbcType=VARCHAR},
+      </if>
+      <if test="businessId != null">
+        business_id = #{businessId,jdbcType=VARCHAR},
+      </if>
+      <if test="baseType != null">
+        base_type = #{baseType,jdbcType=INTEGER},
+      </if>
+      <if test="encodeTitleOnly != null">
+          encode_title_only = #{encodeTitleOnly,jdbcType=INTEGER},
+      </if>
+      <if test="formCode != null">
+        form_code = #{formCode,jdbcType=VARCHAR},
+      </if>
+      <if test="formType != null">
+        form_type = #{formType,jdbcType=INTEGER},
+      </if>
+      <if test="createName != null">
+        create_name = #{createName,jdbcType=VARCHAR},
+      </if>
+      <if test="createBy != null">
+        create_by = #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateName != null">
+        update_name = #{updateName,jdbcType=VARCHAR},
+      </if>
+      <if test="updateBy != null">
+        update_by = #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        update_time = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="status != null">
+        `status` = #{status,jdbcType=BOOLEAN},
+      </if>
+      <if test="belongType!= null">
+        belong_type = #{belongType},
+      </if>
+    </set>
+    where knowledge_id = #{knowledgeId,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.KnowledgeBase">
+    update knowledge_base
+    set knowledge_name = #{knowledgeName,jdbcType=VARCHAR},
+      knowledge_title = #{knowledgeTitle,jdbcType=VARCHAR},
+      business_id = #{businessId,jdbcType=VARCHAR},
+      base_type = #{baseType,jdbcType=INTEGER},
+      encode_title_only = #{encodeTitleOnly,jdbcType=INTEGER},
+      form_code = #{formCode,jdbcType=VARCHAR},
+      form_type = #{formType,jdbcType=INTEGER},
+      create_name = #{createName,jdbcType=VARCHAR},
+      create_by = #{createBy,jdbcType=BIGINT},
+      update_name = #{updateName,jdbcType=VARCHAR},
+      update_by = #{updateBy,jdbcType=BIGINT},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_time = #{updateTime,jdbcType=TIMESTAMP},
+      `status` = #{status,jdbcType=BOOLEAN},
+      belong_type = #{belongType}
+    where knowledge_id = #{knowledgeId,jdbcType=BIGINT}
+  </update>
+
+
+  <select id="selectTotalAmount" parameterType="com.nxin.chatbot.digital.domain.KnowledgeBase" resultType="int">
+    select
+    count(*)
+    from knowledge_base
+    where 1 = 1
+    <include refid="Page_condition_Sql" />
+  </select>
+
+
+  <select id="selectPageList" parameterType="com.nxin.chatbot.digital.domain.KnowledgeBase" resultMap="VoHumanMap">
+    select
+    <include refid="Base_Column_List"/>
+    from knowledge_base
+    where 1 = 1
+    <include refid="Page_condition_Sql"/>
+    ORDER BY update_time DESC, knowledge_id DESC
+    LIMIT #{pageNum}, #{pageSize}
+  </select>
+
+  <select id="selectHumanBaseNameList"  resultType="string">
+    select
+           ba.knowledge_name
+    from knowledge_base ba
+           LEFT join digital_knowledge dk
+                     on ba.knowledge_id = dk.knowledge_id
+    where ba.status = 1
+      and dk.status = 1
+      and dk.human_id = #{humanId,jdbcType=BIGINT}
+    order by dk.update_time desc
+  </select>
+
+  <select id="selectHumanBaseList"  resultMap="BaseResultMap">
+    select ba.knowledge_id,
+           ba.knowledge_name,
+           ba.knowledge_title,
+           ba.business_id,
+           ba.base_type,
+           ba.encode_title_only,
+           ba.form_code,
+           ba.form_type,
+           ba.create_name,
+           ba.create_by,
+           ba.update_name,
+           ba.update_by,
+           ba.create_time,
+           ba.update_time,
+           ba.`status`,
+           ba.business_id,
+           ba.belong_type
+    from knowledge_base ba
+           LEFT join digital_knowledge dk
+                     on ba.knowledge_id = dk.knowledge_id
+    where ba.status = 1
+      and dk.status = 1
+      and dk.human_id = #{humanId,jdbcType=BIGINT}
+    order by dk.update_time desc
+  </select>
+
+
+  <update id="invalidKnowledgeBase" parameterType="java.lang.Long">
+    update knowledge_base
+    set status = 0
+    where knowledge_id = #{knowledgeId,jdbcType=BIGINT}
+  </update>
+
+  <select id="selectByName"  resultMap="VoHumanMap">
+    select
+    <include refid="Base_Column_List"/>
+    from knowledge_base
+    where knowledge_name = #{knowledgeName,jdbcType=VARCHAR}
+    and `status` = #{status,jdbcType=TINYINT}
+  </select>
+
+  <select id="selectByBusinessId" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from knowledge_base
+    where business_id = #{businessId,jdbcType=VARCHAR}
+      and base_type = #{baseType,jdbcType=INTEGER}
+      and `status` = #{status,jdbcType=BOOLEAN}
+    limit 1
+  </select>
+
+  <select id="selectByBusinessIds" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from knowledge_base
+    where base_type = #{baseType,jdbcType=INTEGER}
+      and `status` = #{status,jdbcType=BOOLEAN}
+      and business_id in
+    <foreach collection="businessIds" item="businessId" open="(" separator="," close=")">
+      #{businessId,jdbcType=VARCHAR}
+    </foreach>
+  </select>
+
+  <select id="selectZskImportedBusinessIds" resultType="string">
+    select business_id
+    from knowledge_base
+    where base_type = #{baseType,jdbcType=INTEGER}
+      and `status` = #{status,jdbcType=BOOLEAN}
+      and business_id is not null
+      and business_id != ''
+  </select>
+
+  <select id="selectActiveByBusinessIds" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from knowledge_base
+    where `status` = 1
+      and (
+        business_id in
+        <foreach collection="businessIds" item="businessId" open="(" separator="," close=")">
+          #{businessId,jdbcType=VARCHAR}
+        </foreach>
+        or knowledge_name in
+        <foreach collection="businessIds" item="businessId" open="(" separator="," close=")">
+          #{businessId,jdbcType=VARCHAR}
+        </foreach>
+      )
+  </select>
+</mapper>

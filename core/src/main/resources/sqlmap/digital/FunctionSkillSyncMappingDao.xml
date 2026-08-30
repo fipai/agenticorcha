@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nxin.chatbot.digital.dao.FunctionSkillSyncMappingDao">
+  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.function.FunctionSkillSyncMapping">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="function_id" jdbcType="BIGINT" property="functionId" />
+    <result column="function_code" jdbcType="VARCHAR" property="functionCode" />
+    <result column="source_system" jdbcType="VARCHAR" property="sourceSystem" />
+    <result column="local_skill_id" jdbcType="VARCHAR" property="localSkillId" />
+    <result column="last_action" jdbcType="VARCHAR" property="lastAction" />
+    <result column="last_source_updated_at" jdbcType="TIMESTAMP" property="lastSourceUpdatedAt" />
+    <result column="last_synced_at" jdbcType="TIMESTAMP" property="lastSyncedAt" />
+    <result column="last_error_message" jdbcType="VARCHAR" property="lastErrorMessage" />
+    <result column="last_permission_center_function_id" jdbcType="VARCHAR" property="lastPermissionCenterFunctionId" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, function_id, function_code, source_system, local_skill_id, last_action,
+    last_source_updated_at, last_synced_at, last_error_message, last_permission_center_function_id,
+    create_time, update_time
+  </sql>
+
+  <select id="selectBySourceSystemAndCode" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from function_skill_sync_mapping
+    where source_system = #{sourceSystem,jdbcType=VARCHAR}
+      and function_code = #{functionCode,jdbcType=VARCHAR}
+    limit 1
+  </select>
+
+  <insert id="insertSelective" keyColumn="id" keyProperty="id"
+    parameterType="com.nxin.chatbot.digital.domain.function.FunctionSkillSyncMapping" useGeneratedKeys="true">
+    insert into function_skill_sync_mapping
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="functionId != null">function_id,</if>
+      <if test="functionCode != null">function_code,</if>
+      <if test="sourceSystem != null">source_system,</if>
+      <if test="localSkillId != null">local_skill_id,</if>
+      <if test="lastAction != null">last_action,</if>
+      <if test="lastSourceUpdatedAt != null">last_source_updated_at,</if>
+      <if test="lastSyncedAt != null">last_synced_at,</if>
+      <if test="lastErrorMessage != null">last_error_message,</if>
+      <if test="lastPermissionCenterFunctionId != null">last_permission_center_function_id,</if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="functionId != null">#{functionId,jdbcType=BIGINT},</if>
+      <if test="functionCode != null">#{functionCode,jdbcType=VARCHAR},</if>
+      <if test="sourceSystem != null">#{sourceSystem,jdbcType=VARCHAR},</if>
+      <if test="localSkillId != null">#{localSkillId,jdbcType=VARCHAR},</if>
+      <if test="lastAction != null">#{lastAction,jdbcType=VARCHAR},</if>
+      <if test="lastSourceUpdatedAt != null">#{lastSourceUpdatedAt,jdbcType=TIMESTAMP},</if>
+      <if test="lastSyncedAt != null">#{lastSyncedAt,jdbcType=TIMESTAMP},</if>
+      <if test="lastErrorMessage != null">#{lastErrorMessage,jdbcType=VARCHAR},</if>
+      <if test="lastPermissionCenterFunctionId != null">#{lastPermissionCenterFunctionId,jdbcType=VARCHAR},</if>
+    </trim>
+  </insert>
+
+  <update id="updateByPrimaryKeySelective"
+    parameterType="com.nxin.chatbot.digital.domain.function.FunctionSkillSyncMapping">
+    update function_skill_sync_mapping
+    <set>
+      <if test="functionId != null">function_id = #{functionId,jdbcType=BIGINT},</if>
+      <if test="functionCode != null">function_code = #{functionCode,jdbcType=VARCHAR},</if>
+      <if test="sourceSystem != null">source_system = #{sourceSystem,jdbcType=VARCHAR},</if>
+      <if test="localSkillId != null">local_skill_id = #{localSkillId,jdbcType=VARCHAR},</if>
+      <if test="lastAction != null">last_action = #{lastAction,jdbcType=VARCHAR},</if>
+      <if test="lastSourceUpdatedAt != null">last_source_updated_at = #{lastSourceUpdatedAt,jdbcType=TIMESTAMP},</if>
+      <if test="lastSyncedAt != null">last_synced_at = #{lastSyncedAt,jdbcType=TIMESTAMP},</if>
+      <if test="lastErrorMessage != null">last_error_message = #{lastErrorMessage,jdbcType=VARCHAR},</if>
+      <if test="lastPermissionCenterFunctionId != null">last_permission_center_function_id = #{lastPermissionCenterFunctionId,jdbcType=VARCHAR},</if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+</mapper>

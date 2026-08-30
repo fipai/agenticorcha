@@ -1,0 +1,12 @@
+agenticorcha:
+  auth:
+    mode: CAS
+    mock:
+      enabled: false
+spring:
+  datasource:
+    url: ${PG_URL}
+    username: ${PG_USER}
+    password: ${PG_PASSWORD}
+    hikari:
+      maximum-pool-size: 50

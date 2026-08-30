@@ -1,0 +1,224 @@
+{
+    "_id": "66b1921173e4939db2603da7",                                              // MongoDB 文档唯一 ID
+    "name": "testapi",                                                              // 接口名称
+    "use_to": 1,                                                                    // 用途标识（前端代码未使用，应为后端字段，含义待与后端确认）
+    "type": 1,                                                                      // 接口类型：1=HTTP，2=SQL（来源 apiList.vue 注释 1746 行）；同时在目录树中也用作节点类型：1=接口集，2=分组/文件夹
+    "api_type": 0,                                                                  // API 子类型（前端代码未使用，含义待与后端确认）
+    "transport": "http",                                                            // 传输协议
+    "method": 2,                                                                    // HTTP 方法：1=GET，2=POST，3=PUT（apiList.vue:833）
+    "url": "https://open.nxin.com/api/nxin.dsjapi.imp.getIndexMiddlePlatform.list/1.0?open_req_src=dsj&code=d3", // 请求地址
+    "dynamic": true,                                                                // 是否动态参数（参数可在使用处覆盖）
+    "cache": false,                                                                 // 是否启用缓存
+    "is_cookie": false,                                                             // 是否携带 Cookie
+    "is_token": false,                                                              // 是否自动注入 Token
+    "is_user_info": false,                                                          // 是否注入用户信息
+    "is_report": true,                                                              // 是否用于报表
+    "cache_timeout": 0,                                                             // 缓存超时时间（0=不缓存）
+    "timeout": 60,                                                                  // 请求超时（秒）
+    "headers": [],                                                                  // 请求头数组
+    "params": [                                                                     // URL Query 参数列表
+        {
+            "key": "open_req_src",                                                  // 参数名
+            "value": "dsj",                                                         // 参数默认值
+            "desc": ""                                                              // 参数描述
+        },
+        {
+            "key": "code",
+            "value": "d3",
+            "desc": ""
+        }
+    ],
+    "body_classify": 3,                                                             // Body 类型：1=none，2=form-data，3=json（apiList.vue:532-534）
+    "form_data": [],                                                                // form-data 表单参数
+    "json": {                                                                       // 请求 Body（JSON 结构，内部为业务入参，不做注释）
+        "head": {
+            "a": 1
+        },
+        "body": {
+            "pageNum": 1,
+            "pageSize": 10
+        },
+        "dataIdPigFarm": 18,
+        "dataIdInd": 19,
+        "themeId": 7,
+        "catalogId": 49,
+        "pigFarmIds": "2103261448590001077",
+        "indexId": "3245",
+        "yearMonthStart": 202310,
+        "yearMonthEnd": 202412,
+        "EnterpriseID": "866472692097073"
+    },
+    "json_desc": [                                                                  // 对 json 字段的扁平化描述（用于参数面板展示，内部为业务入参，不做注释）
+        {
+            "key": "head.a",
+            "value": "1",
+            "desc": ""
+        },
+        {
+            "key": "body.pageNum",
+            "value": "1",
+            "desc": ""
+        },
+        {
+            "key": "body.pageSize",
+            "value": "10",
+            "desc": ""
+        },
+        {
+            "key": "dataIdPigFarm",
+            "value": "18",
+            "desc": ""
+        },
+        {
+            "key": "dataIdInd",
+            "value": "19",
+            "desc": ""
+        },
+        {
+            "key": "themeId",
+            "value": "7",
+            "desc": ""
+        },
+        {
+            "key": "catalogId",
+            "value": "49",
+            "desc": ""
+        },
+        {
+            "key": "pigFarmIds",
+            "value": "2103261448590001077",
+            "desc": ""
+        },
+        {
+            "key": "indexId",
+            "value": "3245",
+            "desc": ""
+        },
+        {
+            "key": "yearMonthStart",
+            "value": "202310",
+            "desc": "开始时间"
+        },
+        {
+            "key": "yearMonthEnd",
+            "value": "202412",
+            "desc": "结束时间"
+        },
+        {
+            "key": "EnterpriseID",
+            "value": "866472692097073",
+            "desc": ""
+        }
+    ],
+    "code": "Interface English name",                                               // 接口英文编码
+    "remarks": "功能描述",                                                          // 接口功能描述备注
+    "is_async": 1,                                                                  // 是否异步调用（1=是）
+    "tag": [                                                                        // 标签数组
+        "标签"
+    ],
+    "elements": {
+        "odata": false                                                              // 是否 OData 协议
+    },
+    "fields": [                                                                     // 返回字段元信息（用于报表绑定）
+        {
+            "identification": "66b1921173e4939db2603da1",                           // 字段唯一 ID
+            "name": "cfull",                                                        // 返回 JSON 中的字段名
+            "text": "场区",                                                         // 中文显示名
+            "mold": 2,                                                              // 字段类别：1=指标，2=维度（apiList.vue:991-999 moldType）
+            "type": "1",                                                            // 数据类型："1"=string，"2"=number，"3"=date（apiList.vue:977-989 fieldsType）
+            "enable": true,                                                         // 是否启用
+            "show": true,                                                           // 是否在选择器中可见
+            "cancel": false,                                                        // 是否已弃用
+            "highlights": null,                                                     // 高亮规则
+            "links": null,                                                          // 钻取/跳转配置
+            "sort": 1,                                                              // 排序序号
+            "desc": "字段描述1"                                                     // 字段描述
+        },
+        {
+            "identification": "66b1921173e4939db2603da2",
+            "name": "pigFarmId",
+            "text": "猪场ID",
+            "mold": 1,                                                              // 指标
+            "type": "1",
+            "enable": true,
+            "show": true,
+            "cancel": false,
+            "highlights": null,
+            "links": null,
+            "sort": 2,
+            "desc": "字段描述2"
+        },
+        {
+            "identification": "66b1921173e4939db2603da3",
+            "name": "indValue",
+            "text": "落地成本",
+            "mold": 2,                                                              // 维度
+            "type": "1",
+            "enable": true,
+            "show": true,
+            "cancel": false,
+            "highlights": null,
+            "links": null,
+            "sort": 3,
+            "desc": "字段描述3"
+        },
+        {
+            "identification": "66b1921173e4939db2603da4",
+            "name": "indexName",
+            "text": "名称",
+            "mold": 2,                                                              // 维度
+            "type": "1",
+            "enable": true,
+            "show": true,
+            "cancel": false,
+            "highlights": null,
+            "links": null,
+            "sort": 4,
+            "desc": "字段描述4"
+        },
+        {
+            "identification": "66b1921173e4939db2603da5",
+            "name": "yearMonth",
+            "text": "月龄",
+            "mold": 1,                                                              // 指标
+            "type": "1",
+            "enable": true,
+            "show": true,
+            "cancel": false,
+            "highlights": null,
+            "links": null,
+            "sort": 5,
+            "desc": "字段描述5"
+        },
+        {
+            "identification": "66b1921173e4939db2603da6",
+            "name": "indexId",
+            "text": "ID",
+            "mold": 1,                                                              // 指标
+            "type": "1",
+            "enable": true,
+            "show": true,
+            "cancel": false,
+            "highlights": null,
+            "links": null,
+            "sort": 6,
+            "desc": "字段描述6"
+        }
+    ],
+    "pid": "66b18f9673e4939db2603da0",                                              // 父级目录 ID（所属分类节点）
+    "created_by": "1787394",                                                        // 创建人 ID
+    "created_at": {
+        "$date": {
+            "$numberLong": "1722913297823"                                          // 创建时间（毫秒时间戳）
+        }
+    },
+    "updated_by": "1787394",                                                        // 最后修改人 ID
+    "updated_at": {
+        "$date": {
+            "$numberLong": "1776663073184"                                          // 最后修改时间（毫秒时间戳）
+        }
+    },
+    "load_balancer": {
+        "enabled": false                                                            // 是否启用负载均衡
+    }
+}

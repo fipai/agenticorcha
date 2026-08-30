@@ -1,0 +1,1146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nxin.chatbot.digital.dao.DigitalHumanDao">
+    <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.DigitalHuman">
+        <id column="id" jdbcType="BIGINT" property="id"/>
+        <result column="code" jdbcType="VARCHAR" property="code"/>
+        <result column="enterprise_id" jdbcType="BIGINT" property="enterpriseId"/>
+        <result column="name" jdbcType="VARCHAR" property="name"/>
+        <result column="type" jdbcType="TINYINT" property="type"/>
+        <result column="role_type" jdbcType="TINYINT" property="roleType"/>
+        <result column="bot_id" jdbcType="BIGINT" property="botId"/>
+        <result column="model_name" jdbcType="VARCHAR" property="modelName"/>
+        <result column="scenario" jdbcType="VARCHAR" property="scenario"/>
+        <result column="temperature" jdbcType="VARCHAR" property="temperature"/>
+        <result column="flow_reply" jdbcType="TINYINT" property="flowReply"/>
+        <result column="summary" jdbcType="VARCHAR" property="summary"/>
+        <result column="portrait_url" jdbcType="VARCHAR" property="portraitUrl"/>
+        <result column="image_type" jdbcType="INTEGER" property="imageType"/>
+        <result column="image_url" jdbcType="VARCHAR" property="imageUrl"/>
+        <result column="picture_url" jdbcType="VARCHAR" property="pictureUrl"/>
+        <result column="web_virtual_img_url" jdbcType="VARCHAR" property="webVirtualImgUrl"/>
+        <result column="app_virtual_img_url" jdbcType="VARCHAR" property="appVirtualImgUrl"/>
+        <result column="push_img_url" jdbcType="VARCHAR" property="pushImgUrl"/>
+        <result column="greetings" jdbcType="VARCHAR" property="greetings"/>
+        <result column="definition" jdbcType="VARCHAR" property="definition"/>
+        <result column="account_id" jdbcType="BIGINT" property="accountId"/>
+        <result column="account_name" jdbcType="VARCHAR" property="accountName"/>
+        <result column="jid" jdbcType="VARCHAR" property="jid"/>
+        <result column="business_type" jdbcType="VARCHAR" property="businessType"/>
+        <result column="specification_id" jdbcType="BIGINT" property="specificationId"/>
+        <result column="sort" jdbcType="INTEGER" property="sort"/>
+        <result column="freeze_reason" jdbcType="VARCHAR" property="freezeReason"/>
+        <result column="freeze_status" jdbcType="INTEGER" property="freezeStatus"/>
+        <result column="logic_data" jdbcType="VARCHAR" property="logicData"/>
+        <result column="list_show" jdbcType="BOOLEAN" property="listShow"/>
+        <result column="background_url" jdbcType="VARCHAR" property="backgroundUrl"/>
+        <result column="target_url" jdbcType="VARCHAR" property="targetUrl"/>
+        <result column="cover_url" jdbcType="VARCHAR" property="coverUrl"/>
+        <result column="introduce_url" jdbcType="VARCHAR" property="introduceUrl"/>
+        <result column="search_rule" jdbcType="INTEGER" property="searchRule"/>
+        <result column="voice" jdbcType="INTEGER" property="voice"/>
+        <result column="voice_code" jdbcType="VARCHAR" property="voiceCode"/>
+        <result column="app_key" jdbcType="VARCHAR" property="appKey"/>
+        <result column="message_link" jdbcType="TINYINT" property="messageLink"/>
+        <result column="knowledge_type" jdbcType="INTEGER" property="knowledgeType"/>
+        <result column="caption_show" jdbcType="TINYINT" property="captionShow"/>
+        <result column="system_id" jdbcType="INTEGER" property="systemId"/>
+        <result column="status" jdbcType="BOOLEAN" property="status"/>
+        <result column="create_by" jdbcType="BIGINT" property="createBy"/>
+        <result column="create_name" jdbcType="VARCHAR" property="createName"/>
+        <result column="update_by" jdbcType="BIGINT" property="updateBy"/>
+        <result column="update_name" jdbcType="VARCHAR" property="updateName"/>
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+        <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+    </resultMap>
+
+    <resultMap id="ManageListBaseResultMap" extends="BaseResultMap" type="com.nxin.chatbot.digital.domain.DigitalHuman">
+        <result column="chat_num" jdbcType="BIGINT" property="chatNum"/>
+        <result column="specification_name" jdbcType="VARCHAR" property="specificationName"/>
+        <result column="specification_icon_url" jdbcType="VARCHAR" property="specificationIconUrl"/>
+        <collection property="commandGroupList"
+                    ofType="com.nxin.chatbot.digital.domain.DigitalHumanCommandGroup"
+                    javaType="java.util.ArrayList"
+                    select="com.nxin.chatbot.digital.dao.DigitalHumanCommandGroupDao.selectCommandGroupListByDigitalHumanId"
+                    column="{id=id}"/>
+        <collection property="functionList"
+                    ofType="com.nxin.chatbot.digital.vo.FunctionSimpleDetailVo"
+                    javaType="java.util.ArrayList"
+                    select="com.nxin.chatbot.digital.dao.DigitalFunctionDao.getDefaultFunctionSimpleListByHumanId"
+                    column="{humanId=id}"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id , code, enterprise_id, `name`, `type`, role_type, bot_id, model_name, scenario, temperature, flow_reply,
+        summary, portrait_url, image_type, image_url, picture_url,
+        case when  image_type = 1 and web_virtual_img_url = '' then  'https://static.nxin.com/mobile/digitalpig_pc/index2.html' else web_virtual_img_url end  as web_virtual_img_url,
+        case when  image_type = 1 and app_virtual_img_url = '' then  'https://static.nxin.com/mobile/digitalaisi/index.html' else app_virtual_img_url end  as app_virtual_img_url,
+        push_img_url, greetings, `definition`, account_id, account_name, jid, business_type,specification_id, sort,
+        freeze_reason, freeze_status, logic_data, list_show, background_url, target_url, cover_url, introduce_url, search_rule, voice, voice_code,
+        app_key,message_link, knowledge_type, caption_show, system_id,
+     `status`, create_by, create_name, update_by, update_name, create_time, update_time
+    </sql>
+
+    <sql id="Simple_Base_Column_List">
+        id, code, enterprise_id, `name`, `type`, role_type, bot_id, model_name, scenario, temperature, flow_reply,
+        summary, portrait_url, image_type, image_url, picture_url,
+        case when  image_type = 1 and web_virtual_img_url = '' then  'https://static.nxin.com/mobile/digitalpig_pc/index2.html' else web_virtual_img_url end  as web_virtual_img_url,
+        case when  image_type = 1 and app_virtual_img_url = '' then  'https://static.nxin.com/mobile/digitalaisi/index.html' else app_virtual_img_url end  as app_virtual_img_url,
+        push_img_url, greetings, `definition`, account_id, jid, freeze_reason, freeze_status, logic_data,
+        list_show, background_url, target_url, cover_url, introduce_url, search_rule, voice, voice_code, app_key,message_link, knowledge_type, caption_show, system_id,
+    </sql>
+
+    <sql id="Simple_Column_List">
+        id, code, `name`, summary, portrait_url, cover_url, `definition`, business_type
+    </sql>
+
+    <sql id="Relevancy_Simple_Base_Column_List">
+        h.id, h.code, h.enterprise_id, h.`name`, h.`type`, h.role_type, h.bot_id, h.model_name, h.scenario, h.temperature, h.flow_reply,
+    h.summary, h.portrait_url,
+        h.image_type,
+        h.image_url,
+        h.picture_url,
+        case when  h.image_type = 1 and h.web_virtual_img_url = '' then  'https://static.nxin.com/mobile/digitalpig_pc/index2.html' else h.web_virtual_img_url end  as web_virtual_img_url,
+        case when  h.image_type = 1 and h.app_virtual_img_url = '' then  'https://static.nxin.com/mobile/digitalaisi/index.html' else h.app_virtual_img_url end  as app_virtual_img_url,
+        h.push_img_url,
+        h.business_type,
+        h.greetings, h.`definition`, h.account_id, h.jid, h.logic_data,
+        h.list_show, h.background_url, h.target_url, h.cover_url, h.introduce_url, h.search_rule, h.voice, h.voice_code
+    </sql>
+
+    <sql id="Manage_List">
+        <if test="id != null">
+            AND id = #{id,jdbcType=BIGINT}
+        </if>
+        <if test="code != null">
+            AND code = #{code,jdbcType=VARCHAR}
+        </if>
+        <if test="enterpriseId != null">
+            AND enterprise_id = #{enterpriseId,jdbcType=BIGINT}
+        </if>
+        <if test="name != null">
+            AND `name` LIKE concat('%', #{name,jdbcType=VARCHAR}, '%')
+        </if>
+        <if test="type != null">
+            AND `type` = #{type,jdbcType=TINYINT}
+        </if>
+        <if test="roleType != null">
+            AND role_type = #{roleType,jdbcType=TINYINT}
+        </if>
+        <if test="botId != null">
+            AND bot_id = #{botId,jdbcType=BIGINT}
+        </if>
+        <if test="modelName != null">
+            AND model_name = #{modelName,jdbcType=VARCHAR}
+        </if>
+        <if test="scenario != null">
+            AND scenario = #{scenario,jdbcType=VARCHAR}
+        </if>
+        <if test="temperature != null">
+            AND temperature = #{temperature,jdbcType=VARCHAR}
+        </if>
+        <if test="flowReply != null">
+            AND flow_reply = #{flowReply,jdbcType=TINYINT}
+        </if>
+        <if test="accountId != null">
+            AND account_id = #{accountId,jdbcType=BIGINT}
+        </if>
+        <if test="freezeStatus != null">
+            AND freeze_status = #{freezeStatus,jdbcType=INTEGER}
+        </if>
+        <if test="sort != null">
+            AND sort = #{sort,jdbcType=INTEGER}
+        </if>
+        <if test="messageLink != null">
+            AND message_link = #{messageLink,jdbcType=INTEGER}
+        </if>
+        <if test="knowledgeType != null">
+            AND knowledge_type = #{knowledgeType,jdbcType=INTEGER}
+        </if>
+        <if test="captionShow != null">
+            AND caption_show = #{captionShow,jdbcType=TINYINT}
+        </if>
+        <if test="createBy != null">
+            AND create_by = #{createBy,jdbcType=BIGINT}
+        </if>
+        <if test="createName != null">
+            AND create_name LIKE concat('%', #{createName,jdbcType=VARCHAR}, '%')
+        </if>
+        <if test="updateBy != null">
+            AND update_by = #{updateBy,jdbcType=BIGINT}
+        </if>
+        <if test="updateName != null">
+            AND update_name LIKE concat('%', #{updateName,jdbcType=VARCHAR}, '%')
+        </if>
+        <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+            AND date_format(create_time,'%y%m%d') &gt;= date_format(#{params.beginTime},'%y%m%d')
+        </if>
+        <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+            AND date_format(create_time,'%y%m%d') &lt;= date_format(#{params.endTime},'%y%m%d')
+        </if>
+        <if test="listShow != null">
+            AND list_show = #{listShow,jdbcType=BOOLEAN}
+        </if>
+        <if test="businessType != null and businessType != ''">
+            AND business_type = #{businessType,jdbcType=VARCHAR}
+        </if>
+        <if test="systemId!= null">
+            AND system_id = #{systemId,jdbcType=INTEGER}
+        </if>
+        <!-- 管理端：按权限中心（UniSphere）功能 id 精确匹配 human_external_binding.external_id -->
+        <if test="uniSphereExternalId != null and uniSphereExternalId != ''">
+            AND EXISTS (
+                SELECT 1 FROM human_external_binding heb
+                WHERE heb.human_id = digital_human.id
+                  AND heb.binding_type = 2
+                  AND heb.`status` = 1
+                  AND heb.external_id = #{uniSphereExternalId,jdbcType=VARCHAR}
+            )
+        </if>
+    </sql>
+
+    <sql id="Relevancy_List">
+        <if test="code != null">
+            AND ha.human_code = #{code,jdbcType=VARCHAR}
+        </if>
+        <if test="listShow != null">
+            AND h.list_show = #{listShow,jdbcType=BOOLEAN}
+        </if>
+        <if test="businessType != null and businessType != ''">
+            AND h.business_type = #{businessType,jdbcType=VARCHAR}
+        </if>
+       -- AND (h.jid is not null and h.jid != '')
+    </sql>
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="ManageListBaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from digital_human
+        where status = 1
+        and id = #{id,jdbcType=BIGINT}
+    </select>
+    <select id="getDigitalHumanListCountTotal" resultType="java.lang.Integer"
+            parameterType="com.nxin.chatbot.digital.domain.DigitalHuman">
+        select count(*) from digital_human
+        where status = 1
+        <include refid="Manage_List"/>
+    </select>
+    <select id="getDigitalHumanList" resultMap="ManageListBaseResultMap"
+            parameterType="com.nxin.chatbot.digital.domain.DigitalHuman">
+        select
+        <include refid="Base_Column_List"/>
+        from digital_human
+        where status = 1
+        <include refid="Manage_List"/>
+        order by update_time desc
+        limit #{pageNum,jdbcType=INTEGER},#{pageSize,jdbcType=INTEGER}
+    </select>
+
+    <!-- 管理端列表：与 getDigitalHumanList 分页结果组装；binding_type=2 业务上每人一行，ROW_NUMBER 仅防御历史重复 -->
+    <select id="selectManageListUniSphereExternalIdByHumanIds"
+            resultType="com.nxin.chatbot.digital.vo.HumanUniSphereExternalRow">
+        SELECT ranked.human_id AS humanId, ranked.external_id AS uniSphereExternalId
+        FROM (
+            SELECT heb.human_id,
+                   heb.external_id,
+                   ROW_NUMBER() OVER (PARTITION BY heb.human_id ORDER BY heb.sort ASC, heb.id ASC) AS rn
+            FROM human_external_binding heb
+            WHERE heb.binding_type = 2
+              AND heb.`status` = 1
+              AND heb.human_id IN
+            <foreach collection="humanIds" item="hid" open="(" separator="," close=")">
+                #{hid,jdbcType=BIGINT}
+            </foreach>
+        ) ranked
+        WHERE ranked.rn = 1
+    </select>
+
+    <select id="getDigitalHumanListBySystemIdCountTotal" resultType="java.lang.Integer"
+            parameterType="com.nxin.chatbot.digital.domain.DigitalHuman">
+        select count(*) from digital_human
+        where status = 1
+        <include refid="Manage_List"/>
+    </select>
+    <select id="getDigitalHumanListBySystemId" resultMap="ManageListBaseResultMap"
+            parameterType="com.nxin.chatbot.digital.domain.DigitalHuman">
+        select
+        <include refid="Base_Column_List"/>
+        from digital_human
+        where status = 1
+        <include refid="Manage_List"/>
+        order by sort,id
+        limit #{pageNum,jdbcType=INTEGER},#{pageSize,jdbcType=INTEGER}
+    </select>
+
+    <select id="getPortalDigitalHumanListCountTotal" resultType="java.lang.Integer"
+            parameterType="com.nxin.chatbot.digital.domain.DigitalHuman">
+        select count(*) from digital_human
+        where status = 1 and account_id != 0 and list_show = true
+        <include refid="Manage_List"/>
+    </select>
+    <select id="getPortalDigitalHumanList" resultMap="ManageListBaseResultMap">
+        select
+        h.id,
+        h.code,
+        h.enterprise_id,
+        h.`name`,
+        h.`type`,
+        h.role_type,
+        h.summary,
+        h.portrait_url,
+        h.flow_reply,
+        h.image_type,
+        h.image_url,
+        h.picture_url,
+        case when h.image_type = 1 and h.web_virtual_img_url = '' then
+        'https://static.nxin.com/mobile/digitalpig_pc/index2.html' else h.web_virtual_img_url end as
+        web_virtual_img_url,
+        case when h.image_type = 1 and h.app_virtual_img_url = '' then
+        'https://static.nxin.com/mobile/digitalaisi/index.html' else h.app_virtual_img_url end as app_virtual_img_url,
+        h.push_img_url,
+        h.greetings,
+        h.`definition`,
+        h.account_id,
+        h.account_name,
+        h.jid,
+        h.business_type,
+        h.list_show,
+        h.background_url,
+        h.target_url,
+        h.cover_url,
+        h.introduce_url,
+        h.search_rule,
+        h.voice,
+        h.voice_code,
+        h.app_key,
+        h.message_link,
+        h.knowledge_type,
+        h.caption_show,
+        s.name as specification_name,
+        s.icon_url as specification_icon_url
+        from digital_human h left join specification_info s on h.specification_id = s.id
+        where h.status = 1 and h.account_id != 0 and h.list_show = true
+        <include refid="Manage_List"/>
+        order by h.sort asc, h.update_time desc
+        limit #{pageNum,jdbcType=INTEGER},#{pageSize,jdbcType=INTEGER}
+    </select>
+
+
+    <select id="getPortalDigitalHumanListNoPage" resultMap="ManageListBaseResultMap">
+        select
+        h.id,
+        h.code,
+        h.enterprise_id,
+        h.`name`,
+        h.`type`,
+        h.role_type,
+        h.summary,
+        h.portrait_url,
+        h.flow_reply,
+        h.image_type,
+        h.image_url,
+        h.picture_url,
+        case when h.image_type = 1 and h.web_virtual_img_url = '' then
+        'https://static.nxin.com/mobile/digitalpig_pc/index2.html' else h.web_virtual_img_url end as
+        web_virtual_img_url,
+        case when h.image_type = 1 and h.app_virtual_img_url = '' then
+        'https://static.nxin.com/mobile/digitalaisi/index.html' else h.app_virtual_img_url end as app_virtual_img_url,
+        h.push_img_url,
+        h.greetings,
+        h.`definition`,
+        h.account_id,
+        h.account_name,
+        h.jid,
+        h.business_type,
+        h.list_show,
+        h.background_url,
+        h.target_url,
+        h.cover_url,
+        h.introduce_url,
+        h.search_rule,
+        h.voice,
+        h.voice_code,
+        h.app_key,
+        h.message_link,
+        h.knowledge_type,
+        h.caption_show,
+        s.name as specification_name,
+        s.icon_url as specification_icon_url
+        from digital_human h left join specification_info s on h.specification_id = s.id
+        where h.status = 1 and h.account_id != 0 and h.list_show = true
+        <include refid="Manage_List"/>
+        order by h.sort, h.update_time desc
+    </select>
+
+    <select id="getDigitalHumanCountByAccountId" resultType="java.lang.Integer">
+        select count(*)
+        from digital_human
+        where status = 1
+        and account_id = #{accountId,jdbcType=BIGINT}
+        <if test="id != null">
+            and id != #{id,jdbcType=BIGINT}
+        </if>
+    </select>
+    <select id="getDigitalHumanByAccountId" resultMap="ManageListBaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from digital_human
+        where status = 1
+        and account_id = #{accountId,jdbcType=BIGINT}
+        and freeze_status != 1
+    </select>
+    <select id="getDigitalHumanByCode" resultMap="ManageListBaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from digital_human
+        where status = 1
+        and `code` = #{code,jdbcType=VARCHAR}
+        and freeze_status != 1
+    </select>
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        delete
+        from digital_human
+        where id = #{id,jdbcType=BIGINT}
+    </delete>
+    <insert id="insert" keyColumn="id" keyProperty="id"
+            parameterType="com.nxin.chatbot.digital.domain.DigitalHuman"
+            useGeneratedKeys="true">
+        insert into digital_human (code, enterprise_id, `name`,
+                                   `type`, role_type, bot_id,
+                                   model_name, scenario, temperature, flow_reply, summary,
+                                   portrait_url, image_type, image_url, picture_url, web_virtual_img_url, app_virtual_img_url,
+                                   push_img_url,
+                                   greetings,
+                                   `definition`, account_id, account_name, jid, business_type, specification_id,
+                                   sort, freeze_reason, freeze_status, logic_data,
+                                   list_show, background_url, target_url, cover_url, introduce_url, search_rule, voice, voice_code, app_key, message_link,knowledge_type, caption_show,
+                                   system_id, `status`, create_by,
+                                   create_name, update_by, update_name,
+                                   create_time, update_time)
+        values (#{code,jdbcType=VARCHAR}, #{enterpriseId,jdbcType=BIGINT}, #{name,jdbcType=VARCHAR},
+                #{type,jdbcType=TINYINT}, #{roleType,jdbcType=TINYINT}, #{botId,jdbcType=BIGINT},
+                #{modelName,jdbcType=VARCHAR}, #{scenario,jdbcType=VARCHAR}, #{temperature,jdbcType=VARCHAR}, #{flowReply,jdbcType=TINYINT},
+                #{summary,jdbcType=VARCHAR},
+                #{portraitUrl,jdbcType=VARCHAR},
+                #{imageType,jdbcType=INTEGER}, #{imageUrl,jdbcType=VARCHAR},#{pictureUrl,jdbcType=VARCHAR}, #{webVirtualImgUrl,jdbcType=VARCHAR},
+                #{appVirtualImgUrl,jdbcType=VARCHAR}, #{pushImgUrl,jdbcType=VARCHAR},
+                #{greetings,jdbcType=VARCHAR},
+                #{definition,jdbcType=VARCHAR}, #{accountId,jdbcType=BIGINT}, #{accountName,jdbcType=VARCHAR},
+                #{jid,jdbcType=VARCHAR},
+                #{businessType,jdbcType=VARCHAR}, #{specificationId,jdbcType=BIGINT},
+                #{sort,jdbcType=INTEGER}, #{freezeReason,jdbcType=VARCHAR}, #{freezeStatus,jdbcType=INTEGER},
+                #{logicData,jdbcType=VARCHAR}, #{listShow,jdbcType=BOOLEAN}, #{backgroundUrl,jdbcType=VARCHAR},
+                IFNULL(#{targetUrl,jdbcType=VARCHAR}, ''),
+                IFNULL(#{coverUrl,jdbcType=VARCHAR}, ''),
+                IFNULL(#{introduceUrl,jdbcType=VARCHAR}, ''),
+                #{searchRule,jdbcType=INTEGER}, #{voice,jdbcType=INTEGER}, #{voiceCode,jdbcType=VARCHAR},
+                #{appKey,jdbcType=VARCHAR}, #{messageLink,jdbcType=TINYINT},#{knowledgeType,jdbcType=INTEGER}, #{captionShow,jdbcType=TINYINT},
+                #{systemId,jdbcType=INTEGER}, #{status,jdbcType=BOOLEAN}, #{createBy,jdbcType=BIGINT}, #{createName,jdbcType=VARCHAR},
+                #{updateBy,jdbcType=BIGINT}, #{updateName,jdbcType=VARCHAR},
+                #{createTime,jdbcType=TIMESTAMP}, #{updateTime,jdbcType=TIMESTAMP})
+    </insert>
+    <insert id="insertSelective" keyColumn="id" keyProperty="id"
+            parameterType="com.nxin.chatbot.digital.domain.DigitalHuman" useGeneratedKeys="true">
+        insert into digital_human
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="code != null">
+                code,
+            </if>
+            <if test="enterpriseId != null">
+                enterprise_id,
+            </if>
+            <if test="name != null">
+                `name`,
+            </if>
+            <if test="type != null">
+                `type`,
+            </if>
+            <if test="roleType != null">
+                role_type,
+            </if>
+            <if test="botId != null">
+                bot_id,
+            </if>
+            <if test="modelName != null">
+                model_name,
+            </if>
+            <if test="scenario != null">
+                scenario,
+            </if>
+            <if test="temperature != null">
+                temperature,
+            </if>
+            <if test="flowReply != null">
+                flow_reply,
+            </if>
+            <if test="summary != null">
+                summary,
+            </if>
+            <if test="portraitUrl != null">
+                portrait_url,
+            </if>
+            <if test="imageType != null">
+                image_type,
+            </if>
+            <if test="imageUrl != null">
+                image_url,
+            </if>
+            <if test="pictureUrl != null">
+                picture_url,
+            </if>
+            <if test="webVirtualImgUrl != null">
+                web_virtual_img_url,
+            </if>
+            <if test="appVirtualImgUrl != null">
+                app_virtual_img_url,
+            </if>
+            <if test="pushImgUrl != null">
+                push_img_url,
+            </if>
+            <if test="greetings != null">
+                greetings,
+            </if>
+            <if test="definition != null">
+                `definition`,
+            </if>
+            <if test="accountId != null">
+                account_id,
+            </if>
+            <if test="accountName != null">
+                account_name,
+            </if>
+            <if test="jid != null">
+                jid,
+            </if>
+            <if test="businessType != null">
+                business_type,
+            </if>
+            <if test="specificationId != null">
+                specification_id,
+            </if>
+            <if test="sort != null">
+                sort,
+            </if>
+            <if test="freezeReason != null">
+                freeze_reason,
+            </if>
+            <if test="freezeStatus != null">
+                freeze_status,
+            </if>
+            <if test="logicData != null">
+                logic_data,
+            </if>
+            <if test="listShow != null">
+                list_show,
+            </if>
+            <if test="backgroundUrl != null and backgroundUrl != '' ">
+                background_url,
+            </if>
+            <if test="targetUrl != null and targetUrl != ''">
+                target_url,
+            </if>
+            <if test="coverUrl != null and coverUrl != ''">
+                cover_url,
+            </if>
+            <if test="introduceUrl != null and introduceUrl != ''">
+                introduce_url,
+            </if>
+            <if test="searchRule != null">
+                search_rule,
+            </if>
+            <if test="voice != null">
+                voice,
+            </if>
+            <if test="voiceCode != null">
+                voice_code,
+            </if>
+            <if test="appKey != null">
+                app_key,
+            </if>
+            <if test="messageLink != null">
+                message_link,
+            </if>
+            <if test="knowledgeType != null">
+                knowledge_type,
+            </if>
+            <if test="captionShow != null">
+                caption_show,
+            </if>
+            <if test="systemId!= null">
+                system_id,
+            </if>
+            <if test="status != null">
+                `status`,
+            </if>
+            <if test="createBy != null">
+                create_by,
+            </if>
+            <if test="createName != null">
+                create_name,
+            </if>
+            <if test="updateBy != null">
+                update_by,
+            </if>
+            <if test="updateName != null">
+                update_name,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="code != null">
+                #{code,jdbcType=VARCHAR},
+            </if>
+            <if test="enterpriseId != null">
+                #{enterpriseId,jdbcType=BIGINT},
+            </if>
+            <if test="name != null">
+                #{name,jdbcType=VARCHAR},
+            </if>
+            <if test="type != null">
+                #{type,jdbcType=TINYINT},
+            </if>
+            <if test="roleType != null">
+                #{roleType,jdbcType=TINYINT},
+            </if>
+            <if test="botId != null">
+                #{botId,jdbcType=BIGINT},
+            </if>
+            <if test="modelName != null">
+                #{modelName,jdbcType=VARCHAR},
+            </if>
+            <if test="scenario != null">
+                #{scenario,jdbcType=VARCHAR},
+            </if>
+            <if test="temperature != null">
+                #{temperature,jdbcType=VARCHAR},
+            </if>
+            <if test="flowReply != null">
+                #{flowReply,jdbcType=TINYINT},
+            </if>
+            <if test="summary != null">
+                #{summary,jdbcType=VARCHAR},
+            </if>
+            <if test="portraitUrl != null">
+                #{portraitUrl,jdbcType=VARCHAR},
+            </if>
+            <if test="imageType != null">
+                #{imageType,jdbcType=INTEGER},
+            </if>
+            <if test="imageUrl != null">
+                #{imageUrl,jdbcType=VARCHAR},
+            </if>
+            <if test="pictureUrl != null">
+                #{pictureUrl,jdbcType=VARCHAR},
+            </if>
+            <if test="webVirtualImgUrl != null">
+                #{webVirtualImgUrl,jdbcType=VARCHAR},
+            </if>
+            <if test="appVirtualImgUrl != null">
+                #{appVirtualImgUrl,jdbcType=VARCHAR},
+            </if>
+            <if test="pushImgUrl != null">
+                #{pushImgUrl,jdbcType=VARCHAR},
+            </if>
+            <if test="greetings != null">
+                #{greetings,jdbcType=VARCHAR},
+            </if>
+            <if test="definition != null">
+                #{definition,jdbcType=VARCHAR},
+            </if>
+            <if test="accountId != null">
+                #{accountId,jdbcType=BIGINT},
+            </if>
+            <if test="accountName != null">
+                #{accountName,jdbcType=VARCHAR},
+            </if>
+            <if test="jid != null">
+                #{jid,jdbcType=VARCHAR},
+            </if>
+            <if test="businessType != null">
+                #{businessType,jdbcType=VARCHAR},
+            </if>
+            <if test="specificationId != null">
+                #{specificationId,jdbcType=BIGINT},
+            </if>
+            <if test="sort != null">
+                #{sort,jdbcType=INTEGER},
+            </if>
+            <if test="freezeReason != null">
+                #{freezeReason,jdbcType=VARCHAR},
+            </if>
+            <if test="freezeStatus != null">
+                #{freezeStatus,jdbcType=INTEGER},
+            </if>
+            <if test="logicData != null">
+                #{logicData,jdbcType=VARCHAR},
+            </if>
+            <if test="listShow != null">
+                #{listShow,jdbcType=BOOLEAN},
+            </if>
+            <if test="backgroundUrl != null and backgroundUrl != '' ">
+                #{backgroundUrl,jdbcType=VARCHAR},
+            </if>
+            <if test="targetUrl != null and targetUrl != ''">
+                #{targetUrl,jdbcType=VARCHAR},
+            </if>
+            <if test="coverUrl != null and coverUrl != ''">
+                #{coverUrl,jdbcType=VARCHAR},
+            </if>
+            <if test="introduceUrl != null and introduceUrl != ''">
+                #{introduceUrl,jdbcType=VARCHAR},
+            </if>
+            <if test="searchRule != null">
+                #{searchRule,jdbcType=INTEGER},
+            </if>
+            <if test="voice != null">
+                #{voice,jdbcType=INTEGER},
+            </if>
+            <if test="voiceCode != null">
+                #{voiceCode,jdbcType=VARCHAR},
+            </if>
+            <if test="appKey != null">
+                #{appKey,jdbcType=VARCHAR},
+            </if>
+            <if test="messageLink != null">
+                #{messageLink,jdbcType=TINYINT},
+            </if>
+            <if test="knowledgeType != null">
+                #{knowledgeType,jdbcType=INTEGER},
+            </if>
+            <if test="captionShow != null">
+                #{captionShow,jdbcType=TINYINT},
+            </if>
+            <if test="systemId!= null">
+                #{systemId,jdbcType=INTEGER},
+            </if>
+            <if test="status != null">
+                #{status,jdbcType=BOOLEAN},
+            </if>
+            <if test="createBy != null">
+                #{createBy,jdbcType=BIGINT},
+            </if>
+            <if test="createName != null">
+                #{createName,jdbcType=VARCHAR},
+            </if>
+            <if test="updateBy != null">
+                #{updateBy,jdbcType=BIGINT},
+            </if>
+            <if test="updateName != null">
+                #{updateName,jdbcType=VARCHAR},
+            </if>
+        </trim>
+    </insert>
+    <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.DigitalHuman">
+        update digital_human
+        <set>
+            <if test="code != null">
+                code = #{code,jdbcType=VARCHAR},
+            </if>
+            <if test="enterpriseId != null">
+                enterprise_id = #{enterpriseId,jdbcType=BIGINT},
+            </if>
+            <if test="name != null">
+                `name` = #{name,jdbcType=VARCHAR},
+            </if>
+            <if test="type != null">
+                `type` = #{type,jdbcType=TINYINT},
+            </if>
+            <if test="roleType != null">
+                role_type = #{roleType,jdbcType=TINYINT},
+            </if>
+            <if test="botId != null">
+                bot_id = #{botId,jdbcType=BIGINT},
+            </if>
+            <if test="modelName != null">
+                model_name = #{modelName,jdbcType=VARCHAR},
+            </if>
+            <if test="scenario != null">
+                scenario = #{scenario,jdbcType=VARCHAR},
+            </if>
+            <if test="temperature != null">
+                temperature = #{temperature,jdbcType=VARCHAR},
+            </if>
+            <if test="flowReply != null">
+                flow_reply = #{flowReply,jdbcType=TINYINT},
+            </if>
+            <if test="summary != null">
+                summary = #{summary,jdbcType=VARCHAR},
+            </if>
+            <if test="portraitUrl != null">
+                portrait_url = #{portraitUrl,jdbcType=VARCHAR},
+            </if>
+            <if test="imageType != null">
+                image_type = #{imageType,jdbcType=INTEGER},
+            </if>
+            <if test="imageUrl != null">
+                image_url = #{imageUrl,jdbcType=VARCHAR},
+            </if>
+            <if test="pictureUrl != null">
+                picture_url = #{pictureUrl,jdbcType=VARCHAR},
+            </if>
+            <if test="webVirtualImgUrl != null">
+                web_virtual_img_url = #{webVirtualImgUrl,jdbcType=VARCHAR},
+            </if>
+            <if test="appVirtualImgUrl != null">
+                app_virtual_img_url = #{appVirtualImgUrl,jdbcType=VARCHAR},
+            </if>
+            <if test="pushImgUrl != null">
+                push_img_url = #{pushImgUrl,jdbcType=VARCHAR},
+            </if>
+            <if test="greetings != null">
+                greetings = #{greetings,jdbcType=VARCHAR},
+            </if>
+            <if test="definition != null">
+                `definition` = #{definition,jdbcType=VARCHAR},
+            </if>
+            <if test="accountId != null">
+                account_id = #{accountId,jdbcType=BIGINT},
+            </if>
+            <if test="accountName != null">
+                account_name = #{accountName,jdbcType=VARCHAR},
+            </if>
+            <if test="jid != null">
+                jid = #{jid,jdbcType=VARCHAR},
+            </if>
+            <if test="businessType != null">
+                business_type = #{businessType,jdbcType=VARCHAR},
+            </if>
+            <if test="specificationId != null">
+                specification_id =#{specificationId,jdbcType=BIGINT},
+            </if>
+            <if test="sort != null">
+                sort = #{sort,jdbcType=INTEGER},
+            </if>
+            <if test="freezeReason != null">
+                freeze_reason = #{freezeReason,jdbcType=VARCHAR},
+            </if>
+            <if test="freezeStatus != null">
+                freeze_status = #{freezeStatus,jdbcType=INTEGER},
+            </if>
+            <if test="logicData != null">
+                logic_data = #{logicData,jdbcType=VARCHAR},
+            </if>
+            <if test="listShow != null">
+                list_show = #{listShow,jdbcType=BOOLEAN},
+            </if>
+            <if test="backgroundUrl != null">
+                background_url = #{backgroundUrl,jdbcType=VARCHAR},
+            </if>
+            <if test="targetUrl != null">
+                target_url = #{targetUrl,jdbcType=VARCHAR},
+            </if>
+            <if test="coverUrl != null">
+                cover_url = #{coverUrl,jdbcType=VARCHAR},
+            </if>
+            <if test="introduceUrl != null">
+                introduce_url = #{introduceUrl,jdbcType=VARCHAR},
+            </if>
+            <if test="searchRule != null">
+                search_rule = #{searchRule,jdbcType=INTEGER},
+            </if>
+            <if test="voice != null">
+                voice = #{voice,jdbcType=INTEGER},
+            </if>
+            <if test="voiceCode != null">
+                voice_code = #{voiceCode,jdbcType=VARCHAR},
+            </if>
+            <if test="appKey != null">
+                app_key = #{appKey,jdbcType=VARCHAR},
+            </if>
+            <if test="messageLink != null">
+                message_link = #{messageLink,jdbcType=TINYINT},
+            </if>
+            <if test="knowledgeType != null">
+                knowledge_type = #{knowledgeType,jdbcType=INTEGER},
+            </if>
+            <if test="captionShow != null">
+                caption_show = #{captionShow,jdbcType=TINYINT},
+            </if>
+            <if test="systemId!= null">
+                system_id = #{systemId,jdbcType=INTEGER},
+            </if>
+            <if test="status != null">
+                `status` = #{status,jdbcType=BOOLEAN},
+            </if>
+            <if test="updateBy != null">
+                update_by = #{updateBy,jdbcType=BIGINT},
+            </if>
+            <if test="updateName != null">
+                update_name = #{updateName,jdbcType=VARCHAR},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime,jdbcType=TIMESTAMP},
+            </if>
+        </set>
+        where id = #{id,jdbcType=BIGINT}
+    </update>
+    <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.DigitalHuman">
+        update digital_human
+        set code                = #{code,jdbcType=VARCHAR},
+            enterprise_id       = #{enterpriseId,jdbcType=BIGINT},
+            `name`              = #{name,jdbcType=VARCHAR},
+            `type`              = #{type,jdbcType=TINYINT},
+            role_type           = #{roleType,jdbcType=TINYINT},
+            bot_id              = #{botId,jdbcType=BIGINT},
+            model_name          = #{modelName,jdbcType=VARCHAR},
+            scenario            = #{scenario,jdbcType=VARCHAR},
+            temperature         = #{temperature,jdbcType=VARCHAR},
+            flow_reply          = #{flowReply,jdbcType=TINYINT},
+            summary             = #{summary,jdbcType=VARCHAR},
+            portrait_url        = #{portraitUrl,jdbcType=VARCHAR},
+            image_type          = #{imageType,jdbcType=INTEGER},
+            image_url           = #{imageUrl,jdbcType=VARCHAR},
+            picture_url         = #{pictureUrl,jdbcType=VARCHAR},
+            web_virtual_img_url = #{webVirtualImgUrl,jdbcType=VARCHAR},
+            app_virtual_img_url = #{appVirtualImgUrl,jdbcType=VARCHAR},
+            push_img_url        = #{pushImgUrl,jdbcType=VARCHAR},
+            greetings           = #{greetings,jdbcType=VARCHAR},
+            `definition`        = #{definition,jdbcType=VARCHAR},
+            account_id          = #{accountId,jdbcType=BIGINT},
+            account_name        = #{accountName,jdbcType=VARCHAR},
+            jid                 = #{jid,jdbcType=VARCHAR},
+            business_type       = #{businessType,jdbcType=VARCHAR},
+            specification_id    =#{specificationId,jdbcType=BIGINT},
+            sort                = #{sort,jdbcType=INTEGER},
+            freeze_reason       = #{freezeReason,jdbcType=VARCHAR},
+            freeze_status       = #{freezeStatus,jdbcType=INTEGER},
+            logic_data          = #{logicData,jdbcType=VARCHAR},
+            list_show           = #{listShow,jdbcType=BOOLEAN},
+            background_url      = #{backgroundUrl,jdbcType=VARCHAR},
+            target_url          = IFNULL(#{targetUrl,jdbcType=VARCHAR}, ''),
+            cover_url           = IFNULL(#{coverUrl,jdbcType=VARCHAR}, ''),
+            introduce_url       = IFNULL(#{introduceUrl,jdbcType=VARCHAR}, ''),
+            search_rule         = #{searchRule,jdbcType=INTEGER},
+            voice               = #{voice,jdbcType=INTEGER},
+            voice_code          = #{voiceCode,jdbcType=VARCHAR},
+            app_key             = #{appKey,jdbcType=VARCHAR},
+            message_link        = #{messageLink,jdbcType=TINYINT},
+            knowledge_type      = #{knowledgeType,jdbcType=INTEGER},
+            caption_show        = #{captionShow,jdbcType=TINYINT},
+            system_id           = #{systemId,jdbcType=INTEGER},
+            `status`            = #{status,jdbcType=BOOLEAN},
+            update_by           = #{updateBy,jdbcType=BIGINT},
+            update_name         = #{updateName,jdbcType=VARCHAR},
+            update_time         = #{updateTime,jdbcType=TIMESTAMP}
+        where id = #{id,jdbcType=BIGINT}
+    </update>
+    <update id="deleteByIds">
+        update digital_human
+        set
+        `status` = 0,
+        account_id = 0,
+        account_name = "未绑定",
+        jid = '',
+        update_by = #{boId,jdbcType=BIGINT},
+        update_name = #{userName,jdbcType=VARCHAR}
+        where id in
+        <foreach collection="ids" item="id" separator="," open="(" close=")">
+            #{id,jdbcType=BIGINT}
+        </foreach>
+    </update>
+
+    <select id="selectByCode" parameterType="java.lang.String" resultMap="ManageListBaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from digital_human
+        where status = 1
+        and `code` = #{code,jdbcType=VARCHAR}
+    </select>
+
+    <select id="selectListBySpecificationId" resultMap="ManageListBaseResultMap" parameterType="java.lang.Long">
+        select
+        <include refid="Base_Column_List"/>
+        from digital_human
+        where specification_id = #{specificationId,jdbcType=BIGINT}
+    </select>
+
+    <select id="selectAllBusinessType" resultType="java.lang.String" parameterType="java.lang.Long">
+        SELECT businessType
+        from (SELECT DISTINCT(h.business_type) as businessType, d.dict_sort
+              FROM digital_human h
+                       LEFT JOIN `sys_dict_data` d ON h.business_type = d.dict_label
+              WHERE h.business_type != ''
+                and h.status = 1
+                and h.account_id != 0
+                and h.list_show = true
+              ORDER BY d.dict_sort) t
+    </select>
+
+    <select id="selectAffiliateBusinessType" resultType="java.lang.String" parameterType="java.lang.String">
+        SELECT businessType
+        from (SELECT DISTINCT(h.business_type) as businessType, d.dict_sort
+              FROM digital_human_affiliate ha
+                       LEFT JOIN digital_human h on ha.affiliate_code = h.code
+                       LEFT JOIN `sys_dict_data` d ON h.business_type = d.dict_label
+              WHERE h.business_type != ''
+                and h.status = 1
+                and h.account_id != 0
+                and ha.human_code = #{humanCode, jdbcType=VARCHAR}
+              ORDER BY d.dict_sort) t
+    </select>
+
+    <select id="selectAllCodeList" resultType="java.lang.String">
+        SELECT `code`
+        FROM digital_human
+        WHERE status = 1
+          AND account_id != 0
+    </select>
+
+    <select id="getDigitalHumanAffiliateListByHumanCodeCountTotal" resultType="java.lang.Integer"
+            parameterType="com.nxin.chatbot.digital.domain.DigitalHuman">
+        select count(*)
+        from digital_human h LEFT JOIN digital_human_affiliate ha ON h.code = ha.affiliate_code
+        where h.status = 1
+        <include refid="Relevancy_List"/>
+    </select>
+    <select id="getDigitalHumanAffiliateListByHumanCode" resultMap="ManageListBaseResultMap"
+            parameterType="com.nxin.chatbot.digital.domain.DigitalHuman">
+        select
+        <include refid="Relevancy_Simple_Base_Column_List"/>,ha.human_code,ha.sort
+        from digital_human h LEFT JOIN digital_human_affiliate ha ON h.code = ha.affiliate_code
+        where h.status = 1
+        <include refid="Relevancy_List"/>
+        order by ha.sort, ha.id
+        limit #{pageNum,jdbcType=INTEGER},#{pageSize,jdbcType=INTEGER}
+    </select>
+
+    <select id="getDigitalHumanAffiliateListByHumanCodeAll" resultMap="ManageListBaseResultMap"
+            parameterType="com.nxin.chatbot.digital.domain.DigitalHuman">
+        select
+        <include refid="Relevancy_Simple_Base_Column_List"/>,ha.human_code,ha.sort
+        from digital_human h LEFT JOIN digital_human_affiliate ha ON h.code = ha.affiliate_code
+        where h.status = 1
+        <include refid="Relevancy_List"/>
+        order by ha.sort, ha.id
+    </select>
+
+    <select id="selectExcludeAppearance" parameterType="java.lang.Long" resultMap="ManageListBaseResultMap">
+        select id,
+               code,
+               enterprise_id,
+               `name`,
+               `type`,
+               role_type,
+               bot_id,
+               model_name,
+               scenario,
+               temperature,
+               flow_reply,
+               summary,
+               greetings,
+               `definition`,
+               account_id,
+               account_name,
+               jid,
+               business_type,
+               specification_id,
+               sort,
+               freeze_reason,
+               freeze_status,
+               logic_data,
+               list_show,
+               target_url,
+               cover_url,
+               introduce_url,
+               search_rule,
+               voice,
+               voice_code,
+               app_key,
+               message_link,
+               knowledge_type,
+               caption_show,
+               system_id,
+               `status`,
+               create_by,
+               create_name,
+               update_by,
+               update_name,
+               create_time,
+               update_time
+        from digital_human
+        where status = 1
+          and id = #{id,jdbcType=BIGINT}
+    </select>
+    <select id="selectAccountAndHumanCode" resultMap="BaseResultMap">
+        SELECT id, `code`, account_id, account_name
+        FROM digital_human
+        WHERE status = 1
+          AND account_id != 0
+    </select>
+    <select id="batchSelectHumanInfo" resultMap="BaseResultMap">
+        SELECT id, `code`, account_id, account_name, name
+        FROM digital_human
+        WHERE id in
+        <foreach collection="list" item="id" open="(" close=")" separator=",">
+            #{id,jdbcType=BIGINT}
+        </foreach>
+    </select>
+    <select id="getDigitalHumanAll" resultMap="ManageListBaseResultMap"
+            parameterType="com.nxin.chatbot.digital.domain.DigitalHuman">
+        select
+        <include refid="Simple_Column_List"/>
+        from digital_human
+        where status = 1
+        <include refid="Manage_List"/>
+        order by business_type desc
+    </select>
+    <select id="getDigitalHumanFigureAll" resultMap="BaseResultMap">
+        select code,
+               `name`,
+               portrait_url
+        from digital_human
+        where status = 1
+    </select>
+
+    <select id="getDigitalHumanByCommandGroup" resultMap="BaseResultMap" parameterType="java.lang.Long">
+    select h.id,
+           h.code,
+           h.`name`,
+           h.summary,
+           h.portrait_url,
+           h.`definition`,
+           h.business_type
+    from digital_human h
+             left join digital_human_command_group hcg on h.id = hcg.id
+    where h.status = 1
+      and hcg.group_id = #{commandGroup,jdbcType=BIGINT}
+    </select>
+
+    <select id="selectFunctionBindingHumanInfo" resultMap="BaseResultMap" parameterType="java.lang.String">
+        select h.id,
+               h.code,
+               h.`name`,
+               h.summary,
+               h.portrait_url,
+               h.`definition`,
+               h.business_type
+        from digital_human h
+                 left join digital_function df on h.id = df.human_id
+        where h.status = 1 and df.status = 1
+          and df.function_code = #{functionCode,jdbcType=VARCHAR}
+    </select>
+
+    <select id="selectSkillBindingHumanInfo" resultMap="BaseResultMap" parameterType="java.lang.Long">
+        select h.id,
+               h.code,
+               h.`name`,
+               h.summary,
+               h.portrait_url,
+               h.`definition`,
+               h.business_type,
+               true as selected
+        from digital_human h
+                 left join digital_skills ds on h.id = ds.human_id
+        where h.status = 1 and ds.status = 1
+          and ds.detail_id = #{skillId,jdbcType=BIGINT}
+    </select>
+
+    <select id="selectListByAccountId" resultMap="BaseResultMap">
+        select id, code, `name`, account_id, jid
+        from digital_human
+        where status = 1
+          and freeze_status != 1
+          and account_id = #{accountId,jdbcType=BIGINT}
+          and account_id != 0
+        order by id asc
+    </select>
+
+</mapper>

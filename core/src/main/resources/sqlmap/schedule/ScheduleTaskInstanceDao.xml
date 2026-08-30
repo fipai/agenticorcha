@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nxin.chatbot.schedule.dao.ScheduleTaskInstanceDao">
+
+    <resultMap id="BaseResultMap" type="com.nxin.chatbot.schedule.domain.ScheduleTaskInstance">
+        <id column="id" jdbcType="BIGINT" property="id"/>
+        <result column="task_def_id" property="taskDefId"/>
+        <result column="plan_trigger_time" property="planTriggerTime"/>
+        <result column="actual_trigger_time" property="actualTriggerTime"/>
+        <result column="status" property="status"/>
+        <result column="retry_count" property="retryCount"/>
+        <result column="worker_id" property="workerId"/>
+        <result column="executor_user_id" property="executorUserId"/>
+        <result column="stagger_index" property="staggerIndex"/>
+        <result column="skill_id" property="skillId"/>
+        <result column="push_type" property="pushType"/>
+        <result column="email_to" property="emailTo"/>
+        <result column="payload_json" property="payloadJson"/>
+        <result column="execute_mode" property="executeMode"/>
+        <result column="task_source" property="taskSource"/>
+        <result column="digital_human_code" property="digitalHumanCode"/>
+        <result column="system_id" property="systemId"/>
+        <result column="result_code" property="resultCode"/>
+        <result column="result_msg" property="resultMsg"/>
+        <result column="cost_ms" property="costMs"/>
+        <result column="trace_id" property="traceId"/>
+        <result column="company_work_task_id" property="companyWorkTaskId"/>
+        <result column="company_sync_status" property="companySyncStatus"/>
+        <result column="company_sync_msg" property="companySyncMsg"/>
+        <result column="company_status_seq" property="companyStatusSeq"/>
+        <result column="result_conversation_id" property="resultConversationId"/>
+        <result column="created_time" property="createdTime"/>
+        <result column="updated_time" property="updatedTime"/>
+    </resultMap>
+
+    <insert id="insertSelective" parameterType="com.nxin.chatbot.schedule.domain.ScheduleTaskInstance" useGeneratedKeys="true" keyProperty="id">
+        insert into schedule_task_instance
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="taskDefId != null">task_def_id,</if>
+            <if test="planTriggerTime != null">plan_trigger_time,</if>
+            <if test="actualTriggerTime != null">actual_trigger_time,</if>
+            <if test="status != null">status,</if>
+            <if test="retryCount != null">retry_count,</if>
+            <if test="workerId != null">worker_id,</if>
+            <if test="executorUserId != null">executor_user_id,</if>
+            <if test="staggerIndex != null">stagger_index,</if>
+            <if test="skillId != null">skill_id,</if>
+            <if test="pushType != null">push_type,</if>
+            <if test="emailTo != null">email_to,</if>
+            <if test="payloadJson != null">payload_json,</if>
+            <if test="executeMode != null">execute_mode,</if>
+            <if test="taskSource != null">task_source,</if>
+            <if test="digitalHumanCode != null">digital_human_code,</if>
+            <if test="systemId != null">system_id,</if>
+            <if test="resultConversationId != null">result_conversation_id,</if>
+            <if test="traceId != null">trace_id,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="taskDefId != null">#{taskDefId},</if>
+            <if test="planTriggerTime != null">#{planTriggerTime},</if>
+            <if test="actualTriggerTime != null">#{actualTriggerTime},</if>
+            <if test="status != null">#{status},</if>
+            <if test="retryCount != null">#{retryCount},</if>
+            <if test="workerId != null">#{workerId},</if>
+            <if test="executorUserId != null">#{executorUserId},</if>
+            <if test="staggerIndex != null">#{staggerIndex},</if>
+            <if test="skillId != null">#{skillId},</if>
+            <if test="pushType != null">#{pushType},</if>
+            <if test="emailTo != null">#{emailTo},</if>
+            <if test="payloadJson != null">#{payloadJson},</if>
+            <if test="executeMode != null">#{executeMode},</if>
+            <if test="taskSource != null">#{taskSource},</if>
+            <if test="digitalHumanCode != null">#{digitalHumanCode},</if>
+            <if test="systemId != null">#{systemId},</if>
+            <if test="resultConversationId != null">#{resultConversationId},</if>
+            <if test="traceId != null">#{traceId},</if>
+        </trim>
+    </insert>
+
+    <select id="selectByPrimaryKey" resultMap="BaseResultMap">
+        select * from schedule_task_instance where id = #{id}
+    </select>
+
+    <select id="selectByIdAndExecutor" resultMap="BaseResultMap">
+        select * from schedule_task_instance
+        where id = #{id}
+          and executor_user_id = #{executorUserId}
+        limit 1
+    </select>
+
+    <update id="casUpdateStatus">
+        update schedule_task_instance
+        <set>
+            status = #{toStatus},
+            <if test="toStatus != null and toStatus == 2">actual_trigger_time = #{now},</if>
+            <if test="workerId != null">worker_id = #{workerId},</if>
+            updated_time = #{now}
+        </set>
+        where id = #{id} and status = #{fromStatus}
+    </update>
+
+    <update id="batchMarkReady">
+        update schedule_task_instance
+        set status = 1, updated_time = #{now}
+        where status = 0
+        and id in
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </update>
+
+    <update id="markSuccess">
+        update schedule_task_instance
+        set status = 3,
+            result_code = #{resultCode},
+            result_msg = #{resultMsg},
+            cost_ms = #{costMs},
+            result_conversation_id = #{resultConversationId},
+            updated_time = #{now}
+        where id = #{id} and status = 2
+    </update>
+
+    <update id="markFailed">
+        update schedule_task_instance
+        set status = 4,
+            result_code = #{resultCode},
+            result_msg = #{resultMsg},
+            cost_ms = #{costMs},
+            updated_time = #{now}
+        where id = #{id} and status = 2
+    </update>
+
+    <update id="markRunningActual">
+        update schedule_task_instance
+        set actual_trigger_time = #{now}, updated_time = #{now}
+        where id = #{id}
+    </update>
+
+    <update id="markCancelledByStatuses">
+        update schedule_task_instance
+        set status = 5,
+            result_code = 'CANCELLED',
+            result_msg = #{resultMsg},
+            updated_time = #{now}
+        where id = #{id}
+          and status in (#{s1}, #{s2}, #{s3})
+    </update>
+
+    <select id="listInitReadyByTaskDefId" resultMap="BaseResultMap">
+        select * from schedule_task_instance
+        where task_def_id = #{taskDefId}
+          and status in (0, 1)
+        order by id asc
+    </select>
+
+    <select id="listPendingByTaskDefIdAndExecutor" resultMap="BaseResultMap">
+        select * from schedule_task_instance
+        where task_def_id = #{taskDefId}
+          and executor_user_id = #{executorUserId}
+          and status in (0, 1, 2)
+        order by id asc
+    </select>
+
+    <select id="listByExecutorUserId" resultMap="BaseResultMap" parameterType="com.nxin.chatbot.schedule.dto.SchedulePageRequest">
+        select * from schedule_task_instance
+        where executor_user_id = #{userId}
+          and result_conversation_id is not null
+          and exists (
+            select 1 from chat_message_conversation c
+            where c.conversation_id = schedule_task_instance.result_conversation_id
+              and c.conversation_type = 2
+              and c.`status` = 1
+          )
+        order by id desc
+        limit #{pageNum,jdbcType=INTEGER},#{pageSize,jdbcType=INTEGER}
+    </select>
+
+    <select id="listAllByExecutorUserId" resultMap="BaseResultMap" parameterType="com.nxin.chatbot.schedule.dto.SchedulePageRequest">
+        select * from schedule_task_instance
+        where executor_user_id = #{userId}
+        order by id desc
+        limit #{pageNum,jdbcType=INTEGER},#{pageSize,jdbcType=INTEGER}
+    </select>
+
+    <select id="countAllByExecutorUserId" resultType="int" parameterType="com.nxin.chatbot.schedule.dto.SchedulePageRequest">
+        select count(1) from schedule_task_instance
+        where executor_user_id = #{userId}
+    </select>
+
+    <select id="countByExecutorUserIdWithConversation" resultType="int" parameterType="com.nxin.chatbot.schedule.dto.SchedulePageRequest">
+        select count(1) from schedule_task_instance
+        where executor_user_id = #{userId}
+          and result_conversation_id is not null
+          and exists (
+            select 1 from chat_message_conversation c
+            where c.conversation_id = schedule_task_instance.result_conversation_id
+              and c.conversation_type = 2
+              and c.`status` = 1
+          )
+    </select>
+
+    <select id="listPendingByTaskDefId" resultMap="BaseResultMap">
+        select * from schedule_task_instance
+        where task_def_id = #{taskDefId}
+          and status in (0, 1, 2)
+        order by id asc
+    </select>
+
+    <select id="listByTaskDefId" resultMap="BaseResultMap" parameterType="com.nxin.chatbot.schedule.dto.SchedulePageRequest">
+        select * from schedule_task_instance
+        where task_def_id = #{taskDefId}
+        order by id desc
+        limit #{pageNum,jdbcType=INTEGER},#{pageSize,jdbcType=INTEGER}
+    </select>
+
+    <select id="countByTaskDefId" resultType="int" parameterType="com.nxin.chatbot.schedule.dto.SchedulePageRequest">
+        select count(1) from schedule_task_instance
+        where task_def_id = #{taskDefId}
+    </select>
+
+    <select id="listByTaskDefIdAndExecutor" resultMap="BaseResultMap" parameterType="com.nxin.chatbot.schedule.dto.SchedulePageRequest">
+        select * from schedule_task_instance
+        where task_def_id = #{taskDefId}
+          and executor_user_id = #{userId}
+        order by id desc
+        limit #{pageNum,jdbcType=INTEGER},#{pageSize,jdbcType=INTEGER}
+    </select>
+
+    <select id="countByTaskDefIdAndExecutor" resultType="int" parameterType="com.nxin.chatbot.schedule.dto.SchedulePageRequest">
+        select count(1) from schedule_task_instance
+        where task_def_id = #{taskDefId}
+          and executor_user_id = #{userId}
+    </select>
+
+    <select id="selectLatestByConversationIdsAndExecutor" resultMap="BaseResultMap">
+        select si.*
+        from schedule_task_instance si
+                 inner join (
+            select max(id) as max_id
+            from schedule_task_instance
+            where executor_user_id = #{executorUserId}
+              and result_conversation_id in
+            <foreach collection="conversationIds" item="cid" open="(" close=")" separator=",">
+                #{cid}
+            </foreach>
+            group by result_conversation_id
+        ) t on t.max_id = si.id
+        order by si.id desc
+    </select>
+
+    <select id="listRunningTimeout" resultMap="BaseResultMap">
+        select * from schedule_task_instance
+        where status = 2
+          and actual_trigger_time is not null
+          and actual_trigger_time &lt;= #{beforeTime}
+        order by actual_trigger_time asc, id asc
+        limit #{limit}
+    </select>
+</mapper>

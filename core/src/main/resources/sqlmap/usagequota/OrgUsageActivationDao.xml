@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nxin.chatbot.usagequota.dao.OrgUsageActivationDao">
+
+  <resultMap id="BaseResultMap" type="com.nxin.chatbot.usagequota.domain.OrgUsageActivation">
+    <id column="id" jdbcType="BIGINT" property="id"/>
+    <result column="product_activation_id" jdbcType="BIGINT" property="productActivationId"/>
+    <result column="scope_type" jdbcType="VARCHAR" property="scopeType"/>
+    <result column="scope_id" jdbcType="VARCHAR" property="scopeId"/>
+    <result column="scope_name" jdbcType="VARCHAR" property="scopeName"/>
+    <result column="parent_group_id" jdbcType="VARCHAR" property="parentGroupId"/>
+    <result column="product_code" jdbcType="VARCHAR" property="productCode"/>
+    <result column="external_order_no" jdbcType="VARCHAR" property="externalOrderNo"/>
+    <result column="status" jdbcType="TINYINT" property="status"/>
+    <result column="remark" jdbcType="VARCHAR" property="remark"/>
+    <result column="activated_by" jdbcType="BIGINT" property="activatedBy"/>
+    <result column="activated_by_name" jdbcType="VARCHAR" property="activatedByName"/>
+    <result column="activated_at" jdbcType="TIMESTAMP" property="activatedAt"/>
+    <result column="create_by" jdbcType="BIGINT" property="createBy"/>
+    <result column="update_by" jdbcType="BIGINT" property="updateBy"/>
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, product_activation_id, scope_type, scope_id, scope_name, parent_group_id,
+    product_code, external_order_no, `status`, remark, activated_by, activated_by_name,
+    activated_at, create_by, update_by, create_time, update_time
+  </sql>
+
+  <insert id="insertSelective" keyColumn="id" keyProperty="id"
+          parameterType="com.nxin.chatbot.usagequota.domain.OrgUsageActivation" useGeneratedKeys="true">
+    insert into org_usage_activation
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="productActivationId != null">product_activation_id,</if>
+      <if test="scopeType != null">scope_type,</if>
+      <if test="scopeId != null">scope_id,</if>
+      <if test="scopeName != null">scope_name,</if>
+      <if test="parentGroupId != null">parent_group_id,</if>
+      <if test="productCode != null">product_code,</if>
+      <if test="externalOrderNo != null">external_order_no,</if>
+      <if test="status != null">`status`,</if>
+      <if test="remark != null">remark,</if>
+      <if test="activatedBy != null">activated_by,</if>
+      <if test="activatedByName != null">activated_by_name,</if>
+      <if test="activatedAt != null">activated_at,</if>
+      <if test="createBy != null">create_by,</if>
+      <if test="updateBy != null">update_by,</if>
+      <if test="createTime != null">create_time,</if>
+      <if test="updateTime != null">update_time,</if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="productActivationId != null">#{productActivationId,jdbcType=BIGINT},</if>
+      <if test="scopeType != null">#{scopeType,jdbcType=VARCHAR},</if>
+      <if test="scopeId != null">#{scopeId,jdbcType=VARCHAR},</if>
+      <if test="scopeName != null">#{scopeName,jdbcType=VARCHAR},</if>
+      <if test="parentGroupId != null">#{parentGroupId,jdbcType=VARCHAR},</if>
+      <if test="productCode != null">#{productCode,jdbcType=VARCHAR},</if>
+      <if test="externalOrderNo != null">#{externalOrderNo,jdbcType=VARCHAR},</if>
+      <if test="status != null">#{status,jdbcType=TINYINT},</if>
+      <if test="remark != null">#{remark,jdbcType=VARCHAR},</if>
+      <if test="activatedBy != null">#{activatedBy,jdbcType=BIGINT},</if>
+      <if test="activatedByName != null">#{activatedByName,jdbcType=VARCHAR},</if>
+      <if test="activatedAt != null">#{activatedAt,jdbcType=TIMESTAMP},</if>
+      <if test="createBy != null">#{createBy,jdbcType=BIGINT},</if>
+      <if test="updateBy != null">#{updateBy,jdbcType=BIGINT},</if>
+      <if test="createTime != null">#{createTime,jdbcType=TIMESTAMP},</if>
+      <if test="updateTime != null">#{updateTime,jdbcType=TIMESTAMP},</if>
+    </trim>
+  </insert>
+
+  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.usagequota.domain.OrgUsageActivation">
+    update org_usage_activation
+    <set>
+      <if test="productActivationId != null">product_activation_id = #{productActivationId,jdbcType=BIGINT},</if>
+      <if test="scopeName != null">scope_name = #{scopeName,jdbcType=VARCHAR},</if>
+      <if test="parentGroupId != null">parent_group_id = #{parentGroupId,jdbcType=VARCHAR},</if>
+      <if test="productCode != null">product_code = #{productCode,jdbcType=VARCHAR},</if>
+      <if test="externalOrderNo != null">external_order_no = #{externalOrderNo,jdbcType=VARCHAR},</if>
+      <if test="status != null">`status` = #{status,jdbcType=TINYINT},</if>
+      <if test="remark != null">remark = #{remark,jdbcType=VARCHAR},</if>
+      <if test="updateBy != null">update_by = #{updateBy,jdbcType=BIGINT},</if>
+      <if test="updateTime != null">update_time = #{updateTime,jdbcType=TIMESTAMP},</if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+  <update id="updateStatusByProductActivationId">
+    update org_usage_activation
+    set `status` = #{status,jdbcType=TINYINT},
+        update_by = #{updateBy,jdbcType=BIGINT},
+        update_time = now()
+    where product_activation_id = #{productActivationId,jdbcType=BIGINT}
+  </update>
+
+  <select id="selectByPrimaryKey" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List"/>
+    from org_usage_activation
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+
+  <select id="selectByScope" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List"/>
+    from org_usage_activation
+    where scope_type = #{scopeType,jdbcType=VARCHAR}
+      and scope_id = #{scopeId,jdbcType=VARCHAR}
+    limit 1
+  </select>
+
+  <select id="selectByProductActivationId" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List"/>
+    from org_usage_activation
+    where product_activation_id = #{productActivationId,jdbcType=BIGINT}
+    limit 1
+  </select>
+</mapper>

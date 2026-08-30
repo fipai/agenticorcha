@@ -1,0 +1,408 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nxin.chatbot.bot.dao.BotChannelDao">
+  <resultMap id="BaseResultMap" type="com.nxin.chatbot.bot.domain.BotChannel">
+    <id column="bot_id" jdbcType="BIGINT" property="botId" />
+    <result column="name" jdbcType="VARCHAR" property="name" />
+    <result column="enterprise_id" jdbcType="BIGINT" property="enterpriseId" />
+    <result column="role_type" jdbcType="TINYINT" property="roleType" />
+    <result column="scenario" jdbcType="VARCHAR" property="scenario" />
+    <result column="model_name" jdbcType="VARCHAR" property="modelName" />
+    <result column="temperature" jdbcType="VARCHAR" property="temperature" />
+    <result column="default_type" jdbcType="BOOLEAN" property="defaultType" />
+    <result column="definition" jdbcType="VARCHAR" property="definition" />
+    <result column="remark" jdbcType="VARCHAR" property="remark" />
+    <result column="host" jdbcType="VARCHAR" property="host" />
+    <result column="path" jdbcType="VARCHAR" property="path" />
+    <result column="app_key" jdbcType="VARCHAR" property="appKey" />
+    <result column="auth_key" jdbcType="VARCHAR" property="authKey" />
+    <result column="auth_value" jdbcType="VARCHAR" property="authValue" />
+    <result column="response_mode" jdbcType="VARCHAR" property="responseMode" />
+    <result column="sort" jdbcType="INTEGER" property="sort" />
+    <result column="status" jdbcType="BOOLEAN" property="status" />
+    <result column="create_by" jdbcType="BIGINT" property="createBy" />
+    <result column="create_name" jdbcType="VARCHAR" property="createName" />
+    <result column="update_by" jdbcType="BIGINT" property="updateBy" />
+    <result column="update_name" jdbcType="VARCHAR" property="updateName" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    bot_id, `name`, enterprise_id, `role_type`, scenario, model_name, temperature, default_type,
+    `definition`, remark, `host`, `path`, app_key, auth_key, auth_value, response_mode, sort, `status`, create_by, create_name, update_by,
+    update_name, create_time, update_time
+  </sql>
+
+  <sql id="Manage_List">
+    <if test="botId != null">
+      AND bot_id = #{botId,jdbcType=BIGINT}
+    </if>
+    <if test="name != null">
+      AND `name` LIKE concat('%', #{name,jdbcType=VARCHAR}, '%')
+    </if>
+    <if test="enterpriseId != null">
+      AND enterprise_id = #{enterpriseId,jdbcType=BIGINT}
+    </if>
+    <if test="roleType != null">
+      AND `role_type` = #{roleType,jdbcType=TINYINT}
+    </if>
+    <if test="scenario != null">
+      AND scenario = #{scenario,jdbcType=VARCHAR}
+    </if>
+    <if test="modelName != null">
+      AND model_name = #{modelName,jdbcType=VARCHAR}
+    </if>
+    <if test="temperature != null">
+      AND temperature = #{temperature,jdbcType=VARCHAR}
+    </if>
+    <if test="defaultType != null">
+      AND default_type = #{defaultType,jdbcType=BOOLEAN}
+    </if>
+    <if test="host != null">
+      AND `host` = #{host,jdbcType=VARCHAR}
+    </if>
+    <if test="path != null">
+      AND `path` = #{path,jdbcType=VARCHAR}
+    </if>
+    <if test="createBy != null">
+      AND create_by = #{createBy,jdbcType=BIGINT}
+    </if>
+    <if test="createName != null">
+      AND create_name LIKE concat('%', #{createName,jdbcType=VARCHAR}, '%')
+    </if>
+    <if test="updateBy != null">
+      AND update_by = #{updateBy,jdbcType=BIGINT}
+    </if>
+    <if test="updateName != null">
+      AND update_name  LIKE concat('%', #{updateName,jdbcType=VARCHAR}, '%')
+    </if>
+    <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+      AND date_format(create_time,'%y%m%d') &gt;= date_format(#{params.beginTime},'%y%m%d')
+    </if>
+    <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+      AND date_format(create_time,'%y%m%d') &lt;= date_format(#{params.endTime},'%y%m%d')
+    </if>
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from bot_channel
+    where bot_id = #{botId,jdbcType=BIGINT}
+  </select>
+
+  <select id="getBotChannelListCountTotal" resultType="java.lang.Integer" parameterType="com.nxin.chatbot.bot.domain.BotChannel">
+    select count(*) from bot_channel
+    where status = 1
+    <include refid="Manage_List" />
+  </select>
+  <select id="getBotChannelList" resultType="com.nxin.chatbot.bot.domain.BotChannel" parameterType="com.nxin.chatbot.bot.domain.BotChannel">
+    select
+    <include refid="Base_Column_List" />
+    from bot_channel
+    where status = 1
+    <include refid="Manage_List" />
+    order by bot_id desc
+    limit #{pageNum,jdbcType=INTEGER},#{pageSize,jdbcType=INTEGER}
+  </select>
+  <select id="getDefaultBotChannel" resultType="java.lang.Long">
+    select bot_id
+    from bot_channel
+    where status = 1 and default_type = 1
+  </select>
+  <select id="getBotChannelSampleList" resultType="com.nxin.chatbot.bot.domain.BotChannel">
+    select
+    bot_id, `name`, `role_type`, `model_name`, `definition`, remark
+    from bot_channel
+    where status = 1
+    <include refid="Manage_List" />
+    order by bot_id asc
+  </select>
+  <select id="getDefaultBotChannelList" resultType="com.nxin.chatbot.bot.domain.BotChannel">
+    select
+    bot_id, `name`, enterprise_id, `role_type`, scenario, model_name, temperature,
+    `definition`, remark
+    from bot_channel
+    where status = 1 and default_type = 1
+    order by sort
+  </select>
+
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from bot_channel
+    where bot_id = #{botId,jdbcType=BIGINT}
+  </delete>
+  <update id="deleteByIds">
+    update bot_channel
+    set
+    `status` = 0,
+    update_by = #{boId,jdbcType=BIGINT},
+    update_name = #{userName,jdbcType=VARCHAR}
+    where bot_id in
+    <foreach collection="ids" item="id" separator="," open="(" close=")">
+      #{id,jdbcType=BIGINT}
+    </foreach>
+  </update>
+  <insert id="insert" keyColumn="bot_id" keyProperty="botId" parameterType="com.nxin.chatbot.bot.domain.BotChannel" useGeneratedKeys="true">
+    insert into bot_channel (`name`, enterprise_id, `role_type`,
+      scenario, model_name, temperature, 
+      default_type, `definition`, remark, 
+      `host`, `path`, app_key, auth_key, auth_value, response_mode, `status`, sort,
+      create_by, create_name, update_by, 
+      update_name, create_time, update_time
+      )
+    values (#{name,jdbcType=VARCHAR}, #{enterpriseId,jdbcType=BIGINT}, #{roleType,jdbcType=TINYINT},
+      #{scenario,jdbcType=VARCHAR}, #{modelName,jdbcType=VARCHAR}, #{temperature,jdbcType=BOOLEAN}, 
+      #{defaultType,jdbcType=BOOLEAN}, #{definition,jdbcType=VARCHAR}, #{remark,jdbcType=VARCHAR}, 
+      #{host,jdbcType=VARCHAR}, #{path,jdbcType=VARCHAR}, #{appKey,jdbcType=VARCHAR}, #{authKey,jdbcType=VARCHAR}, #{authValue,jdbcType=VARCHAR}, #{responseMode,jdbcType=VARCHAR}, #{status,jdbcType=BOOLEAN},
+      #{sort,jdbcType=INTEGER},
+      #{createBy,jdbcType=BIGINT}, #{createName,jdbcType=VARCHAR}, #{updateBy,jdbcType=BIGINT}, 
+      #{updateName,jdbcType=VARCHAR}, #{createTime,jdbcType=TIMESTAMP}, #{updateTime,jdbcType=TIMESTAMP}
+      )
+  </insert>
+  <insert id="insertSelective" keyColumn="bot_id" keyProperty="botId" parameterType="com.nxin.chatbot.bot.domain.BotChannel" useGeneratedKeys="true">
+    insert into bot_channel
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="name != null">
+        `name`,
+      </if>
+      <if test="enterpriseId != null">
+        enterprise_id,
+      </if>
+      <if test="roleType != null">
+        `role_type`,
+      </if>
+      <if test="scenario != null">
+        scenario,
+      </if>
+      <if test="modelName != null">
+        model_name,
+      </if>
+      <if test="temperature != null">
+        temperature,
+      </if>
+      <if test="defaultType != null">
+        default_type,
+      </if>
+      <if test="definition != null">
+        `definition`,
+      </if>
+      <if test="remark != null">
+        remark,
+      </if>
+      <if test="host != null">
+        `host`,
+      </if>
+      <if test="path != null">
+        `path`,
+      </if>
+      <if test="appKey != null">
+        `app_key`,
+      </if>
+      <if test="authKey != null">
+        auth_key,
+      </if>
+      <if test="authValue != null">
+        auth_value,
+      </if>
+      <if test="responseMode != null">
+        `response_mode`,
+      </if>
+      <if test="sort!= null">
+        `sort`,
+      </if>
+      <if test="status != null">
+        `status`,
+      </if>
+      <if test="createBy != null">
+        create_by,
+      </if>
+      <if test="createName != null">
+        create_name,
+      </if>
+      <if test="updateBy != null">
+        update_by,
+      </if>
+      <if test="updateName != null">
+        update_name,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+      <if test="updateTime != null">
+        update_time,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="name != null">
+        #{name,jdbcType=VARCHAR},
+      </if>
+      <if test="enterpriseId != null">
+        #{enterpriseId,jdbcType=BIGINT},
+      </if>
+      <if test="roleType != null">
+        #{roleType,jdbcType=TINYINT},
+      </if>
+      <if test="scenario != null">
+        #{scenario,jdbcType=VARCHAR},
+      </if>
+      <if test="modelName != null">
+        #{modelName,jdbcType=VARCHAR},
+      </if>
+      <if test="temperature != null">
+        #{temperature,jdbcType=BOOLEAN},
+      </if>
+      <if test="defaultType != null">
+        #{defaultType,jdbcType=BOOLEAN},
+      </if>
+      <if test="definition != null">
+        #{definition,jdbcType=VARCHAR},
+      </if>
+      <if test="remark != null">
+        #{remark,jdbcType=VARCHAR},
+      </if>
+      <if test="host != null">
+        #{host,jdbcType=VARCHAR},
+      </if>
+      <if test="path != null">
+        #{path,jdbcType=VARCHAR},
+      </if>
+      <if test="appKey != null">
+        #{appKey,jdbcType=VARCHAR},
+      </if>
+      <if test="authKey != null">
+        #{authKey,jdbcType=VARCHAR},
+      </if>
+      <if test="authValue != null">
+        #{authValue,jdbcType=VARCHAR},
+      </if>
+      <if test="responseMode != null">
+        #{responseMode,jdbcType=VARCHAR},
+      </if>
+      <if test="sort!= null">
+        #{sort,jdbcType=INTEGER},
+      </if>
+      <if test="status != null">
+        #{status,jdbcType=BOOLEAN},
+      </if>
+      <if test="createBy != null">
+        #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="createName != null">
+        #{createName,jdbcType=VARCHAR},
+      </if>
+      <if test="updateBy != null">
+        #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateName != null">
+        #{updateName,jdbcType=VARCHAR},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.bot.domain.BotChannel">
+    update bot_channel
+    <set>
+      <if test="name != null">
+        `name` = #{name,jdbcType=VARCHAR},
+      </if>
+      <if test="enterpriseId != null">
+        enterprise_id = #{enterpriseId,jdbcType=BIGINT},
+      </if>
+      <if test="roleType != null">
+        role_type = #{roleType,jdbcType=TINYINT},
+      </if>
+      <if test="scenario != null">
+        scenario = #{scenario,jdbcType=VARCHAR},
+      </if>
+      <if test="modelName != null">
+        model_name = #{modelName,jdbcType=VARCHAR},
+      </if>
+      <if test="temperature != null">
+        temperature = #{temperature,jdbcType=BOOLEAN},
+      </if>
+      <if test="defaultType != null">
+        default_type = #{defaultType,jdbcType=BOOLEAN},
+      </if>
+      <if test="definition != null">
+        `definition` = #{definition,jdbcType=VARCHAR},
+      </if>
+      <if test="remark != null">
+        remark = #{remark,jdbcType=VARCHAR},
+      </if>
+      <if test="host != null">
+        `host` = #{host,jdbcType=VARCHAR},
+      </if>
+      <if test="path != null">
+        `path` = #{path,jdbcType=VARCHAR},
+      </if>
+      <if test="appKey != null">
+        app_key = #{appKey,jdbcType=VARCHAR},
+      </if>
+      <if test="authKey != null">
+        auth_key = #{authKey,jdbcType=VARCHAR},
+      </if>
+      <if test="authValue != null">
+        auth_value = #{authValue,jdbcType=VARCHAR},
+      </if>
+      <if test="responseMode != null">
+        response_mode = #{responseMode,jdbcType=VARCHAR},
+      </if>
+      <if test="sort!= null">
+        `sort` = #{sort,jdbcType=INTEGER},
+      </if>
+      <if test="status != null">
+        `status` = #{status,jdbcType=BOOLEAN},
+      </if>
+      <if test="createBy != null">
+        create_by = #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="createName != null">
+        create_name = #{createName,jdbcType=VARCHAR},
+      </if>
+      <if test="updateBy != null">
+        update_by = #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateName != null">
+        update_name = #{updateName,jdbcType=VARCHAR},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        update_time = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where bot_id = #{botId,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.bot.domain.BotChannel">
+    update bot_channel
+    set `name` = #{name,jdbcType=VARCHAR},
+      enterprise_id = #{enterpriseId,jdbcType=BIGINT},
+      role_type = #{roleType,jdbcType=TINYINT},
+      scenario = #{scenario,jdbcType=VARCHAR},
+      model_name = #{modelName,jdbcType=VARCHAR},
+      temperature = #{temperature,jdbcType=BOOLEAN},
+      default_type = #{defaultType,jdbcType=BOOLEAN},
+      `definition` = #{definition,jdbcType=VARCHAR},
+      remark = #{remark,jdbcType=VARCHAR},
+      `host` = #{host,jdbcType=VARCHAR},
+      `path` = #{path,jdbcType=VARCHAR},
+       app_key = #{appKey,jdbcType=VARCHAR},
+       auth_key = #{authKey,jdbcType=VARCHAR},
+       auth_value = #{authValue,jdbcType=VARCHAR},
+       response_mode = #{responseMode,jdbcType=VARCHAR},
+       `sort` = #{sort,jdbcType=INTEGER},
+      `status` = #{status,jdbcType=BOOLEAN},
+      create_by = #{createBy,jdbcType=BIGINT},
+      create_name = #{createName,jdbcType=VARCHAR},
+      update_by = #{updateBy,jdbcType=BIGINT},
+      update_name = #{updateName,jdbcType=VARCHAR},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_time = #{updateTime,jdbcType=TIMESTAMP}
+    where bot_id = #{botId,jdbcType=BIGINT}
+  </update>
+</mapper>

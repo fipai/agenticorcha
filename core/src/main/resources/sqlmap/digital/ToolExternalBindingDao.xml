@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nxin.chatbot.digital.dao.ToolExternalBindingDao">
+  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.ToolExternalBinding">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="tool_id" jdbcType="BIGINT" property="toolId" />
+    <result column="binding_type" jdbcType="TINYINT" property="bindingType" />
+    <result column="external_id" jdbcType="VARCHAR" property="externalId" />
+    <result column="sort" jdbcType="INTEGER" property="sort" />
+    <result column="remark" jdbcType="VARCHAR" property="remark" />
+    <result column="status" jdbcType="TINYINT" property="status" />
+    <result column="create_by" jdbcType="BIGINT" property="createBy" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_by" jdbcType="BIGINT" property="updateBy" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id, tool_id, binding_type, external_id, sort, remark, `status`, create_by, create_time,
+    update_by, update_time
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from tool_external_binding
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from tool_external_binding
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.ToolExternalBinding" useGeneratedKeys="true">
+    insert into tool_external_binding
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="toolId != null">
+        tool_id,
+      </if>
+      <if test="bindingType != null">
+        binding_type,
+      </if>
+      <if test="externalId != null">
+        external_id,
+      </if>
+      <if test="sort != null">
+        sort,
+      </if>
+      <if test="remark != null">
+        remark,
+      </if>
+      <if test="status != null">
+        `status`,
+      </if>
+      <if test="createBy != null">
+        create_by,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+      <if test="updateBy != null">
+        update_by,
+      </if>
+      <if test="updateTime != null">
+        update_time,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="toolId != null">
+        #{toolId,jdbcType=BIGINT},
+      </if>
+      <if test="bindingType != null">
+        #{bindingType,jdbcType=TINYINT},
+      </if>
+      <if test="externalId != null">
+        #{externalId,jdbcType=VARCHAR},
+      </if>
+      <if test="sort != null">
+        #{sort,jdbcType=INTEGER},
+      </if>
+      <if test="remark != null">
+        #{remark,jdbcType=VARCHAR},
+      </if>
+      <if test="status != null">
+        #{status,jdbcType=TINYINT},
+      </if>
+      <if test="createBy != null">
+        #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateBy != null">
+        #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateTime != null">
+        #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </trim>
+  </insert>
+
+  <select id="selectActiveListByToolIdAndBindingType" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from tool_external_binding
+    where tool_id = #{toolId,jdbcType=BIGINT}
+      and binding_type = #{bindingType,jdbcType=TINYINT}
+      and `status` = 1
+    order by sort asc, id asc
+  </select>
+
+  <select id="selectActiveListByToolIdsAndBindingType" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from tool_external_binding
+    where binding_type = #{bindingType,jdbcType=TINYINT}
+      and `status` = 1
+      and tool_id in
+    <foreach collection="toolIds" item="tid" open="(" separator="," close=")">
+      #{tid,jdbcType=BIGINT}
+    </foreach>
+    order by tool_id asc, sort asc, id asc
+  </select>
+
+  <select id="selectActiveListByExternalIdsAndBindingType" resultMap="BaseResultMap">
+    select
+      teb.id, teb.tool_id, teb.binding_type, teb.external_id, teb.sort, teb.remark, teb.`status`,
+      teb.create_by, teb.create_time, teb.update_by, teb.update_time
+    from tool_external_binding teb
+    inner join skill_detail sd on sd.id = teb.tool_id and sd.`status` = 1
+    where teb.binding_type = #{bindingType,jdbcType=TINYINT}
+      and teb.`status` = 1
+    <choose>
+      <when test="externalIds != null and externalIds.size() &gt; 0">
+        and teb.external_id in
+        <foreach collection="externalIds" item="eid" open="(" separator="," close=")">
+          #{eid,jdbcType=VARCHAR}
+        </foreach>
+      </when>
+      <otherwise>
+        and 1 = 0
+      </otherwise>
+    </choose>
+    order by teb.id asc
+  </select>
+</mapper>

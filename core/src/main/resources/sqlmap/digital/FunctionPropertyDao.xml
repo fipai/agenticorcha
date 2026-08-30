@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nxin.chatbot.digital.dao.FunctionPropertyDao">
+  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.function.FunctionProperty">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="function_id" jdbcType="BIGINT" property="functionId" />
+    <result column="free_use" jdbcType="BOOLEAN" property="freeUse" />
+    <result column="frequent_questions" jdbcType="VARCHAR" property="frequentQuestions" />
+    <result column="introduce" jdbcType="VARCHAR" property="introduce" />
+    <result column="process_desc" jdbcType="LONGVARCHAR" property="processDesc" />
+    <result column="skill_md_description" jdbcType="VARCHAR" property="skillMdDescription" />
+    <result column="business_type_code" jdbcType="VARCHAR" property="businessTypeCode" />
+    <result column="showcase_badge_text" jdbcType="VARCHAR" property="showcaseBadgeText" />
+    <result column="is_recommended" jdbcType="TINYINT" property="isRecommended" />
+    <result column="recommend_update_time" jdbcType="TIMESTAMP" property="recommendUpdateTime" />
+    <result column="virtual_num" jdbcType="INTEGER" property="virtualNum" />
+    <result column="greeting" jdbcType="VARCHAR" property="greeting" />
+    <result column="skill_execute_type" jdbcType="INTEGER" property="skillExecuteType" />
+    <result column="ex" jdbcType="VARCHAR" property="ex" />
+    <result column="update_by" jdbcType="BIGINT" property="updateBy" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id, function_id, free_use, frequent_questions, introduce, process_desc, skill_md_description, business_type_code, showcase_badge_text,
+    is_recommended, recommend_update_time, virtual_num, greeting, skill_execute_type, ex, update_by,
+    update_time
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from function_property
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from function_property
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.function.FunctionProperty" useGeneratedKeys="true">
+    insert into function_property (function_id, free_use, frequent_questions, 
+      introduce, process_desc, skill_md_description, business_type_code, showcase_badge_text, is_recommended, recommend_update_time,
+      virtual_num, greeting, skill_execute_type, ex,
+      update_by, update_time)
+    values (#{functionId,jdbcType=BIGINT}, #{freeUse,jdbcType=BOOLEAN}, #{frequentQuestions,jdbcType=VARCHAR}, 
+      #{introduce,jdbcType=VARCHAR}, #{processDesc,jdbcType=LONGVARCHAR}, #{skillMdDescription,jdbcType=VARCHAR}, #{businessTypeCode,jdbcType=VARCHAR},
+      #{showcaseBadgeText,jdbcType=VARCHAR}, #{isRecommended,jdbcType=TINYINT}, #{recommendUpdateTime,jdbcType=TIMESTAMP},
+      #{virtualNum,jdbcType=INTEGER}, #{greeting,jdbcType=VARCHAR}, #{skillExecuteType,jdbcType=INTEGER}, #{ex,jdbcType=VARCHAR},
+      #{updateBy,jdbcType=BIGINT}, #{updateTime,jdbcType=TIMESTAMP})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.function.FunctionProperty" useGeneratedKeys="true">
+    insert into function_property
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="functionId != null">
+        function_id,
+      </if>
+      <if test="freeUse != null">
+        free_use,
+      </if>
+      <if test="frequentQuestions != null">
+        frequent_questions,
+      </if>
+      <if test="introduce != null">
+        introduce,
+      </if>
+      <if test="processDesc != null">
+        process_desc,
+      </if>
+      <if test="skillMdDescription != null">
+        skill_md_description,
+      </if>
+      <if test="businessTypeCode != null">
+        business_type_code,
+      </if>
+      <if test="showcaseBadgeText != null">
+        showcase_badge_text,
+      </if>
+      <if test="isRecommended != null">
+        is_recommended,
+      </if>
+      <if test="recommendUpdateTime != null">
+        recommend_update_time,
+      </if>
+      <if test="virtualNum != null">
+        virtual_num,
+      </if>
+      <if test="greeting != null">
+        greeting,
+      </if>
+      <if test="skillExecuteType != null">
+        skill_execute_type,
+      </if>
+      <if test="ex != null">
+        ex,
+      </if>
+      <if test="updateBy != null">
+        update_by,
+      </if>
+      <if test="updateTime != null">
+        update_time,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="functionId != null">
+        #{functionId,jdbcType=BIGINT},
+      </if>
+      <if test="freeUse != null">
+        #{freeUse,jdbcType=BOOLEAN},
+      </if>
+      <if test="frequentQuestions != null">
+        #{frequentQuestions,jdbcType=VARCHAR},
+      </if>
+      <if test="introduce != null">
+        #{introduce,jdbcType=VARCHAR},
+      </if>
+      <if test="processDesc != null">
+        #{processDesc,jdbcType=LONGVARCHAR},
+      </if>
+      <if test="skillMdDescription != null">
+        #{skillMdDescription,jdbcType=VARCHAR},
+      </if>
+      <if test="businessTypeCode != null">
+        #{businessTypeCode,jdbcType=VARCHAR},
+      </if>
+      <if test="showcaseBadgeText != null">
+        #{showcaseBadgeText,jdbcType=VARCHAR},
+      </if>
+      <if test="isRecommended != null">
+        #{isRecommended,jdbcType=TINYINT},
+      </if>
+      <if test="recommendUpdateTime != null">
+        #{recommendUpdateTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="virtualNum != null">
+        #{virtualNum,jdbcType=INTEGER},
+      </if>
+      <if test="greeting != null">
+        #{greeting,jdbcType=VARCHAR},
+      </if>
+      <if test="skillExecuteType != null">
+        #{skillExecuteType,jdbcType=INTEGER},
+      </if>
+      <if test="ex != null">
+        #{ex,jdbcType=VARCHAR},
+      </if>
+      <if test="updateBy != null">
+        #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateTime != null">
+        #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.function.FunctionProperty">
+    update function_property
+    <set>
+      <if test="functionId != null">
+        function_id = #{functionId,jdbcType=BIGINT},
+      </if>
+      <if test="freeUse != null">
+        free_use = #{freeUse,jdbcType=BOOLEAN},
+      </if>
+      <if test="frequentQuestions != null">
+        frequent_questions = #{frequentQuestions,jdbcType=VARCHAR},
+      </if>
+      <if test="introduce != null">
+        introduce = #{introduce,jdbcType=VARCHAR},
+      </if>
+      <if test="processDesc != null">
+        process_desc = #{processDesc,jdbcType=LONGVARCHAR},
+      </if>
+      <if test="skillMdDescription != null">
+        skill_md_description = #{skillMdDescription,jdbcType=VARCHAR},
+      </if>
+      <if test="businessTypeCode != null">
+        business_type_code = #{businessTypeCode,jdbcType=VARCHAR},
+      </if>
+      <if test="showcaseBadgeText != null">
+        showcase_badge_text = #{showcaseBadgeText,jdbcType=VARCHAR},
+      </if>
+      <if test="isRecommended != null">
+        is_recommended = #{isRecommended,jdbcType=TINYINT},
+      </if>
+      <if test="recommendUpdateTime != null">
+        recommend_update_time = #{recommendUpdateTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="virtualNum != null">
+        virtual_num = #{virtualNum,jdbcType=INTEGER},
+      </if>
+      <if test="greeting != null">
+        greeting = #{greeting,jdbcType=VARCHAR},
+      </if>
+      <if test="skillExecuteType != null">
+        skill_execute_type = #{skillExecuteType,jdbcType=INTEGER},
+      </if>
+      <if test="ex != null">
+        ex = #{ex,jdbcType=VARCHAR},
+      </if>
+      <if test="updateBy != null">
+        update_by = #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateTime != null">
+        update_time = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.function.FunctionProperty">
+    update function_property
+    set function_id = #{functionId,jdbcType=BIGINT},
+      free_use = #{freeUse,jdbcType=BOOLEAN},
+      frequent_questions = #{frequentQuestions,jdbcType=VARCHAR},
+      introduce = #{introduce,jdbcType=VARCHAR},
+      process_desc = #{processDesc,jdbcType=LONGVARCHAR},
+      skill_md_description = #{skillMdDescription,jdbcType=VARCHAR},
+      business_type_code = #{businessTypeCode,jdbcType=VARCHAR},
+      showcase_badge_text = #{showcaseBadgeText,jdbcType=VARCHAR},
+      is_recommended = #{isRecommended,jdbcType=TINYINT},
+      recommend_update_time = #{recommendUpdateTime,jdbcType=TIMESTAMP},
+      virtual_num = #{virtualNum,jdbcType=INTEGER},
+      greeting = #{greeting,jdbcType=VARCHAR},
+      skill_execute_type = #{skillExecuteType,jdbcType=INTEGER},
+      ex = #{ex,jdbcType=VARCHAR},
+      update_by = #{updateBy,jdbcType=BIGINT},
+      update_time = #{updateTime,jdbcType=TIMESTAMP}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+
+  <select id="selectByFunctionId" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from function_property
+    where function_id = #{functionId,jdbcType=BIGINT}
+  </select>
+
+  <!-- 批量按 function_id 查属性，配合 FunctionSkill 批量 meta，避免 N 次单条查询 -->
+  <select id="selectByFunctionIds" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from function_property
+    where function_id in
+    <foreach collection="functionIds" item="fid" open="(" separator="," close=")">
+      #{fid,jdbcType=BIGINT}
+    </foreach>
+  </select>
+
+  <delete id="deleteByFunctionId" parameterType="java.lang.Long">
+    delete from function_property
+    where function_id = #{functionId,jdbcType=BIGINT}
+  </delete>
+
+  <select id="selectSkillMdDescriptionBackfillCandidates"
+          resultType="com.nxin.chatbot.digital.vo.SkillMdDescriptionBackfillCandidateVo">
+    SELECT
+      fd.id AS functionId,
+      fd.code AS code,
+      fp.id AS propertyId,
+      fp.process_desc AS processDesc,
+      fp.skill_md_description AS skillMdDescription
+    FROM function_detail fd
+    INNER JOIN function_property fp ON fp.function_id = fd.id
+    WHERE fd.version_type = 2
+      AND fp.process_desc IS NOT NULL
+      AND TRIM(fp.process_desc) != ''
+      <if test="functionId != null">
+        AND fd.id = #{functionId,jdbcType=BIGINT}
+      </if>
+      <if test="code != null and code != ''">
+        AND fd.code = #{code,jdbcType=VARCHAR}
+      </if>
+      <if test="force != true">
+        AND (fp.skill_md_description IS NULL OR TRIM(fp.skill_md_description) = '')
+      </if>
+    ORDER BY fd.id
+  </select>
+</mapper>

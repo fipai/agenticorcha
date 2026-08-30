@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nxin.chatbot.digital.dao.DigitalExpertMindsetDao">
+  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.DigitalExpertMindset">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="human_id" jdbcType="BIGINT" property="humanId" />
+    <result column="mindset_id" jdbcType="BIGINT" property="mindsetId" />
+    <result column="create_by" jdbcType="BIGINT" property="createBy" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_by" jdbcType="BIGINT" property="updateBy" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+    <result column="status" jdbcType="BOOLEAN" property="status" />
+  </resultMap>
+
+  <resultMap id="VoResultMap" type="com.nxin.chatbot.digital.vo.DigitalExpertMindsetVo">
+    <result column="mindset_name" jdbcType="VARCHAR" property="mindsetName" />
+    <result column="summary" jdbcType="VARCHAR" property="summary" />
+    <result column="mindset_type" jdbcType="BIGINT" property="mindsetType" />
+    <result column="question_characteristic" jdbcType="VARCHAR" property="questionCharacteristic" />
+    <result column="reply_way" jdbcType="VARCHAR" property="replyWay" />
+    <result column="skill_stream" jdbcType="VARCHAR" property="skillStream" />
+    <result column="mindset_type_name" jdbcType="VARCHAR" property="mindsetTypeName" />
+    <result column="skill_stream_url" jdbcType="VARCHAR" property="skillStreamUrl" />
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, human_id, mindset_id, create_by, create_time, update_by, update_time, `status`
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from digital_expert_mindset
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from digital_expert_mindset
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.DigitalExpertMindset" useGeneratedKeys="true">
+    insert into digital_expert_mindset (human_id, mindset_id, create_by,
+      create_time, update_by, update_time, 
+      `status`)
+    values (#{humanId,jdbcType=BIGINT}, #{mindsetId,jdbcType=BIGINT}, #{createBy,jdbcType=BIGINT}, 
+      #{createTime,jdbcType=TIMESTAMP}, #{updateBy,jdbcType=BIGINT}, #{updateTime,jdbcType=TIMESTAMP}, 
+      #{status,jdbcType=BOOLEAN})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.DigitalExpertMindset" useGeneratedKeys="true">
+    insert into digital_expert_mindset
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="humanId != null">
+        human_id,
+      </if>
+      <if test="mindsetId != null">
+        mindset_id,
+      </if>
+      <if test="createBy != null">
+        create_by,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+      <if test="updateBy != null">
+        update_by,
+      </if>
+      <if test="updateTime != null">
+        update_time,
+      </if>
+      <if test="status != null">
+        `status`,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="humanId != null">
+        #{humanId,jdbcType=BIGINT},
+      </if>
+      <if test="mindsetId != null">
+        #{mindsetId,jdbcType=BIGINT},
+      </if>
+      <if test="createBy != null">
+        #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateBy != null">
+        #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateTime != null">
+        #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="status != null">
+        #{status,jdbcType=BOOLEAN},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.DigitalExpertMindset">
+    update digital_expert_mindset
+    <set>
+      <if test="humanId != null">
+        human_id = #{humanId,jdbcType=BIGINT},
+      </if>
+      <if test="mindsetId != null">
+        mindset_id = #{mindsetId,jdbcType=BIGINT},
+      </if>
+      <if test="createBy != null">
+        create_by = #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateBy != null">
+        update_by = #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateTime != null">
+        update_time = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="status != null">
+        `status` = #{status,jdbcType=BOOLEAN},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.DigitalExpertMindset">
+    update digital_expert_mindset
+    set human_id = #{humanId,jdbcType=BIGINT},
+      mindset_id = #{mindsetId,jdbcType=BIGINT},
+      create_by = #{createBy,jdbcType=BIGINT},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_by = #{updateBy,jdbcType=BIGINT},
+      update_time = #{updateTime,jdbcType=TIMESTAMP},
+      `status` = #{status,jdbcType=BOOLEAN}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+
+  <select id="getExpertMindsetListByHumanId" parameterType="java.lang.Long" resultMap="VoResultMap">
+    select d.id,
+           d.human_id,
+           d.mindset_id,
+           d.create_by,
+           d.create_time,
+           d.update_by,
+           d.update_time,
+           d.`status`,
+           det.mindset_name,
+           det.mindset_type,
+           det.question_characteristic,
+           det.reply_way,
+           det.skill_stream,
+           det.skill_stream_url,
+           det.summary,
+           et.`type_name` as mindset_type_name
+    from digital_expert_mindset d
+           left join expert_mindset_detail det on d.mindset_id = det.id
+           left join expert_mindset_type et on et.id = det.mindset_type
+    where d.human_id = #{humanId,jdbcType=BIGINT}
+      and d.`status` = 1
+      and det.`status` = 1
+  </select>
+
+
+  <select id="selectByHumanIdAndMindsetId" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from digital_expert_mindset
+    where human_id = #{humanId,jdbcType=BIGINT}
+    and mindset_id = #{mindsetId,jdbcType=BIGINT}
+  </select>
+
+  <select id="getExpertMindsetListByMindsetType" parameterType="java.lang.Long" resultMap="VoResultMap">
+    select d.id,
+           d.human_id,
+           d.mindset_id,
+           d.create_by,
+           d.create_time,
+           d.update_by,
+           d.update_time,
+           d.`status`,
+           det.mindset_name,
+           det.mindset_type,
+           det.question_characteristic,
+           det.reply_way,
+           det.skill_stream,
+           det.summary,
+           et.`type_name` as mindset_type_name
+    from digital_expert_mindset d
+           INNER join expert_mindset_detail det on d.mindset_id = det.id
+           INNER join expert_mindset_type et on et.id = det.mindset_type
+    where et.id = #{mindsetType,jdbcType=BIGINT}
+  </select>
+
+
+  <select id="selectByMindsetId" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List"/>
+    from digital_expert_mindset
+    where mindset_id = #{mindsetId,jdbcType=BIGINT}
+  </select>
+</mapper>

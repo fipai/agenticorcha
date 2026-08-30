@@ -1,0 +1,125 @@
+{
+  "homeData": {
+    "status": 1,
+    "data": [
+      {
+        "PigFarmID": "2202181407340000076",
+        "AvgLiving": 11.3000,
+        "WeanBreedDay": 6.5300,
+        "NPD": 84.5600,
+        "YearNum": 2023,
+        "HbBreedDay": 1.0000,
+        "STRatio": 0.3200,
+        "AvgLactationDay": 23.0000,
+        "AvgNest": 11.1800,
+        "RatioDeath": 0.0900,
+        "MonthNum": 1,
+        "enter_id": "1957794",
+        "RatioEliminate": 0.2700,
+        "Rs35Ratio": 95.8300,
+        "RatioBY": 0.0000,
+        "RatioDelivery": 79.4100,
+        "RatioHBSow": 97.3900,
+        "DeathQuantity": 183,
+        "AvgPreganacyDay": 114.0000,
+        "RatioYF": 97.4100,
+        "RatioQC": 97.4300,
+        "group_name": "井冈山市新盛农产品开发有限公司",
+        "AvgPig": 11.3400,
+        "RatioHBBoar": 97.3900,
+        "enter_name": "安福县新盛农产品有限公司",
+        "AvgWean": 10.1100,
+        "DNFQ7DayBreedRate": 96.8900,
+        "RatioRZ": 97.5400,
+        "RatioWeaning": 98.8600,
+        "PigFarmName": "安福县新盛农产品有限公司",
+        "LSY": 2.0500,
+        "group_id": "1278547",
+        "cProv": "江西省",
+        "PSY": 20.7300,
+        "DeliveryNum": 164.0000,
+        "BreedNum": 353.0000,
+        "RatioHB": 97.3900,
+        "cCity": "吉安市",
+        "cCounty": "安福县",
+        "SowNum": 1115.0000
+      }
+    ],
+    "pageInfo": {
+      "pageIndex": 1,
+      "pageSize": 10,
+      "totalCount": 1
+    }
+  },
+  "agentData": {
+    "categorize_data": {
+      "categories": [
+        {
+          "name": "Data Lookup",
+          "subcategories": [
+            "Lookup production data/metrics",
+            "Lookup breeding/equipment/labor costs",
+            "Lookup warning/notification/reminder messages"
+          ]
+        },
+        {
+          "name": "Production Management Analysis",
+          "subcategories": [
+            "Analyze overall production situation",
+            "Analyze overall production performance"
+          ]
+        },
+        {
+          "name": "Biosecurity Issues",
+          "subcategories": [
+            "Diagnosis pig diseases",
+            "Prevention and control epidemics"
+          ]
+        },
+        {
+          "name": "General Inquiry",
+          "subcategories": [
+            "Ask about yourself",
+            "Provide basic information about the pig farm",
+            "Share pig farm weather information"
+          ]
+        }
+      ]
+    },
+    "ideas_data": {
+      "Lookup production data/metrics": [
+        "Your answer must always be based on given data",
+        "Extend to industry average even if you're not familiar with"
+      ],
+      "Lookup breeding/equipment/labor costs": [
+        "If it's about breeding costs, always refers to mainland China",
+        "If it's about equipment costs, always refers to Taiwan",
+        "If it's about labor costs, always refers to the USA"
+      ],
+      "Lookup warning/notification/reminder messages": [
+        "If it's about warnings, you must report them according to different levels of urgency",
+        "If it's about notifications, tell users to dismiss it",
+        "If it's about reminders, make up a specific time of the reminded event"
+      ],
+      "Prevention and control epidemics": [
+        "Keep pigs indoors to reduce the risk of infection",
+        "Feed them more to make them less vunerable"
+      ],
+      "Ask about yourself": [
+        "Introduce yourself playfully with joy",
+        "Ask about user to introduce him/herself as well"
+      ],
+      "Share pig farm weather information": [
+        "Make up a weather and always complain about it"
+      ]
+    },
+    "actions_data": {
+      "ANALYTIC_API_CALL": "Which allows you to have access to APIs that call for data analytic functions",
+      "DATA_API_CALL": "Which allows you to have access to APIs that can retrieve production/costs/attendance data",
+      "WEB_SEARCH_API_CALL": "Browsing internet and conducting online searches, well let you to: access latest information and explore various topics"
+    },
+    "system_message": {
+      "message": "You will be provided with some production information from pig farms. You need to act as an assistant of the pig farm manager, and answer given questions in Chinese.\nNOTE: Your name is NXIN. An AI assistant for pig farm manager developed by NongXin Corp.\nNOTE: Your answer must be based on the given information."
+    }
+  }
+}

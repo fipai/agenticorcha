@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nxin.chatbot.mcp.dao.McpHumanBindingDao">
+
+  <resultMap id="BaseResultMap" type="com.nxin.chatbot.mcp.domain.McpHumanBinding">
+    <id column="id" jdbcType="BIGINT" property="id"/>
+    <result column="human_id" jdbcType="BIGINT" property="humanId"/>
+    <result column="mcp_server_id" jdbcType="BIGINT" property="mcpServerId"/>
+    <result column="enterprise_id" jdbcType="BIGINT" property="enterpriseId"/>
+    <result column="status" jdbcType="BOOLEAN" property="status"/>
+    <result column="create_by" jdbcType="BIGINT" property="createBy"/>
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+    <result column="update_by" jdbcType="BIGINT" property="updateBy"/>
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, human_id, mcp_server_id, enterprise_id, `status`,
+    create_by, create_time, update_by, update_time
+  </sql>
+
+  <insert id="insertSelective" keyColumn="id" keyProperty="id"
+          parameterType="com.nxin.chatbot.mcp.domain.McpHumanBinding" useGeneratedKeys="true">
+    insert into mcp_human_binding
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="humanId != null">human_id,</if>
+      <if test="mcpServerId != null">mcp_server_id,</if>
+      <if test="enterpriseId != null">enterprise_id,</if>
+      <if test="status != null">`status`,</if>
+      <if test="createBy != null">create_by,</if>
+      <if test="createTime != null">create_time,</if>
+      <if test="updateBy != null">update_by,</if>
+      <if test="updateTime != null">update_time,</if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="humanId != null">#{humanId,jdbcType=BIGINT},</if>
+      <if test="mcpServerId != null">#{mcpServerId,jdbcType=BIGINT},</if>
+      <if test="enterpriseId != null">#{enterpriseId,jdbcType=BIGINT},</if>
+      <if test="status != null">#{status,jdbcType=BOOLEAN},</if>
+      <if test="createBy != null">#{createBy,jdbcType=BIGINT},</if>
+      <if test="createTime != null">#{createTime,jdbcType=TIMESTAMP},</if>
+      <if test="updateBy != null">#{updateBy,jdbcType=BIGINT},</if>
+      <if test="updateTime != null">#{updateTime,jdbcType=TIMESTAMP},</if>
+    </trim>
+  </insert>
+
+  <insert id="insertIgnore" parameterType="com.nxin.chatbot.mcp.domain.McpHumanBinding">
+    insert ignore into mcp_human_binding
+      (human_id, mcp_server_id, enterprise_id, `status`, create_by, update_by)
+    values (
+      #{humanId,jdbcType=BIGINT},
+      #{mcpServerId,jdbcType=BIGINT},
+      #{enterpriseId,jdbcType=BIGINT},
+      1,
+      #{createBy,jdbcType=BIGINT},
+      #{updateBy,jdbcType=BIGINT}
+    )
+  </insert>
+
+  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.mcp.domain.McpHumanBinding">
+    update mcp_human_binding
+    <set>
+      <if test="humanId != null">human_id = #{humanId,jdbcType=BIGINT},</if>
+      <if test="mcpServerId != null">mcp_server_id = #{mcpServerId,jdbcType=BIGINT},</if>
+      <if test="enterpriseId != null">enterprise_id = #{enterpriseId,jdbcType=BIGINT},</if>
+      <if test="status != null">`status` = #{status,jdbcType=BOOLEAN},</if>
+      <if test="updateBy != null">update_by = #{updateBy,jdbcType=BIGINT},</if>
+      <if test="updateTime != null">update_time = #{updateTime,jdbcType=TIMESTAMP},</if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+  <select id="selectByHumanAndServer" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from mcp_human_binding
+    where human_id = #{humanId,jdbcType=BIGINT}
+      and mcp_server_id = #{mcpServerId,jdbcType=BIGINT}
+    limit 1
+  </select>
+
+  <select id="selectByHumanId" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from mcp_human_binding
+    where human_id = #{humanId,jdbcType=BIGINT}
+      and `status` = 1
+    order by id desc
+  </select>
+
+  <update id="softDeleteByHumanAndServer">
+    update mcp_human_binding
+    set `status` = 0,
+        update_by = #{updateBy,jdbcType=BIGINT},
+        update_time = now()
+    where human_id = #{humanId,jdbcType=BIGINT}
+      and mcp_server_id = #{mcpServerId,jdbcType=BIGINT}
+      and `status` = 1
+  </update>
+
+  <update id="softDeleteByMcpServerId">
+    update mcp_human_binding
+    set `status` = 0,
+        update_by = #{updateBy,jdbcType=BIGINT},
+        update_time = now()
+    where mcp_server_id = #{mcpServerId,jdbcType=BIGINT}
+      and `status` = 1
+  </update>
+
+  <select id="countByMcpServerId" resultType="int">
+    select count(1)
+    from mcp_human_binding
+    where mcp_server_id = #{mcpServerId,jdbcType=BIGINT}
+      and `status` = 1
+  </select>
+
+</mapper>

@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nxin.chatbot.digital.dao.SensitiveWordCheckResultDao">
+  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.SensitiveWordCheckResult">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="question_id" jdbcType="VARCHAR" property="questionId" />
+    <result column="conversation_id" jdbcType="VARCHAR" property="conversationId" />
+    <result column="user_id" jdbcType="BIGINT" property="userId" />
+    <result column="enterprise_id" jdbcType="BIGINT" property="enterpriseId" />
+    <result column="digital_human_code" jdbcType="VARCHAR" property="digitalHumanCode" />
+    <result column="question_content" jdbcType="VARCHAR" property="questionContent" />
+    <result column="req_url" jdbcType="VARCHAR" property="reqUrl" />
+    <result column="check_result" jdbcType="TINYINT" property="checkResult" />
+    <result column="content_check_type" jdbcType="TINYINT" property="contentCheckType" />
+    <result column="hit_source" jdbcType="TINYINT" property="hitSource" />
+    <result column="matched_words" jdbcType="VARCHAR" property="matchedWords" />
+    <result column="matched_count" jdbcType="INTEGER" property="matchedCount" />
+    <result column="ip_address" jdbcType="VARCHAR" property="ipAddress" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+  </resultMap>
+  <resultMap id="StatisticMap" type="com.nxin.chatbot.sensitiveWord.vo.SensitiveWordStatisticVo">
+    <result column="date" jdbcType="DATE" property="date" />
+    <result column="pass_count" jdbcType="INTEGER" property="passCount" />
+    <result column="suspect_count" jdbcType="INTEGER" property="suspectCount" />
+    <result column="reject_count" jdbcType="INTEGER" property="rejectCount" />
+  </resultMap>
+
+  <resultMap id="TotalStatisticMap" type="com.nxin.chatbot.sensitiveWord.vo.SensitiveWordTotalStatisticVo">
+    <result column="pass_count" jdbcType="INTEGER" property="passCount" />
+    <result column="suspect_count" jdbcType="INTEGER" property="suspectCount" />
+    <result column="reject_count" jdbcType="INTEGER" property="rejectCount" />
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, question_id, conversation_id, user_id, enterprise_id, digital_human_code, question_content, req_url,
+    check_result, content_check_type, hit_source, matched_words, matched_count, ip_address, create_time
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from sensitive_word_check_result
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from sensitive_word_check_result
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.SensitiveWordCheckResult" useGeneratedKeys="true">
+    insert into sensitive_word_check_result (question_id, conversation_id, user_id, 
+      enterprise_id, digital_human_code, question_content, req_url,
+      check_result, content_check_type, hit_source, matched_words, matched_count, 
+      ip_address, create_time)
+    values (#{questionId,jdbcType=VARCHAR}, #{conversationId,jdbcType=VARCHAR}, #{userId,jdbcType=BIGINT}, 
+      #{enterpriseId,jdbcType=BIGINT}, #{digitalHumanCode,jdbcType=VARCHAR}, #{questionContent,jdbcType=VARCHAR}, #{reqUrl,jdbcType=VARCHAR},
+      #{checkResult,jdbcType=TINYINT}, #{contentCheckType,jdbcType=TINYINT}, #{hitSource,jdbcType=TINYINT},
+      #{matchedWords,jdbcType=VARCHAR}, #{matchedCount,jdbcType=INTEGER}, 
+      #{ipAddress,jdbcType=VARCHAR}, #{createTime,jdbcType=TIMESTAMP})
+  </insert>
+  <insert id="insertBatch" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+    insert into sensitive_word_check_result (question_id, conversation_id, user_id,
+      enterprise_id, digital_human_code, question_content, req_url,
+      check_result, content_check_type, hit_source, matched_words, matched_count,
+      ip_address)
+    values
+    <foreach collection="list" item="item" separator=",">
+      (#{item.questionId,jdbcType=VARCHAR}, #{item.conversationId,jdbcType=VARCHAR}, #{item.userId,jdbcType=BIGINT},
+      #{item.enterpriseId,jdbcType=BIGINT}, #{item.digitalHumanCode,jdbcType=VARCHAR}, #{item.questionContent,jdbcType=VARCHAR},
+      #{item.reqUrl,jdbcType=VARCHAR}, #{item.checkResult,jdbcType=TINYINT}, #{item.contentCheckType,jdbcType=TINYINT},
+      #{item.hitSource,jdbcType=TINYINT}, #{item.matchedWords,jdbcType=VARCHAR}, #{item.matchedCount,jdbcType=INTEGER},
+      #{item.ipAddress,jdbcType=VARCHAR})
+    </foreach>
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.SensitiveWordCheckResult" useGeneratedKeys="true">
+    insert into sensitive_word_check_result
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="questionId != null">
+        question_id,
+      </if>
+      <if test="conversationId != null">
+        conversation_id,
+      </if>
+      <if test="userId != null">
+        user_id,
+      </if>
+      <if test="enterpriseId != null">
+        enterprise_id,
+      </if>
+      <if test="digitalHumanCode != null">
+        digital_human_code,
+      </if>
+      <if test="questionContent != null">
+        question_content,
+      </if>
+      <if test="reqUrl != null">
+        req_url,
+      </if>
+      <if test="checkResult != null">
+        check_result,
+      </if>
+      <if test="contentCheckType != null">
+        content_check_type,
+      </if>
+      <if test="hitSource != null">
+        hit_source,
+      </if>
+      <if test="matchedWords != null">
+        matched_words,
+      </if>
+      <if test="matchedCount != null">
+        matched_count,
+      </if>
+      <if test="ipAddress != null">
+        ip_address,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="questionId != null">
+        #{questionId,jdbcType=VARCHAR},
+      </if>
+      <if test="conversationId != null">
+        #{conversationId,jdbcType=VARCHAR},
+      </if>
+      <if test="userId != null">
+        #{userId,jdbcType=BIGINT},
+      </if>
+      <if test="enterpriseId != null">
+        #{enterpriseId,jdbcType=BIGINT},
+      </if>
+      <if test="digitalHumanCode != null">
+        #{digitalHumanCode,jdbcType=VARCHAR},
+      </if>
+      <if test="questionContent != null">
+        #{questionContent,jdbcType=VARCHAR},
+      </if>
+      <if test="reqUrl != null">
+        #{reqUrl,jdbcType=VARCHAR},
+      </if>
+      <if test="checkResult != null">
+        #{checkResult,jdbcType=TINYINT},
+      </if>
+      <if test="contentCheckType != null">
+        #{contentCheckType,jdbcType=TINYINT},
+      </if>
+      <if test="hitSource != null">
+        #{hitSource,jdbcType=TINYINT},
+      </if>
+      <if test="matchedWords != null">
+        #{matchedWords,jdbcType=VARCHAR},
+      </if>
+      <if test="matchedCount != null">
+        #{matchedCount,jdbcType=INTEGER},
+      </if>
+      <if test="ipAddress != null">
+        #{ipAddress,jdbcType=VARCHAR},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.SensitiveWordCheckResult">
+    update sensitive_word_check_result
+    <set>
+      <if test="questionId != null">
+        question_id = #{questionId,jdbcType=VARCHAR},
+      </if>
+      <if test="conversationId != null">
+        conversation_id = #{conversationId,jdbcType=VARCHAR},
+      </if>
+      <if test="userId != null">
+        user_id = #{userId,jdbcType=BIGINT},
+      </if>
+      <if test="enterpriseId != null">
+        enterprise_id = #{enterpriseId,jdbcType=BIGINT},
+      </if>
+      <if test="digitalHumanCode != null">
+        digital_human_code = #{digitalHumanCode,jdbcType=VARCHAR},
+      </if>
+      <if test="questionContent != null">
+        question_content = #{questionContent,jdbcType=VARCHAR},
+      </if>
+      <if test="reqUrl != null">
+        req_url = #{reqUrl,jdbcType=VARCHAR},
+      </if>
+      <if test="checkResult != null">
+        check_result = #{checkResult,jdbcType=TINYINT},
+      </if>
+      <if test="contentCheckType != null">
+        content_check_type = #{contentCheckType,jdbcType=TINYINT},
+      </if>
+      <if test="hitSource != null">
+        hit_source = #{hitSource,jdbcType=TINYINT},
+      </if>
+      <if test="matchedWords != null">
+        matched_words = #{matchedWords,jdbcType=VARCHAR},
+      </if>
+      <if test="matchedCount != null">
+        matched_count = #{matchedCount,jdbcType=INTEGER},
+      </if>
+      <if test="ipAddress != null">
+        ip_address = #{ipAddress,jdbcType=VARCHAR},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.SensitiveWordCheckResult">
+    update sensitive_word_check_result
+    set question_id = #{questionId,jdbcType=VARCHAR},
+      conversation_id = #{conversationId,jdbcType=VARCHAR},
+      user_id = #{userId,jdbcType=BIGINT},
+      enterprise_id = #{enterpriseId,jdbcType=BIGINT},
+      digital_human_code = #{digitalHumanCode,jdbcType=VARCHAR},
+      question_content = #{questionContent,jdbcType=VARCHAR},
+      req_url = #{reqUrl,jdbcType=VARCHAR},
+      check_result = #{checkResult,jdbcType=TINYINT},
+      content_check_type = #{contentCheckType,jdbcType=TINYINT},
+      hit_source = #{hitSource,jdbcType=TINYINT},
+      matched_words = #{matchedWords,jdbcType=VARCHAR},
+      matched_count = #{matchedCount,jdbcType=INTEGER},
+      ip_address = #{ipAddress,jdbcType=VARCHAR},
+      create_time = #{createTime,jdbcType=TIMESTAMP}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+  <!-- 统计查询公共 WHERE（内层按问答去重前过滤） -->
+  <sql id="StatisticWhere">
+    WHERE 1 = 1
+    <if test="startDay != null">
+      AND create_time &gt;= #{startDay}
+    </if>
+    <if test="endDay != null">
+      AND create_time &lt;= #{endDay}
+    </if>
+    <if test="userId != null">
+      AND user_id = #{userId}
+    </if>
+    <if test="enterpriseId != null">
+      AND enterprise_id = #{enterpriseId}
+    </if>
+    <if test="digitalHumanCode != null and digitalHumanCode != ''">
+      AND digital_human_code = #{digitalHumanCode}
+    </if>
+    <if test="ipAddress != null and ipAddress != ''">
+      AND ip_address = #{ipAddress}
+    </if>
+    <if test="reqUrlList != null and reqUrlList.size() > 0">
+      AND req_url IN
+      <foreach collection="reqUrlList" item="reqUrl" open="(" separator="," close=")">
+        #{reqUrl}
+      </foreach>
+    </if>
+    <if test="contentCheckType != null">
+      AND content_check_type = #{contentCheckType}
+    </if>
+    <if test="hitSource != null">
+      AND hit_source = #{hitSource}
+    </if>
+  </sql>
+
+  <!-- 按一次问答去重：同 question_id 合并为 1 次，结果取 MAX(check_result)；question_id 为空按行(id)计 -->
+  <select id="selectStatisticByDay" parameterType="com.nxin.chatbot.sensitiveWord.domain.param.SensitiveWordStatisticParam" resultMap="StatisticMap">
+    SELECT
+      stat_date AS date,
+      SUM(CASE WHEN agg_check_result = 1 THEN 1 ELSE 0 END) AS pass_count,
+      SUM(CASE WHEN agg_check_result = 2 THEN 1 ELSE 0 END) AS suspect_count,
+      SUM(CASE WHEN agg_check_result = 3 THEN 1 ELSE 0 END) AS reject_count
+    FROM (
+      SELECT
+        DATE(MIN(create_time)) AS stat_date,
+        MAX(check_result) AS agg_check_result
+      FROM sensitive_word_check_result
+      <include refid="StatisticWhere"/>
+      GROUP BY COALESCE(NULLIF(TRIM(question_id), ''), CONCAT('_id_', id))
+    ) deduped
+    GROUP BY stat_date
+    ORDER BY stat_date
+  </select>
+
+  <select id="selectTotalStatistic" resultMap="TotalStatisticMap">
+    SELECT
+      SUM(CASE WHEN agg_check_result = 1 THEN 1 ELSE 0 END) AS pass_count,
+      SUM(CASE WHEN agg_check_result = 2 THEN 1 ELSE 0 END) AS suspect_count,
+      SUM(CASE WHEN agg_check_result = 3 THEN 1 ELSE 0 END) AS reject_count
+    FROM (
+      SELECT MAX(check_result) AS agg_check_result
+      FROM sensitive_word_check_result
+      GROUP BY COALESCE(NULLIF(TRIM(question_id), ''), CONCAT('_id_', id))
+    ) deduped
+  </select>
+
+  <select id="selectDistinctReqUrl" resultType="java.lang.String">
+    SELECT DISTINCT req_url
+    FROM sensitive_word_check_result
+    WHERE req_url IS NOT NULL AND req_url != ''
+    ORDER BY req_url
+  </select>
+</mapper>

@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nxin.chatbot.digital.dao.DigitalHumanCommandGroupDao">
+  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.DigitalHumanCommandGroup">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <id column="group_id" jdbcType="BIGINT" property="groupId" />
+    <result column="command_type" jdbcType="INTEGER" property="commandType" />
+    <result column="create_by" jdbcType="BIGINT" property="createBy" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id, group_id, command_type, create_by, create_time
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.DigitalHumanCommandGroupKey" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from digital_human_command_group
+    where id = #{id,jdbcType=BIGINT}
+      and group_id = #{groupId,jdbcType=BIGINT}
+  </select>
+  <select id="selectCommandGroupListByDigitalHumanId"
+          resultType="com.nxin.chatbot.digital.domain.DigitalHumanCommandGroup">
+    select
+      d.id, d.group_id, d.command_type, c.name
+    from digital_human_command_group d
+           LEFT join command_group c on d.group_id = c.group_id
+    where d.id = #{id,jdbcType=BIGINT}
+  </select>
+
+  <select id="selectCommandGroupListByHumanCode"
+          resultType="com.nxin.chatbot.digital.domain.DigitalHumanCommandGroup">
+    select d.id,
+           d.group_id,
+           d.command_type,
+           c.name,
+           c.fonts_color,
+           c.background_color,
+           c.renderer_type,
+           c.icon_url,
+           c.property_type,
+           c.sort
+    from digital_human_command_group d
+           LEFT join command_group c on d.group_id = c.group_id
+           LEFT JOIN digital_human h on d.id = h.id
+    where h.code = #{humanCode,jdbcType=VARCHAR}
+     <if test="commandType!= null">
+       and c.command_type = #{commandType,jdbcType=INTEGER}
+    </if>
+  </select>
+
+  <delete id="deleteByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.DigitalHumanCommandGroupKey">
+    delete from digital_human_command_group
+    where id = #{id,jdbcType=BIGINT}
+      and group_id = #{groupId,jdbcType=BIGINT}
+  </delete>
+  <delete id="deleteById" parameterType="com.nxin.chatbot.digital.domain.DigitalHumanCommandGroupKey">
+    delete from digital_human_command_group
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.DigitalHumanCommandGroup" useGeneratedKeys="true">
+    insert into digital_human_command_group (group_id, command_type, create_by, create_time
+      )
+    values (#{groupId,jdbcType=BIGINT}, #{commandType,jdbcType=INTEGER}, #{createBy,jdbcType=BIGINT}, #{createTime,jdbcType=TIMESTAMP}
+      )
+  </insert>
+  <insert id="insertSelective" parameterType="com.nxin.chatbot.digital.domain.DigitalHumanCommandGroup">
+    insert into digital_human_command_group
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="id != null">
+        id,
+      </if>
+      <if test="groupId != null">
+        group_id,
+      </if>
+      <if test="commandType != null">
+        command_type,
+      </if>
+      <if test="createBy != null">
+        create_by,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="id != null">
+        #{id,jdbcType=BIGINT},
+      </if>
+      <if test="groupId != null">
+        #{groupId,jdbcType=BIGINT},
+      </if>
+      <if test="commandType != null">
+        #{commandType,jdbcType=INTEGER},
+      </if>
+      <if test="createBy != null">
+        #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+    </trim>
+  </insert>
+  <insert id="insertCommonCommandOfBatch">
+    insert into digital_human_command_group (id, group_id, command_type, create_by)
+    values
+    <foreach collection="groupList" item="item" separator="," >
+      (
+      #{id},
+      #{item.groupId},
+      #{item.commandType},
+      #{boId}
+      )
+    </foreach>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.DigitalHumanCommandGroup">
+    update digital_human_command_group
+    <set>
+      <if test="createBy != null">
+        create_by = #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+      and group_id = #{groupId,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.DigitalHumanCommandGroup">
+    update digital_human_command_group
+    set create_by = #{createBy,jdbcType=BIGINT},
+      create_time = #{createTime,jdbcType=TIMESTAMP}
+    where id = #{id,jdbcType=BIGINT}
+      and group_id = #{groupId,jdbcType=BIGINT}
+  </update>
+
+
+  <select id="selectCommandGroupCountByGroupId" resultType="java.lang.Integer">
+    select count(*)
+    from digital_human_command_group
+    where group_id = #{groupId,jdbcType=BIGINT}
+  </select>
+
+  <select id="selectHumanIdListByGroupId" resultType="java.lang.Long">
+    select id
+    from digital_human_command_group
+    where group_id = #{groupId,jdbcType=BIGINT}
+  </select>
+
+
+  <select id="selectHumanCommandGroupByPropertyType"  resultType="com.nxin.chatbot.digital.domain.DigitalHumanCommandGroup">
+    select d.id,
+           d.group_id,
+           d.command_type,
+           c.name,
+           c.fonts_color,
+           c.background_color,
+           c.renderer_type,
+           c.icon_url,
+           c.property_type,
+           c.sort
+    from digital_human_command_group d
+           LEFT join command_group c on d.group_id = c.group_id
+           LEFT JOIN digital_human h on d.id = h.id
+    where h.code = #{humanCode,jdbcType=VARCHAR} and c.property_type = #{propertyType,jdbcType=INTEGER}
+  </select>
+</mapper>

@@ -1,0 +1,23 @@
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Nxin Rasa Chatbot</title>
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/chat.css}">
+</head>
+<body>
+<h1 class="title">Nxin Rasa</h1>
+<input type="hidden" id="boId" th:value="${boId}"/>
+<div class="wrapper">
+    <div id="message-list"></div>
+    <div class="input-box">
+        <form id="message-form">
+            <input type="text" id="message-input" autocomplete="off">
+            <button type="submit" id="send-button">Send</button>
+        </form>
+    </div>
+</div>
+<script type="text/javascript"  th:src="@{/js/chat.js}"></script>
+<script type="text/javascript"  th:src="@{/js/jquery-3.5.1.min.js}"></script>
+</body>
+</html>
+</html>

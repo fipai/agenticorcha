@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>开通配置台 · UI 效果预览</title>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --panel: #fff;
+      --text: #303133;
+      --muted: #909399;
+      --border: #e4e7ed;
+      --primary: #409eff;
+      --primary-soft: #ecf5ff;
+      --success: #67c23a;
+      --warning: #e6a23c;
+      --danger: #f56c6c;
+      --rail: #fafafa;
+      --radius: 8px;
+      --shadow: 0 1px 2px rgba(0,0,0,.04);
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .page {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+    .banner {
+      background: #1f2937;
+      color: #e5e7eb;
+      padding: 10px 16px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .banner strong { color: #fff; }
+    .banner a { color: #93c5fd; }
+    .head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .head h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      max-width: 520px;
+    }
+    .head-actions { display: flex; gap: 8px; flex-shrink: 0; }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 6px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn.primary:hover { filter: brightness(1.05); color: #fff; }
+    .btn.ghost { background: transparent; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn.success { background: var(--success); border-color: var(--success); color: #fff; }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 12px;
+    }
+    .step {
+      text-align: center;
+      position: relative;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+    }
+    .step:hover { background: var(--primary-soft); }
+    .step .n {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #ebeef5; color: var(--muted); font-weight: 600; font-size: 13px;
+      margin-bottom: 6px;
+    }
+    .step.active .n { background: var(--primary); color: #fff; }
+    .step.done .n { background: var(--success); color: #fff; }
+    .step.skip .n { background: #f2f3f5; color: var(--muted); text-decoration: line-through; }
+    .step .t { font-size: 13px; font-weight: 500; }
+    .step .d { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .step .skip-tag {
+      display: inline-block; margin-top: 4px; font-size: 11px;
+      color: var(--warning); background: #fdf6ec; padding: 1px 6px; border-radius: 4px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .layout { grid-template-columns: 1fr; }
+      .rail { position: static !important; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .panel h2 {
+      margin: 0 0 4px;
+      font-size: 16px;
+    }
+    .panel .sub {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .seg {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .seg button {
+      border: 0; background: #fff; padding: 8px 18px; cursor: pointer; font-size: 13px;
+    }
+    .seg button.on { background: var(--primary); color: #fff; }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px;
+    }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .input {
+      flex: 1; border: 1px solid var(--border); border-radius: 6px;
+      padding: 8px 12px; background: #fafafa; color: var(--text);
+    }
+    .org-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      background: var(--primary-soft);
+      margin: 12px 0 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 16px;
+      font-size: 13px;
+    }
+    .org-card .k { color: var(--muted); }
+    .org-card .v { font-weight: 500; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 12px 0 16px;
+    }
+    @media (max-width: 720px) { .cards { grid-template-columns: 1fr; } }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      cursor: pointer;
+      background: #fff;
+      transition: border-color .15s, background .15s;
+    }
+    .card:hover { border-color: #b3d8ff; }
+    .card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .card .name { font-weight: 600; margin-bottom: 6px; }
+    .card .meta { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+    .card .desc { font-size: 12px; color: var(--muted); }
+    .tag {
+      display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 4px;
+      background: #f0f2f5; color: var(--muted);
+    }
+    .tag.ok { background: #f0f9eb; color: var(--success); }
+    .tag.warn { background: #fdf6ec; color: var(--warning); }
+    .tag.info { background: var(--primary-soft); color: var(--primary); }
+
+    .block {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .block h3 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .switch-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px dashed var(--border);
+    }
+    .switch-row:last-child { border-bottom: 0; }
+    .sw {
+      width: 40px; height: 22px; border-radius: 11px; background: #dcdfe6; position: relative;
+    }
+    .sw.on { background: var(--primary); }
+    .sw::after {
+      content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%;
+      background: #fff; top: 2px; left: 2px; transition: left .15s;
+    }
+    .sw.on::after { left: 20px; }
+
+    .metric-tabs {
+      display: flex; gap: 0; border: 1px solid var(--border); border-radius: 6px;
+      overflow: hidden; margin-bottom: 14px; width: fit-content;
+    }
+    .metric-tabs button {
+      border: 0; background: #fff; padding: 8px 20px; cursor: pointer; font-size: 13px;
+    }
+    .metric-tabs button.on { background: var(--primary); color: #fff; }
+    .quota-metric {
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px;
+      background: #fff;
+    }
+    .quota-metric.hidden { display: none; }
+    .quota-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px;
+    }
+    .quota-grid label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+    .num {
+      width: 100%; border: 1px solid var(--border); border-radius: 6px;
+      padding: 8px 10px; font-size: 14px; font-variant-numeric: tabular-nums;
+    }
+    .num:focus { outline: 2px solid var(--primary-soft); border-color: var(--primary); }
+    .policy-row {
+      display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
+      margin-bottom: 8px; padding-bottom: 10px; border-bottom: 1px dashed var(--border);
+    }
+    .hint-err { color: var(--danger); font-size: 12px; margin-top: 8px; display: none; }
+    .hint-err.show { display: block; }
+    .win-row {
+      display: grid; grid-template-columns: 56px 1fr 1fr auto; gap: 8px; align-items: end;
+      margin-bottom: 8px;
+    }
+    .win-row .wl { font-size: 13px; font-weight: 500; padding-bottom: 8px; }
+    .collapse {
+      border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+    }
+    .collapse summary {
+      padding: 10px 12px; cursor: pointer; background: var(--rail); font-weight: 500;
+    }
+    .collapse .body { padding: 12px; font-size: 13px; color: var(--muted); }
+
+    .actions {
+      display: flex; gap: 10px; flex-wrap: wrap;
+      margin-top: 16px; padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .rail {
+      position: sticky;
+      top: 16px;
+      background: var(--rail);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .rail h3 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .rail .sec { margin-bottom: 14px; }
+    .rail .sec .label {
+      font-size: 11px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .rail .sec .value { font-size: 13px; font-weight: 500; }
+    .rail .sec .subv { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .checklist { list-style: none; padding: 0; margin: 0; font-size: 13px; }
+    .checklist li {
+      display: flex; align-items: center; gap: 8px; padding: 4px 0;
+    }
+    .dot {
+      width: 14px; height: 14px; border-radius: 50%; border: 2px solid #c0c4cc; flex-shrink: 0;
+    }
+    .dot.done { background: var(--success); border-color: var(--success); }
+    .dot.cur { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+
+    .done-card {
+      text-align: center; padding: 32px 16px;
+    }
+    .done-card .icon {
+      width: 48px; height: 48px; border-radius: 50%; background: #f0f9eb;
+      color: var(--success); display: inline-flex; align-items: center; justify-content: center;
+      font-size: 24px; margin-bottom: 12px;
+    }
+
+    .drawer-mask {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 40;
+    }
+    .drawer-mask.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; right: 0; width: min(720px, 100%); height: 100%;
+      background: #fff; z-index: 50; transform: translateX(100%);
+      transition: transform .2s ease; box-shadow: -8px 0 24px rgba(0,0,0,.08);
+      display: flex; flex-direction: column;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-h {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .drawer-b { padding: 16px 20px; overflow: auto; flex: 1; }
+    table {
+      width: 100%; border-collapse: collapse; font-size: 13px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: left;
+    }
+    th { color: var(--muted); font-weight: 500; background: var(--rail); }
+    .link { color: var(--primary); cursor: pointer; margin-right: 10px; background: none; border: 0; font-size: 13px; }
+
+    .view { display: none; }
+    .view.on { display: block; }
+
+    .adv {
+      margin: 8px 0 12px; font-size: 12px; color: var(--muted);
+    }
+    .adv summary { cursor: pointer; color: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <span><strong>静态效果预览</strong> · 开通配置台 UI 方案 A（非真实页面，仅示意交互与布局）</span>
+    <span>方案文档：docs/sdd/privatization/design/2026-08-06-open-console-ui-optimization.md</span>
+  </div>
+
+  <div class="page">
+    <div class="head">
+      <div>
+        <h1>开通配置台</h1>
+        <p>为单个企业或集团开通产品规格，完成系统配置与额度授权。一次只开通一家。</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn" type="button" onclick="goStep(0)">新建开通</button>
+        <button class="btn primary" type="button" onclick="openDrawer()">已开通</button>
+      </div>
+    </div>
+
+    <div class="steps" id="steps">
+      <div class="step" data-i="0" onclick="goStep(0)">
+        <div class="n">1</div>
+        <div class="t">选组织</div>
+        <div class="d">企业或集团</div>
+      </div>
+      <div class="step" data-i="1" onclick="goStep(1)">
+        <div class="n">2</div>
+        <div class="t">选规格开通</div>
+        <div class="d">确认后写入主档</div>
+      </div>
+      <div class="step" data-i="2" onclick="goStep(2)">
+        <div class="n">3</div>
+        <div class="t">系统配置</div>
+        <div class="d">权限 · 数字人 · 能力</div>
+      </div>
+      <div class="step" data-i="3" onclick="goStep(3)">
+        <div class="n">4</div>
+        <div class="t">授额度</div>
+        <div class="d">配额开关在本步</div>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div class="panel">
+        <!-- Step 0 -->
+        <div class="view" id="v0">
+          <h2>选择开通对象</h2>
+          <p class="sub">企业开通必须带所属集团；集团开通作用于集团下汇总。</p>
+          <div class="field">
+            <label>开通对象</label>
+            <div class="seg">
+              <button type="button" class="on" id="segEnt" onclick="setScope('ent')">企业</button>
+              <button type="button" id="segGrp" onclick="setScope('grp')">集团</button>
+            </div>
+          </div>
+          <div class="field">
+            <label id="scopeLabel">企业</label>
+            <div class="row">
+              <div class="input">华中示范场（80012001）</div>
+              <button class="btn primary" type="button">搜索选择</button>
+            </div>
+          </div>
+          <div class="field" id="groupField">
+            <label>所属集团</label>
+            <div class="row">
+              <div class="input">农信示范集团（80003）</div>
+              <button class="btn" type="button">补选/改选</button>
+            </div>
+          </div>
+          <div class="org-card">
+            <div><div class="k">名称</div><div class="v">华中示范场</div></div>
+            <div><div class="k">组织 ID</div><div class="v">80012001</div></div>
+            <div><div class="k">所属集团</div><div class="v">农信示范集团</div></div>
+            <div><div class="k">集团 ID</div><div class="v">80003</div></div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" type="button" onclick="goStep(1)">下一步</button>
+          </div>
+        </div>
+
+        <!-- Step 1 -->
+        <div class="view" id="v1">
+          <h2>选择产品规格</h2>
+          <p class="sub">勾选一条规格后确认开通。将同步应用市场并写入本地主档。</p>
+          <details class="adv">
+            <summary>高级：产品 ID</summary>
+            <div class="row" style="margin-top:8px">
+              <div class="input">2608060929265766701</div>
+              <button class="btn" type="button">刷新规格</button>
+            </div>
+          </details>
+          <div class="cards">
+            <div class="card selected" onclick="selectCard(this)">
+              <div class="name">大脑-only 试用版</div>
+              <div class="meta"><span class="tag warn">试用</span></div>
+              <div class="desc">含对话、知识库与技能；适合大客户试用。</div>
+            </div>
+            <div class="card" onclick="selectCard(this)">
+              <div class="name">大脑-only 标准版</div>
+              <div class="meta"><span class="tag info">付费</span></div>
+              <div class="desc">正式规格；平台开通台不拦截付费。</div>
+            </div>
+            <div class="card" onclick="selectCard(this)">
+              <div class="name">大脑体验包</div>
+              <div class="meta"><span class="tag ok">免费</span></div>
+              <div class="desc">功能裁剪包，用于内部演示。</div>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn" type="button" onclick="goStep(0)">上一步</button>
+            <button class="btn primary" type="button" onclick="confirmOpen()">确认开通</button>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="view" id="v2">
+          <h2>系统配置</h2>
+          <p class="sub">先定权限版本，再初始化数字人与企业端能力开关。配额在下一步独立控制。</p>
+
+          <div class="block">
+            <h3>1. 权限</h3>
+            <div class="field">
+              <label>权限版本</label>
+              <div class="seg">
+                <button type="button" class="on" id="permLegacy" onclick="setPerm('legacy')">旧版权限</button>
+                <button type="button" id="permDs" onclick="setPerm('ds')">新版权限</button>
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin-top:6px">与授额步的配额开关相互独立，互不影响</div>
+            </div>
+          </div>
+
+          <div class="block">
+            <h3>2. 数字人</h3>
+            <div class="switch-row">
+              <div>
+                <div>状态 <span class="tag warn">待初始化</span></div>
+                <div style="font-size:12px;color:var(--muted);margin-top:4px">名称默认企业名，可改</div>
+              </div>
+              <button class="btn success" type="button">初始化数字人</button>
+            </div>
+            <div class="field" style="margin-top:10px">
+              <label>数字人名称</label>
+              <div class="input" style="max-width:280px">华中示范场助手</div>
+            </div>
+          </div>
+
+          <div class="block">
+            <h3>3. 企业端能力</h3>
+            <div class="switch-row"><span>通道管理</span><div class="sw on"></div></div>
+            <div class="switch-row"><span>声音配置</span><div class="sw on"></div></div>
+            <div class="switch-row"><span>知识库（ZSK）</span><div class="sw on"></div></div>
+            <div class="switch-row"><span>MCP 配置</span><div class="sw"></div></div>
+            <div class="switch-row"><span>技能管理</span><div class="sw on"></div></div>
+          </div>
+
+          <div class="actions">
+            <button class="btn" type="button" onclick="goStep(1)">上一步</button>
+            <button class="btn primary" type="button" onclick="goStep(3)">保存并进入授额</button>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="view" id="v3">
+          <h2>授额度</h2>
+          <p class="sub">支持多次配额包；按优先级瀑布扣减。改方案（按次↔Token）须关闭旧包后新建。有效期挂在包上。</p>
+          <div class="block" style="margin-bottom:14px">
+            <div class="switch-row">
+              <div>
+                <div>配额开关</div>
+                <div style="font-size:12px;color:var(--muted)">关闭则不授额，可直接完成；与权限版本独立</div>
+              </div>
+              <div class="sw on" id="quotaSw" onclick="toggleQuota()"></div>
+            </div>
+          </div>
+          <div id="quotaEditor">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <div style="font-size:13px;font-weight:600">配额包列表</div>
+              <button class="btn primary" type="button" onclick="openNewPkg()">+ 新建配额</button>
+            </div>
+            <div id="pkgList">
+              <div class="quota-metric" style="margin-bottom:10px" data-pkg="1">
+                <div class="policy-row" style="border:0;padding:0;margin:0">
+                  <div>
+                    <strong>包 #1</strong>
+                    <span class="tag info" style="margin-left:6px">按次</span>
+                    <span class="tag ok">有效</span>
+                    <span class="tag">PLATFORM</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--muted)">优先级 10 · 永久 · 已用 12,000 / 100,000</div>
+                </div>
+                <div class="actions" style="border:0;padding:8px 0 0;margin:0">
+                  <button class="btn" type="button" onclick="editPkgLimits(1)">编辑</button>
+                  <button class="btn" type="button" onclick="closePkg(1)">关闭</button>
+                  <span style="font-size:12px;color:var(--muted);align-self:center">改 Token 方案请关闭后新建</span>
+                </div>
+              </div>
+              <div class="quota-metric" style="margin-bottom:10px;opacity:.85" data-pkg="2">
+                <div class="policy-row" style="border:0;padding:0;margin:0">
+                  <div>
+                    <strong>包 #2</strong>
+                    <span class="tag warn" style="margin-left:6px">按 Token</span>
+                    <span class="tag ok">有效</span>
+                    <span class="tag">PLATFORM</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--muted)">优先级 20 · 至 2026-11-04 · 已用 80M / 500M</div>
+                </div>
+                <div class="actions" style="border:0;padding:8px 0 0;margin:0">
+                  <button class="btn" type="button" onclick="editPkgLimits(2)">编辑</button>
+                  <button class="btn" type="button" onclick="closePkg(2)">关闭</button>
+                </div>
+              </div>
+            </div>
+            <p style="font-size:12px;color:var(--muted);margin:10px 0 0">
+              校验扣减：同指标按优先级从小到大瀑布消耗。方案类型创建后不可改；购买配额将以 source=PURCHASE 新增包。新建/编辑均走右侧抽屉。
+            </p>
+          </div>
+          <div id="quotaOffHint" style="display:none;padding:12px;background:#fdf6ec;border-radius:8px;color:#e6a23c;font-size:13px;margin-bottom:12px">
+            配额已关闭，本步不新建包，可直接完成开通。
+          </div>
+          <div class="actions">
+            <button class="btn" type="button" onclick="goStep(2)">上一步</button>
+            <button class="btn primary" type="button" id="quotaCta" onclick="saveQuotaDemo()">完成授额</button>
+          </div>
+        </div>
+
+        <!-- Done -->
+        <div class="view" id="v4">
+          <div class="done-card">
+            <div class="icon">✓</div>
+            <h2>开通完成</h2>
+            <p class="sub" style="max-width:360px;margin:8px auto 20px">
+              华中示范场 · 大脑-only 试用版 · 旧版权限 · 已授额 · 有效期永久
+            </p>
+            <div class="actions" style="justify-content:center;border:0;padding:0">
+              <button class="btn primary" type="button" onclick="goStep(0)">再开一家</button>
+              <button class="btn" type="button" onclick="openDrawer()">查看已开通</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="rail" id="rail">
+        <h3>开通摘要</h3>
+        <div class="sec">
+          <div class="label">组织</div>
+          <div class="value">华中示范场 <span class="tag info">企业</span></div>
+          <div class="subv">ID 80012001 · 集团 农信示范集团</div>
+        </div>
+        <div class="sec" id="railStd">
+          <div class="label">规格</div>
+          <div class="value">大脑-only 试用版 <span class="tag warn">试用</span></div>
+          <div class="subv">规格 ID 2608…6701</div>
+        </div>
+        <div class="sec" id="railAct" style="opacity:.45">
+          <div class="label">开通主档</div>
+          <div class="value">开通成功后显示</div>
+        </div>
+        <div class="sec" id="railSys" style="opacity:.45">
+          <div class="label">系统</div>
+          <div class="value">旧版权限 · 配额开启</div>
+        </div>
+        <div class="sec" id="railValid" style="opacity:.45">
+          <div class="label">有效期</div>
+          <div class="value">永久</div>
+        </div>
+        <div class="sec">
+          <div class="label">进度</div>
+          <ul class="checklist" id="checklist">
+            <li><span class="dot" data-c="0"></span>选组织</li>
+            <li><span class="dot" data-c="1"></span>选规格开通</li>
+            <li><span class="dot" data-c="2"></span>系统配置</li>
+            <li><span class="dot" data-c="3"></span>授额度</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="drawer-mask" id="mask" onclick="closeAllDrawers()"></div>
+  <div class="drawer" id="drawer">
+    <div class="drawer-h">
+      <strong>已开通记录</strong>
+      <button class="btn ghost" type="button" onclick="closeDrawer()">关闭</button>
+    </div>
+    <div class="drawer-b">
+      <div class="row" style="margin-bottom:12px">
+        <div class="input" style="max-width:200px">关键词 / 名称 / ID</div>
+        <button class="btn primary" type="button">查询</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>组织</th>
+            <th>规格</th>
+            <th>授额</th>
+            <th>状态</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>华中示范场<br /><span style="color:var(--muted);font-size:12px">企业 · 80012001</span></td>
+            <td>大脑-only 试用</td>
+            <td><span class="tag ok">已授额</span><br /><span style="color:var(--muted);font-size:12px">至 2026-11-04</span></td>
+            <td><span class="tag ok">有效</span></td>
+            <td>
+              <button class="link" type="button" onclick="closeDrawer();goStep(2)">改配置</button>
+              <button class="link" type="button" onclick="closeDrawer();goStep(3)">改额度</button>
+              <button class="link" type="button" style="color:var(--danger)">停用</button>
+            </td>
+          </tr>
+          <tr>
+            <td>华东养殖集团<br /><span style="color:var(--muted);font-size:12px">集团 · 70011</span></td>
+            <td>大脑-only 标准</td>
+            <td><span class="tag warn">待授额</span></td>
+            <td><span class="tag ok">有效</span></td>
+            <td>
+              <button class="link" type="button">改配置</button>
+              <button class="link" type="button">改额度</button>
+              <button class="link" type="button" style="color:var(--danger)">停用</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 配额包新建 / 编辑 · 右侧抽屉 -->
+  <div class="drawer" id="pkgDrawer" style="width:min(480px,100%);z-index:55">
+    <div class="drawer-h">
+      <strong id="pkgFormTitle">新建配额</strong>
+      <button class="btn ghost" type="button" onclick="closePkgForm()">关闭</button>
+    </div>
+    <div class="drawer-b">
+      <div class="field">
+        <label>方案类型（创建后不可改）</label>
+        <div class="seg" id="schemeSeg">
+          <button type="button" class="on" id="schReq" onclick="setScheme('REQUEST')">按次</button>
+          <button type="button" id="schTok" onclick="setScheme('TOKEN')">按 Token</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>优先级（越小越优先）</label>
+        <input class="num" type="number" id="pkgPriority" value="30" min="1" />
+      </div>
+      <div class="field">
+        <label>总额硬上限</label>
+        <input class="num" type="number" id="pkgHard" value="100000" min="1" />
+      </div>
+      <div class="field">
+        <label>软阈值</label>
+        <input class="num" type="number" id="pkgSoft" value="80000" min="0" />
+      </div>
+      <div class="field">
+        <label>超额策略</label>
+        <select class="num">
+          <option>超限拒绝</option>
+          <option>仅通知</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>有效期</label>
+        <div class="seg" style="margin-bottom:8px">
+          <button type="button" class="on" id="validForever" onclick="setValidMode('forever')">永久</button>
+          <button type="button" id="validUntil" onclick="setValidMode('until')">指定截止日期</button>
+        </div>
+        <div id="validDateRow" style="display:none">
+          <div class="row" style="margin-bottom:8px;flex-wrap:wrap">
+            <input class="num" type="date" id="validDate" style="max-width:200px" />
+            <button class="btn" type="button" onclick="presetDays(7)">7 天</button>
+            <button class="btn" type="button" onclick="presetDays(30)">30 天</button>
+            <button class="btn" type="button" onclick="presetDays(90)">90 天</button>
+            <button class="btn" type="button" onclick="presetDays(365)">1 年</button>
+          </div>
+          <div style="font-size:12px;color:var(--muted)">有效期挂在本配额包上</div>
+        </div>
+      </div>
+      <div class="actions" style="margin-top:20px">
+        <button class="btn" type="button" onclick="closePkgForm()">取消</button>
+        <button class="btn primary" type="button" onclick="savePkgForm()">保存配额包</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let step = 0;
+    let quotaOn = true;
+    let opened = false;
+    let validMode = 'forever';
+
+    function goStep(i) {
+      step = i;
+      document.querySelectorAll('.view').forEach((el) => el.classList.remove('on'));
+      const id = i === 4 ? 'v4' : 'v' + i;
+      document.getElementById(id).classList.add('on');
+
+      document.querySelectorAll('.step').forEach((el) => {
+        const n = Number(el.dataset.i);
+        el.classList.remove('active', 'done', 'skip');
+        if (i === 4) {
+          el.classList.add('done');
+        } else         if (n < i) el.classList.add('done');
+        else if (n === i) el.classList.add('active');
+      });
+
+      document.getElementById('skipTag') && (document.getElementById('skipTag').style.display = 'none');
+
+      document.querySelectorAll('.checklist .dot').forEach((d) => {
+        const c = Number(d.dataset.c);
+        d.classList.remove('done', 'cur');
+        if (i === 4 || c < Math.min(i, 3)) d.classList.add('done');
+        else if (c === i) d.classList.add('cur');
+      });
+
+      const act = document.getElementById('railAct');
+      const sys = document.getElementById('railSys');
+      if (i >= 2 || opened) {
+        opened = true;
+        act.style.opacity = '1';
+        act.querySelector('.value').textContent = '#1286 · 有效';
+      }
+      if (i >= 2) {
+        sys.style.opacity = '1';
+        sys.querySelector('.value').textContent =
+          (document.getElementById('permLegacy').classList.contains('on') ? '旧版权限' : '新版权限') +
+          ' · 配额' + (quotaOn ? '开启' : '关闭');
+      }
+      const railValid = document.getElementById('railValid');
+      if (i >= 3 && quotaOn) {
+        railValid.style.opacity = '1';
+        railValid.querySelector('.value').textContent = '见配额包列表（挂包上）';
+      } else if (i >= 3 && !quotaOn) {
+        railValid.style.opacity = '1';
+        railValid.querySelector('.value').textContent = '—（未授额）';
+      }
+      syncQuotaEditor();
+    }
+
+    function setValidMode(mode) {
+      validMode = mode;
+      document.getElementById('validForever').classList.toggle('on', mode === 'forever');
+      document.getElementById('validUntil').classList.toggle('on', mode === 'until');
+      document.getElementById('validDateRow').style.display = mode === 'until' ? 'block' : 'none';
+    }
+
+    function presetDays(n) {
+      setValidMode('until');
+      const d = new Date();
+      d.setDate(d.getDate() + n);
+      document.getElementById('validDate').value = d.toISOString().slice(0, 10);
+    }
+
+    function setScheme(s) {
+      document.getElementById('schReq').classList.toggle('on', s === 'REQUEST');
+      document.getElementById('schTok').classList.toggle('on', s === 'TOKEN');
+      document.getElementById('pkgHard').value = s === 'TOKEN' ? 500000000 : 100000;
+      const soft = document.getElementById('pkgSoft');
+      if (soft) soft.value = s === 'TOKEN' ? 400000000 : 80000;
+    }
+
+    function openNewPkg() {
+      closeDrawer();
+      document.getElementById('pkgFormTitle').textContent = '新建配额';
+      document.getElementById('schemeSeg').style.pointerEvents = 'auto';
+      document.getElementById('schemeSeg').style.opacity = '1';
+      document.getElementById('pkgPriority').value = 30;
+      setScheme('REQUEST');
+      setValidMode('forever');
+      document.getElementById('mask').classList.add('open');
+      document.getElementById('pkgDrawer').classList.add('open');
+    }
+
+    function editPkgLimits(id) {
+      closeDrawer();
+      document.getElementById('pkgFormTitle').textContent = '编辑配额 · 包 #' + id;
+      document.getElementById('schemeSeg').style.pointerEvents = 'none';
+      document.getElementById('schemeSeg').style.opacity = '0.55';
+      if (id === 2) setScheme('TOKEN');
+      else setScheme('REQUEST');
+      document.getElementById('mask').classList.add('open');
+      document.getElementById('pkgDrawer').classList.add('open');
+    }
+
+    function closePkg(id) {
+      if (confirm('关闭包 #' + id + '？关闭后不再参与校验；改方案请再新建配额。')) {
+        const el = document.querySelector('[data-pkg="' + id + '"]');
+        if (el) {
+          el.style.opacity = '0.5';
+          const tags = el.querySelectorAll('.tag');
+          tags.forEach((t) => {
+            if (t.textContent === '有效') {
+              t.textContent = '已关闭';
+              t.className = 'tag';
+            }
+          });
+        }
+      }
+    }
+
+    function closePkgForm() {
+      document.getElementById('pkgDrawer').classList.remove('open');
+      if (!document.getElementById('drawer').classList.contains('open')) {
+        document.getElementById('mask').classList.remove('open');
+      }
+    }
+
+    function savePkgForm() {
+      const scheme = document.getElementById('schReq').classList.contains('on') ? '按次' : '按 Token';
+      alert('保存配额包（示意）\n方案：' + scheme + '\n优先级：' + document.getElementById('pkgPriority').value + '\n来源：PLATFORM');
+      closePkgForm();
+    }
+
+    function setScope(t) {
+      document.getElementById('segEnt').classList.toggle('on', t === 'ent');
+      document.getElementById('segGrp').classList.toggle('on', t === 'grp');
+      document.getElementById('scopeLabel').textContent = t === 'ent' ? '企业' : '集团';
+      document.getElementById('groupField').style.display = t === 'ent' ? 'block' : 'none';
+    }
+
+    function selectCard(el) {
+      document.querySelectorAll('.card').forEach((c) => c.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function confirmOpen() {
+      if (confirm('确认开通？\n\n组织：华中示范场（80012001）\n规格：大脑-only 试用版（试用）\n\n将调用应用市场并写入本地主档。')) {
+        opened = true;
+        goStep(2);
+      }
+    }
+
+    function setPerm(mode) {
+      document.getElementById('permLegacy').classList.toggle('on', mode === 'legacy');
+      document.getElementById('permDs').classList.toggle('on', mode === 'ds');
+      goStep(step);
+    }
+
+    function toggleQuota() {
+      quotaOn = !quotaOn;
+      document.getElementById('quotaSw').classList.toggle('on', quotaOn);
+      syncQuotaEditor();
+      goStep(step);
+    }
+
+    function syncQuotaEditor() {
+      const editor = document.getElementById('quotaEditor');
+      const hint = document.getElementById('quotaOffHint');
+      const cta = document.getElementById('quotaCta');
+      if (editor) editor.style.display = quotaOn ? 'block' : 'none';
+      if (hint) hint.style.display = quotaOn ? 'none' : 'block';
+      if (cta) cta.textContent = quotaOn ? '完成授额' : '跳过授额并完成';
+    }
+
+    function saveQuotaDemo() {
+      goStep(4);
+    }
+
+    function openDrawer() {
+      closePkgForm();
+      document.getElementById('drawer').classList.add('open');
+      document.getElementById('mask').classList.add('open');
+    }
+    function closeDrawer() {
+      document.getElementById('drawer').classList.remove('open');
+      if (!document.getElementById('pkgDrawer').classList.contains('open')) {
+        document.getElementById('mask').classList.remove('open');
+      }
+    }
+    function closeAllDrawers() {
+      document.getElementById('drawer').classList.remove('open');
+      document.getElementById('pkgDrawer').classList.remove('open');
+      document.getElementById('mask').classList.remove('open');
+    }
+
+    goStep(3);
+  </script>
+</body>
+</html>

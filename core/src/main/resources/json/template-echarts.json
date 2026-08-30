@@ -1,0 +1,725 @@
+{
+  "bar": {
+    "title": {
+      "text": "ECharts Bar入门示例",
+      "top": "10px",
+      "left": "10px",
+      "textStyle":{
+        "fontSize": 16
+      }
+    },
+    "backgroundColor": "#fff",
+    "animation": false,
+    "tooltip": {},
+    "legend": {
+      "data": [],
+      "top": "10px"
+    },
+    "xAxis": {
+      "data": [
+        "衬衫", "羊毛衫", "雪纺衫", "裤子", "高跟鞋", "袜子"
+      ]
+    },
+    "yAxis": {},
+    "series": [
+      {
+        "name": "价格",
+        "type": "bar",
+        "data": [5, 20, 36, 10, 10, 20]
+      }
+    ]
+  },
+  "line": {
+    "title": {
+      "text": "ECharts Line入门示例",
+      "top": "10px",
+      "left": "10px",
+      "textStyle":{
+        "fontSize": 16
+      }
+    },
+    "backgroundColor": "#fff",
+    "animation": false,
+    "legend": {
+      "data": [],
+      "top": "10px"
+    },
+    "xAxis": {
+      "type": "category",
+      "data": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ]
+    },
+    "yAxis": {
+      "type": "value"
+    },
+    "series": [
+      {
+        "data": [
+          8200,
+          9302,
+          9010,
+          9304,
+          12090,
+          13030,
+          17020
+        ],
+        "name": "全国",
+        "type": "line",
+        "label": {
+          "show": true
+        }
+      }
+    ]
+  },
+  "tree": {
+    "title": {
+      "text": "ECharts Line入门示例",
+      "top": "10px",
+      "left": "10px",
+      "textStyle": {
+        "fontSize": 16
+      }
+    },
+    "backgroundColor": "#fff",
+    "animation": false,
+    "tooltip": {
+      "trigger": "item",
+      "triggerOn": "mousemove"
+    },
+    "series": [{
+      "type": "tree",
+      "data": [],
+      "top": "1%",
+      "left": "120px",
+      "bottom": "1%",
+      "right": "20%",
+      "symbolSize": 7,
+      "label": {
+        "position": "left",
+        "verticalAlign": "middle",
+        "align": "right",
+        "fontSize": 9
+      },
+      "leaves": {
+        "label": {
+          "position": "right",
+          "verticalAlign": "middle",
+          "align": "left"
+        }
+      },
+      "emphasis": {
+        "focus": "descendant"
+      },
+      "expandAndCollapse": false,
+      "animationDuration": 550,
+      "animationDurationUpdate": 750
+    }]
+  },
+  "lineageTree": {
+    "backgroundColor":"#fff",
+    "title": {
+      "text": "ECharts Line入门示例",
+      "top": "10px",
+      "left": "10px",
+      "textStyle": {
+        "fontSize": 20
+      }
+    },
+    "series": [{
+      "type": "tree",
+      "data": [],
+      "orient": "TB",
+      "symbolKeepAspect": true,
+      "symbolSize": 1,
+      "top":"50px",
+      "left":"10px",
+      "right":"10px",
+      "bottom":"100px",
+      "label": {
+        "align": "center",
+        "position": "inside",
+        "color": "#fff",
+        "borderRadius": 5,
+        "formatter": "{c}",
+        "rich": {
+          "name": {
+            "fontSize": 18,
+            "fontWeight": "bold",
+            "color": "#666666",
+            "backgroundColor": "#f3f3f3",
+            "padding": [12, 12],
+            "width": 180
+          },
+          "rowStely0": {
+            "fontSize": 18,
+            "fontWeight": "bold",
+            "color": "#fff",
+            "backgroundColor": "#73ca61",
+            "padding": [12, 12],
+            "width": 180
+          },
+          "rowStely1": {
+            "fontSize": 18,
+            "fontWeight": "bold",
+            "color": "#fff",
+            "backgroundColor": "#FF0000",
+            "padding": [12, 12],
+            "width": 180
+          }
+        }
+      },
+      "labelLayout": {
+        "verticalAlign": "top"
+      },
+      "emphasis": {
+        "focus": "descendant"
+      },
+      "expandAndCollapse": false,
+      "animationDuration": 550,
+      "animationDurationUpdate": 750,
+      "edgeShape": "polyline",
+      "roam": false
+    }]
+  },
+  "costLineageTree": {
+    "backgroundColor":"#fff",
+    "title": {
+      "text": "ECharts Line入门示例",
+      "top": "10px",
+      "left": "10px",
+      "textStyle": {
+        "fontSize": 20
+      }
+    },
+    "series": [{
+      "type": "tree",
+      "data": [],
+      "symbolKeepAspect": true,
+      "symbolSize": 1,
+      "top":"40px",
+      "left":"140px",
+      "right":"160px",
+      "bottom":"20px",
+      "label": {
+        "align": "center",
+        "position": "inside",
+        "color": "#fff",
+        "borderRadius": 5,
+        "formatter": "{c}",
+        "rich": {
+          "name": {
+            "fontSize": 18,
+            "fontWeight": "bold",
+            "color": "#666666",
+            "backgroundColor": "#f3f3f3",
+            "padding": [12, 12],
+            "width": 180
+          },
+          "rowStely0": {
+            "fontSize": 18,
+            "fontWeight": "bold",
+            "color": "#fff",
+            "backgroundColor": "#73ca61",
+            "padding": [12, 12],
+            "width": 180
+          },
+          "rowStely1": {
+            "fontSize": 18,
+            "fontWeight": "bold",
+            "color": "#fff",
+            "backgroundColor": "#FF0000",
+            "padding": [12, 12],
+            "width": 180
+          }
+        }
+      },
+      "labelLayout": {
+        "verticalAlign": "top"
+      },
+      "emphasis": {
+        "focus": "descendant"
+      },
+      "expandAndCollapse": false,
+      "animationDuration": 550,
+      "animationDurationUpdate": 750,
+      "edgeShape": "polyline",
+      "roam": false
+    }]
+  },
+  "metricTreadLine": {
+    "title": {
+      "text": "ECharts Line入门示例",
+      "top": "10px",
+      "left": "10px",
+      "textStyle": {
+        "fontSize": 16
+      }
+    },
+    "backgroundColor": "#fff",
+    "animation": false,
+    "legend": {
+      "data": [],
+      "top": "10px"
+    },
+    "xAxis": {
+      "type": "category",
+      "data": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "axisTick": {
+        "alignWithLabel": true,
+        "show": false
+      },
+      "axisLabel": {
+        "interval": 0,
+        "color": "#696969",
+        "rotate": 0
+      },
+      "axisLine": {
+        "lineStyle": {
+          "color": "#696969"
+        }
+      },
+      "boundaryGap": false
+    },
+    "yAxis": {
+      "type": "value",
+      "nameTextStyle": {
+        "color": "#696969",
+        "align": "right",
+        "fontStyle": "12px"
+      },
+      "axisLabel": {
+        "interval": 0,
+        "color": "#696969"
+      },
+      "axisLine": {
+        "show": true,
+        "lineStyle": {
+          "color": "#696969"
+        }
+      },
+      "axisTick": {
+        "show": false
+      },
+      "splitLine": {
+        "lineStyle": {
+          "type": "dotted",
+          "color": ["#e4e4e9"]
+        }
+      }
+    },
+    "series": [{
+      "data": [
+        8200,
+        9302,
+        9010,
+        9304,
+        12090,
+        13030,
+        17020
+      ],
+      "name": "全国",
+      "type": "line",
+      "smooth": true,
+      "label": {
+        "show": true,
+        "position":"insideBottomLeft"
+      },
+      "lineStyle": {
+        "color": "#3388ff"
+      },
+      "emphasis": {
+        "itemStyle": {
+          "borderColor": "#3388ff"
+        }
+      },
+      "areaStyle": {
+        "color": {
+          "type": "linear",
+          "x": 0,
+          "y": 0,
+          "x2": 0,
+          "y2": 1,
+          "colorStops": [{
+            "offset": 0,
+            "color": "#3388ff"
+          },
+            {
+              "offset": 1,
+              "color": "#fff"
+            }
+          ],
+          "global": false
+        }
+      }
+    }]
+  },
+  "metricAttributionBar": {
+    "backgroundColor": "#FFF",
+    "tooltip": {},
+    "title": [ {
+      "text": "指标归因分析",
+      "left": "0%",
+      "textStyle": {
+        "rich": {
+          "a": {
+            "fontSize": 16
+          }
+        }
+      }
+    },{
+      "text": "同向贡献",
+      "top":30,
+      "left": "25%",
+      "textStyle": {
+        "rich": {
+          "a": {
+            "fontSize": 14,
+            "fontWeight": 600
+          }
+        }
+      }
+    }, {
+      "text": "反向贡献",
+      "top":30,
+      "left": "75%",
+      "textStyle": {
+        "rich": {
+          "a": {
+            "fontSize": 16,
+            "fontWeight": 600
+          }
+        }
+      }
+    }],
+    "grid": [{
+      "top": 50,
+      "width": "50%",
+      "bottom": "0%",
+      "left": 10,
+      "containLabel": true
+    }, {
+      "top": 50,
+      "width": "50%",
+      "bottom": 0,
+      "left": "50%",
+      "containLabel": true
+    }],
+    "xAxis": [{
+      "type": "value",
+      "max": 10,
+      "splitLine": {
+        "show": false
+      },
+      "axisLabel": {
+        "show": false
+      },
+      "axisTick": {
+        "show": false
+      },
+      "axisLine": {
+        "show": false
+      }
+    }, {
+      "type": "value",
+      "max": 10,
+      "gridIndex": 1,
+      "splitLine": {
+        "show": false
+      },
+      "axisLabel": {
+        "show": false
+      },
+      "axisTick": {
+        "show": false
+      },
+      "axisLine": {
+        "show": false
+      }
+    }],
+    "yAxis": [{
+      "type": "category",
+      "data": [],
+      "inverse": true,
+      "axisLabel": {
+        "show": true,
+        "textStyle": {
+          "color": "#000",
+          "fontSize": 14
+        }
+      },
+      "splitLine": {
+        "show": false
+      },
+      "axisTick": {
+        "show": false
+      },
+      "axisLine": {
+        "show": false
+      }
+    }, {
+      "gridIndex": 1,
+      "type": "category",
+      "data": [],
+      "inverse": true,
+      "axisLabel": {
+        "show": true,
+        "textStyle": {
+          "color": "#000",
+          "fontSize": 14
+        }
+      },
+      "splitLine": {
+        "show": false
+      },
+      "axisTick": {
+        "show": false
+      },
+      "axisLine": {
+        "show": false
+      }
+    }],
+    "series": [{
+      "name": "贡献值",
+      "type": "bar",
+      "data": [],
+      "zlevel": 1,
+      "itemStyle": {
+        "color": "#FECB9A"
+      },
+      "label": {
+        "show": true,
+        "fontSize": 10,
+        "color": "#000",
+        "formatter": "+ {c}"
+      }
+    }, {
+      "name": "贡献值",
+      "type": "bar",
+      "stack": "component",
+      "xAxisIndex": 1,
+      "yAxisIndex": 1,
+      "z": 3,
+      "label": {
+        "show": true,
+        "color": "#000",
+        "formatter": "- {c}"
+      },
+      "data": [],
+      "zlevel": 1,
+      "itemStyle": {
+        "color": "#A0C0FF"
+      }
+    }]
+  },
+  "map":{
+    "title": {
+      "text": "iphone销量",
+      "left": "center",
+      "top":20,
+      "textStyle":{
+        "fontSize": 22
+      }
+    },
+    "tooltip": {
+      "trigger": "item"
+    },
+    "legend": {
+      "left": 30,
+      "top":20,
+      "show": false,
+      "orient": "vertical",
+      "data": [
+        "iphone3",
+        "iphone4",
+        "iphone5"
+      ],
+      "textStyle":{
+        "fontSize": 20
+      }
+    },
+    "visualMap": {
+      "min": 1,
+      "max": 5,
+      "top": "bottom",
+      "text": [
+        "高",
+        "低"
+      ],
+      "calculable": false,
+      "show": false,
+      "inRange": {
+        "color": [
+          "#b5e3f8",
+          "#006edd"
+        ],
+        "symbolSize": [1, 5 ]
+      }
+    },
+    "series": [
+      {
+        "left":10,
+        "right":10,
+        "name": "iphone5",
+        "type": "map",
+        "mapType": "chinaSimple",
+        "label": {
+          "normal": {
+            "show": true,
+            "fontSize":10
+          },
+          "emphasis": {
+            "show": true
+          }
+        },
+        "itemStyle": {
+          "areaColor": "#cccccc"
+        },
+        "data": []
+      }
+    ]
+  },
+  "areaRegion": {
+    "title": {
+      "text": "ddd",
+      "top": "10px",
+      "left": "50px",
+      "textStyle": {
+        "fontSize": 16
+      }
+    },
+    "legend": {
+      "data": [],
+      "bottom": 20
+    },
+    "xAxis": {
+      "type": "category",
+      "boundaryGap": false,
+      "data": [],
+      "axisLabel": {
+        "interval": 0,
+        "textStyle": {
+          "color": "#1B253A",
+          "fontStyle": "normal",
+          "fontFamily": "微软雅黑",
+          "fontSize": 12
+        }
+      },
+      "axisTick": {
+        "show": false
+      },
+      "axisLine": {
+        "show": true
+      },
+      "splitLine": {
+        "show": false
+      }
+    },
+    "yAxis": [
+      {
+        "type": "value",
+        "axisLabel": {
+          "interval": 0,
+          "show": true
+        },
+        "axisLine": {
+          "show": true
+        },
+        "axisTick": {
+          "show": false
+        },
+        "splitLine": {
+          "show": true,
+          "lineStyle": {
+            "color": "#E5E9ED"
+          }
+        }
+      }
+    ],
+    "series": []
+  },
+  "relation": {
+    "backgroundColor":"#fff",
+    "title": {
+      "text": "ECharts Line入门示例",
+      "top": "10px",
+      "left": "10px",
+      "textStyle": {
+        "fontSize": 20
+      }
+    },
+    "series": [{
+      "type": "tree",
+      "data": [],
+      "orient": "TB",
+      "symbolKeepAspect": true,
+      "symbolSize": 1,
+      "top":"50px",
+      "left":"10px",
+      "right":"10px",
+      "bottom":"100px",
+      "label": {
+        "align": "center",
+        "position": "inside",
+        "color": "#fff",
+        "borderRadius": 5,
+        "formatter": "{c}",
+        "rich": {
+          "name": {
+            "fontSize": 18,
+            "fontWeight": "bold",
+            "color": "#666666",
+            "backgroundColor": "#f3f3f3",
+            "padding": [12, 12],
+            "width": 180
+          },
+          "rowStely0": {
+            "fontSize": 18,
+            "fontWeight": "bold",
+            "color": "#fff",
+            "backgroundColor": "#73ca61",
+            "padding": [12, 12],
+            "width": 180
+          },
+          "rowStely1": {
+            "fontSize": 18,
+            "fontWeight": "bold",
+            "color": "#fff",
+            "backgroundColor": "#FF0000",
+            "padding": [12, 12],
+            "width": 180
+          }
+        }
+      },
+      "labelLayout": {
+        "verticalAlign": "top"
+      },
+      "emphasis": {
+        "focus": "descendant"
+      },
+      "expandAndCollapse": false,
+      "animationDuration": 550,
+      "animationDurationUpdate": 750,
+      "edgeShape": "polyline",
+      "roam": false
+    }]
+  }
+}
+
+
+
+

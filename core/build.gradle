@@ -1,0 +1,192 @@
+plugins {
+    id 'war'
+}
+
+dependencies {
+    constraints {
+        // DEP-302-SA-B: 锁定 HttpClient 4.x（供 Elasticsearch 6.5.1 及其生态使用）
+        implementation('org.apache.httpcomponents:httpclient:4.5.13')
+        implementation('org.apache.httpcomponents:httpcore:4.4.16')
+        implementation('org.apache.httpcomponents:httpmime:4.5.13')
+        implementation('org.apache.httpcomponents:httpasyncclient:4.1.5')
+
+        // DEP-302-SA-B: 锁定 HttpClient 5.x（供 Spring Boot 3.x / 新链路使用）
+        implementation('org.apache.httpcomponents.client5:httpclient5:5.3.1')
+        implementation('org.apache.httpcomponents.core5:httpcore5:5.2.5')
+        implementation('org.apache.httpcomponents.core5:httpcore5-h2:5.2.5')
+    }
+
+    // Spring Boot Starters
+    implementation 'org.springframework.boot:spring-boot-starter-amqp'
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-aop'
+    implementation('org.mybatis.spring.boot:mybatis-spring-boot-starter:3.0.3') {
+        exclude group: 'org.slf4j'
+    }
+
+    // Database
+    runtimeOnly 'com.mysql:mysql-connector-j'
+
+    // Lombok
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    // Test
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'junit:junit'
+    //    testImplementation 'org.springframework.amqp:spring-rabbit-test'
+    testImplementation 'org.springframework.restdocs:spring-restdocs-mockmvc'
+    testImplementation 'org.testcontainers:junit-jupiter:1.21.3'
+    testImplementation 'org.testcontainers:testcontainers:1.21.3'
+    testImplementation 'org.testcontainers:mysql:1.21.3'
+
+    // MapStruct
+    implementation 'org.mapstruct:mapstruct:1.5.3.Final'
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.5.3.Final'
+
+    // Development
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+
+    // CAS client
+    implementation group: 'org.jasig.cas.client', name: 'spring-boot-starter-cas', version: '3.2.3.196'
+    // Kryo 4.x (job-center 框架需要)
+    implementation group: 'com.esotericsoftware', name: 'kryo', version: '4.0.2'
+    // Kryo5 (CAS client 框架需要)
+    implementation group: 'com.esotericsoftware.kryo', name: 'kryo5', version: '5.5.0'
+
+    // User center
+    implementation group: 'cn.dbn', name: 'user-center-client', version: '1.2.7'
+    implementation group: 'cn.dbn', name: 'user-center-domain', version: '1.2.7'
+
+    // JWT（外部系统 RS256 / EdDSA-Ed25519 验签）
+    implementation "io.jsonwebtoken:jjwt-api:${jjwtVersion}"
+    runtimeOnly "io.jsonwebtoken:jjwt-impl:${jjwtVersion}"
+    runtimeOnly "io.jsonwebtoken:jjwt-jackson:${jjwtVersion}"
+    //    implementation "eu.bitwalker:UserAgentUtils:${bitwalkerVersion}"
+
+    // ZooKeeper
+    implementation('org.apache.zookeeper:zookeeper:3.4.10') {
+        exclude module: 'slf4j-api'
+        exclude module: 'log4j'
+    }
+
+    // Job center (内含 zookeeper，排除避免冲突)
+    implementation(group: 'com.nxin.framework', name: 'job-center-client', version: '1.1.15') {
+        exclude module: 'zookeeper'
+    }
+    implementation(group: 'com.nxin.framework', name: 'job-center-core', version: '1.1.15') {
+        exclude module: 'zookeeper'
+    }
+
+    // SpringDoc
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0'
+
+    // POI - 移除手动声明（Easy-POI 会自动引入 POI 依赖）
+    // implementation group: 'org.apache.poi', name: 'poi', version: '4.1.0'  // 移除
+    // implementation group: 'org.apache.poi', name: 'poi-ooxml', version: '4.1.1'  // 移除
+
+    // Redisson
+    implementation group: 'org.redisson', name: 'redisson', version: '3.30.0'
+
+    // Elasticsearch (需要 HttpClient 4)
+    implementation('org.elasticsearch.client:elasticsearch-rest-client:6.5.1') {
+        // 确保使用 HttpClient 4（Elasticsearch 6.5.1 需要）
+        // 注意：这里不排除 httpclient，因为 Elasticsearch 需要它
+    }
+    implementation('org.apache.httpcomponents:httpclient:4.5.13') {
+        exclude module: 'commons-logging'
+    }
+    implementation group: 'org.apache.httpcomponents', name: 'httpmime', version: '4.5.13'
+
+    // Easy-POI
+    implementation(group: 'cn.afterturn', name: 'easypoi-spring-boot-starter', version: '4.1.3') {
+        exclude group: 'javax.validation', module: 'validation-api'
+    }
+
+    // MyBatis
+    implementation group: 'tk.mybatis', name: 'mapper-spring-boot-starter', version: '2.1.5'
+
+    // Utilities
+    implementation group: 'com.google.guava', name: 'guava', version: '20.0'
+    implementation 'org.jsoup:jsoup:1.15.4'
+    implementation group: 'commons-io', name: 'commons-io', version: '2.14.0'
+    implementation group: 'org.apache.commons', name: 'commons-compress', version: '1.26.2'
+    implementation group: 'cn.hutool', name: 'hutool-all', version: '5.8.25'
+
+    // HttpClient 5 (Spring Boot 3.5.9 需要)
+    implementation 'org.apache.httpcomponents.client5:httpclient5:5.3.1'
+    implementation 'org.apache.httpcomponents.core5:httpcore5:5.2.5'
+    implementation 'org.apache.httpcomponents.core5:httpcore5-h2:5.2.5'
+
+    // Alibaba NLS
+    implementation group: 'com.alibaba.nls', name: 'nls-sdk-common', version: '2.2.19'
+
+    // gRPC
+    implementation 'io.grpc:grpc-netty-shaded:1.69.0'
+    implementation 'io.grpc:grpc-stub:1.69.0'
+    implementation 'io.grpc:grpc-protobuf:1.69.0'
+    implementation 'com.google.protobuf:protobuf-java:4.29.2'
+
+    // Doubao SDK
+    implementation 'com.volcengine:volcengine-java-sdk-ark-runtime:0.2.48'
+    // BouncyCastle Provider for encryption (required by volcengine-java-sdk-ark-runtime)
+    //    // 核心依赖：volcengine-java-sdk-ark（排除 okio 依赖）
+    //    implementation(group: 'com.volcengine', name: 'volcengine-java-sdk-ark', version: '0.2.48') {
+    //        exclude group: 'com.squareup.okio', module: 'okio' // 对应 Maven 的 exclusions
+    //    }
+
+    // Jackson 序列化依赖
+    //    implementation group: 'com.fasterxml.jackson.core', name: 'jackson-databind', version: jacksonVersion
+
+    // Retrofit - 移除（未使用）
+    // implementation group: 'com.squareup.retrofit2', name: 'retrofit', version: retrofitVersion
+    // implementation group: 'com.squareup.retrofit2', name: 'adapter-rxjava2', version: retrofitVersion
+    // implementation group: 'com.squareup.retrofit2', name: 'converter-jackson', version: retrofitVersion
+
+    // RxJava3 - 修正版本（代码中使用的是 RxJava3，不是 RxJava2）
+    // implementation group: 'io.reactivex.rxjava2', name: 'rxjava', version: rxjava2Version  // 移除
+    implementation 'io.reactivex.rxjava3:rxjava:3.1.8'
+
+    // OkHttp3
+    implementation group: 'com.squareup.okhttp3', name: 'okhttp', version: okhttpVersion
+
+    // BouncyCastle
+    implementation(group: 'org.bouncycastle', name: 'bcprov-jdk18on', version: bouncycastleVersion)
+    implementation(group: 'org.bouncycastle', name: 'bcpkix-jdk18on', version: bouncycastleVersion)
+    implementation 'javax.xml.bind:jaxb-api:2.3.1'
+}
+
+bootJar {
+    launchScript()
+}
+
+task dev {
+}
+
+task pre {
+}
+
+task prod {
+}
+
+test {
+    useJUnitPlatform()
+}
+
+// Mockito 5+ 内联 mock：须在 fork 前设置 jvmArgs（doFirst 过晚可能不生效），见 Mockito 文档「0.3」
+afterEvaluate {
+    tasks.named('test', Test).configure {
+        def mockitoJar = classpath.files.find { it.name.startsWith('mockito-core-') && it.name.endsWith('.jar') }
+        if (mockitoJar != null) {
+            jvmArgs "-javaagent:${mockitoJar.absolutePath}"
+        }
+    }
+}
+
+//asciidoctor {
+//	inputs.dir snippetsDir
+//	dependsOn test
+//}

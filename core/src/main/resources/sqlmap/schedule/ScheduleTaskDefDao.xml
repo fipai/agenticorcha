@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nxin.chatbot.schedule.dao.ScheduleTaskDefDao">
+
+    <resultMap id="BaseResultMap" type="com.nxin.chatbot.schedule.domain.ScheduleTaskDef">
+        <id column="id" jdbcType="BIGINT" property="id"/>
+        <result column="task_code" property="taskCode"/>
+        <result column="task_name" property="taskName"/>
+        <result column="task_desc_md" property="taskDescMd"/>
+        <result column="execute_mode" property="executeMode"/>
+        <result column="task_source" property="taskSource"/>
+        <result column="digital_human_code" property="digitalHumanCode"/>
+        <result column="task_type" property="taskType"/>
+        <result column="system_id" property="systemId"/>
+        <result column="cron_expr" property="cronExpr"/>
+        <result column="once_trigger_time" property="onceTriggerTime"/>
+        <result column="payload_json" property="payloadJson"/>
+        <result column="executor_user_id" property="executorUserId"/>
+        <result column="executor_user_name" property="executorUserName"/>
+        <result column="skill_id" property="skillId"/>
+        <result column="push_type" property="pushType"/>
+        <result column="email_to" property="emailTo"/>
+        <result column="route_strategy" property="routeStrategy"/>
+        <result column="executor_route_strategy" property="executorRouteStrategy"/>
+        <result column="executor_stagger_seconds" property="executorStaggerSeconds"/>
+        <result column="retry_max" property="retryMax"/>
+        <result column="retry_backoff" property="retryBackoff"/>
+        <result column="status" property="status"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="deleted_by" property="deletedBy"/>
+        <result column="deleted_time" property="deletedTime"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="created_time" property="createdTime"/>
+        <result column="updated_by" property="updatedBy"/>
+        <result column="updated_time" property="updatedTime"/>
+    </resultMap>
+
+    <insert id="insertSelective" parameterType="com.nxin.chatbot.schedule.domain.ScheduleTaskDef" useGeneratedKeys="true" keyProperty="id">
+        insert into schedule_task_def
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="taskCode != null">task_code,</if>
+            <if test="taskName != null">task_name,</if>
+            <if test="taskDescMd != null">task_desc_md,</if>
+            <if test="executeMode != null">execute_mode,</if>
+            <if test="taskSource != null">task_source,</if>
+            <if test="digitalHumanCode != null">digital_human_code,</if>
+            <if test="taskType != null">task_type,</if>
+            <if test="systemId != null">system_id,</if>
+            <if test="cronExpr != null">cron_expr,</if>
+            <if test="onceTriggerTime != null">once_trigger_time,</if>
+            <if test="payloadJson != null">payload_json,</if>
+            <if test="executorUserId != null">executor_user_id,</if>
+            <if test="executorUserName != null">executor_user_name,</if>
+            <if test="skillId != null">skill_id,</if>
+            <if test="pushType != null">push_type,</if>
+            <if test="emailTo != null">email_to,</if>
+            <if test="routeStrategy != null">route_strategy,</if>
+            <if test="executorRouteStrategy != null">executor_route_strategy,</if>
+            <if test="executorStaggerSeconds != null">executor_stagger_seconds,</if>
+            <if test="retryMax != null">retry_max,</if>
+            <if test="retryBackoff != null">retry_backoff,</if>
+            <if test="status != null">status,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            <if test="tenantId != null">tenant_id,</if>
+            <if test="createdBy != null">created_by,</if>
+            <if test="createdTime != null">created_time,</if>
+            <if test="updatedBy != null">updated_by,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="taskCode != null">#{taskCode},</if>
+            <if test="taskName != null">#{taskName},</if>
+            <if test="taskDescMd != null">#{taskDescMd},</if>
+            <if test="executeMode != null">#{executeMode},</if>
+            <if test="taskSource != null">#{taskSource},</if>
+            <if test="digitalHumanCode != null">#{digitalHumanCode},</if>
+            <if test="taskType != null">#{taskType},</if>
+            <if test="systemId != null">#{systemId},</if>
+            <if test="cronExpr != null">#{cronExpr},</if>
+            <if test="onceTriggerTime != null">#{onceTriggerTime},</if>
+            <if test="payloadJson != null">#{payloadJson},</if>
+            <if test="executorUserId != null">#{executorUserId},</if>
+            <if test="executorUserName != null">#{executorUserName},</if>
+            <if test="skillId != null">#{skillId},</if>
+            <if test="pushType != null">#{pushType},</if>
+            <if test="emailTo != null">#{emailTo},</if>
+            <if test="routeStrategy != null">#{routeStrategy},</if>
+            <if test="executorRouteStrategy != null">#{executorRouteStrategy},</if>
+            <if test="executorStaggerSeconds != null">#{executorStaggerSeconds},</if>
+            <if test="retryMax != null">#{retryMax},</if>
+            <if test="retryBackoff != null">#{retryBackoff},</if>
+            <if test="status != null">#{status},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            <if test="tenantId != null">#{tenantId},</if>
+            <if test="createdBy != null">#{createdBy},</if>
+            <if test="createdTime != null">#{createdTime},</if>
+            <if test="updatedBy != null">#{updatedBy},</if>
+        </trim>
+    </insert>
+
+    <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.schedule.domain.ScheduleTaskDef">
+        update schedule_task_def
+        <set>
+            <if test="taskName != null">task_name = #{taskName},</if>
+            <if test="taskDescMd != null">task_desc_md = #{taskDescMd},</if>
+            <if test="executeMode != null">execute_mode = #{executeMode},</if>
+            <if test="taskSource != null">task_source = #{taskSource},</if>
+            <if test="digitalHumanCode != null">digital_human_code = #{digitalHumanCode},</if>
+            <if test="taskType != null">task_type = #{taskType},</if>
+            <if test="systemId != null">system_id = #{systemId},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="cronExpr != null">cron_expr = #{cronExpr},</if>
+            <if test="onceTriggerTime != null">once_trigger_time = #{onceTriggerTime},</if>
+            <if test="payloadJson != null">payload_json = #{payloadJson},</if>
+            <if test="executorUserId != null">executor_user_id = #{executorUserId},</if>
+            <if test="executorUserName != null">executor_user_name = #{executorUserName},</if>
+            <if test="skillId != null">skill_id = #{skillId},</if>
+            <if test="pushType != null">push_type = #{pushType},</if>
+            <if test="emailTo != null">email_to = #{emailTo},</if>
+            <if test="executorRouteStrategy != null">executor_route_strategy = #{executorRouteStrategy},</if>
+            <if test="executorStaggerSeconds != null">executor_stagger_seconds = #{executorStaggerSeconds},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            <if test="tenantId != null">tenant_id = #{tenantId},</if>
+            <if test="updatedBy != null">updated_by = #{updatedBy},</if>
+            updated_time = now()
+        </set>
+        where id = #{id}
+    </update>
+
+    <select id="selectByPrimaryKey" resultMap="BaseResultMap">
+        select * from schedule_task_def where id = #{id}
+    </select>
+
+    <select id="selectByTaskCode" resultMap="BaseResultMap">
+        select * from schedule_task_def where task_code = #{taskCode} limit 1
+    </select>
+
+    <update id="updateStatusById">
+        update schedule_task_def
+        set status = #{status},
+            updated_by = #{updatedBy},
+            updated_time = #{now}
+        where id = #{id}
+          and is_deleted = 0
+    </update>
+
+    <update id="softDeleteById">
+        update schedule_task_def
+        set is_deleted = 1,
+            status = 0,
+            deleted_by = #{deletedBy},
+            deleted_time = #{now},
+            updated_by = #{deletedBy},
+            updated_time = #{now}
+        where id = #{id}
+          and is_deleted = 0
+    </update>
+
+    <select id="listByCreatedBy" resultMap="BaseResultMap" parameterType="com.nxin.chatbot.schedule.dto.SchedulePageRequest">
+        select * from schedule_task_def
+        where created_by = #{userId}
+          and is_deleted = 0
+        <if test="params != null and params.taskName != null and params.taskName != ''">
+            and task_name like concat('%', #{params.taskName}, '%')
+        </if>
+        <if test="params != null and params.createdTimeStart != null and params.createdTimeStart != ''">
+            and created_time &gt;= str_to_date(#{params.createdTimeStart}, '%Y-%m-%d %H:%i:%s')
+        </if>
+        <if test="params != null and params.createdTimeEnd != null and params.createdTimeEnd != ''">
+            and created_time &lt;= str_to_date(#{params.createdTimeEnd}, '%Y-%m-%d %H:%i:%s')
+        </if>
+        order by id desc
+        limit #{pageNum,jdbcType=INTEGER},#{pageSize,jdbcType=INTEGER}
+    </select>
+
+    <select id="countByCreatedBy" resultType="int" parameterType="com.nxin.chatbot.schedule.dto.SchedulePageRequest">
+        select count(1) from schedule_task_def
+        where created_by = #{userId}
+          and is_deleted = 0
+        <if test="params != null and params.taskName != null and params.taskName != ''">
+            and task_name like concat('%', #{params.taskName}, '%')
+        </if>
+        <if test="params != null and params.createdTimeStart != null and params.createdTimeStart != ''">
+            and created_time &gt;= str_to_date(#{params.createdTimeStart}, '%Y-%m-%d %H:%i:%s')
+        </if>
+        <if test="params != null and params.createdTimeEnd != null and params.createdTimeEnd != ''">
+            and created_time &lt;= str_to_date(#{params.createdTimeEnd}, '%Y-%m-%d %H:%i:%s')
+        </if>
+    </select>
+
+    <select id="listByExecutorUserId" resultMap="BaseResultMap" parameterType="com.nxin.chatbot.schedule.dto.SchedulePageRequest">
+        select * from schedule_task_def d
+        where d.is_deleted = 0
+          and (
+            d.executor_user_id = #{userId}
+            or exists (
+                select 1 from schedule_task_executor e
+                where e.task_def_id = d.id and e.user_id = #{userId} and e.status = 1
+            )
+          )
+        <if test="params != null and params.taskName != null and params.taskName != ''">
+            and task_name like concat('%', #{params.taskName}, '%')
+        </if>
+        <if test="params != null and params.createdTimeStart != null and params.createdTimeStart != ''">
+            and created_time &gt;= str_to_date(#{params.createdTimeStart}, '%Y-%m-%d %H:%i:%s')
+        </if>
+        <if test="params != null and params.createdTimeEnd != null and params.createdTimeEnd != ''">
+            and created_time &lt;= str_to_date(#{params.createdTimeEnd}, '%Y-%m-%d %H:%i:%s')
+        </if>
+        order by id desc
+        limit #{pageNum,jdbcType=INTEGER},#{pageSize,jdbcType=INTEGER}
+    </select>
+
+    <select id="countByExecutorUserId" resultType="int" parameterType="com.nxin.chatbot.schedule.dto.SchedulePageRequest">
+        select count(1) from schedule_task_def d
+        where d.is_deleted = 0
+          and (
+            d.executor_user_id = #{userId}
+            or exists (
+                select 1 from schedule_task_executor e
+                where e.task_def_id = d.id and e.user_id = #{userId} and e.status = 1
+            )
+          )
+        <if test="params != null and params.taskName != null and params.taskName != ''">
+            and task_name like concat('%', #{params.taskName}, '%')
+        </if>
+        <if test="params != null and params.createdTimeStart != null and params.createdTimeStart != ''">
+            and created_time &gt;= str_to_date(#{params.createdTimeStart}, '%Y-%m-%d %H:%i:%s')
+        </if>
+        <if test="params != null and params.createdTimeEnd != null and params.createdTimeEnd != ''">
+            and created_time &lt;= str_to_date(#{params.createdTimeEnd}, '%Y-%m-%d %H:%i:%s')
+        </if>
+    </select>
+
+    <select id="selectByIds" resultMap="BaseResultMap">
+        select * from schedule_task_def
+        where id in
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </select>
+</mapper>

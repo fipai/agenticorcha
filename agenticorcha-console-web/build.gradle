@@ -1,0 +1,91 @@
+plugins {
+    id 'org.springframework.boot' version '3.5.9'
+    id 'io.spring.dependency-management' version '1.1.4'
+    id 'java'
+}
+
+group = 'com.nxin'
+version = '0.1.0-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    maven { url 'https://nexus.nxin.com/nexus/content/groups/public/' }
+    mavenCentral()
+}
+
+dependencies {
+    // 业务核心：通过 service-interface 暴露，不直连 Controller/DAO
+    implementation project(':core')
+    implementation project(':common')
+
+    // Web
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    // 安全：OAuth2 Resource Server（JWT）
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+    implementation 'org.springframework.security:spring-security-oauth2-jose'
+
+    // 持久化：PostgreSQL + Flyway + JPA
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.flywaydb:flyway-core'
+    implementation 'org.flywaydb:flyway-database-postgresql'
+    runtimeOnly 'org.postgresql:postgresql'
+
+    // 调用 fip_platform：Resilience4j
+    implementation 'io.github.resilience4j:resilience4j-spring-boot3:2.2.0'
+    implementation 'io.github.resilience4j:resilience4j-reactor:2.2.0'
+
+    // HttpClient5 — Spring Boot 3.5 默认走 HttpClient5；BOM pin 5.3.1 太老缺 TlsSocketStrategy，
+    // 强制升级到 5.4+ 以满足 FipConfig.setConnectTimeout/setReadTimeout 的依赖。
+    // httpcore5 同步升级避免 client/core 版本错位。
+    implementation 'org.apache.httpcomponents.client5:httpclient5:5.4.1'
+    implementation 'org.apache.httpcomponents.core5:httpcore5:5.4.1'
+
+    // OpenAPI 自动生成 + 前端类型导出（2.6.0 拉了旧版 swagger-annotations 与 jakarta 版冲突 → 升 2.7.0）
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.7.0'
+
+    // 强制统一 swagger-annotations 版本，避免 webjars/swagger-ui 拉到 2.0.0（旧包，缺 summary()）
+    constraints {
+        implementation('io.swagger.core.v3:swagger-annotations:2.2.25') {
+            because 'swagger-annotations:2.0.0 from webjars/swagger-ui causes NoSuchMethodError on Info.summary()'
+        }
+    }
+
+    // 可观测
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'io.micrometer:micrometer-registry-prometheus'
+
+    // 工具
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    // 测试
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testImplementation 'org.testcontainers:junit-jupiter'
+    testImplementation 'org.testcontainers:postgresql'
+    testImplementation 'org.wiremock:wiremock-standalone:3.9.1'
+}
+
+[compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
+tasks.withType(JavaCompile).configureEach { options.release = 21 }
+
+tasks.named('test') {
+    useJUnitPlatform()
+    // 透传 skip.docker.tests：Testcontainers IT 在无 Docker daemon 时优雅跳过
+    if (project.hasProperty('skip.docker.tests')) {
+        systemProperty 'skip.docker.tests', project.property('skip.docker.tests')
+    }
+}
+
+// 独立打包为可执行 jar（不是 library）
+bootJar {
+    archiveFileName = 'agenticorcha-console-web.jar'
+}

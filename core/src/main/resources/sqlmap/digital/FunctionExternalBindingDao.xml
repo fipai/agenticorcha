@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.nxin.chatbot.digital.dao.FunctionExternalBindingDao">
+  <resultMap id="ActiveVoWithDetailResultMap" type="com.nxin.chatbot.digital.vo.FunctionExternalBindingActiveVo">
+    <result column="function_detail_icon" jdbcType="VARCHAR" property="icon" />
+    <result column="function_detail_english_name" jdbcType="VARCHAR" property="englishName" />
+    <result column="function_detail_is_farm_function" jdbcType="TINYINT" property="isFarmFunction" />
+    <result column="function_detail_state" jdbcType="INTEGER" property="state" />
+    <result column="function_detail_version_type" jdbcType="TINYINT" property="versionType" />
+    <association property="binding" javaType="com.nxin.chatbot.digital.domain.function.FunctionExternalBinding">
+      <id column="bind_id" jdbcType="BIGINT" property="id" />
+      <result column="bind_function_id" jdbcType="BIGINT" property="functionId" />
+      <result column="bind_binding_type" jdbcType="TINYINT" property="bindingType" />
+      <result column="bind_external_id" jdbcType="VARCHAR" property="externalId" />
+      <result column="bind_sort" jdbcType="INTEGER" property="sort" />
+      <result column="bind_remark" jdbcType="VARCHAR" property="remark" />
+      <result column="bind_status" jdbcType="TINYINT" property="status" />
+      <result column="bind_create_by" jdbcType="BIGINT" property="createBy" />
+      <result column="bind_create_time" jdbcType="TIMESTAMP" property="createTime" />
+      <result column="bind_update_by" jdbcType="BIGINT" property="updateBy" />
+      <result column="bind_update_time" jdbcType="TIMESTAMP" property="updateTime" />
+    </association>
+  </resultMap>
+
+  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.function.FunctionExternalBinding">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="function_id" jdbcType="BIGINT" property="functionId" />
+    <result column="binding_type" jdbcType="TINYINT" property="bindingType" />
+    <result column="external_id" jdbcType="VARCHAR" property="externalId" />
+    <result column="sort" jdbcType="INTEGER" property="sort" />
+    <result column="remark" jdbcType="VARCHAR" property="remark" />
+    <result column="status" jdbcType="TINYINT" property="status" />
+    <result column="create_by" jdbcType="BIGINT" property="createBy" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_by" jdbcType="BIGINT" property="updateBy" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id, function_id, binding_type, external_id, sort, remark, `status`, create_by, create_time, 
+    update_by, update_time
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from function_external_binding
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from function_external_binding
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.function.FunctionExternalBinding" useGeneratedKeys="true">
+    insert into function_external_binding (function_id, binding_type, external_id, 
+      sort, remark, `status`, 
+      create_by, create_time, update_by, 
+      update_time)
+    values (#{functionId,jdbcType=BIGINT}, #{bindingType,jdbcType=TINYINT}, #{externalId,jdbcType=VARCHAR}, 
+      #{sort,jdbcType=INTEGER}, #{remark,jdbcType=VARCHAR}, #{status,jdbcType=TINYINT}, 
+      #{createBy,jdbcType=BIGINT}, #{createTime,jdbcType=TIMESTAMP}, #{updateBy,jdbcType=BIGINT}, 
+      #{updateTime,jdbcType=TIMESTAMP})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.function.FunctionExternalBinding" useGeneratedKeys="true">
+    insert into function_external_binding
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="functionId != null">
+        function_id,
+      </if>
+      <if test="bindingType != null">
+        binding_type,
+      </if>
+      <if test="externalId != null">
+        external_id,
+      </if>
+      <if test="sort != null">
+        sort,
+      </if>
+      <if test="remark != null">
+        remark,
+      </if>
+      <if test="status != null">
+        `status`,
+      </if>
+      <if test="createBy != null">
+        create_by,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+      <if test="updateBy != null">
+        update_by,
+      </if>
+      <if test="updateTime != null">
+        update_time,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="functionId != null">
+        #{functionId,jdbcType=BIGINT},
+      </if>
+      <if test="bindingType != null">
+        #{bindingType,jdbcType=TINYINT},
+      </if>
+      <if test="externalId != null">
+        #{externalId,jdbcType=VARCHAR},
+      </if>
+      <if test="sort != null">
+        #{sort,jdbcType=INTEGER},
+      </if>
+      <if test="remark != null">
+        #{remark,jdbcType=VARCHAR},
+      </if>
+      <if test="status != null">
+        #{status,jdbcType=TINYINT},
+      </if>
+      <if test="createBy != null">
+        #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateBy != null">
+        #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateTime != null">
+        #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.function.FunctionExternalBinding">
+    update function_external_binding
+    <set>
+      <if test="functionId != null">
+        function_id = #{functionId,jdbcType=BIGINT},
+      </if>
+      <if test="bindingType != null">
+        binding_type = #{bindingType,jdbcType=TINYINT},
+      </if>
+      <if test="externalId != null">
+        external_id = #{externalId,jdbcType=VARCHAR},
+      </if>
+      <if test="sort != null">
+        sort = #{sort,jdbcType=INTEGER},
+      </if>
+      <if test="remark != null">
+        remark = #{remark,jdbcType=VARCHAR},
+      </if>
+      <if test="status != null">
+        `status` = #{status,jdbcType=TINYINT},
+      </if>
+      <if test="createBy != null">
+        create_by = #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateBy != null">
+        update_by = #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateTime != null">
+        update_time = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.function.FunctionExternalBinding">
+    update function_external_binding
+    set function_id = #{functionId,jdbcType=BIGINT},
+      binding_type = #{bindingType,jdbcType=TINYINT},
+      external_id = #{externalId,jdbcType=VARCHAR},
+      sort = #{sort,jdbcType=INTEGER},
+      remark = #{remark,jdbcType=VARCHAR},
+      `status` = #{status,jdbcType=TINYINT},
+      create_by = #{createBy,jdbcType=BIGINT},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_by = #{updateBy,jdbcType=BIGINT},
+      update_time = #{updateTime,jdbcType=TIMESTAMP}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+  <select id="getMaxSort" resultType="java.lang.Integer">
+    select max(sort)
+    from function_external_binding
+    where function_id = #{functionId,jdbcType=BIGINT}
+      and binding_type = #{bindingType,jdbcType=TINYINT}
+      and `status` = 1
+  </select>
+
+  <update id="softDeleteActiveByFunctionIdAndBindingType">
+    update function_external_binding
+    set `status` = 0,
+        update_by = #{updateBy,jdbcType=BIGINT}
+    where function_id = #{functionId,jdbcType=BIGINT}
+      and binding_type = #{bindingType,jdbcType=TINYINT}
+      and `status` = 1
+  </update>
+
+  <delete id="deleteAllByFunctionIdAndBindingType">
+    delete from function_external_binding
+    where function_id = #{functionId,jdbcType=BIGINT}
+      and binding_type = #{bindingType,jdbcType=TINYINT}
+  </delete>
+
+  <delete id="deleteByFunctionIdBindingTypeExternalId">
+    delete from function_external_binding
+    where function_id = #{functionId,jdbcType=BIGINT}
+      and binding_type = #{bindingType,jdbcType=TINYINT}
+      and external_id = #{externalId,jdbcType=VARCHAR}
+  </delete>
+
+  <insert id="batchInsert">
+    insert into function_external_binding (function_id, binding_type, external_id, sort, remark, `status`, create_by,
+                                           update_by)
+    values
+    <foreach collection="list" item="item" separator=",">
+      (#{item.functionId,jdbcType=BIGINT}, #{item.bindingType,jdbcType=TINYINT}, #{item.externalId,jdbcType=VARCHAR},
+       #{item.sort,jdbcType=INTEGER}, #{item.remark,jdbcType=VARCHAR}, #{item.status,jdbcType=TINYINT},
+       #{item.createBy,jdbcType=BIGINT}, #{item.updateBy,jdbcType=BIGINT})
+    </foreach>
+  </insert>
+
+  <select id="selectActiveListByFunctionIdAndBindingType" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from function_external_binding
+    where function_id = #{functionId,jdbcType=BIGINT}
+      and binding_type = #{bindingType,jdbcType=TINYINT}
+      and `status` = 1
+    order by sort asc, id asc
+  </select>
+
+  <select id="selectActiveListByFunctionId" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from function_external_binding
+    where function_id = #{functionId,jdbcType=BIGINT}
+      and `status` = 1
+    order by binding_type asc, sort asc, id asc
+  </select>
+
+  <select id="selectActiveByFunctionTypeAndExternalId" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from function_external_binding
+    where function_id = #{functionId,jdbcType=BIGINT}
+      and binding_type = #{bindingType,jdbcType=TINYINT}
+      and external_id = #{externalId,jdbcType=VARCHAR}
+      and `status` = 1
+    limit 1
+  </select>
+
+  <select id="selectActiveListByFunctionIdsAndBindingType" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from function_external_binding
+    where binding_type = #{bindingType,jdbcType=TINYINT}
+      and `status` = 1
+      and function_id in
+    <foreach collection="functionIds" item="fid" open="(" separator="," close=")">
+      #{fid,jdbcType=BIGINT}
+    </foreach>
+    order by function_id asc, sort asc, id asc
+  </select>
+
+  <select id="selectActiveMapByExternalIdsAndBindingType" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from function_external_binding
+    where binding_type = #{bindingType,jdbcType=TINYINT}
+      and `status` = 1
+    <choose>
+      <when test="externalIds != null and externalIds.size() &gt; 0">
+        and external_id in
+        <foreach collection="externalIds" item="eid" open="(" separator="," close=")">
+          #{eid,jdbcType=VARCHAR}
+        </foreach>
+      </when>
+      <otherwise>
+        and 1 = 0
+      </otherwise>
+    </choose>
+    order by function_id asc, sort asc, id asc
+  </select>
+
+  <select id="selectActiveListByExternalIdsAndBindingType" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from function_external_binding
+    where binding_type = #{bindingType,jdbcType=TINYINT}
+      and `status` = 1
+    <choose>
+      <when test="externalIds != null and externalIds.size() &gt; 0">
+        and external_id in
+        <foreach collection="externalIds" item="eid" open="(" separator="," close=")">
+          #{eid,jdbcType=VARCHAR}
+        </foreach>
+      </when>
+      <otherwise>
+        and 1 = 0
+      </otherwise>
+    </choose>
+    order by function_id asc, sort asc, id asc
+  </select>
+
+  <select id="selectActiveListWithDetailByExternalIdsAndBindingType" resultMap="ActiveVoWithDetailResultMap">
+    select
+      feb.id as bind_id,
+      feb.function_id as bind_function_id,
+      feb.binding_type as bind_binding_type,
+      feb.external_id as bind_external_id,
+      feb.sort as bind_sort,
+      feb.remark as bind_remark,
+      feb.status as bind_status,
+      feb.create_by as bind_create_by,
+      feb.create_time as bind_create_time,
+      feb.update_by as bind_update_by,
+      feb.update_time as bind_update_time,
+      fd.icon as function_detail_icon,
+      fd.english_name as function_detail_english_name,
+      fd.is_farm_function as function_detail_is_farm_function,
+      fd.state as function_detail_state,
+      fd.version_type as function_detail_version_type
+    from function_external_binding feb
+    left join function_detail fd on fd.id = feb.function_id
+    where feb.binding_type = #{bindingType,jdbcType=TINYINT}
+      and feb.`status` = 1
+    <choose>
+      <when test="externalIds != null and externalIds.size() &gt; 0">
+        and feb.external_id in
+        <foreach collection="externalIds" item="eid" open="(" separator="," close=")">
+          #{eid,jdbcType=VARCHAR}
+        </foreach>
+      </when>
+      <otherwise>
+        and 1 = 0
+      </otherwise>
+    </choose>
+    order by feb.function_id asc, feb.sort asc, feb.id asc
+  </select>
+</mapper>
