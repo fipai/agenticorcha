@@ -14,7 +14,7 @@ java {
 }
 
 repositories {
-    maven { url 'https://nexus.fip.com/nexus/content/groups/public/' }
+    maven { url 'https://nexus.nxin.com/nexus/content/groups/public/' }
     mavenCentral()
 }
 

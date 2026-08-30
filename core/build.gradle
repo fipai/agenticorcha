@@ -74,10 +74,10 @@ dependencies {
     }
 
     // Job center (内含 zookeeper，排除避免冲突)
-    implementation(group: 'com.fip.framework', name: 'job-center-client', version: '1.1.15') {
+    implementation(group: 'com.nxin.framework', name: 'job-center-client', version: '1.1.15') {
         exclude module: 'zookeeper'
     }
-    implementation(group: 'com.fip.framework', name: 'job-center-core', version: '1.1.15') {
+    implementation(group: 'com.nxin.framework', name: 'job-center-core', version: '1.1.15') {
         exclude module: 'zookeeper'
     }
 

@@ -30,7 +30,7 @@ repositories {
     maven { url 'https://maven.aliyun.com/repository/central' }
     google()
     maven { url 'https://maven.aliyun.com/nexus/content/groups/public/' }
-    maven { url 'https://nexus.fip.com/nexus/content/groups/public/' }
+    maven { url 'https://nexus.nxin.com/nexus/content/groups/public/' }
     mavenCentral()
 }
 
@@ -56,7 +56,7 @@ subprojects {
         maven { url 'https://maven.aliyun.com/repository/public/' }
         maven { url 'https://maven.aliyun.com/repository/central' }
         maven { url 'https://maven.aliyun.com/repository/jcenter' }
-        maven { url 'https://nexus.fip.com/nexus/content/groups/public/' }
+        maven { url 'https://nexus.nxin.com/nexus/content/groups/public/' }
         maven { url 'https://maven.aliyun.com/nexus/content/groups/public/' }
         // maven 中央仓库
         mavenCentral()
