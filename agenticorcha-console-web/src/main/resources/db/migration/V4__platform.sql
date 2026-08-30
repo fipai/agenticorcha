@@ -69,3 +69,17 @@ CREATE INDEX IF NOT EXISTS idx_audit_logs_ts ON audit_logs(timestamp DESC);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_actor ON audit_logs(actor_id);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_resource ON audit_logs(resource, resource_id);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_tenant ON audit_logs(tenant_id);
+
+-- Phase 6 runtime-versions table (fix for missing CREATE — JPA entity
+-- RuntimeVersion expects runtime_versions but no prior SQL created it).
+CREATE TABLE IF NOT EXISTS runtime_versions (
+    id              UUID PRIMARY KEY,
+    agent_id        VARCHAR(64) NOT NULL,
+    version         VARCHAR(64) NOT NULL,
+    compatibility   VARCHAR(16) NOT NULL,
+    active          BOOLEAN NOT NULL DEFAULT TRUE,
+    released_at     TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    author          VARCHAR(64)
+);
+CREATE INDEX IF NOT EXISTS idx_runtime_versions_agent ON runtime_versions(agent_id);
+CREATE INDEX IF NOT EXISTS idx_runtime_versions_active ON runtime_versions(active);
