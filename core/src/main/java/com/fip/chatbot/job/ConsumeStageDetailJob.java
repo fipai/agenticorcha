@@ -1,9 +1,9 @@
 package com.fip.chatbot.job;
 
 import com.fip.chatbot.llm.service.ChatStageDetailService;
-import com.fip.framework.job.client.IJob;
-import com.fip.framework.job.message.JobRequest;
-import com.fip.framework.job.message.JobResponse;
+import com.nxin.framework.job.client.IJob;
+import com.nxin.framework.job.message.JobRequest;
+import com.nxin.framework.job.message.JobResponse;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
