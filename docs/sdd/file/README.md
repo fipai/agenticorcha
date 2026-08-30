@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 |----|-----|
-| 源码包 | `com.nxin.chatbot.file` + `com.nxin.chatbot.common.upload` |
+| 源码包 | `com.fip.chatbot.file` + `com.fip.chatbot.common.upload` |
 | 实现状态 | ✅ 已落地 |
 | 最后核对 | 2026-07-06 |
 

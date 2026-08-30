@@ -1,11 +1,11 @@
-package com.nxin.chatbot.business.service;
+package com.fip.chatbot.business.service;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.business.domain.BusinessObject;
-import com.nxin.chatbot.business.domain.param.BusinessObjectParam;
-import com.nxin.chatbot.business.domain.param.ObjectCommandParam;
-import com.nxin.chatbot.digital.vo.CommandVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.business.domain.BusinessObject;
+import com.fip.chatbot.business.domain.param.BusinessObjectParam;
+import com.fip.chatbot.business.domain.param.ObjectCommandParam;
+import com.fip.chatbot.digital.vo.CommandVo;
+import com.fip.common.entity.SysResult;
 
 import java.util.List;
 

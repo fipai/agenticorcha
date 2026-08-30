@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.constants;
+package com.fip.chatbot.common.constants;
 
 /**
  * Redis 缓存过期时间集中配置（调用方按 {@link java.util.concurrent.TimeUnit} 传入秒或分钟等），便于与业务 key 解耦、统一调参。

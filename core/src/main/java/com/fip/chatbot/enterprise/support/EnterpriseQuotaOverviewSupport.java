@@ -1,7 +1,7 @@
-package com.nxin.chatbot.enterprise.support;
+package com.fip.chatbot.enterprise.support;
 
-import com.nxin.chatbot.usagequota.domain.vo.EnterpriseConfigVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.usagequota.domain.vo.EnterpriseConfigVo;
+import com.fip.common.entity.SysResult;
 
 import java.util.Collections;
 import java.util.HashMap;

@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.integration.fip;
+package com.fip.agenticorcha.console.integration.fip;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;

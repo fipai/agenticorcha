@@ -1,4 +1,4 @@
-package com.nxin.chatbot.llm.kimi.tools;
+package com.fip.chatbot.llm.kimi.tools;
 
 
 public enum RoleEnum {

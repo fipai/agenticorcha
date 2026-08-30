@@ -1,9 +1,9 @@
-package com.nxin.chatbot.schedule.e2e;
+package com.fip.chatbot.schedule.e2e;
 
-import com.nxin.chatbot.schedule.config.ScheduleConstants;
-import com.nxin.chatbot.schedule.config.ScheduleProperties;
-import com.nxin.chatbot.schedule.support.ScheduleRedisSupport;
-import com.nxin.chatbot.schedule.support.ScheduleStreamSupport;
+import com.fip.chatbot.schedule.config.ScheduleConstants;
+import com.fip.chatbot.schedule.config.ScheduleProperties;
+import com.fip.chatbot.schedule.support.ScheduleRedisSupport;
+import com.fip.chatbot.schedule.support.ScheduleStreamSupport;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

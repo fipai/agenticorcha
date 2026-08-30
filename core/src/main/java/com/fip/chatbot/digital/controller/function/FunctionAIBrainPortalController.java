@@ -1,18 +1,18 @@
-package com.nxin.chatbot.digital.controller.function;
+package com.fip.chatbot.digital.controller.function;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.digital.domain.function.FunctionAIBrainParam;
-import com.nxin.chatbot.digital.enums.FunctionVersionTypeEnum;
-import com.nxin.chatbot.digital.service.architecture.ArchitecturePrivilegesService;
-import com.nxin.chatbot.digital.service.function.FunctionAIBrainService;
-import com.nxin.chatbot.digital.vo.AIBrainPortalFunctionDetailVo;
-import com.nxin.chatbot.digital.vo.FunctionCategoryListAllVo;
-import com.nxin.chatbot.digital.vo.FunctionDetailVo;
-import com.nxin.chatbot.digital.vo.FunctionSimpleDetailVo;
-import com.nxin.chatbot.digital.vo.HomeFunctionOptionGroupVo;
-import com.nxin.chatbot.system.domain.SysDictData;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.digital.domain.function.FunctionAIBrainParam;
+import com.fip.chatbot.digital.enums.FunctionVersionTypeEnum;
+import com.fip.chatbot.digital.service.architecture.ArchitecturePrivilegesService;
+import com.fip.chatbot.digital.service.function.FunctionAIBrainService;
+import com.fip.chatbot.digital.vo.AIBrainPortalFunctionDetailVo;
+import com.fip.chatbot.digital.vo.FunctionCategoryListAllVo;
+import com.fip.chatbot.digital.vo.FunctionDetailVo;
+import com.fip.chatbot.digital.vo.FunctionSimpleDetailVo;
+import com.fip.chatbot.digital.vo.HomeFunctionOptionGroupVo;
+import com.fip.chatbot.system.domain.SysDictData;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.StringUtils;
@@ -195,7 +195,7 @@ public class FunctionAIBrainPortalController extends BaseController {
 
     /**
      * 按技能分类返回当前用户可 @ 技能树（须登录）。详见
-     * {@link com.nxin.chatbot.digital.service.function.FunctionAIBrainService#listAuthorizedCategoryHomepageFunctionTreeWithCache}。
+     * {@link com.fip.chatbot.digital.service.function.FunctionAIBrainService#listAuthorizedCategoryHomepageFunctionTreeWithCache}。
      */
     @PostMapping("/home/category/list")
     public SysResult<?> listAuthorizedCategoryHomepageFunctionTree(@RequestBody FunctionAIBrainParam param) {

@@ -1,9 +1,9 @@
-package com.nxin.chatbot.llm.openclaw.service;
+package com.fip.chatbot.llm.openclaw.service;
 
-import com.nxin.chatbot.bot.domain.BotChannel;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.llm.openclaw.vo.OpenClawPendingItem;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.llm.openclaw.vo.OpenClawPendingItem;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 
 import java.util.function.Consumer;
 

@@ -1,11 +1,11 @@
-package com.nxin.chatbot.digital.service;
+package com.fip.chatbot.digital.service;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.digital.domain.DigitalExpertMindset;
-import com.nxin.chatbot.digital.domain.DigitalExpertMindsetParam;
-import com.nxin.chatbot.digital.vo.DigitalExpertMindsetVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.domain.DigitalExpertMindset;
+import com.fip.chatbot.digital.domain.DigitalExpertMindsetParam;
+import com.fip.chatbot.digital.vo.DigitalExpertMindsetVo;
+import com.fip.common.entity.SysResult;
 
 import java.util.List;
 

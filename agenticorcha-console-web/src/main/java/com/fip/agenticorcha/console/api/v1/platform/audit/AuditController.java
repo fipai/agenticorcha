@@ -1,10 +1,10 @@
-package com.nxin.agenticorcha.console.api.v1.platform.audit;
+package com.fip.agenticorcha.console.api.v1.platform.audit;
 
-import com.nxin.agenticorcha.console.api.v1.platform.audit.dto.AuditLogDto;
-import com.nxin.agenticorcha.console.api.v1.platform.audit.service.AuditQuery;
-import com.nxin.agenticorcha.console.api.v1.platform.audit.service.AuditService;
-import com.nxin.agenticorcha.console.common.page.PageResponse;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.api.v1.platform.audit.dto.AuditLogDto;
+import com.fip.agenticorcha.console.api.v1.platform.audit.service.AuditQuery;
+import com.fip.agenticorcha.console.api.v1.platform.audit.service.AuditService;
+import com.fip.agenticorcha.console.common.page.PageResponse;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;

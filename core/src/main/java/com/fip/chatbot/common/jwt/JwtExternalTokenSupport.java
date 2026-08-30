@@ -1,8 +1,8 @@
-package com.nxin.chatbot.common.jwt;
+package com.fip.chatbot.common.jwt;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.nxin.common.exception.ServiceException;
+import com.fip.common.exception.ServiceException;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;

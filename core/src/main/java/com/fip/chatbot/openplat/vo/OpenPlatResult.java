@@ -1,6 +1,6 @@
-package com.nxin.chatbot.openplat.vo;
+package com.fip.chatbot.openplat.vo;
 
-import com.nxin.common.constants.Constants;
+import com.fip.common.constants.Constants;
 
 import java.io.Serializable;
 

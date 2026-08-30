@@ -1,13 +1,13 @@
-package com.nxin.chatbot.digital.dao;
+package com.fip.chatbot.digital.dao;
 
 
-import com.nxin.chatbot.digital.domain.function.FunctionDetail;
-import com.nxin.chatbot.digital.domain.param.FunctionDetailParam;
-import com.nxin.chatbot.digital.vo.FunctionDetailVo;
-import com.nxin.chatbot.digital.dto.FunctionDetailRecord;
-import com.nxin.chatbot.digital.vo.FunctionIdBriefInfoVo;
-import com.nxin.chatbot.digital.vo.FunctionSimpleDetailVo;
-import com.nxin.chatbot.digital.vo.FunctionStandardSkillDescRowVo;
+import com.fip.chatbot.digital.domain.function.FunctionDetail;
+import com.fip.chatbot.digital.domain.param.FunctionDetailParam;
+import com.fip.chatbot.digital.vo.FunctionDetailVo;
+import com.fip.chatbot.digital.dto.FunctionDetailRecord;
+import com.fip.chatbot.digital.vo.FunctionIdBriefInfoVo;
+import com.fip.chatbot.digital.vo.FunctionSimpleDetailVo;
+import com.fip.chatbot.digital.vo.FunctionStandardSkillDescRowVo;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -232,7 +232,7 @@ public interface FunctionDetailDao {
      * 按技能分类编码查询 function 精简字段（id/code/name），条件与分类列表一致：fc.status=1、可选 state；
      * {@code isFarmFunction} 为门户视角：{@code false} 时 SQL 排除场级功能；{@code true} 不按场级过滤（全量）。
      *
-     * @param limit 上限（如 {@link com.nxin.chatbot.common.constants.ConstantsSystem#FUNCTION_LIST_BY_CATEGORY_CODE_MAX_ROWS}）
+     * @param limit 上限（如 {@link com.fip.chatbot.common.constants.ConstantsSystem#FUNCTION_LIST_BY_CATEGORY_CODE_MAX_ROWS}）
      */
     List<FunctionIdBriefInfoVo> selectIdCodeNameByCategoryCode(@Param("categoryCode") String categoryCode,
                                                                @Param("stateList") List<Integer> stateList,

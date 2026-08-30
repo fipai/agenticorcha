@@ -1,4 +1,4 @@
-package com.nxin.chatbot.llm.openclaw.support;
+package com.fip.chatbot.llm.openclaw.support;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;

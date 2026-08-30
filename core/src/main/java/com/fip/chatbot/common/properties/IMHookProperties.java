@@ -1,10 +1,10 @@
-package com.nxin.chatbot.common.properties;
+package com.fip.chatbot.common.properties;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.llm.domain.ReplyData;
-import com.nxin.common.constants.Constants;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.chatbot.llm.domain.ReplyData;
+import com.fip.common.constants.Constants;
+import com.fip.common.utils.HttpClientService;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -81,7 +81,7 @@ public class IMHookProperties {
     /**
      * openIm 统一 IM 投递（ImDeliveryCommand）。
      */
-    public void sendImDeliveryCommand(com.nxin.chatbot.conversation.openim.ImDeliveryCommand command) {
+    public void sendImDeliveryCommand(com.fip.chatbot.conversation.openim.ImDeliveryCommand command) {
         if (command == null) {
             log.error("【IM-HOOK投递】ImDeliveryCommand 为空");
             return;

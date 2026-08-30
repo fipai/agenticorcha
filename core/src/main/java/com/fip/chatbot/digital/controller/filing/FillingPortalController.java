@@ -1,15 +1,15 @@
-package com.nxin.chatbot.digital.controller.filing;
+package com.fip.chatbot.digital.controller.filing;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.ctrip.framework.apollo.ConfigService;
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.common.constants.ConstantsSystem;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.digital.domain.param.FilingChatParam;
-import com.nxin.common.entity.SysResult;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.common.constants.ConstantsSystem;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.digital.domain.param.FilingChatParam;
+import com.fip.common.entity.SysResult;
+import com.fip.common.utils.HttpClientService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

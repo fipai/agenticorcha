@@ -1,4 +1,4 @@
-package com.nxin.chatbot.dify.vo;
+package com.fip.chatbot.dify.vo;
 
 import lombok.Data;
 

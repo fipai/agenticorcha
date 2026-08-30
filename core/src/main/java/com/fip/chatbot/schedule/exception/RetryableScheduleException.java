@@ -1,4 +1,4 @@
-package com.nxin.chatbot.schedule.exception;
+package com.fip.chatbot.schedule.exception;
 
 /**
  * 下游临时故障，可重试（由上层决定是否新建实例）

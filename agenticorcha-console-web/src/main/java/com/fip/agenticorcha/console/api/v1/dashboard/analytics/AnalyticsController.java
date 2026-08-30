@@ -1,8 +1,8 @@
-package com.nxin.agenticorcha.console.api.v1.dashboard.analytics;
+package com.fip.agenticorcha.console.api.v1.dashboard.analytics;
 
-import com.nxin.agenticorcha.console.api.v1.dashboard.analytics.service.AnalyticsService;
-import com.nxin.agenticorcha.console.api.v1.dashboard.dto.AnalyticsDto;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.api.v1.dashboard.analytics.service.AnalyticsService;
+import com.fip.agenticorcha.console.api.v1.dashboard.dto.AnalyticsDto;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;

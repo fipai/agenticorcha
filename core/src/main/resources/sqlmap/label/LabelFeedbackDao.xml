@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.label.dao.LabelFeedbackDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.label.domain.LabelFeedback">
+<mapper namespace="com.fip.chatbot.label.dao.LabelFeedbackDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.label.domain.LabelFeedback">
     <id column="label_id" jdbcType="BIGINT" property="labelId" />
     <result column="category_id" jdbcType="BIGINT" property="categoryId" />
     <result column="name" jdbcType="VARCHAR" property="name" />
@@ -12,7 +12,7 @@
     <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
   </resultMap>
 
-  <resultMap id="VoResultMap" extends="BaseResultMap" type="com.nxin.chatbot.label.vo.LabelDetailVo">
+  <resultMap id="VoResultMap" extends="BaseResultMap" type="com.fip.chatbot.label.vo.LabelDetailVo">
     <result column="first_category_id" jdbcType="BIGINT" property="firstCategoryId" />
     <result column="second_category_name" jdbcType="VARCHAR" property="secondCategoryName" />
     <result column="second_category_id" jdbcType="BIGINT" property="secondCategoryId" />
@@ -32,7 +32,7 @@
     delete from label_feedback
     where label_id = #{labelId,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" keyColumn="label_id" keyProperty="labelId" parameterType="com.nxin.chatbot.label.domain.LabelFeedback" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="label_id" keyProperty="labelId" parameterType="com.fip.chatbot.label.domain.LabelFeedback" useGeneratedKeys="true">
     insert into label_feedback (category_id, `name`, `status`, 
       create_by, update_by, create_time, 
       update_time)
@@ -40,7 +40,7 @@
       #{createBy,jdbcType=BIGINT}, #{updateBy,jdbcType=BIGINT}, #{createTime,jdbcType=TIMESTAMP}, 
       #{updateTime,jdbcType=TIMESTAMP})
   </insert>
-  <insert id="insertSelective" keyColumn="label_id" keyProperty="labelId" parameterType="com.nxin.chatbot.label.domain.LabelFeedback" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="label_id" keyProperty="labelId" parameterType="com.fip.chatbot.label.domain.LabelFeedback" useGeneratedKeys="true">
     insert into label_feedback
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="categoryId != null">
@@ -89,7 +89,7 @@
       </if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.label.domain.LabelFeedback">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.label.domain.LabelFeedback">
     update label_feedback
     <set>
       <if test="categoryId != null">
@@ -116,7 +116,7 @@
     </set>
     where label_id = #{labelId,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.label.domain.LabelFeedback">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.label.domain.LabelFeedback">
     update label_feedback
     set category_id = #{categoryId,jdbcType=BIGINT},
       `name` = #{name,jdbcType=VARCHAR},

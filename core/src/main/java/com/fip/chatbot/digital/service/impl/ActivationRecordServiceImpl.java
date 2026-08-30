@@ -1,10 +1,10 @@
-package com.nxin.chatbot.digital.service.impl;
+package com.fip.chatbot.digital.service.impl;
 
-import com.nxin.chatbot.digital.dao.ActivationRecordDao;
-import com.nxin.chatbot.digital.domain.function.ActivationRecord;
-import com.nxin.chatbot.digital.domain.param.ActivationRecordParam;
-import com.nxin.chatbot.digital.service.ActivationRecordService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.dao.ActivationRecordDao;
+import com.fip.chatbot.digital.domain.function.ActivationRecord;
+import com.fip.chatbot.digital.domain.param.ActivationRecordParam;
+import com.fip.chatbot.digital.service.ActivationRecordService;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

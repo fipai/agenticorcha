@@ -1,4 +1,4 @@
-package com.nxin.chatbot.digital.vo;
+package com.fip.chatbot.digital.vo;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -33,7 +33,7 @@ public class FunctionCategoryListAllVo implements Serializable {
 
         /**
          * 语义为 {@code homepage_function.code}；无绑定或 code 为空时为合成占位，见
-         * {@link com.nxin.chatbot.common.constants.ConstantsSystem#PORTAL_FUNCTION_BUSINESS_TYPE_UNCATEGORIZED_NODE_CODE}。
+         * {@link com.fip.chatbot.common.constants.ConstantsSystem#PORTAL_FUNCTION_BUSINESS_TYPE_UNCATEGORIZED_NODE_CODE}。
          */
         private String businessTypeCode;
 

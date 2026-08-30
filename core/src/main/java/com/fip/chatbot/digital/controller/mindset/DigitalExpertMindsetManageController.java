@@ -1,12 +1,12 @@
-package com.nxin.chatbot.digital.controller.mindset;
+package com.fip.chatbot.digital.controller.mindset;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.digital.domain.DigitalExpertMindsetParam;
-import com.nxin.chatbot.digital.domain.ExpertMindsetDetailParam;
-import com.nxin.chatbot.digital.service.DigitalExpertMindsetService;
-import com.nxin.chatbot.digital.service.ExpertMindsetDetailService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.digital.domain.DigitalExpertMindsetParam;
+import com.fip.chatbot.digital.domain.ExpertMindsetDetailParam;
+import com.fip.chatbot.digital.service.DigitalExpertMindsetService;
+import com.fip.chatbot.digital.service.ExpertMindsetDetailService;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;

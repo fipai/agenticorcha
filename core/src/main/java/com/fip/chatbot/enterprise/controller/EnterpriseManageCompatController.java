@@ -1,4 +1,4 @@
-package com.nxin.chatbot.enterprise.controller;
+package com.fip.chatbot.enterprise.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Controller;

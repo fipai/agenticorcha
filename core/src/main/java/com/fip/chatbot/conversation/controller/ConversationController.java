@@ -1,9 +1,9 @@
-package com.nxin.chatbot.conversation.controller;
+package com.fip.chatbot.conversation.controller;
 
-import com.nxin.chatbot.conversation.service.ConversationService;
-import com.nxin.chatbot.llm.support.ReplyTimingEntryPoint;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.conversation.service.ConversationService;
+import com.fip.chatbot.llm.support.ReplyTimingEntryPoint;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.RequestBody;

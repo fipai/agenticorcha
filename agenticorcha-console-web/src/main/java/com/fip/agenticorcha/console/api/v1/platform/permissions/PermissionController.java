@@ -1,12 +1,12 @@
-package com.nxin.agenticorcha.console.api.v1.platform.permissions;
+package com.fip.agenticorcha.console.api.v1.platform.permissions;
 
-import com.nxin.agenticorcha.console.api.v1.platform.permissions.dto.CreateRoleRequest;
-import com.nxin.agenticorcha.console.api.v1.platform.permissions.dto.PermissionDto;
-import com.nxin.agenticorcha.console.api.v1.platform.permissions.dto.RoleDto;
-import com.nxin.agenticorcha.console.api.v1.platform.permissions.service.PermissionService;
-import com.nxin.agenticorcha.console.common.page.PageRequest;
-import com.nxin.agenticorcha.console.common.page.PageResponse;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.api.v1.platform.permissions.dto.CreateRoleRequest;
+import com.fip.agenticorcha.console.api.v1.platform.permissions.dto.PermissionDto;
+import com.fip.agenticorcha.console.api.v1.platform.permissions.dto.RoleDto;
+import com.fip.agenticorcha.console.api.v1.platform.permissions.service.PermissionService;
+import com.fip.agenticorcha.console.common.page.PageRequest;
+import com.fip.agenticorcha.console.common.page.PageResponse;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

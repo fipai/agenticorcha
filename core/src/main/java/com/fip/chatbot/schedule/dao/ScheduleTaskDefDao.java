@@ -1,7 +1,7 @@
-package com.nxin.chatbot.schedule.dao;
+package com.fip.chatbot.schedule.dao;
 
-import com.nxin.chatbot.schedule.domain.ScheduleTaskDef;
-import com.nxin.chatbot.schedule.dto.SchedulePageRequest;
+import com.fip.chatbot.schedule.domain.ScheduleTaskDef;
+import com.fip.chatbot.schedule.dto.SchedulePageRequest;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.stereotype.Repository;
 

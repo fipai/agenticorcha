@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console;
+package com.fip.agenticorcha.console;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -13,8 +13,8 @@ import org.springframework.context.annotation.FilterType;
 /**
  * AgenticOrchaConsole 配置后台入口。
  *
- * <p>只扫描本模块包 {@code com.nxin.agenticorcha.console}，避免与
- * {@code com.nxin.chatbot.ChatServiceApplication} 双扫描冲突。两个 main 类并存，
+ * <p>只扫描本模块包 {@code com.fip.agenticorcha.console}，避免与
+ * {@code com.fip.chatbot.ChatServiceApplication} 双扫描冲突。两个 main 类并存，
  * 各自启动独立的 Spring Boot 上下文。
  *
  * <p>显式 exclude {@code core} 模块通过传递依赖带来的 CAS 客户端（仅 core 用）与
@@ -35,7 +35,7 @@ import org.springframework.context.annotation.FilterType;
     }
 )
 @ComponentScan(
-    basePackages = "com.nxin.agenticorcha.console",
+    basePackages = "com.fip.agenticorcha.console",
     excludeFilters = {
         @ComponentScan.Filter(
             type = FilterType.REGEX,

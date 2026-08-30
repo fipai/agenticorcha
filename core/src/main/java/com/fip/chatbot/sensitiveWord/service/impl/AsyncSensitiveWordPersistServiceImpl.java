@@ -1,8 +1,8 @@
-package com.nxin.chatbot.sensitiveWord.service.impl;
+package com.fip.chatbot.sensitiveWord.service.impl;
 
-import com.nxin.chatbot.digital.dao.SensitiveWordCheckResultDao;
-import com.nxin.chatbot.digital.domain.SensitiveWordCheckResult;
-import com.nxin.chatbot.sensitiveWord.service.AsyncSensitiveWordPersistService;
+import com.fip.chatbot.digital.dao.SensitiveWordCheckResultDao;
+import com.fip.chatbot.digital.domain.SensitiveWordCheckResult;
+import com.fip.chatbot.sensitiveWord.service.AsyncSensitiveWordPersistService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

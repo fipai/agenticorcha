@@ -1,7 +1,7 @@
-package com.nxin.chatbot.engram.support;
+package com.fip.chatbot.engram.support;
 
-import com.nxin.chatbot.conversation.enums.MessageChannel;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.conversation.enums.MessageChannel;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;

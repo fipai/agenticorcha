@@ -148,11 +148,11 @@
 
 ```powershell
 # 单元测试
-gradle :core:test --tests "com.nxin.chatbot.fastchannel.support.*"
+gradle :core:test --tests "com.fip.chatbot.fastchannel.support.*"
 
 # 联调（需 params.json 内 datasetToken 有效）
 $env:FAST_CHANNEL_LIVE_TEST="1"
-gradle :core:test --tests "com.nxin.chatbot.fastchannel.FastChannelLiveIT"
+gradle :core:test --tests "com.fip.chatbot.fastchannel.FastChannelLiveIT"
 ```
 
 ## 11. 后续增强（非 V1）

@@ -1,4 +1,4 @@
-package com.nxin.chatbot.action.service;
+package com.fip.chatbot.action.service;
 
 import com.alibaba.fastjson2.JSONObject;
 

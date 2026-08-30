@@ -1,6 +1,6 @@
-package com.nxin.chatbot.llm.openclaw.service;
+package com.fip.chatbot.llm.openclaw.service;
 
-import com.nxin.chatbot.llm.openclaw.vo.OpenClawSkillDeploySyncPayload;
+import com.fip.chatbot.llm.openclaw.vo.OpenClawSkillDeploySyncPayload;
 
 /**
  * OpenClaw 用户标准技能增量下发（本地 diff + K8s batch）。

@@ -1,8 +1,8 @@
-package com.nxin.chatbot.schedule.service.handler;
+package com.fip.chatbot.schedule.service.handler;
 
-import com.nxin.chatbot.schedule.domain.ScheduleTaskDef;
-import com.nxin.chatbot.schedule.domain.ScheduleTaskInstance;
-import com.nxin.chatbot.schedule.domain.TaskExecutionResult;
+import com.fip.chatbot.schedule.domain.ScheduleTaskDef;
+import com.fip.chatbot.schedule.domain.ScheduleTaskInstance;
+import com.fip.chatbot.schedule.domain.TaskExecutionResult;
 import org.springframework.stereotype.Component;
 
 /**

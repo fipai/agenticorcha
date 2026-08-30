@@ -1,13 +1,13 @@
-package com.nxin.chatbot.digital.service.function;
+package com.fip.chatbot.digital.service.function;
 
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.digital.domain.function.FunctionDetail;
-import com.nxin.chatbot.digital.domain.param.FunctionDetailParam;
-import com.nxin.chatbot.digital.domain.param.FunctionSquareParam;
-import com.nxin.chatbot.digital.vo.FunctionDetailVo;
-import com.nxin.chatbot.digital.vo.HomepageFunctionDetailVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.domain.function.FunctionDetail;
+import com.fip.chatbot.digital.domain.param.FunctionDetailParam;
+import com.fip.chatbot.digital.domain.param.FunctionSquareParam;
+import com.fip.chatbot.digital.vo.FunctionDetailVo;
+import com.fip.chatbot.digital.vo.HomepageFunctionDetailVo;
+import com.fip.common.entity.SysResult;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -171,7 +171,7 @@ public interface FunctionDetailService {
 
     /**
      * 维护工具/数据集绑定时，将主档 {@code resource_bind_type} 与前端当前选择对齐；
-     * 不删除对侧绑定数据；下发大模型时由 {@link com.nxin.chatbot.digital.domain.function.FunctionSkillMetaInfo} 组装逻辑按类型裁剪列表。
+     * 不删除对侧绑定数据；下发大模型时由 {@link com.fip.chatbot.digital.domain.function.FunctionSkillMetaInfo} 组装逻辑按类型裁剪列表。
      *
      * @param functionId       功能主键
      * @param resourceBindType 可选；为 {@code null} 时不调整（仍以库表为准）

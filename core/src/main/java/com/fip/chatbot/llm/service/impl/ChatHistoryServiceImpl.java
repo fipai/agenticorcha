@@ -1,13 +1,13 @@
-package com.nxin.chatbot.llm.service.impl;
+package com.fip.chatbot.llm.service.impl;
 
 import com.alibaba.fastjson2.JSONArray;
-import com.nxin.chatbot.common.constants.RedisConstants;
-import com.nxin.chatbot.common.redis.RedisCache;
-import com.nxin.chatbot.llm.kimi.tools.ChatCompletionMessage;
-import com.nxin.chatbot.llm.dao.ChatHistoryDao;
-import com.nxin.chatbot.llm.domain.ChatHistory;
-import com.nxin.chatbot.llm.service.ChatHistoryService;
-import com.nxin.common.utils.DateUtils;
+import com.fip.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.redis.RedisCache;
+import com.fip.chatbot.llm.kimi.tools.ChatCompletionMessage;
+import com.fip.chatbot.llm.dao.ChatHistoryDao;
+import com.fip.chatbot.llm.domain.ChatHistory;
+import com.fip.chatbot.llm.service.ChatHistoryService;
+import com.fip.common.utils.DateUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Async;

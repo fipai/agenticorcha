@@ -1,4 +1,4 @@
-package com.nxin.chatbot.engram.domain;
+package com.fip.chatbot.engram.domain;
 
 import com.alibaba.fastjson2.JSONObject;
 import lombok.AllArgsConstructor;
@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * {@link com.nxin.chatbot.engram.service.EngramMemoryOrchestrator#prepareTurn} 读侧结果。
+ * {@link com.fip.chatbot.engram.service.EngramMemoryOrchestrator#prepareTurn} 读侧结果。
  * OpenClaw 写入 {@code instructions}；ZXH2 写入 {@code agent_data}。
  */
 @Data

@@ -1,7 +1,7 @@
-package com.nxin.chatbot.digital.event;
+package com.fip.chatbot.digital.event;
 
-import com.nxin.chatbot.common.constants.ConstantsSystem;
-import com.nxin.chatbot.digital.domain.function.FunctionDetail;
+import com.fip.chatbot.common.constants.ConstantsSystem;
+import com.fip.chatbot.digital.domain.function.FunctionDetail;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;

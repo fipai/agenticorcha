@@ -1,12 +1,12 @@
-package com.nxin.agenticorcha.console.api.v1.platform.audit;
+package com.fip.agenticorcha.console.api.v1.platform.audit;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.nxin.agenticorcha.console.api.v1.ApiV1ControllerTestApp;
-import com.nxin.agenticorcha.console.api.v1.builder.Phase4BuilderTestSupport;
-import com.nxin.agenticorcha.console.api.v1.platform.audit.domain.AuditLog;
-import com.nxin.agenticorcha.console.api.v1.platform.audit.repo.AuditLogRepository;
-import com.nxin.agenticorcha.console.common.auth.AuthModeResolver;
+import com.fip.agenticorcha.console.api.v1.ApiV1ControllerTestApp;
+import com.fip.agenticorcha.console.api.v1.builder.Phase4BuilderTestSupport;
+import com.fip.agenticorcha.console.api.v1.platform.audit.domain.AuditLog;
+import com.fip.agenticorcha.console.api.v1.platform.audit.repo.AuditLogRepository;
+import com.fip.agenticorcha.console.common.auth.AuthModeResolver;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;

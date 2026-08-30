@@ -1,15 +1,15 @@
-package com.nxin.agenticorcha.console.api.v1.platform.audit.service;
+package com.fip.agenticorcha.console.api.v1.platform.audit.service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.nxin.agenticorcha.console.api.v1.platform.audit.domain.AuditLog;
-import com.nxin.agenticorcha.console.api.v1.platform.audit.dto.AuditLogDto;
-import com.nxin.agenticorcha.console.api.v1.platform.audit.repo.AuditLogRepository;
-import com.nxin.agenticorcha.console.common.error.BizException;
-import com.nxin.agenticorcha.console.common.error.ErrorCode;
-import com.nxin.agenticorcha.console.common.page.PageRequest;
-import com.nxin.agenticorcha.console.common.page.PageResponse;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.api.v1.platform.audit.domain.AuditLog;
+import com.fip.agenticorcha.console.api.v1.platform.audit.dto.AuditLogDto;
+import com.fip.agenticorcha.console.api.v1.platform.audit.repo.AuditLogRepository;
+import com.fip.agenticorcha.console.common.error.BizException;
+import com.fip.agenticorcha.console.common.error.ErrorCode;
+import com.fip.agenticorcha.console.common.page.PageRequest;
+import com.fip.agenticorcha.console.common.page.PageResponse;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

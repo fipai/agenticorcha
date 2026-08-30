@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.llm.dao.ChatStageListDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.llm.domain.ChatStageList">
+<mapper namespace="com.fip.chatbot.llm.dao.ChatStageListDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.llm.domain.ChatStageList">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="message_round" jdbcType="VARCHAR" property="messageRound" />
     <result column="conversation_id" jdbcType="VARCHAR" property="conversationId" />
@@ -63,7 +63,7 @@
     delete from chat_stage_list
     where id = #{id,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.llm.domain.ChatStageList" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.llm.domain.ChatStageList" useGeneratedKeys="true">
     insert into chat_stage_list (message_round, conversation_id, question_id, human_code, human_name, bo_id, group_id,  enterprise_id, factory_id,  user_name,user_icon,
       title, question_count, start_timestamp, 
       create_time, update_time, `status`
@@ -74,7 +74,7 @@
       #{createTime,jdbcType=TIMESTAMP}, #{updateTime,jdbcType=TIMESTAMP}, #{status,jdbcType=BOOLEAN}
       )
   </insert>
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.llm.domain.ChatStageList" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.llm.domain.ChatStageList" useGeneratedKeys="true">
     insert into chat_stage_list
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="messageRound != null">
@@ -183,7 +183,7 @@
       </if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.llm.domain.ChatStageList">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.llm.domain.ChatStageList">
     update chat_stage_list
     <set>
       <if test="messageRound != null">
@@ -240,7 +240,7 @@
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.llm.domain.ChatStageList">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.llm.domain.ChatStageList">
     update chat_stage_list
     set message_round = #{messageRound,jdbcType=VARCHAR},
       conversation_id = #{conversationId,jdbcType=VARCHAR},
@@ -263,7 +263,7 @@
   </update>
 
 
-  <select id="selectNearest" parameterType="com.nxin.chatbot.llm.domain.ChatStageList"
+  <select id="selectNearest" parameterType="com.fip.chatbot.llm.domain.ChatStageList"
           resultMap="BaseResultMap">
     select
     <include refid="Base_Column_List"/>
@@ -278,7 +278,7 @@
   </select>
 
 
-  <select id="queryTotal" parameterType="com.nxin.chatbot.digital.domain.StageHistoryParam" resultType="int">
+  <select id="queryTotal" parameterType="com.fip.chatbot.digital.domain.StageHistoryParam" resultType="int">
     select count(*)
     from chat_stage_list
     where status = 1
@@ -286,7 +286,7 @@
   </select>
 
 
-  <select id="queryPageList" parameterType="com.nxin.chatbot.digital.domain.StageHistoryParam" resultMap="BaseResultMap">
+  <select id="queryPageList" parameterType="com.fip.chatbot.digital.domain.StageHistoryParam" resultMap="BaseResultMap">
     select
     <include refid="Base_Column_List"/>
     from chat_stage_list

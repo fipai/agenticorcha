@@ -2,11 +2,11 @@
 
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="com.nxin.chatbot.usagequota.dao.OrgUsageQuotaPackageDao">
+<mapper namespace="com.fip.chatbot.usagequota.dao.OrgUsageQuotaPackageDao">
 
 
 
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.usagequota.domain.OrgUsageQuotaPackage">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.usagequota.domain.OrgUsageQuotaPackage">
 
     <id column="id" jdbcType="BIGINT" property="id"/>
 
@@ -66,7 +66,7 @@
 
   <insert id="insertSelective" keyColumn="id" keyProperty="id"
 
-          parameterType="com.nxin.chatbot.usagequota.domain.OrgUsageQuotaPackage" useGeneratedKeys="true">
+          parameterType="com.fip.chatbot.usagequota.domain.OrgUsageQuotaPackage" useGeneratedKeys="true">
 
     insert into org_usage_quota_package
 
@@ -158,7 +158,7 @@
 
 
 
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.usagequota.domain.OrgUsageQuotaPackage">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.usagequota.domain.OrgUsageQuotaPackage">
 
     update org_usage_quota_package
 

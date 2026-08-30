@@ -1,4 +1,4 @@
-package com.nxin.chatbot.knowledge.zsk;
+package com.fip.chatbot.knowledge.zsk;
 
 import java.util.Set;
 
@@ -7,7 +7,7 @@ import java.util.Set;
  */
 public final class ZskKnowledgeConstants {
 
-    /** {@link com.nxin.chatbot.digital.domain.KnowledgeBase#baseType} ZSK / WeKnora */
+    /** {@link com.fip.chatbot.digital.domain.KnowledgeBase#baseType} ZSK / WeKnora */
     public static final int BASE_TYPE_ZSK = 3;
 
     public static final String FIELD_KNOWLEDGE_BASE_IDS = "knowledge_base_ids";

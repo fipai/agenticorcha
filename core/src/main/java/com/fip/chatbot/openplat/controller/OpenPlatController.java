@@ -1,7 +1,7 @@
-package com.nxin.chatbot.openplat.controller;
+package com.fip.chatbot.openplat.controller;
 
-import com.nxin.chatbot.openplat.service.OpenPlatService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.openplat.service.OpenPlatService;
+import com.fip.common.entity.SysResult;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 

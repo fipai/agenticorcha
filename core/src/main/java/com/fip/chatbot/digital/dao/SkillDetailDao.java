@@ -1,9 +1,9 @@
-package com.nxin.chatbot.digital.dao;
+package com.fip.chatbot.digital.dao;
 
 
-import com.nxin.chatbot.digital.domain.SkillDetailDTO;
-import com.nxin.chatbot.digital.domain.SkillDetail;
-import com.nxin.chatbot.digital.domain.SkillDetailParam;
+import com.fip.chatbot.digital.domain.SkillDetailDTO;
+import com.fip.chatbot.digital.domain.SkillDetail;
+import com.fip.chatbot.digital.domain.SkillDetailParam;
 import org.apache.ibatis.annotations.MapKey;
 import org.apache.ibatis.annotations.Param;
 

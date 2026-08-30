@@ -1,11 +1,11 @@
-package com.nxin.chatbot.enterprise.controller;
+package com.fip.chatbot.enterprise.controller;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.enterprise.param.EnterpriseBizEnvParam;
-import com.nxin.chatbot.enterprise.support.EnterpriseContextResolver;
-import com.nxin.chatbot.enterprise.support.EnterpriseMenuPermissionSupport;
-import com.nxin.chatbot.enterprise.support.EnterpriseOrgContext;
-import com.nxin.common.entity.UserVo;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.enterprise.param.EnterpriseBizEnvParam;
+import com.fip.chatbot.enterprise.support.EnterpriseContextResolver;
+import com.fip.chatbot.enterprise.support.EnterpriseMenuPermissionSupport;
+import com.fip.chatbot.enterprise.support.EnterpriseOrgContext;
+import com.fip.common.entity.UserVo;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -32,7 +32,7 @@ public abstract class EnterpriseBaseController extends BaseController {
     protected Long requireLoginBoId(HttpServletRequest request) {
         Long boId = getLoginUserBoId(request);
         if (boId == null) {
-            throw new com.nxin.chatbot.enterprise.support.EnterpriseForbiddenException("未登录或登录已失效");
+            throw new com.fip.chatbot.enterprise.support.EnterpriseForbiddenException("未登录或登录已失效");
         }
         return boId;
     }
@@ -40,7 +40,7 @@ public abstract class EnterpriseBaseController extends BaseController {
     protected String requireLoginUserName() {
         UserVo user = getCasLoginUser();
         if (user == null) {
-            throw new com.nxin.chatbot.enterprise.support.EnterpriseForbiddenException("未登录或登录已失效");
+            throw new com.fip.chatbot.enterprise.support.EnterpriseForbiddenException("未登录或登录已失效");
         }
         return org.apache.commons.lang3.StringUtils.isBlank(user.getName())
             ? user.getLoginName() : user.getName();

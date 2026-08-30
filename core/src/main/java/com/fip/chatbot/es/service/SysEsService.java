@@ -1,6 +1,6 @@
-package com.nxin.chatbot.es.service;
+package com.fip.chatbot.es.service;
 
-import com.nxin.common.entity.SysResult;
+import com.fip.common.entity.SysResult;
 import org.springframework.web.multipart.MultipartFile;
 
 /**

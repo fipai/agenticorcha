@@ -1,8 +1,8 @@
-package com.nxin.chatbot.label.vo;
+package com.fip.chatbot.label.vo;
 
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.label.domain.UserFeedback;
-import com.nxin.common.constants.Constants;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.label.domain.UserFeedback;
+import com.fip.common.constants.Constants;
 import lombok.Data;
 import lombok.ToString;
 import org.apache.commons.lang3.StringUtils;

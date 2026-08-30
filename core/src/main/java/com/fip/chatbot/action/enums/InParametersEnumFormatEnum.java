@@ -1,4 +1,4 @@
-package com.nxin.chatbot.action.enums;
+package com.fip.chatbot.action.enums;
 
 /**
  * 入参枚举值format

@@ -1,4 +1,4 @@
-package com.nxin.chatbot.conversation.enums;
+package com.fip.chatbot.conversation.enums;
 
 import lombok.Getter;
 

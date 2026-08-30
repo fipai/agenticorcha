@@ -1,7 +1,7 @@
-package com.nxin.chatbot.llm.service;
+package com.fip.chatbot.llm.service;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.constants.RedisConstants;
 
 import java.util.HashMap;
 

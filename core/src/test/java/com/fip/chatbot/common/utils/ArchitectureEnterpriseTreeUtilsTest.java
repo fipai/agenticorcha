@@ -1,8 +1,8 @@
-package com.nxin.chatbot.common.utils;
+package com.fip.chatbot.common.utils;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.constants.ConstantsSystem;
+import com.fip.chatbot.common.constants.ConstantsSystem;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

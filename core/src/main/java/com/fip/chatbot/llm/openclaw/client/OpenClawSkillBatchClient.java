@@ -1,10 +1,10 @@
-package com.nxin.chatbot.llm.openclaw.client;
+package com.fip.chatbot.llm.openclaw.client;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.common.utils.HttpClientService;
-import com.nxin.common.utils.HttpJsonResult;
+import com.fip.common.utils.HttpClientService;
+import com.fip.common.utils.HttpJsonResult;
 import java.util.HashMap;
 import java.util.Map;
 import org.apache.commons.lang3.StringUtils;

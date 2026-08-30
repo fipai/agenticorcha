@@ -1,4 +1,4 @@
-package com.nxin.chatbot.mcp.client;
+package com.fip.chatbot.mcp.client;
 
 import org.junit.jupiter.api.Test;
 

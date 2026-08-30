@@ -1,12 +1,12 @@
-package com.nxin.chatbot.engram.support;
+package com.fip.chatbot.engram.support;
 
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.conversation.enums.MessageChannel;
-import com.nxin.chatbot.llm.domain.LLMCallback;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.conversation.enums.MessageChannel;
+import com.fip.chatbot.llm.domain.LLMCallback;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 
 /**
- * 与 {@link com.nxin.chatbot.llm.service.channel.Zxh2Channel} 一致的 feedback_id 口径。
+ * 与 {@link com.fip.chatbot.llm.service.channel.Zxh2Channel} 一致的 feedback_id 口径。
  */
 public final class EngramFeedbackIdSupport {
 

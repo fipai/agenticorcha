@@ -1,7 +1,7 @@
-package com.nxin.chatbot.common.constants;
+package com.fip.chatbot.common.constants;
 
 import com.ctrip.framework.apollo.ConfigService;
-import com.nxin.common.constants.Constants;
+import com.fip.common.constants.Constants;
 
 /**
  * @Description: 企联网常量

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.digital.dao.HumanExternalBindingDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.HumanExternalBinding">
+<mapper namespace="com.fip.chatbot.digital.dao.HumanExternalBindingDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.HumanExternalBinding">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="human_id" jdbcType="BIGINT" property="humanId" />
     <result column="binding_type" jdbcType="TINYINT" property="bindingType" />
@@ -18,7 +18,7 @@
     id, human_id, binding_type, external_id, sort, remark, `status`, create_by, create_time, update_by, update_time
   </sql>
 
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.HumanExternalBinding" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.HumanExternalBinding" useGeneratedKeys="true">
     insert into human_external_binding
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="humanId != null">

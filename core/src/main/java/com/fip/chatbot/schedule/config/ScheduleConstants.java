@@ -1,6 +1,6 @@
-package com.nxin.chatbot.schedule.config;
+package com.fip.chatbot.schedule.config;
 
-import com.nxin.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.constants.RedisConstants;
 
 /**
  * 与方案 doc/2026-04-15 4.1 节 key 一致

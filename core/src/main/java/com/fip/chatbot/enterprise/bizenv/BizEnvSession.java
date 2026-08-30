@@ -1,4 +1,4 @@
-package com.nxin.chatbot.enterprise.bizenv;
+package com.fip.chatbot.enterprise.bizenv;
 
 import lombok.Data;
 

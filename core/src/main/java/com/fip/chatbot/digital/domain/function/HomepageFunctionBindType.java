@@ -1,4 +1,4 @@
-package com.nxin.chatbot.digital.domain.function;
+package com.fip.chatbot.digital.domain.function;
 
 /**
  * 首页功能分类扩展绑定类型（homepage_function_binding.bind_type）。

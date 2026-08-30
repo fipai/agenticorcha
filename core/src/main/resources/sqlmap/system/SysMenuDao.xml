@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.system.dao.SysMenuDao">
-    <resultMap id="BaseResultMap" type="com.nxin.chatbot.system.domain.SysMenu">
+<mapper namespace="com.fip.chatbot.system.dao.SysMenuDao">
+    <resultMap id="BaseResultMap" type="com.fip.chatbot.system.domain.SysMenu">
         <id column="id" property="id"/>
         <result column="title" property="title"/>
         <result column="platform_id" property="platformId"/>
@@ -52,7 +52,7 @@
         where id = #{id}
     </delete>
     <insert id="insert" keyColumn="id" keyProperty="id"
-        parameterType="com.nxin.chatbot.system.domain.SysMenu"
+        parameterType="com.fip.chatbot.system.domain.SysMenu"
         useGeneratedKeys="true">
         insert into sys_menu (title, platform_id, `forward`,
                               parent_id, icon, `path`,
@@ -70,7 +70,7 @@
                 #{updateTime}, #{remark})
     </insert>
     <insert id="insertSelective" keyColumn="id" keyProperty="id"
-        parameterType="com.nxin.chatbot.system.domain.SysMenu" useGeneratedKeys="true">
+        parameterType="com.fip.chatbot.system.domain.SysMenu" useGeneratedKeys="true">
         insert into sys_menu
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="title != null">
@@ -209,7 +209,7 @@
             </if>
         </trim>
     </insert>
-    <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.system.domain.SysMenu">
+    <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.system.domain.SysMenu">
         update sys_menu
         <set>
             <if test="title != null">
@@ -275,7 +275,7 @@
         </set>
         where id = #{id}
     </update>
-    <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.system.domain.SysMenu">
+    <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.system.domain.SysMenu">
         update sys_menu
         set title       = #{title},
             `forward`   = #{forward},
@@ -301,7 +301,7 @@
         where id = #{id}
     </update>
 
-    <select id="selectMenuListByPlatformId" parameterType="com.nxin.chatbot.system.domain.SysMenu"
+    <select id="selectMenuListByPlatformId" parameterType="com.fip.chatbot.system.domain.SysMenu"
         resultMap="BaseResultMap">
         <include refid="selectMenuVo"/>
         where status = 1 AND platform_id = #{platformId}
@@ -329,7 +329,7 @@
         order by m.parent_id, m.sort
     </select>
 
-    <select id="selectMenuListByUserId" parameterType="com.nxin.chatbot.system.domain.SysMenu"
+    <select id="selectMenuListByUserId" parameterType="com.fip.chatbot.system.domain.SysMenu"
         resultMap="BaseResultMap">
         select distinct
         m.id, m.title, m.forward, m.platform_id, m.parent_id, m.icon, m.path, m.component, m.query,
@@ -355,7 +355,7 @@
 
 
     <select id="selectMenuListAll"
-        parameterType="com.nxin.chatbot.system.domain.SysMenu"
+        parameterType="com.fip.chatbot.system.domain.SysMenu"
         resultMap="BaseResultMap">
         select distinct m.id,
                         m.title,
@@ -389,7 +389,7 @@
         order by m.parent_id, m.sort
     </select>
 
-    <select id="selectMenuPermsByUserId" parameterType="com.nxin.chatbot.system.domain.SysMenu"
+    <select id="selectMenuPermsByUserId" parameterType="com.fip.chatbot.system.domain.SysMenu"
         resultType="java.lang.String">
         select distinct
             DISTINCT m.permission

@@ -1,16 +1,16 @@
-package com.nxin.chatbot.common.client;
+package com.fip.chatbot.common.client;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.ctrip.framework.apollo.ConfigService;
-import com.nxin.chatbot.common.constants.ConstantConfig;
-import com.nxin.chatbot.common.constants.ConstantsSystem;
-import com.nxin.chatbot.common.constants.RedisConstants;
-import com.nxin.chatbot.common.constants.RedisExpireConstants;
-import com.nxin.chatbot.common.redis.RedisCache;
-import com.nxin.chatbot.digital.enums.SkillsContentTypeEnum;
-import com.nxin.chatbot.digital.enums.SkillsMethodType;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.chatbot.common.constants.ConstantConfig;
+import com.fip.chatbot.common.constants.ConstantsSystem;
+import com.fip.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.constants.RedisExpireConstants;
+import com.fip.chatbot.common.redis.RedisCache;
+import com.fip.chatbot.digital.enums.SkillsContentTypeEnum;
+import com.fip.chatbot.digital.enums.SkillsMethodType;
+import com.fip.common.utils.HttpClientService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -64,7 +64,7 @@ public class ApiSetClient {
     private RedisCache redisCache;
 
     /**
-     * 开放平台该接口业务成功时 {@code status} 为 1（与 {@link com.nxin.common.constants.Constants#SUCCESS} 的 0 不同）。
+     * 开放平台该接口业务成功时 {@code status} 为 1（与 {@link com.fip.common.constants.Constants#SUCCESS} 的 0 不同）。
      */
     private static final int APISET_SUCCESS_STATUS = 1;
 
@@ -313,7 +313,7 @@ public class ApiSetClient {
     }
 
     /**
-     * 与 {@link com.nxin.chatbot.digital.service.impl.SkillDetailServiceImpl#getSkillDetailMetaByIdList} 中
+     * 与 {@link com.fip.chatbot.digital.service.impl.SkillDetailServiceImpl#getSkillDetailMetaByIdList} 中
      * {@code enrichInParametersWithRequired} 行为一致：数组元素补全 {@code required}，缺省为 true。
      */
     private static void enrichInParametersWithRequired(JSONArray inParameters) {
@@ -358,7 +358,7 @@ public class ApiSetClient {
      * 批量获取接口集详情（POST {@code /apiset/batch}，JSON body 字段 {@code ids} 为英文逗号分隔的 ObjectId 字符串）。
      *
      * @param authorizationHeader 写入 {@code Authorization}，一般为 {@code Bearer eyJ...}；与
-     *                            {@link ArchitecturePrivilegesClient#registerFunction(com.nxin.chatbot.digital.domain.function.UniSphereFunctionRegisterParam, String)} 传入方式一致
+     *                            {@link ArchitecturePrivilegesClient#registerFunction(com.fip.chatbot.digital.domain.function.UniSphereFunctionRegisterParam, String)} 传入方式一致
      * @param ids                 ApiSet 的 {@code _id} 列表，至少一项非空
      * @return {@code status == 1} 且 {@code data} 为数组时，逐项解析为 {@link JSONObject}（保留开放平台原始字段，含
      * {@code url}）；参数缺失、配置缺失、业务失败或非 JSON 时返回空列表（不返回 null）

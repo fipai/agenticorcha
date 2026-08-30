@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.utils;
+package com.fip.chatbot.common.utils;
 
 import org.apache.commons.lang3.StringUtils;
 

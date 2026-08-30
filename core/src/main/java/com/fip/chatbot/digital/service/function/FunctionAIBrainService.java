@@ -1,13 +1,13 @@
-package com.nxin.chatbot.digital.service.function;
+package com.fip.chatbot.digital.service.function;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.digital.domain.function.FunctionAIBrainParam;
-import com.nxin.chatbot.digital.vo.AIBrainPortalFunctionDetailVo;
-import com.nxin.chatbot.digital.vo.FunctionCategoryListAllVo;
-import com.nxin.chatbot.digital.vo.FunctionDetailVo;
-import com.nxin.chatbot.digital.vo.FunctionSimpleDetailVo;
-import com.nxin.chatbot.digital.vo.HomeFunctionOptionGroupVo;
-import com.nxin.chatbot.system.domain.SysDictData;
+import com.fip.chatbot.digital.domain.function.FunctionAIBrainParam;
+import com.fip.chatbot.digital.vo.AIBrainPortalFunctionDetailVo;
+import com.fip.chatbot.digital.vo.FunctionCategoryListAllVo;
+import com.fip.chatbot.digital.vo.FunctionDetailVo;
+import com.fip.chatbot.digital.vo.FunctionSimpleDetailVo;
+import com.fip.chatbot.digital.vo.HomeFunctionOptionGroupVo;
+import com.fip.chatbot.system.domain.SysDictData;
 
 import java.util.List;
 import java.util.Set;
@@ -72,7 +72,7 @@ public interface FunctionAIBrainService {
      * 响应字段同 {@code /function/category/list-all}；无技能的首页分类节点不输出。
      * <p>缓存：不缓存权限剪枝树与组装过滤（exclude、{@code filterBoundSkill}）；仅缓存分类 function 精简行（12h）
      * 与用户自建两段（ownerType 2/1，300s）。失效见
-     * {@link com.nxin.chatbot.digital.service.CacheManageService#deletePortalAIBrainSkillBriefByFunctionCategoryCache()}。</p>
+     * {@link com.fip.chatbot.digital.service.CacheManageService#deletePortalAIBrainSkillBriefByFunctionCategoryCache()}。</p>
      *
      * @param param  须 {@code functionCategory}/{@code categoryCode}、{@code groupId}
      * @param userId 当前用户 boId
@@ -101,7 +101,7 @@ public interface FunctionAIBrainService {
      * ∪（调用方 {@code useDefaultPermissionSkill=true} 时）
      * Apollo 默认系统技能。数字人 {@code digital_function} 绑定须另调
      * {@link #mergeAssociateHumanBoundSkillIds(Set, Long)}。
-     * <p>同名 {@code skill_english_name} 冲突消解见 {@link com.nxin.chatbot.digital.support.GeneralSkillsMetaMergeRules}（个人级优先于系统级）。</p>
+     * <p>同名 {@code skill_english_name} 冲突消解见 {@link com.fip.chatbot.digital.support.GeneralSkillsMetaMergeRules}（个人级优先于系统级）。</p>
      * <p>{@code isFarm=true} 场级全量；{@code false}/未传为非场（自建段 SQL 剔场级，与 {@link #getHomeFunctionOptionsTree} 一致）。</p>
      *
      * @param userId  用户 id
@@ -122,7 +122,7 @@ public interface FunctionAIBrainService {
     void mergeAssociateHumanBoundSkillIds(Set<Long> skillIds, Long humanId);
 
     /**
-     * Apollo {@link com.nxin.chatbot.common.constants.ConstantsSystem#DEFAULT_PERMISSION_SKILL_ID_LIST_APOLLO_KEY}
+     * Apollo {@link com.fip.chatbot.common.constants.ConstantsSystem#DEFAULT_PERMISSION_SKILL_ID_LIST_APOLLO_KEY}
      * 配置的系统级默认技能 id 列表。
      *
      * @return 去重后的 id 列表；未配置或解析失败时为空列表

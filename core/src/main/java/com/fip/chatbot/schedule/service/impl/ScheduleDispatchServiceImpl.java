@@ -1,9 +1,9 @@
-package com.nxin.chatbot.schedule.service.impl;
+package com.fip.chatbot.schedule.service.impl;
 
-import com.nxin.chatbot.schedule.config.ScheduleProperties;
-import com.nxin.chatbot.schedule.dao.ScheduleTaskInstanceDao;
-import com.nxin.chatbot.schedule.service.ScheduleDispatchService;
-import com.nxin.chatbot.schedule.support.ScheduleRedisSupport;
+import com.fip.chatbot.schedule.config.ScheduleProperties;
+import com.fip.chatbot.schedule.dao.ScheduleTaskInstanceDao;
+import com.fip.chatbot.schedule.service.ScheduleDispatchService;
+import com.fip.chatbot.schedule.support.ScheduleRedisSupport;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -15,7 +15,7 @@ import java.util.List;
 /**
  * 方案 <b>阶段 B（到期入队）</b>：仅在此类中完成「Redis → DB」的衔接。
  * <p>
- * <b>写序 MUST</b>：先 {@link com.nxin.chatbot.schedule.support.ScheduleRedisSupport#moveDueToReadyStream}（Lua 内原子
+ * <b>写序 MUST</b>：先 {@link com.fip.chatbot.schedule.support.ScheduleRedisSupport#moveDueToReadyStream}（Lua 内原子
  * {@code ZRANGEBYSCORE}+{@code ZREM}+{@code XADD}，见 §5.2），再 {@code batchMarkReady(INIT→READY)}。
  * 若后者失败，Stream 中已有消息而 DB 仍为 INIT，由 Worker 的 INIT 修复分支闭合（§2.2.3 #1）。
  * </p>

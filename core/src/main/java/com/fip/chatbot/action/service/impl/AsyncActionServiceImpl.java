@@ -1,12 +1,12 @@
-package com.nxin.chatbot.action.service.impl;
+package com.fip.chatbot.action.service.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.action.service.AsyncActionService;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.llm.domain.LLMCallback;
-import com.nxin.chatbot.llm.enums.CallbackType;
-import com.nxin.common.utils.OkHttpClientManager;
+import com.fip.chatbot.action.service.AsyncActionService;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.llm.domain.LLMCallback;
+import com.fip.chatbot.llm.enums.CallbackType;
+import com.fip.common.utils.OkHttpClientManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;

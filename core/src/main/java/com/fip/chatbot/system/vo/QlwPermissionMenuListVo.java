@@ -1,4 +1,4 @@
-package com.nxin.chatbot.system.vo;
+package com.fip.chatbot.system.vo;
 
 import com.alibaba.fastjson2.annotation.JSONField;
 import lombok.Data;

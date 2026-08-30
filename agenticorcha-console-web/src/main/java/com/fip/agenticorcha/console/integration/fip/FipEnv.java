@@ -1,6 +1,6 @@
-package com.nxin.agenticorcha.console.integration.fip;
+package com.fip.agenticorcha.console.integration.fip;
 
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 
 public record FipEnv(int userId, int enterpriseId, int groupId, int pigFarmId) {
 

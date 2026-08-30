@@ -1,7 +1,7 @@
-package com.nxin.chatbot.digital.service.function;
+package com.fip.chatbot.digital.service.function;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.digital.domain.function.FunctionAIBrainParam;
+import com.fip.chatbot.digital.domain.function.FunctionAIBrainParam;
 import java.util.List;
 
 /**
@@ -14,7 +14,7 @@ public interface SkillAIBrainV2Service {
      * <p>可选 {@link FunctionAIBrainParam#getSearch()}：模糊匹配名称或描述；
      * {@link FunctionAIBrainParam#getVersionType()}：限定 {@code version_type}，不传则不过滤（v2 入口默认由 Controller 置为标准版）。</p>
      *
-     * @return {@code total}、{@code list}（元素为 {@link com.nxin.chatbot.digital.vo.FunctionSimpleDetailVo}）
+     * @return {@code total}、{@code list}（元素为 {@link com.fip.chatbot.digital.vo.FunctionSimpleDetailVo}）
      */
     JSONObject pageMyCreatedFunctionOptions(FunctionAIBrainParam param, Long userId);
 
@@ -42,7 +42,7 @@ public interface SkillAIBrainV2Service {
     /**
      * 「推荐技能」：与 v1 {@code /list/recommended} 同条件，支持分页。
      *
-     * @return {@code total}、{@code list}（元素为 {@link com.nxin.chatbot.digital.vo.FunctionDetailVo}）
+     * @return {@code total}、{@code list}（元素为 {@link com.fip.chatbot.digital.vo.FunctionDetailVo}）
      */
     JSONObject pageRecommendedSkillBriefs(FunctionAIBrainParam param);
 }

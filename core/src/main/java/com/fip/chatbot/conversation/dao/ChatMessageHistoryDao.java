@@ -1,10 +1,10 @@
-package com.nxin.chatbot.conversation.dao;
+package com.fip.chatbot.conversation.dao;
 
-import com.nxin.chatbot.conversation.domain.ChatMessageConversation;
-import com.nxin.chatbot.conversation.domain.ChatMessageHistory;
-import com.nxin.chatbot.digital.domain.param.StatisticParam;
-import com.nxin.chatbot.digital.vo.StatisticDayDetailVo;
-import com.nxin.chatbot.digital.vo.StatisticTotalVo;
+import com.fip.chatbot.conversation.domain.ChatMessageConversation;
+import com.fip.chatbot.conversation.domain.ChatMessageHistory;
+import com.fip.chatbot.digital.domain.param.StatisticParam;
+import com.fip.chatbot.digital.vo.StatisticDayDetailVo;
+import com.fip.chatbot.digital.vo.StatisticTotalVo;
 import org.apache.ibatis.annotations.MapKey;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.stereotype.Repository;

@@ -1,10 +1,10 @@
-package com.nxin.chatbot.common.properties;
+package com.fip.chatbot.common.properties;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.llm.domain.ReplyData;
-import com.nxin.common.constants.Constants;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.chatbot.llm.domain.ReplyData;
+import com.fip.common.constants.Constants;
+import com.fip.common.utils.HttpClientService;
 import jakarta.annotation.Resource;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;

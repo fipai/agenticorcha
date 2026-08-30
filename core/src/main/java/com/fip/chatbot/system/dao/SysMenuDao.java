@@ -1,7 +1,7 @@
-package com.nxin.chatbot.system.dao;
+package com.fip.chatbot.system.dao;
 
 
-import com.nxin.chatbot.system.domain.SysMenu;
+import com.fip.chatbot.system.domain.SysMenu;
 import org.apache.ibatis.annotations.MapKey;
 import org.apache.ibatis.annotations.Param;
 

@@ -1,6 +1,6 @@
-package com.nxin.agenticorcha.console.api.v1.builder.scheduler.service;
+package com.fip.agenticorcha.console.api.v1.builder.scheduler.service;
 
-import com.nxin.agenticorcha.console.api.v1.builder.scheduler.dto.SchedulerJobDto;
+import com.fip.agenticorcha.console.api.v1.builder.scheduler.dto.SchedulerJobDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.stereotype.Component;

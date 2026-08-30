@@ -1,8 +1,8 @@
-package com.nxin.chatbot.digital.support;
+package com.fip.chatbot.digital.support;
 
-import com.nxin.chatbot.digital.vo.QuestionModelCountVo;
-import com.nxin.chatbot.digital.vo.StatisticTotalVo;
-import com.nxin.chatbot.digital.vo.TokenUsageGroupVo;
+import com.fip.chatbot.digital.vo.QuestionModelCountVo;
+import com.fip.chatbot.digital.vo.StatisticTotalVo;
+import com.fip.chatbot.digital.vo.TokenUsageGroupVo;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

@@ -1,9 +1,9 @@
-package com.nxin.chatbot.digital.service;
+package com.fip.chatbot.digital.service;
 
 
-import com.nxin.chatbot.digital.domain.SkillDetailDTO;
-import com.nxin.chatbot.digital.domain.SkillClassifyAttribute;
-import com.nxin.chatbot.digital.domain.SkillDetail;
+import com.fip.chatbot.digital.domain.SkillDetailDTO;
+import com.fip.chatbot.digital.domain.SkillClassifyAttribute;
+import com.fip.chatbot.digital.domain.SkillDetail;
 
 import java.util.List;
 

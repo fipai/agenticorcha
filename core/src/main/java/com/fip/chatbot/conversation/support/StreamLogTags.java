@@ -1,4 +1,4 @@
-package com.nxin.chatbot.conversation.support;
+package com.fip.chatbot.conversation.support;
 
 /**
  * 流式 SSE 过程日志统一前缀。

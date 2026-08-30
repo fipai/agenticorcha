@@ -1,6 +1,6 @@
-package com.nxin.agenticorcha.console.api.v1.runtime.gateway.service;
+package com.fip.agenticorcha.console.api.v1.runtime.gateway.service;
 
-import com.nxin.agenticorcha.console.api.v1.runtime.gateway.dto.GatewayChannelDto;
+import com.fip.agenticorcha.console.api.v1.runtime.gateway.dto.GatewayChannelDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.stereotype.Component;

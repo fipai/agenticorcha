@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.integration.fip;
+package com.fip.agenticorcha.console.integration.fip;
 
 public final class FipErrorCode {
 

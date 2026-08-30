@@ -1,12 +1,12 @@
-package com.nxin.chatbot.llm.domain;
+package com.fip.chatbot.llm.domain;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.common.utils.uuid.IdUtils;
-import com.nxin.chatbot.llm.enums.CallbackType;
-import com.nxin.chatbot.llm.enums.ContentType;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.common.utils.uuid.IdUtils;
+import com.fip.chatbot.llm.enums.CallbackType;
+import com.fip.chatbot.llm.enums.ContentType;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 import lombok.Data;
 
 import java.util.List;

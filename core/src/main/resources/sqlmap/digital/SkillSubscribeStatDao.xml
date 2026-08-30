@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <!-- 技能订阅数汇总 skill_subscribe_stat -->
-<mapper namespace="com.nxin.chatbot.digital.dao.SkillSubscribeStatDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.function.SkillSubscribeStat">
+<mapper namespace="com.fip.chatbot.digital.dao.SkillSubscribeStatDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.function.SkillSubscribeStat">
     <id column="id" jdbcType="BIGINT" property="id"/>
     <result column="skill_id" jdbcType="BIGINT" property="skillId"/>
     <result column="user_dedup_count" jdbcType="INTEGER" property="userDedupCount"/>
@@ -31,7 +31,7 @@
   </select>
 
   <insert id="insertSelective" keyColumn="id" keyProperty="id"
-          parameterType="com.nxin.chatbot.digital.domain.function.SkillSubscribeStat" useGeneratedKeys="true">
+          parameterType="com.fip.chatbot.digital.domain.function.SkillSubscribeStat" useGeneratedKeys="true">
     insert into skill_subscribe_stat
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="skillId != null">skill_id,</if>

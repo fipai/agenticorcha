@@ -1,9 +1,9 @@
-package com.nxin.chatbot.digital.dao;
+package com.fip.chatbot.digital.dao;
 
-import com.nxin.chatbot.digital.domain.SpecificationInfo;
-import com.nxin.chatbot.digital.vo.CommandVo;
-import com.nxin.chatbot.digital.vo.ManageCommandParam;
-import com.nxin.chatbot.digital.vo.ManageSpecificationParam;
+import com.fip.chatbot.digital.domain.SpecificationInfo;
+import com.fip.chatbot.digital.vo.CommandVo;
+import com.fip.chatbot.digital.vo.ManageCommandParam;
+import com.fip.chatbot.digital.vo.ManageSpecificationParam;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;

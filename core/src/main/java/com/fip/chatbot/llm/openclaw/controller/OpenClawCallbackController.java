@@ -1,10 +1,10 @@
-package com.nxin.chatbot.llm.openclaw.controller;
+package com.fip.chatbot.llm.openclaw.controller;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.utils.IpUtils;
-import com.nxin.chatbot.llm.openclaw.config.OpenClawCallbackSecurityConfig;
-import com.nxin.chatbot.llm.openclaw.service.OpenClawCallbackService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.utils.IpUtils;
+import com.fip.chatbot.llm.openclaw.config.OpenClawCallbackSecurityConfig;
+import com.fip.chatbot.llm.openclaw.service.OpenClawCallbackService;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;

@@ -1,13 +1,13 @@
-package com.nxin.chatbot.common.properties;
+package com.fip.chatbot.common.properties;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.constants.ConstantConfig;
-import com.nxin.chatbot.llm.domain.UserChats;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
-import com.nxin.common.constants.Constants;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.chatbot.common.constants.ConstantConfig;
+import com.fip.chatbot.llm.domain.UserChats;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.common.constants.Constants;
+import com.fip.common.utils.HttpClientService;
 import lombok.Data;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

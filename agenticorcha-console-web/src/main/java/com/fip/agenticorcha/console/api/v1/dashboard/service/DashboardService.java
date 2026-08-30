@@ -1,12 +1,12 @@
-package com.nxin.agenticorcha.console.api.v1.dashboard.service;
+package com.fip.agenticorcha.console.api.v1.dashboard.service;
 
-import com.nxin.agenticorcha.console.api.v1.builder.agents.dto.AgentDto;
-import com.nxin.agenticorcha.console.api.v1.builder.agents.service.AgentService;
-import com.nxin.agenticorcha.console.api.v1.dashboard.dto.DashboardOverviewDto;
-import com.nxin.agenticorcha.console.api.v1.dashboard.dto.DashboardOverviewDto.DailyUsage;
-import com.nxin.agenticorcha.console.common.page.PageRequest;
-import com.nxin.agenticorcha.console.common.page.PageResponse;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.api.v1.builder.agents.dto.AgentDto;
+import com.fip.agenticorcha.console.api.v1.builder.agents.service.AgentService;
+import com.fip.agenticorcha.console.api.v1.dashboard.dto.DashboardOverviewDto;
+import com.fip.agenticorcha.console.api.v1.dashboard.dto.DashboardOverviewDto.DailyUsage;
+import com.fip.agenticorcha.console.common.page.PageRequest;
+import com.fip.agenticorcha.console.common.page.PageResponse;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

@@ -66,7 +66,7 @@ docs/
 
 | 项 | 值 |
 |----|-----|
-| 源码包 | `com.nxin.chatbot.<package>` |
+| 源码包 | `com.fip.chatbot.<package>` |
 | 实现状态 | ✅ / 📋 / ⏸ |
 | 最后核对 | YYYY-MM-DD |
 

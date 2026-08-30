@@ -1,6 +1,6 @@
-package com.nxin.chatbot.llm.openclaw.dao;
+package com.fip.chatbot.llm.openclaw.dao;
 
-import com.nxin.chatbot.llm.openclaw.domain.UserOpenClawBinding;
+import com.fip.chatbot.llm.openclaw.domain.UserOpenClawBinding;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.stereotype.Repository;
 

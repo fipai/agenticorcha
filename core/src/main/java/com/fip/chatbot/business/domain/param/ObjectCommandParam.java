@@ -1,6 +1,6 @@
-package com.nxin.chatbot.business.domain.param;
+package com.fip.chatbot.business.domain.param;
 
-import com.nxin.chatbot.business.domain.ObjectCommand;
+import com.fip.chatbot.business.domain.ObjectCommand;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 

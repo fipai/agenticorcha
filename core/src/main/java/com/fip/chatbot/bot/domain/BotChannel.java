@@ -1,4 +1,4 @@
-package com.nxin.chatbot.bot.domain;
+package com.fip.chatbot.bot.domain;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -6,8 +6,8 @@ import java.util.Date;
 import java.util.List;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.digital.domain.function.FunctionSkillMetaInfo;
-import com.nxin.common.entity.PageInfo;
+import com.fip.chatbot.digital.domain.function.FunctionSkillMetaInfo;
+import com.fip.common.entity.PageInfo;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;

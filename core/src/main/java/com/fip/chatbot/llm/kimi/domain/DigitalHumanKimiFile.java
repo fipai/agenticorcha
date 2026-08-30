@@ -1,4 +1,4 @@
-package com.nxin.chatbot.llm.kimi.domain;
+package com.fip.chatbot.llm.kimi.domain;
 
 import java.io.Serial;
 import java.io.Serializable;

@@ -1,6 +1,6 @@
-package com.nxin.chatbot.conversation.job;
+package com.fip.chatbot.conversation.job;
 
-import com.nxin.chatbot.llm.support.ChannelReplyTimingSupport;
+import com.fip.chatbot.llm.support.ChannelReplyTimingSupport;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;

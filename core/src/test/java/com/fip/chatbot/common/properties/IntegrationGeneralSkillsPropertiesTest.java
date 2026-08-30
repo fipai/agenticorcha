@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.properties;
+package com.fip.chatbot.common.properties;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;

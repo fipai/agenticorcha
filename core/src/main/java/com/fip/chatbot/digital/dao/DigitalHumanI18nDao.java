@@ -1,6 +1,6 @@
-package com.nxin.chatbot.digital.dao;
+package com.fip.chatbot.digital.dao;
 
-import com.nxin.chatbot.digital.domain.DigitalHumanI18n;
+import com.fip.chatbot.digital.domain.DigitalHumanI18n;
 import org.apache.ibatis.annotations.Param;
 import tk.mybatis.mapper.common.Mapper;
 

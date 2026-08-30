@@ -1,6 +1,6 @@
-package com.nxin.chatbot.digital.domain.function;
+package com.fip.chatbot.digital.domain.function;
 
-import com.nxin.common.entity.PageInfo;
+import com.fip.common.entity.PageInfo;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -19,7 +19,7 @@ public class FunctionAIBrainParam extends PageInfo {
     private Long functionId;
 
     /**
-     * 与 {@link com.nxin.chatbot.digital.dto.FunctionDetailRecord#isFarmFunction()} 同义：{@code true} 场级全量；{@code false} 或未传为非场（不返回场级功能）。
+     * 与 {@link com.fip.chatbot.digital.dto.FunctionDetailRecord#isFarmFunction()} 同义：{@code true} 场级全量；{@code false} 或未传为非场（不返回场级功能）。
      */
     private Boolean isFarm;
 
@@ -77,17 +77,17 @@ public class FunctionAIBrainParam extends PageInfo {
     private Long humanId;
 
     /**
-     * 主数字人 code（门户：按架构权限过滤附属数字人列表时使用，对应 {@link com.nxin.chatbot.digital.domain.DigitalHuman#getCode}）。
+     * 主数字人 code（门户：按架构权限过滤附属数字人列表时使用，对应 {@link com.fip.chatbot.digital.domain.DigitalHuman#getCode}）。
      */
     private String code;
 
     /**
-     * 附属列表业务类型筛选（透传 {@link com.nxin.chatbot.digital.domain.DigitalHuman#setBusinessType}，可选）。
+     * 附属列表业务类型筛选（透传 {@link com.fip.chatbot.digital.domain.DigitalHuman#setBusinessType}，可选）。
      */
     private String businessType;
 
     /**
-     * 附属列表 list_show 筛选（透传 {@link com.nxin.chatbot.digital.domain.DigitalHuman#setListShow}，可选）。
+     * 附属列表 list_show 筛选（透传 {@link com.fip.chatbot.digital.domain.DigitalHuman#setListShow}，可选）。
      */
     private Boolean listShow;
 

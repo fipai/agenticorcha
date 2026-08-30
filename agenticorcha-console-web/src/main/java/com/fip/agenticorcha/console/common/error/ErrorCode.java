@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.common.error;
+package com.fip.agenticorcha.console.common.error;
 
 /**
  * Phase 1 error codes (EPIC-4 aligned, per AGENTICORCHA-CONSOLE-PHASE1-PLAN §5.2).

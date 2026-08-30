@@ -1,6 +1,6 @@
-package com.nxin.chatbot.digital.dao;
+package com.fip.chatbot.digital.dao;
 
-import com.nxin.chatbot.digital.domain.FileContent;
+import com.fip.chatbot.digital.domain.FileContent;
 
 public interface FileContentDao {
     int deleteByPrimaryKey(Long fileId);

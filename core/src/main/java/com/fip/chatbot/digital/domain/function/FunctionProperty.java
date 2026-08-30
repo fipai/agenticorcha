@@ -1,4 +1,4 @@
-package com.nxin.chatbot.digital.domain.function;
+package com.fip.chatbot.digital.domain.function;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -53,7 +53,7 @@ public class FunctionProperty implements Serializable {
     private String businessTypeCode;
 
     /**
-     * 技能卡左上角角标展示文案；空串表示不展示（运营自由输入，长度见 {@link com.nxin.chatbot.common.constants.ConstantsSystem#FUNCTION_PROPERTY_SHOWCASE_BADGE_TEXT_MAX_LEN}）
+     * 技能卡左上角角标展示文案；空串表示不展示（运营自由输入，长度见 {@link com.fip.chatbot.common.constants.ConstantsSystem#FUNCTION_PROPERTY_SHOWCASE_BADGE_TEXT_MAX_LEN}）
      */
     private String showcaseBadgeText;
 

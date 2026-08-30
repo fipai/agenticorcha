@@ -1,18 +1,18 @@
-package com.nxin.chatbot.digital.service.impl.function;
+package com.fip.chatbot.digital.service.impl.function;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.digital.dao.FunctionDetailDao;
-import com.nxin.chatbot.digital.dao.FunctionRelationDao;
-import com.nxin.chatbot.digital.dao.HomepageFunctionBindingDao;
-import com.nxin.chatbot.digital.dao.HomepageFunctionDao;
-import com.nxin.chatbot.digital.domain.function.*;
-import com.nxin.chatbot.digital.domain.param.FunctionDetailParam;
-import com.nxin.chatbot.digital.domain.param.HomepageFunctionParam;
-import com.nxin.chatbot.digital.service.CacheManageService;
-import com.nxin.chatbot.digital.service.function.HomepageFunctionBindingService;
-import com.nxin.chatbot.digital.service.function.HomepageFunctionService;
-import com.nxin.chatbot.digital.vo.HomepageFunctionDetailVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.dao.FunctionDetailDao;
+import com.fip.chatbot.digital.dao.FunctionRelationDao;
+import com.fip.chatbot.digital.dao.HomepageFunctionBindingDao;
+import com.fip.chatbot.digital.dao.HomepageFunctionDao;
+import com.fip.chatbot.digital.domain.function.*;
+import com.fip.chatbot.digital.domain.param.FunctionDetailParam;
+import com.fip.chatbot.digital.domain.param.HomepageFunctionParam;
+import com.fip.chatbot.digital.service.CacheManageService;
+import com.fip.chatbot.digital.service.function.HomepageFunctionBindingService;
+import com.fip.chatbot.digital.service.function.HomepageFunctionService;
+import com.fip.chatbot.digital.vo.HomepageFunctionDetailVo;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 
 import java.util.*;

@@ -1,7 +1,7 @@
-package com.nxin.chatbot.action.service;
+package com.fip.chatbot.action.service;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.action.vo.CourseInfo;
+import com.fip.chatbot.action.vo.CourseInfo;
 
 /**
  * 学联网服务

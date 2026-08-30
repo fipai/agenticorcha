@@ -1,11 +1,11 @@
-package com.nxin.chatbot.digital.controller;
+package com.fip.chatbot.digital.controller;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.common.utils.ExcelUtils;
-import com.nxin.chatbot.digital.domain.param.ReplyTimingStatisticParam;
-import com.nxin.chatbot.digital.service.ReplyTimingStatisticService;
-import com.nxin.chatbot.digital.vo.ReplyTimingExportVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.common.utils.ExcelUtils;
+import com.fip.chatbot.digital.domain.param.ReplyTimingStatisticParam;
+import com.fip.chatbot.digital.service.ReplyTimingStatisticService;
+import com.fip.chatbot.digital.vo.ReplyTimingExportVo;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;

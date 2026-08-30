@@ -1,6 +1,6 @@
-package com.nxin.chatbot.sensitiveWord.support;
+package com.fip.chatbot.sensitiveWord.support;
 
-import com.nxin.chatbot.conversation.domain.ChatMessageConversation;
+import com.fip.chatbot.conversation.domain.ChatMessageConversation;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

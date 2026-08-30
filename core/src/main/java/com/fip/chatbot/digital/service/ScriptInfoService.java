@@ -1,7 +1,7 @@
-package com.nxin.chatbot.digital.service;
+package com.fip.chatbot.digital.service;
 
-import com.nxin.chatbot.digital.domain.arithmetic.ScriptInfo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.domain.arithmetic.ScriptInfo;
+import com.fip.common.entity.SysResult;
 
 /**
  * @author 86186

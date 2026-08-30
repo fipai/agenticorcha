@@ -1,4 +1,4 @@
-package com.nxin.chatbot.sse.entity;
+package com.fip.chatbot.sse.entity;
 
 import lombok.Data;
 

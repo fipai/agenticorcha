@@ -1,4 +1,4 @@
-package com.nxin.chatbot.schedule.support;
+package com.fip.chatbot.schedule.support;
 
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;

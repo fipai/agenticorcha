@@ -1,10 +1,10 @@
-package com.nxin.chatbot.conversation.controller;
+package com.fip.chatbot.conversation.controller;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.conversation.domain.ChatMessageConversation;
-import com.nxin.chatbot.conversation.service.ChatMessageService;
-import com.nxin.common.entity.SysResult;
-import com.nxin.common.entity.UserVo;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.conversation.domain.ChatMessageConversation;
+import com.fip.chatbot.conversation.service.ChatMessageService;
+import com.fip.common.entity.SysResult;
+import com.fip.common.entity.UserVo;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;

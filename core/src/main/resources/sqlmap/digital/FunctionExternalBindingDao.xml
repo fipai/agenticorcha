@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.digital.dao.FunctionExternalBindingDao">
-  <resultMap id="ActiveVoWithDetailResultMap" type="com.nxin.chatbot.digital.vo.FunctionExternalBindingActiveVo">
+<mapper namespace="com.fip.chatbot.digital.dao.FunctionExternalBindingDao">
+  <resultMap id="ActiveVoWithDetailResultMap" type="com.fip.chatbot.digital.vo.FunctionExternalBindingActiveVo">
     <result column="function_detail_icon" jdbcType="VARCHAR" property="icon" />
     <result column="function_detail_english_name" jdbcType="VARCHAR" property="englishName" />
     <result column="function_detail_is_farm_function" jdbcType="TINYINT" property="isFarmFunction" />
     <result column="function_detail_state" jdbcType="INTEGER" property="state" />
     <result column="function_detail_version_type" jdbcType="TINYINT" property="versionType" />
-    <association property="binding" javaType="com.nxin.chatbot.digital.domain.function.FunctionExternalBinding">
+    <association property="binding" javaType="com.fip.chatbot.digital.domain.function.FunctionExternalBinding">
       <id column="bind_id" jdbcType="BIGINT" property="id" />
       <result column="bind_function_id" jdbcType="BIGINT" property="functionId" />
       <result column="bind_binding_type" jdbcType="TINYINT" property="bindingType" />
@@ -22,7 +22,7 @@
     </association>
   </resultMap>
 
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.function.FunctionExternalBinding">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.function.FunctionExternalBinding">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="function_id" jdbcType="BIGINT" property="functionId" />
     <result column="binding_type" jdbcType="TINYINT" property="bindingType" />
@@ -49,7 +49,7 @@
     delete from function_external_binding
     where id = #{id,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.function.FunctionExternalBinding" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.function.FunctionExternalBinding" useGeneratedKeys="true">
     insert into function_external_binding (function_id, binding_type, external_id, 
       sort, remark, `status`, 
       create_by, create_time, update_by, 
@@ -59,7 +59,7 @@
       #{createBy,jdbcType=BIGINT}, #{createTime,jdbcType=TIMESTAMP}, #{updateBy,jdbcType=BIGINT}, 
       #{updateTime,jdbcType=TIMESTAMP})
   </insert>
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.function.FunctionExternalBinding" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.function.FunctionExternalBinding" useGeneratedKeys="true">
     insert into function_external_binding
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="functionId != null">
@@ -126,7 +126,7 @@
       </if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.function.FunctionExternalBinding">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.function.FunctionExternalBinding">
     update function_external_binding
     <set>
       <if test="functionId != null">
@@ -162,7 +162,7 @@
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.function.FunctionExternalBinding">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.function.FunctionExternalBinding">
     update function_external_binding
     set function_id = #{functionId,jdbcType=BIGINT},
       binding_type = #{bindingType,jdbcType=TINYINT},

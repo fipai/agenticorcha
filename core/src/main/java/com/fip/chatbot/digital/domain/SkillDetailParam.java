@@ -1,9 +1,9 @@
-package com.nxin.chatbot.digital.domain;
+package com.fip.chatbot.digital.domain;
 
 import com.alibaba.fastjson2.JSONObject;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.nxin.chatbot.dophin.domain.TaskDetail;
-import com.nxin.chatbot.file.domain.UploadFileInfo;
+import com.fip.chatbot.dophin.domain.TaskDetail;
+import com.fip.chatbot.file.domain.UploadFileInfo;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;

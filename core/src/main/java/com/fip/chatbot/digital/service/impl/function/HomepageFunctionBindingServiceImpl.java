@@ -1,10 +1,10 @@
-package com.nxin.chatbot.digital.service.impl.function;
+package com.fip.chatbot.digital.service.impl.function;
 
 import com.alibaba.fastjson2.JSON;
-import com.nxin.chatbot.common.redis.RedisService;
-import com.nxin.chatbot.digital.dao.HomepageFunctionBindingDao;
-import com.nxin.chatbot.digital.domain.function.HomepageFunctionBindType;
-import com.nxin.chatbot.digital.service.function.HomepageFunctionBindingService;
+import com.fip.chatbot.common.redis.RedisService;
+import com.fip.chatbot.digital.dao.HomepageFunctionBindingDao;
+import com.fip.chatbot.digital.domain.function.HomepageFunctionBindType;
+import com.fip.chatbot.digital.service.function.HomepageFunctionBindingService;
 import jakarta.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Collections;

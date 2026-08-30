@@ -1,6 +1,6 @@
-package com.nxin.chatbot.label.dto;
+package com.fip.chatbot.label.dto;
 
-import com.nxin.chatbot.label.domain.UserFeedback;
+import com.fip.chatbot.label.domain.UserFeedback;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;

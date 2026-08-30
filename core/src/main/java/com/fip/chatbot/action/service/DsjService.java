@@ -1,9 +1,9 @@
-package com.nxin.chatbot.action.service;
+package com.fip.chatbot.action.service;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.action.domain.MetricParams;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.action.domain.MetricParams;
+import com.fip.common.entity.SysResult;
 
 import java.util.Map;
 

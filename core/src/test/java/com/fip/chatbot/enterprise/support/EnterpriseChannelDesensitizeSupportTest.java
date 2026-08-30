@@ -1,4 +1,4 @@
-package com.nxin.chatbot.enterprise.support;
+package com.fip.chatbot.enterprise.support;
 
 import org.junit.jupiter.api.Test;
 

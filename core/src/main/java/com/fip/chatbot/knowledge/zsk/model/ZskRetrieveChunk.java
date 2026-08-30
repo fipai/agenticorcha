@@ -1,4 +1,4 @@
-package com.nxin.chatbot.knowledge.zsk.model;
+package com.fip.chatbot.knowledge.zsk.model;
 
 import lombok.Builder;
 import lombok.Value;

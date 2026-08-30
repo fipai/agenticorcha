@@ -1,4 +1,4 @@
-package com.nxin.chatbot.llm.service.channel.zxh.grpc;
+package com.fip.chatbot.llm.service.channel.zxh.grpc;
 
 import static io.grpc.MethodDescriptor.generateFullMethodName;
 

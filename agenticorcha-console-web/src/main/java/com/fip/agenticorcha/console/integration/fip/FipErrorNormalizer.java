@@ -1,6 +1,6 @@
-package com.nxin.agenticorcha.console.integration.fip;
+package com.fip.agenticorcha.console.integration.fip;
 
-import com.nxin.agenticorcha.console.common.error.ErrorCode;
+import com.fip.agenticorcha.console.common.error.ErrorCode;
 import org.springframework.stereotype.Component;
 
 @Component

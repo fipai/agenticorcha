@@ -1,7 +1,7 @@
-package com.nxin.chatbot.common.utils.http;
+package com.fip.chatbot.common.utils.http;
 
-import com.nxin.chatbot.common.constants.ConstantsSystem;
-import com.nxin.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.common.constants.ConstantsSystem;
+import com.fip.chatbot.common.utils.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

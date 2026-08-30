@@ -1,7 +1,7 @@
-package com.nxin.chatbot.action.controller;
+package com.fip.chatbot.action.controller;
 
-import com.nxin.chatbot.action.vo.IndexParams;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.action.vo.IndexParams;
+import com.fip.common.entity.SysResult;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;

@@ -1,7 +1,7 @@
-package com.nxin.chatbot.conversation.support;
+package com.fip.chatbot.conversation.support;
 
-import com.nxin.chatbot.bot.domain.BotChannel;
-import com.nxin.chatbot.bot.service.BotChannelService;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.bot.service.BotChannelService;
 import com.volcengine.ark.runtime.model.responses.common.ResponsesThinking;
 import com.volcengine.ark.runtime.model.responses.constant.ResponsesConstants;
 import com.volcengine.ark.runtime.model.responses.content.OutputContentItem;

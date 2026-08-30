@@ -1,4 +1,4 @@
-package com.nxin.chatbot.llm.fastchannel.support;
+package com.fip.chatbot.llm.fastchannel.support;
 
 /**
  * 快速通道通用工具（endpoint 拼接等）。

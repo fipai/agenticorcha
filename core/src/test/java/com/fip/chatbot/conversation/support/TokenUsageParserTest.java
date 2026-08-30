@@ -1,7 +1,7 @@
-package com.nxin.chatbot.conversation.support;
+package com.fip.chatbot.conversation.support;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.conversation.dto.TokenUsageDetail;
+import com.fip.chatbot.conversation.dto.TokenUsageDetail;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;

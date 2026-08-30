@@ -1,8 +1,8 @@
-package com.nxin.chatbot.engram;
+package com.fip.chatbot.engram;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.engram.client.EngramClient;
-import com.nxin.chatbot.engram.config.EngramProperties;
+import com.fip.chatbot.engram.client.EngramClient;
+import com.fip.chatbot.engram.config.EngramProperties;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;

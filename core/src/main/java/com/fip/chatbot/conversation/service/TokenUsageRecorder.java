@@ -1,8 +1,8 @@
-package com.nxin.chatbot.conversation.service;
+package com.fip.chatbot.conversation.service;
 
-import com.nxin.chatbot.conversation.domain.ChatMessageHistory;
-import com.nxin.chatbot.conversation.dto.TokenUsageDetail;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.conversation.domain.ChatMessageHistory;
+import com.fip.chatbot.conversation.dto.TokenUsageDetail;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 
 import java.util.List;
 import java.util.Map;

@@ -1,9 +1,9 @@
-package com.nxin.chatbot.digital.controller;
+package com.fip.chatbot.digital.controller;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.digital.service.CommandService;
-import com.nxin.chatbot.digital.vo.CommandParam;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.digital.service.CommandService;
+import com.fip.chatbot.digital.vo.CommandParam;
+import com.fip.common.entity.SysResult;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;

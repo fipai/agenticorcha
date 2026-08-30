@@ -1,11 +1,11 @@
-package com.nxin.chatbot.digital.controller;
+package com.fip.chatbot.digital.controller;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.digital.domain.FdrnAlgorithm;
-import com.nxin.chatbot.digital.domain.FdrnAlgorithmQuery;
-import com.nxin.chatbot.digital.domain.FdrnAlgorithmResult;
-import com.nxin.chatbot.digital.service.FdrnAlgorithmService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.digital.domain.FdrnAlgorithm;
+import com.fip.chatbot.digital.domain.FdrnAlgorithmQuery;
+import com.fip.chatbot.digital.domain.FdrnAlgorithmResult;
+import com.fip.chatbot.digital.service.FdrnAlgorithmService;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.RequestBody;

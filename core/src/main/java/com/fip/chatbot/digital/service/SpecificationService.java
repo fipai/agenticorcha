@@ -1,8 +1,8 @@
-package com.nxin.chatbot.digital.service;
+package com.fip.chatbot.digital.service;
 
-import com.nxin.chatbot.digital.domain.SpecificationInfo;
-import com.nxin.chatbot.digital.vo.ManageSpecificationParam;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.domain.SpecificationInfo;
+import com.fip.chatbot.digital.vo.ManageSpecificationParam;
+import com.fip.common.entity.SysResult;
 
 public interface SpecificationService {
     /**

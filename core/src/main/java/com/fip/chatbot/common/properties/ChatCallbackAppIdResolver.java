@@ -1,14 +1,14 @@
-package com.nxin.chatbot.common.properties;
+package com.fip.chatbot.common.properties;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.constants.RedisConstants;
-import com.nxin.chatbot.common.redis.RedisCache;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.conversation.dao.ChatMessageHistoryDao;
-import com.nxin.chatbot.conversation.domain.ChatMessageHistory;
-import com.nxin.chatbot.llm.domain.LLMCallback;
-import com.nxin.chatbot.llm.domain.ReplyData;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.redis.RedisCache;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.conversation.dao.ChatMessageHistoryDao;
+import com.fip.chatbot.conversation.domain.ChatMessageHistory;
+import com.fip.chatbot.llm.domain.LLMCallback;
+import com.fip.chatbot.llm.domain.ReplyData;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 

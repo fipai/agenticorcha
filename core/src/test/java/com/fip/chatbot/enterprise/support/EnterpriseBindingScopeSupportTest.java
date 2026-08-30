@@ -1,10 +1,10 @@
-package com.nxin.chatbot.enterprise.support;
+package com.fip.chatbot.enterprise.support;
 
-import com.nxin.chatbot.digital.dao.FunctionDetailDao;
-import com.nxin.chatbot.digital.domain.function.FunctionDetail;
-import com.nxin.chatbot.mcp.constants.McpConstants;
-import com.nxin.chatbot.mcp.dao.McpServerConfigDao;
-import com.nxin.chatbot.mcp.domain.McpServerConfig;
+import com.fip.chatbot.digital.dao.FunctionDetailDao;
+import com.fip.chatbot.digital.domain.function.FunctionDetail;
+import com.fip.chatbot.mcp.constants.McpConstants;
+import com.fip.chatbot.mcp.dao.McpServerConfigDao;
+import com.fip.chatbot.mcp.domain.McpServerConfig;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

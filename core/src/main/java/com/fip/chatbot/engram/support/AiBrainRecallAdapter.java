@@ -1,10 +1,10 @@
-package com.nxin.chatbot.engram.support;
+package com.fip.chatbot.engram.support;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.engram.config.EngramProperties;
-import com.nxin.chatbot.engram.domain.AiBrainAdaptedMemory;
-import com.nxin.chatbot.engram.domain.MemorySchemaVersion;
+import com.fip.chatbot.engram.config.EngramProperties;
+import com.fip.chatbot.engram.domain.AiBrainAdaptedMemory;
+import com.fip.chatbot.engram.domain.MemorySchemaVersion;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;

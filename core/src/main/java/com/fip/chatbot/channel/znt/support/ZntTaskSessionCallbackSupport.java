@@ -1,12 +1,12 @@
-package com.nxin.chatbot.channel.znt.support;
+package com.fip.chatbot.channel.znt.support;
 
-import com.nxin.chatbot.common.properties.ZntServiceProperties;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.conversation.enums.ConversationType;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.llm.domain.ReplyData;
-import com.nxin.chatbot.rasa.vo.Messages;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.common.properties.ZntServiceProperties;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.conversation.enums.ConversationType;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.llm.domain.ReplyData;
+import com.fip.chatbot.rasa.vo.Messages;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 import lombok.extern.slf4j.Slf4j;
 
 /**

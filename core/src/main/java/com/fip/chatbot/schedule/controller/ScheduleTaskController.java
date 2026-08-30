@@ -1,13 +1,13 @@
-package com.nxin.chatbot.schedule.controller;
+package com.fip.chatbot.schedule.controller;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.schedule.dto.ScheduleTaskCreateRequest;
-import com.nxin.chatbot.schedule.dto.SchedulePageRequest;
-import com.nxin.chatbot.schedule.dto.ScheduleTaskOperateRequest;
-import com.nxin.chatbot.schedule.dto.ScheduleTaskUpdateRequest;
-import com.nxin.chatbot.schedule.exception.NonRetryableScheduleException;
-import com.nxin.chatbot.schedule.service.ScheduleTaskService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.schedule.dto.ScheduleTaskCreateRequest;
+import com.fip.chatbot.schedule.dto.SchedulePageRequest;
+import com.fip.chatbot.schedule.dto.ScheduleTaskOperateRequest;
+import com.fip.chatbot.schedule.dto.ScheduleTaskUpdateRequest;
+import com.fip.chatbot.schedule.exception.NonRetryableScheduleException;
+import com.fip.chatbot.schedule.service.ScheduleTaskService;
+import com.fip.common.entity.SysResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;

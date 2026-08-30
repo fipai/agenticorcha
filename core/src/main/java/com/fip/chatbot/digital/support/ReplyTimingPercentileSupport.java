@@ -1,6 +1,6 @@
-package com.nxin.chatbot.digital.support;
+package com.fip.chatbot.digital.support;
 
-import com.nxin.chatbot.digital.vo.ReplyTimingMetricSampleVo;
+import com.fip.chatbot.digital.vo.ReplyTimingMetricSampleVo;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;

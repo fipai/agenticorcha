@@ -1,4 +1,4 @@
-package com.nxin.chatbot.digital.support;
+package com.fip.chatbot.digital.support;
 
 import org.apache.commons.lang3.StringUtils;
 

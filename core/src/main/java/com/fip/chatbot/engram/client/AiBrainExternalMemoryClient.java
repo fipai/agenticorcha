@@ -1,9 +1,9 @@
-package com.nxin.chatbot.engram.client;
+package com.fip.chatbot.engram.client;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.engram.config.EngramProperties;
-import com.nxin.chatbot.engram.support.EngramLogSupport;
-import com.nxin.common.utils.OkHttpClientManager;
+import com.fip.chatbot.engram.config.EngramProperties;
+import com.fip.chatbot.engram.support.EngramLogSupport;
+import com.fip.common.utils.OkHttpClientManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 

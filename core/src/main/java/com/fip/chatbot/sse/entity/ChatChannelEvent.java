@@ -1,8 +1,8 @@
-package com.nxin.chatbot.sse.entity;
+package com.fip.chatbot.sse.entity;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.common.utils.StringUtils;
 import lombok.Data;
 
 import java.io.Serial;

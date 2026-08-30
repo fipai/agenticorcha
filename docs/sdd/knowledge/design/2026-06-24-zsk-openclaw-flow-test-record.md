@@ -13,7 +13,7 @@
 ## 1. 单元测试（本地，无需外网）
 
 ```bash
-gradle :core:test --tests "com.nxin.chatbot.knowledge.zsk.*"
+gradle :core:test --tests "com.fip.chatbot.knowledge.zsk.*"
 ```
 
 | 用例 | 结果 | 说明 |
@@ -38,7 +38,7 @@ gradle :core:test --tests "com.nxin.chatbot.knowledge.zsk.*"
 
 ```bash
 set ZSK_LIVE_TEST=1
-gradle :core:test --tests "com.nxin.chatbot.knowledge.zsk.ZskKnowledgeRetrieveLiveIT"
+gradle :core:test --tests "com.fip.chatbot.knowledge.zsk.ZskKnowledgeRetrieveLiveIT"
 ```
 
 | 步骤 | 结果 |

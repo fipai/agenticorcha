@@ -1,9 +1,9 @@
-package com.nxin.chatbot.schedule.controller;
+package com.fip.chatbot.schedule.controller;
 
-import com.nxin.chatbot.schedule.dto.ScheduleTaskCreateRequest;
-import com.nxin.chatbot.schedule.enums.TaskSourceEnum;
-import com.nxin.chatbot.schedule.service.ScheduleTaskService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.schedule.dto.ScheduleTaskCreateRequest;
+import com.fip.chatbot.schedule.enums.TaskSourceEnum;
+import com.fip.chatbot.schedule.service.ScheduleTaskService;
+import com.fip.common.entity.SysResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;

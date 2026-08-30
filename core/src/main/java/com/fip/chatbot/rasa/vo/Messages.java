@@ -1,4 +1,4 @@
-package com.nxin.chatbot.rasa.vo;
+package com.fip.chatbot.rasa.vo;
 
 import lombok.Data;
 

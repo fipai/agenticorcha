@@ -1,7 +1,7 @@
-package com.nxin.chatbot.digital.service.function;
+package com.fip.chatbot.digital.service.function;
 
-import com.nxin.chatbot.digital.domain.function.SkillSaveRequest;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.domain.function.SkillSaveRequest;
+import com.fip.common.entity.SysResult;
 
 /**
  * 管理端标准技能（含 tar 导入）创建/编辑。

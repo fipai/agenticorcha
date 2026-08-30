@@ -1,10 +1,10 @@
-package com.nxin.chatbot.digital.service.impl;
+package com.fip.chatbot.digital.service.impl;
 
-import com.nxin.chatbot.digital.dao.SkillRelationDao;
-import com.nxin.chatbot.digital.domain.SkillRelation;
-import com.nxin.chatbot.digital.domain.param.SkillRelationParam;
-import com.nxin.chatbot.digital.service.SkillRelationService;
-import com.nxin.common.constants.Constants;
+import com.fip.chatbot.digital.dao.SkillRelationDao;
+import com.fip.chatbot.digital.domain.SkillRelation;
+import com.fip.chatbot.digital.domain.param.SkillRelationParam;
+import com.fip.chatbot.digital.service.SkillRelationService;
+import com.fip.common.constants.Constants;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

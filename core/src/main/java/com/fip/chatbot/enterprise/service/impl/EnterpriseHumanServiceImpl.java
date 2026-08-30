@@ -1,14 +1,14 @@
-package com.nxin.chatbot.enterprise.service.impl;
+package com.fip.chatbot.enterprise.service.impl;
 
 import com.ctrip.framework.apollo.ConfigService;
-import com.nxin.chatbot.digital.dao.DigitalHumanDao;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.digital.service.DigitalHumanService;
-import com.nxin.chatbot.enterprise.EnterpriseConstants;
-import com.nxin.chatbot.enterprise.service.EnterpriseHumanService;
-import com.nxin.chatbot.enterprise.support.EnterpriseForbiddenException;
-import com.nxin.chatbot.enterprise.support.EnterpriseOrgContext;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.dao.DigitalHumanDao;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.service.DigitalHumanService;
+import com.fip.chatbot.enterprise.EnterpriseConstants;
+import com.fip.chatbot.enterprise.service.EnterpriseHumanService;
+import com.fip.chatbot.enterprise.support.EnterpriseForbiddenException;
+import com.fip.chatbot.enterprise.support.EnterpriseOrgContext;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;

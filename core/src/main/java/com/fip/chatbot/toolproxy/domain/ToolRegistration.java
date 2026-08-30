@@ -1,4 +1,4 @@
-package com.nxin.chatbot.toolproxy.domain;
+package com.fip.chatbot.toolproxy.domain;
 
 import com.alibaba.fastjson2.JSONArray;
 import lombok.Builder;

@@ -1,6 +1,6 @@
-package com.nxin.chatbot.enterprise.bizenv;
+package com.fip.chatbot.enterprise.bizenv;
 
-import com.nxin.chatbot.toolproxy.config.ToolGatewayProperties;
+import com.fip.chatbot.toolproxy.config.ToolGatewayProperties;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

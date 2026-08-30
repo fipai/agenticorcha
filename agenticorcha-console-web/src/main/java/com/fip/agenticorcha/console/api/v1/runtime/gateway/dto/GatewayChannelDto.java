@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.api.v1.runtime.gateway.dto;
+package com.fip.agenticorcha.console.api.v1.runtime.gateway.dto;
 
 /**
  * Per-channel entry inside {@link GatewayStatusDto}.

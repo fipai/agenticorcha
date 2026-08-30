@@ -1,13 +1,13 @@
-package com.nxin.chatbot.llm.kimi.service.impl;
+package com.fip.chatbot.llm.kimi.service.impl;
 
-import com.nxin.chatbot.common.constants.RedisConstants;
-import com.nxin.chatbot.common.redis.RedisCache;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.llm.kimi.dao.DigitalHumanKimiFileDao;
-import com.nxin.chatbot.llm.kimi.domain.DigitalHumanKimiFile;
-import com.nxin.chatbot.llm.kimi.service.AsyncKimiService;
-import com.nxin.chatbot.llm.kimi.tools.*;
-import com.nxin.chatbot.llm.kimi.tools.KimiClient;
+import com.fip.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.redis.RedisCache;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.llm.kimi.dao.DigitalHumanKimiFileDao;
+import com.fip.chatbot.llm.kimi.domain.DigitalHumanKimiFile;
+import com.fip.chatbot.llm.kimi.service.AsyncKimiService;
+import com.fip.chatbot.llm.kimi.tools.*;
+import com.fip.chatbot.llm.kimi.tools.KimiClient;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;

@@ -27,9 +27,9 @@ OpenClaw Gateway（本地 Docker）：`http://127.0.0.1:18789`
 
 | 编号 | 内容 | 命令 | 结果 |
 |------|------|------|------|
-| **T0** | `ZntChannelPushServiceImplTest` | `gradle :core:test --tests "com.nxin.chatbot.channel.znt.ZntChannelPushServiceImplTest"` | **通过**（4/4） |
-| **T1** | `ZntChannelPushControllerTest` | `gradle :core:test --tests "com.nxin.chatbot.channel.znt.ZntChannelPushControllerTest"` | **通过**（4/4） |
-| **T2** | `AbstractChannelZntBypassTest` | `gradle :core:test --tests "com.nxin.chatbot.llm.service.channel.AbstractChannelZntBypassTest"` | **通过**（6/6） |
+| **T0** | `ZntChannelPushServiceImplTest` | `gradle :core:test --tests "com.fip.chatbot.channel.znt.ZntChannelPushServiceImplTest"` | **通过**（4/4） |
+| **T1** | `ZntChannelPushControllerTest` | `gradle :core:test --tests "com.fip.chatbot.channel.znt.ZntChannelPushControllerTest"` | **通过**（4/4） |
+| **T2** | `AbstractChannelZntBypassTest` | `gradle :core:test --tests "com.fip.chatbot.llm.service.channel.AbstractChannelZntBypassTest"` | **通过**（6/6） |
 | **T3** | `push-client.test.ts` | `cd extensions/nxin-znt-push && npx tsx --test src/push-client.test.ts` | **通过**（5/5） |
 
 **合计**：agenticorcha-console-service 14 用例 + 插件 3 用例，全部通过。

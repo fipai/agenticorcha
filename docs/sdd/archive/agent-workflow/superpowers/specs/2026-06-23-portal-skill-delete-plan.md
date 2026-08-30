@@ -172,7 +172,7 @@ private Optional<String> assertNotBoundToDigitalHuman(String functionCode) {
 }
 ```
 
-补充 import：`com.nxin.chatbot.digital.dao.DigitalFunctionDao`、`com.nxin.chatbot.digital.domain.function.DigitalFunction`、`com.nxin.chatbot.digital.service.AssociateHumanService`。
+补充 import：`com.fip.chatbot.digital.dao.DigitalFunctionDao`、`com.fip.chatbot.digital.domain.function.DigitalFunction`、`com.fip.chatbot.digital.service.AssociateHumanService`。
 
 - [ ] **Step 4: 系统级物理删除**
 
@@ -317,21 +317,21 @@ Expected: BUILD SUCCESSFUL
 - [ ] **Step 1: 编写测试类**
 
 ```java
-package com.nxin.chatbot.digital.service.impl.function;
+package com.fip.chatbot.digital.service.impl.function;
 
-import com.nxin.chatbot.common.constants.ConstantsSystem;
-import com.nxin.chatbot.digital.dao.DigitalFunctionDao;
-import com.nxin.chatbot.digital.dao.FunctionDetailDao;
-import com.nxin.chatbot.digital.domain.function.DigitalFunction;
-import com.nxin.chatbot.digital.domain.function.FunctionDetail;
-import com.nxin.chatbot.digital.enums.FunctionDetailStateEnum;
-import com.nxin.chatbot.digital.enums.FunctionVersionTypeEnum;
-import com.nxin.chatbot.digital.event.FunctionChangedEventPublisher;
-import com.nxin.chatbot.digital.service.AssociateHumanService;
-import com.nxin.chatbot.digital.service.CacheManageService;
-import com.nxin.chatbot.digital.service.function.FunctionExternalBindingService;
-import com.nxin.chatbot.digital.service.function.FunctionPropertyService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.constants.ConstantsSystem;
+import com.fip.chatbot.digital.dao.DigitalFunctionDao;
+import com.fip.chatbot.digital.dao.FunctionDetailDao;
+import com.fip.chatbot.digital.domain.function.DigitalFunction;
+import com.fip.chatbot.digital.domain.function.FunctionDetail;
+import com.fip.chatbot.digital.enums.FunctionDetailStateEnum;
+import com.fip.chatbot.digital.enums.FunctionVersionTypeEnum;
+import com.fip.chatbot.digital.event.FunctionChangedEventPublisher;
+import com.fip.chatbot.digital.service.AssociateHumanService;
+import com.fip.chatbot.digital.service.CacheManageService;
+import com.fip.chatbot.digital.service.function.FunctionExternalBindingService;
+import com.fip.chatbot.digital.service.function.FunctionPropertyService;
+import com.fip.common.entity.SysResult;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -457,7 +457,7 @@ class FunctionPortalCreateServiceImplTest {
 
 - [ ] **Step 2: 运行测试**
 
-Run: `.\gradlew.bat :core:test --tests "com.nxin.chatbot.digital.service.impl.function.FunctionPortalCreateServiceImplTest"`
+Run: `.\gradlew.bat :core:test --tests "com.fip.chatbot.digital.service.impl.function.FunctionPortalCreateServiceImplTest"`
 Expected: BUILD SUCCESSFUL，5 tests passed
 
 - [ ] **Step 3: Commit（可选，按团队节奏）**

@@ -1,11 +1,11 @@
-package com.nxin.chatbot.llm.kimi.tools;
+package com.fip.chatbot.llm.kimi.tools;
 
 import cn.hutool.http.Header;
 import cn.hutool.http.HttpRequest;
 import cn.hutool.http.Method;
 import com.alibaba.fastjson2.JSONObject;
 import com.google.gson.Gson;
-import com.nxin.common.utils.OkHttpUtil;
+import com.fip.common.utils.OkHttpUtil;
 import io.reactivex.rxjava3.core.BackpressureStrategy;
 import io.reactivex.rxjava3.core.Flowable;
 import lombok.Data;

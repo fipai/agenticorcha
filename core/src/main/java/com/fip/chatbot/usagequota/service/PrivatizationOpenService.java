@@ -1,14 +1,14 @@
-package com.nxin.chatbot.usagequota.service;
+package com.fip.chatbot.usagequota.service;
 
-import com.nxin.chatbot.usagequota.domain.param.ActivationStatusParam;
-import com.nxin.chatbot.usagequota.domain.param.PrivatizationOpenParam;
-import com.nxin.chatbot.usagequota.domain.param.ProductActivationPageParam;
-import com.nxin.chatbot.usagequota.domain.param.QuotaConfigSaveParam;
-import com.nxin.chatbot.usagequota.domain.param.QuotaPackageCreateParam;
-import com.nxin.chatbot.usagequota.domain.param.QuotaPackageLimitsParam;
-import com.nxin.chatbot.usagequota.domain.param.QuotaPackageStatusParam;
-import com.nxin.chatbot.usagequota.domain.param.TenantSystemConfigSaveParam;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.usagequota.domain.param.ActivationStatusParam;
+import com.fip.chatbot.usagequota.domain.param.PrivatizationOpenParam;
+import com.fip.chatbot.usagequota.domain.param.ProductActivationPageParam;
+import com.fip.chatbot.usagequota.domain.param.QuotaConfigSaveParam;
+import com.fip.chatbot.usagequota.domain.param.QuotaPackageCreateParam;
+import com.fip.chatbot.usagequota.domain.param.QuotaPackageLimitsParam;
+import com.fip.chatbot.usagequota.domain.param.QuotaPackageStatusParam;
+import com.fip.chatbot.usagequota.domain.param.TenantSystemConfigSaveParam;
+import com.fip.common.entity.SysResult;
 
 /**
  * 平台端开通编排：产品开通 → 授额 → 系统配置。
@@ -62,8 +62,8 @@ public interface PrivatizationOpenService {
     /**
      * 解析当前企业有效开通的权限模式；无开通记录时默认 {@code legacy}。
      *
-     * @see com.nxin.chatbot.usagequota.UsageQuotaConstants#PERMISSION_LEGACY
-     * @see com.nxin.chatbot.usagequota.UsageQuotaConstants#PERMISSION_DATA_SPACE
+     * @see com.fip.chatbot.usagequota.UsageQuotaConstants#PERMISSION_LEGACY
+     * @see com.fip.chatbot.usagequota.UsageQuotaConstants#PERMISSION_DATA_SPACE
      */
     String resolvePermissionMode(String enterpriseId, String groupId);
 

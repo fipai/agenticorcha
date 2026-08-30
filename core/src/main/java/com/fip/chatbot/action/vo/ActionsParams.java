@@ -1,7 +1,7 @@
-package com.nxin.chatbot.action.vo;
+package com.fip.chatbot.action.vo;
 
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.common.entity.BaseEntity;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.common.entity.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;

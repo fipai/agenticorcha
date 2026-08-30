@@ -1,4 +1,4 @@
-package com.nxin.chatbot.aliyun.nls;
+package com.fip.chatbot.aliyun.nls;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;

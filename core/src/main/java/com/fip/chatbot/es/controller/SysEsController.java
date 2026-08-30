@@ -1,10 +1,10 @@
-package com.nxin.chatbot.es.controller;
+package com.fip.chatbot.es.controller;
 
-import com.nxin.common.entity.SysResult;
-import com.nxin.chatbot.common.base.BaseController;
+import com.fip.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
 import jakarta.annotation.Resource;
 
-import com.nxin.chatbot.es.service.SysEsService;
+import com.fip.chatbot.es.service.SysEsService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.GetMapping;

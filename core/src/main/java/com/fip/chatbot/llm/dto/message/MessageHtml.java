@@ -1,4 +1,4 @@
-package com.nxin.chatbot.llm.dto.message;
+package com.fip.chatbot.llm.dto.message;
 
 import jakarta.xml.bind.annotation.XmlType;
 import lombok.AllArgsConstructor;

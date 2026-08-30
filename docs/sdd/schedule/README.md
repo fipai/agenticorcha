@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 |----|-----|
-| 源码包 | `com.nxin.chatbot.schedule`（64 文件） |
+| 源码包 | `com.fip.chatbot.schedule`（64 文件） |
 | 实现状态 | ✅ Redis ZSet + Stream 已落地 |
 | 最后核对 | 2026-07-06 |
 

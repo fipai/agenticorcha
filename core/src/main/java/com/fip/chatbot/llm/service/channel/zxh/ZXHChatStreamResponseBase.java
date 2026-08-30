@@ -1,8 +1,8 @@
-package com.nxin.chatbot.llm.service.channel.zxh;
+package com.fip.chatbot.llm.service.channel.zxh;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.llm.enums.ContentType;
+import com.fip.chatbot.llm.enums.ContentType;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 

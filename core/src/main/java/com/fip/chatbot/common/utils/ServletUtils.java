@@ -1,6 +1,6 @@
-package com.nxin.chatbot.common.utils;
+package com.fip.chatbot.common.utils;
 
-import com.nxin.chatbot.common.core.text.Convert;
+import com.fip.chatbot.common.core.text.Convert;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.context.request.RequestAttributes;

@@ -1,7 +1,7 @@
-package com.nxin.chatbot.common.utils.uuid;
+package com.fip.chatbot.common.utils.uuid;
 
-import com.nxin.common.utils.DateUtils;
-import com.nxin.chatbot.common.utils.StringUtils;
+import com.fip.common.utils.DateUtils;
+import com.fip.chatbot.common.utils.StringUtils;
 
 import java.util.concurrent.atomic.AtomicInteger;
 

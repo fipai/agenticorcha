@@ -1,14 +1,14 @@
-package com.nxin.chatbot.llm.service.channel;
+package com.fip.chatbot.llm.service.channel;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.bot.domain.BotChannel;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.llm.fastchannel.service.FastChannelService;
-import com.nxin.chatbot.llm.domain.ReplyData;
-import com.nxin.chatbot.llm.enums.CallbackType;
-import com.nxin.chatbot.llm.service.LLMChannel;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.llm.fastchannel.service.FastChannelService;
+import com.fip.chatbot.llm.domain.ReplyData;
+import com.fip.chatbot.llm.enums.CallbackType;
+import com.fip.chatbot.llm.service.LLMChannel;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Lazy;

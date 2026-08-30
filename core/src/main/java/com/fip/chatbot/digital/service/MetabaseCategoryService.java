@@ -1,10 +1,10 @@
-package com.nxin.chatbot.digital.service;
+package com.fip.chatbot.digital.service;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.action.domain.MetricParams;
-import com.nxin.chatbot.digital.domain.DigitalSkills;
-import com.nxin.chatbot.llm.domain.AlarmMessageParams;
+import com.fip.chatbot.action.domain.MetricParams;
+import com.fip.chatbot.digital.domain.DigitalSkills;
+import com.fip.chatbot.llm.domain.AlarmMessageParams;
 
 
 /**

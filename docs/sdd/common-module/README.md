@@ -22,4 +22,4 @@
 
 ## 4. 关联
 
-- 运行时基础设施见 [common/README.md](../common/README.md)（`com.nxin.chatbot.common`）
+- 运行时基础设施见 [common/README.md](../common/README.md)（`com.fip.chatbot.common`）

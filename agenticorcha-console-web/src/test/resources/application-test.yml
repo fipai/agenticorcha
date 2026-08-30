@@ -27,4 +27,4 @@ agenticorcha:
 logging:
   level:
     org.springframework: WARN
-    com.nxin.agenticorcha.console: INFO
+    com.fip.agenticorcha.console: INFO

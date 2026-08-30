@@ -1,8 +1,8 @@
-package com.nxin.chatbot.znt.service.impl;
+package com.fip.chatbot.znt.service.impl;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.properties.ZntChatProperties;
-import com.nxin.chatbot.znt.service.ZntService;
+import com.fip.chatbot.common.properties.ZntChatProperties;
+import com.fip.chatbot.znt.service.ZntService;
 import jakarta.annotation.Resource;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;

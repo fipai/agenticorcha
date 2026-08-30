@@ -1,10 +1,10 @@
-package com.nxin.chatbot.message.service;
+package com.fip.chatbot.message.service;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.llm.domain.SmsMessageParams;
-import com.nxin.chatbot.llm.domain.ZntAccountMessageParams;
-import com.nxin.chatbot.llm.dto.message.AlarmMsgResultDto;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.llm.domain.SmsMessageParams;
+import com.fip.chatbot.llm.domain.ZntAccountMessageParams;
+import com.fip.chatbot.llm.dto.message.AlarmMsgResultDto;
+import com.fip.common.entity.SysResult;
 
 import java.util.HashMap;
 import java.util.List;

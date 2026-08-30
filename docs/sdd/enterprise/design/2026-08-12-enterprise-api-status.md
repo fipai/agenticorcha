@@ -34,10 +34,10 @@
 
 ## 回归单测（H-01）
 
-包路径：`com.nxin.chatbot.enterprise.*`
+包路径：`com.fip.chatbot.enterprise.*`
 
 覆盖要点：无离散头、归属 IDOR、菜单权限码、human add 403、init 幂等、update 白名单、quota overview 映射、通道密钥脱敏。
 
 ```bash
-./gradlew :core:test --tests "com.nxin.chatbot.enterprise.*"
+./gradlew :core:test --tests "com.fip.chatbot.enterprise.*"
 ```

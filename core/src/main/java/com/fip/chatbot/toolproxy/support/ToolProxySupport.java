@@ -1,12 +1,12 @@
-package com.nxin.chatbot.toolproxy.support;
+package com.fip.chatbot.toolproxy.support;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.toolauth.domain.ToolAuthSession;
-import com.nxin.chatbot.toolproxy.domain.ToolRegistration;
-import com.nxin.common.utils.LogPreviewUtils;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.toolauth.domain.ToolAuthSession;
+import com.fip.chatbot.toolproxy.domain.ToolRegistration;
+import com.fip.common.utils.LogPreviewUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StreamUtils;

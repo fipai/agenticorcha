@@ -198,13 +198,13 @@ flowchart TB
 ### 5.1 包结构（建议）
 
 ```text
-com.nxin.chatbot.llm.openclaw.support
+com.fip.chatbot.llm.openclaw.support
   OpenClawStreamEventParser.java      # SSE JSON → 领域事件
   OpenClawToolCallAccumulator.java    # 跨 chunk 累积 arguments
   OpenClawToolCallExecutor.java       # 模式 B：按技能元数据调 HTTP
   OpenClawToolTraceFormatter.java     # 分析/日志/落库摘要
 
-com.nxin.chatbot.llm.openclaw.model
+com.fip.chatbot.llm.openclaw.model
   OpenClawToolCallEvent.java
   OpenClawToolResultEvent.java
   OpenClawStreamParseResult.java      # textDelta | toolCall | usage | completed

@@ -1,9 +1,9 @@
-package com.nxin.chatbot.action.service;
+package com.fip.chatbot.action.service;
 
-import com.nxin.chatbot.action.vo.GatewayQueryParam;
-import com.nxin.chatbot.action.vo.UserQueryParamRecord;
-import com.nxin.chatbot.action.vo.WorkTaskParamRecord;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.action.vo.GatewayQueryParam;
+import com.fip.chatbot.action.vo.UserQueryParamRecord;
+import com.fip.chatbot.action.vo.WorkTaskParamRecord;
+import com.fip.common.entity.SysResult;
 
 import java.net.URISyntaxException;
 

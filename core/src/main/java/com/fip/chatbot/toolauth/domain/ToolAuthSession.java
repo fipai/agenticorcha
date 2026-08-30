@@ -1,4 +1,4 @@
-package com.nxin.chatbot.toolauth.domain;
+package com.fip.chatbot.toolauth.domain;
 
 import lombok.Data;
 

@@ -1,7 +1,7 @@
-package com.nxin.chatbot.schedule.support;
+package com.fip.chatbot.schedule.support;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.nxin.chatbot.schedule.dto.ScheduleTaskCreateRequest;
+import com.fip.chatbot.schedule.dto.ScheduleTaskCreateRequest;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

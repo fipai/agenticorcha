@@ -1,9 +1,9 @@
-package com.nxin.chatbot.digital.service;
+package com.fip.chatbot.digital.service;
 
 import com.alibaba.fastjson2.JSONArray;
-import com.nxin.chatbot.digital.domain.DigitalSkills;
-import com.nxin.chatbot.digital.domain.MetabaseSkillsParam;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.domain.DigitalSkills;
+import com.fip.chatbot.digital.domain.MetabaseSkillsParam;
+import com.fip.common.entity.SysResult;
 
 import java.util.List;
 

@@ -1,4 +1,4 @@
-package com.nxin.chatbot.llm.domain;
+package com.fip.chatbot.llm.domain;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;

@@ -1,11 +1,11 @@
-package com.nxin.chatbot.architecture;
+package com.fip.chatbot.architecture;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.client.ApiSetClient;
-import com.nxin.chatbot.common.client.ArchitecturePdpiToken;
-import com.nxin.chatbot.common.client.ArchitecturePrivilegesClient;
-import com.nxin.chatbot.common.config.ArchitecturePrivilegesConfigAccessor;
-import com.nxin.chatbot.common.jwt.JwtPayloadSnapshot;
+import com.fip.chatbot.common.client.ApiSetClient;
+import com.fip.chatbot.common.client.ArchitecturePdpiToken;
+import com.fip.chatbot.common.client.ArchitecturePrivilegesClient;
+import com.fip.chatbot.common.config.ArchitecturePrivilegesConfigAccessor;
+import com.fip.chatbot.common.jwt.JwtPayloadSnapshot;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Test;

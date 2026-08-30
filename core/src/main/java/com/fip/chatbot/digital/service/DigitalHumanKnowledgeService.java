@@ -1,12 +1,12 @@
-package com.nxin.chatbot.digital.service;
+package com.fip.chatbot.digital.service;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.digital.domain.DigitalKnowledge;
-import com.nxin.chatbot.digital.domain.KnowledgeBase;
-import com.nxin.chatbot.digital.domain.KnowledgeBaseDTO;
-import com.nxin.chatbot.digital.param.ZskKnowledgeImportParam;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.domain.DigitalKnowledge;
+import com.fip.chatbot.digital.domain.KnowledgeBase;
+import com.fip.chatbot.digital.domain.KnowledgeBaseDTO;
+import com.fip.chatbot.digital.param.ZskKnowledgeImportParam;
+import com.fip.common.entity.SysResult;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;

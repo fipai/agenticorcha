@@ -1,11 +1,11 @@
-package com.nxin.chatbot.digital.controller.function;
+package com.fip.chatbot.digital.controller.function;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.digital.domain.function.FunctionAIBrainParam;
-import com.nxin.chatbot.digital.enums.FunctionVersionTypeEnum;
-import com.nxin.chatbot.digital.service.function.SkillAIBrainV2Service;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.digital.domain.function.FunctionAIBrainParam;
+import com.fip.chatbot.digital.enums.FunctionVersionTypeEnum;
+import com.fip.chatbot.digital.service.function.SkillAIBrainV2Service;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import java.util.List;
 import org.slf4j.Logger;

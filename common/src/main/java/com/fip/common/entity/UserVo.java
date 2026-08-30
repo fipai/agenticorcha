@@ -1,4 +1,4 @@
-package com.nxin.common.entity;
+package com.fip.common.entity;
 
 import java.io.Serializable;
 import java.util.Objects;

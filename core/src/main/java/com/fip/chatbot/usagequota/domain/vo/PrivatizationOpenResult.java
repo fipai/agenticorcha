@@ -1,9 +1,9 @@
-package com.nxin.chatbot.usagequota.domain.vo;
+package com.fip.chatbot.usagequota.domain.vo;
 
-import com.nxin.chatbot.usagequota.domain.OrgProductActivation;
-import com.nxin.chatbot.usagequota.domain.OrgTenantSystemConfig;
-import com.nxin.chatbot.usagequota.domain.OrgUsageActivation;
-import com.nxin.chatbot.usagequota.domain.OrgUsageQuotaConfig;
+import com.fip.chatbot.usagequota.domain.OrgProductActivation;
+import com.fip.chatbot.usagequota.domain.OrgTenantSystemConfig;
+import com.fip.chatbot.usagequota.domain.OrgUsageActivation;
+import com.fip.chatbot.usagequota.domain.OrgUsageQuotaConfig;
 import lombok.Data;
 
 import java.util.List;

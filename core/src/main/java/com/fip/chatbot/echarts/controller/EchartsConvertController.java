@@ -1,10 +1,10 @@
-package com.nxin.chatbot.echarts.controller;
+package com.fip.chatbot.echarts.controller;
 
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.echarts.service.EchartsExportService;
-import com.nxin.chatbot.echarts.vo.ConvertParams;
-import com.nxin.common.constants.Constants;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.echarts.service.EchartsExportService;
+import com.fip.chatbot.echarts.vo.ConvertParams;
+import com.fip.common.constants.Constants;
+import com.fip.common.entity.SysResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.RequestBody;

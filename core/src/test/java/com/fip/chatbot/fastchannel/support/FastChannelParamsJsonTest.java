@@ -1,16 +1,16 @@
-package com.nxin.chatbot.fastchannel.support;
+package com.fip.chatbot.fastchannel.support;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.bot.domain.BotChannel;
-import com.nxin.chatbot.common.constants.ConstantsSystem;
-import com.nxin.chatbot.digital.dao.FunctionDetailDao;
-import com.nxin.chatbot.digital.dao.FunctionExternalBindingDao;
-import com.nxin.chatbot.digital.domain.function.FunctionDetail;
-import com.nxin.chatbot.digital.domain.function.FunctionExternalBinding;
-import com.nxin.chatbot.llm.fastchannel.support.FastChannelRequestBuilder;
-import com.nxin.chatbot.llm.fastchannel.support.FastChannelSkillResolver;
-import com.nxin.chatbot.llm.fastchannel.support.FastChannelSupport;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.common.constants.ConstantsSystem;
+import com.fip.chatbot.digital.dao.FunctionDetailDao;
+import com.fip.chatbot.digital.dao.FunctionExternalBindingDao;
+import com.fip.chatbot.digital.domain.function.FunctionDetail;
+import com.fip.chatbot.digital.domain.function.FunctionExternalBinding;
+import com.fip.chatbot.llm.fastchannel.support.FastChannelRequestBuilder;
+import com.fip.chatbot.llm.fastchannel.support.FastChannelSkillResolver;
+import com.fip.chatbot.llm.fastchannel.support.FastChannelSupport;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

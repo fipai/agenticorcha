@@ -1,12 +1,12 @@
-package com.nxin.chatbot.channel.znt;
+package com.fip.chatbot.channel.znt;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.channel.znt.config.ZntChannelProperties;
-import com.nxin.chatbot.channel.znt.controller.ZntChannelPushController;
-import com.nxin.chatbot.channel.znt.domain.ZntProactivePushRequest;
-import com.nxin.chatbot.channel.znt.domain.ZntProactivePushResult;
-import com.nxin.chatbot.channel.znt.service.ZntChannelPushService;
+import com.fip.chatbot.channel.znt.config.ZntChannelProperties;
+import com.fip.chatbot.channel.znt.controller.ZntChannelPushController;
+import com.fip.chatbot.channel.znt.domain.ZntProactivePushRequest;
+import com.fip.chatbot.channel.znt.domain.ZntProactivePushResult;
+import com.fip.chatbot.channel.znt.service.ZntChannelPushService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

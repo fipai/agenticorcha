@@ -1,7 +1,7 @@
-package com.nxin.chatbot.digital.dao;
+package com.fip.chatbot.digital.dao;
 
-import com.nxin.chatbot.digital.domain.function.FunctionExternalBinding;
-import com.nxin.chatbot.digital.vo.FunctionExternalBindingActiveVo;
+import com.fip.chatbot.digital.domain.function.FunctionExternalBinding;
+import com.fip.chatbot.digital.vo.FunctionExternalBindingActiveVo;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -66,7 +66,7 @@ public interface FunctionExternalBindingDao {
      * 同一 {@code function_id} 多行时保留排序最后一条（与列表查询 sort、id 顺序一致）。
      *
      * @param externalIds 外部主键集合；空或 null 时结果为空（SQL 恒假）
-     * @param bindingType 绑定种类，UniSphere 场景传 {@link com.nxin.chatbot.common.constants.ConstantsSystem#FUNCTION_EXTERNAL_BINDING_TYPE_UNISPHERE}
+     * @param bindingType 绑定种类，UniSphere 场景传 {@link com.fip.chatbot.common.constants.ConstantsSystem#FUNCTION_EXTERNAL_BINDING_TYPE_UNISPHERE}
      */
     @MapKey("functionId")
     Map<Long, FunctionExternalBinding> selectActiveMapByExternalIdsAndBindingType(

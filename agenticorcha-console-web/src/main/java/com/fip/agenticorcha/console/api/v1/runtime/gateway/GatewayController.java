@@ -1,9 +1,9 @@
-package com.nxin.agenticorcha.console.api.v1.runtime.gateway;
+package com.fip.agenticorcha.console.api.v1.runtime.gateway;
 
-import com.nxin.agenticorcha.console.api.v1.runtime.gateway.dto.GatewayChannelDto;
-import com.nxin.agenticorcha.console.api.v1.runtime.gateway.dto.GatewayStatusDto;
-import com.nxin.agenticorcha.console.api.v1.runtime.gateway.service.GatewayService;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.api.v1.runtime.gateway.dto.GatewayChannelDto;
+import com.fip.agenticorcha.console.api.v1.runtime.gateway.dto.GatewayStatusDto;
+import com.fip.agenticorcha.console.api.v1.runtime.gateway.service.GatewayService;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;

@@ -133,7 +133,7 @@ flowchart TB
 
 | 模块 | 职责 |
 |------|------|
-| `usagequota`（新建包，建议 `com.nxin.chatbot.usagequota`） | 开通 CRUD、配额 CRUD、Checker、Redis 计数、管理 API |
+| `usagequota`（新建包，建议 `com.fip.chatbot.usagequota`） | 开通 CRUD、配额 CRUD、Checker、Redis 计数、管理 API |
 | `conversation` / `TokenUsageRecorder` | 明细写入时带组织字段；调用计数钩子 |
 | `digital.statistic` | 扩展组织筛选；新增企业面板聚合 API |
 | 管理端 | 开通列表 / 开通管理 / 企业面板三页（或同菜单下三 Tab） |
@@ -468,7 +468,7 @@ API：
 ### 8.3 包与类（建议）
 
 ```text
-com.nxin.chatbot.usagequota
+com.fip.chatbot.usagequota
   ├── domain / OrgUsageActivation, OrgUsageQuotaConfig
   ├── dao / xml
   ├── service / ActivationService, QuotaConfigService, UsageQuotaChecker

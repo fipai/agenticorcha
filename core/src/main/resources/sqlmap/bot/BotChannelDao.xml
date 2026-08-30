@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.bot.dao.BotChannelDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.bot.domain.BotChannel">
+<mapper namespace="com.fip.chatbot.bot.dao.BotChannelDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.bot.domain.BotChannel">
     <id column="bot_id" jdbcType="BIGINT" property="botId" />
     <result column="name" jdbcType="VARCHAR" property="name" />
     <result column="enterprise_id" jdbcType="BIGINT" property="enterpriseId" />
@@ -90,12 +90,12 @@
     where bot_id = #{botId,jdbcType=BIGINT}
   </select>
 
-  <select id="getBotChannelListCountTotal" resultType="java.lang.Integer" parameterType="com.nxin.chatbot.bot.domain.BotChannel">
+  <select id="getBotChannelListCountTotal" resultType="java.lang.Integer" parameterType="com.fip.chatbot.bot.domain.BotChannel">
     select count(*) from bot_channel
     where status = 1
     <include refid="Manage_List" />
   </select>
-  <select id="getBotChannelList" resultType="com.nxin.chatbot.bot.domain.BotChannel" parameterType="com.nxin.chatbot.bot.domain.BotChannel">
+  <select id="getBotChannelList" resultType="com.fip.chatbot.bot.domain.BotChannel" parameterType="com.fip.chatbot.bot.domain.BotChannel">
     select
     <include refid="Base_Column_List" />
     from bot_channel
@@ -109,7 +109,7 @@
     from bot_channel
     where status = 1 and default_type = 1
   </select>
-  <select id="getBotChannelSampleList" resultType="com.nxin.chatbot.bot.domain.BotChannel">
+  <select id="getBotChannelSampleList" resultType="com.fip.chatbot.bot.domain.BotChannel">
     select
     bot_id, `name`, `role_type`, `model_name`, `definition`, remark
     from bot_channel
@@ -117,7 +117,7 @@
     <include refid="Manage_List" />
     order by bot_id asc
   </select>
-  <select id="getDefaultBotChannelList" resultType="com.nxin.chatbot.bot.domain.BotChannel">
+  <select id="getDefaultBotChannelList" resultType="com.fip.chatbot.bot.domain.BotChannel">
     select
     bot_id, `name`, enterprise_id, `role_type`, scenario, model_name, temperature,
     `definition`, remark
@@ -141,7 +141,7 @@
       #{id,jdbcType=BIGINT}
     </foreach>
   </update>
-  <insert id="insert" keyColumn="bot_id" keyProperty="botId" parameterType="com.nxin.chatbot.bot.domain.BotChannel" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="bot_id" keyProperty="botId" parameterType="com.fip.chatbot.bot.domain.BotChannel" useGeneratedKeys="true">
     insert into bot_channel (`name`, enterprise_id, `role_type`,
       scenario, model_name, temperature, 
       default_type, `definition`, remark, 
@@ -158,7 +158,7 @@
       #{updateName,jdbcType=VARCHAR}, #{createTime,jdbcType=TIMESTAMP}, #{updateTime,jdbcType=TIMESTAMP}
       )
   </insert>
-  <insert id="insertSelective" keyColumn="bot_id" keyProperty="botId" parameterType="com.nxin.chatbot.bot.domain.BotChannel" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="bot_id" keyProperty="botId" parameterType="com.fip.chatbot.bot.domain.BotChannel" useGeneratedKeys="true">
     insert into bot_channel
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="name != null">
@@ -303,7 +303,7 @@
       </if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.bot.domain.BotChannel">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.bot.domain.BotChannel">
     update bot_channel
     <set>
       <if test="name != null">
@@ -378,7 +378,7 @@
     </set>
     where bot_id = #{botId,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.bot.domain.BotChannel">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.bot.domain.BotChannel">
     update bot_channel
     set `name` = #{name,jdbcType=VARCHAR},
       enterprise_id = #{enterpriseId,jdbcType=BIGINT},

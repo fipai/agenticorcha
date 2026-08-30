@@ -1,9 +1,9 @@
-package com.nxin.chatbot.common.client;
+package com.fip.chatbot.common.client;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.common.utils.HttpClientService;
 import java.util.HashMap;
 import java.util.Map;
 import org.apache.commons.lang3.StringUtils;

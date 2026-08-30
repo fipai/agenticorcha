@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.conversation.dao.ChatMessageReplyTimingDao">
+<mapper namespace="com.fip.chatbot.conversation.dao.ChatMessageReplyTimingDao">
 
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.conversation.domain.ChatMessageReplyTiming">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.conversation.domain.ChatMessageReplyTiming">
     <id column="id" jdbcType="BIGINT" property="id"/>
     <result column="question_id" jdbcType="VARCHAR" property="questionId"/>
     <result column="conversation_id" jdbcType="VARCHAR" property="conversationId"/>
@@ -34,7 +34,7 @@
     <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
   </resultMap>
 
-  <resultMap id="SummaryMap" type="com.nxin.chatbot.digital.vo.ReplyTimingSummaryVo">
+  <resultMap id="SummaryMap" type="com.fip.chatbot.digital.vo.ReplyTimingSummaryVo">
     <result column="request_count" jdbcType="BIGINT" property="requestCount"/>
     <result column="success_rate" jdbcType="DOUBLE" property="successRate"/>
     <result column="avg_total_ms" jdbcType="DOUBLE" property="avgTotalMs"/>
@@ -43,7 +43,7 @@
     <result column="avg_first_wait_total_ms" jdbcType="DOUBLE" property="avgFirstWaitTotalMs"/>
   </resultMap>
 
-  <resultMap id="GroupMap" type="com.nxin.chatbot.digital.vo.ReplyTimingGroupVo">
+  <resultMap id="GroupMap" type="com.fip.chatbot.digital.vo.ReplyTimingGroupVo">
     <result column="group_key" jdbcType="VARCHAR" property="groupKey"/>
     <result column="group_label" jdbcType="VARCHAR" property="groupLabel"/>
     <result column="request_count" jdbcType="BIGINT" property="requestCount"/>
@@ -53,7 +53,7 @@
     <result column="avg_pre_channel_ms" jdbcType="DOUBLE" property="avgPreChannelMs"/>
   </resultMap>
 
-  <resultMap id="DayTrendMap" type="com.nxin.chatbot.digital.vo.ReplyTimingDayTrendVo">
+  <resultMap id="DayTrendMap" type="com.fip.chatbot.digital.vo.ReplyTimingDayTrendVo">
     <result column="date" jdbcType="DATE" property="date"/>
     <result column="request_count" jdbcType="BIGINT" property="requestCount"/>
     <result column="avg_total_ms" jdbcType="DOUBLE" property="avgTotalMs"/>
@@ -61,7 +61,7 @@
     <result column="avg_pre_channel_ms" jdbcType="DOUBLE" property="avgPreChannelMs"/>
   </resultMap>
 
-  <resultMap id="DetailMap" type="com.nxin.chatbot.digital.vo.ReplyTimingDetailVo">
+  <resultMap id="DetailMap" type="com.fip.chatbot.digital.vo.ReplyTimingDetailVo">
     <result column="question_id" jdbcType="VARCHAR" property="questionId"/>
     <result column="conversation_id" jdbcType="VARCHAR" property="conversationId"/>
     <result column="user_id" jdbcType="BIGINT" property="userId"/>
@@ -157,7 +157,7 @@
     LIMIT 1
   </select>
 
-  <insert id="upsert" parameterType="com.nxin.chatbot.conversation.domain.ChatMessageReplyTiming">
+  <insert id="upsert" parameterType="com.fip.chatbot.conversation.domain.ChatMessageReplyTiming">
     INSERT INTO chat_message_reply_timing (
       question_id, conversation_id, user_id, human_code, system_id, role_type,
       entry_point, message_channel, channel_name, channel_source, channel_impl, resolved_bot_id,
@@ -204,7 +204,7 @@
       status = VALUES(status)
   </insert>
 
-  <select id="selectSummary" parameterType="com.nxin.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultMap="SummaryMap">
+  <select id="selectSummary" parameterType="com.fip.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultMap="SummaryMap">
     SELECT
       COUNT(*) AS request_count,
       SUM(CASE WHEN timing_status = 1 THEN 1 ELSE 0 END) / COUNT(*) AS success_rate,
@@ -216,7 +216,7 @@
     WHERE <include refid="Statistic_Where_Clause"/>
   </select>
 
-  <select id="selectDayTrendList" parameterType="com.nxin.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultMap="DayTrendMap">
+  <select id="selectDayTrendList" parameterType="com.fip.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultMap="DayTrendMap">
     SELECT
       DATE(create_time) AS date,
       COUNT(*) AS request_count,
@@ -229,7 +229,7 @@
     ORDER BY date
   </select>
 
-  <select id="selectEntrySummaryList" parameterType="com.nxin.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultMap="GroupMap">
+  <select id="selectEntrySummaryList" parameterType="com.fip.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultMap="GroupMap">
     SELECT
       entry_point AS group_key,
       entry_point AS group_label,
@@ -244,7 +244,7 @@
     ORDER BY request_count DESC
   </select>
 
-  <select id="selectChannelSummaryList" parameterType="com.nxin.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultMap="GroupMap">
+  <select id="selectChannelSummaryList" parameterType="com.fip.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultMap="GroupMap">
     SELECT
       CONCAT(channel_source, '/', channel_impl) AS group_key,
       CONCAT(channel_source, ' / ', channel_impl) AS group_label,
@@ -259,7 +259,7 @@
     ORDER BY request_count DESC
   </select>
 
-  <select id="countSlowList" parameterType="com.nxin.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultType="long">
+  <select id="countSlowList" parameterType="com.fip.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultType="long">
     SELECT COUNT(*)
     FROM chat_message_reply_timing
     WHERE <include refid="Statistic_Where_Clause"/>
@@ -282,7 +282,7 @@
     </if>
   </sql>
 
-  <select id="selectSlowList" parameterType="com.nxin.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultMap="DetailMap">
+  <select id="selectSlowList" parameterType="com.fip.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultMap="DetailMap">
     SELECT
       question_id, conversation_id, user_id, human_code, system_id,
       entry_point, message_channel, channel_name, channel_source, channel_impl,
@@ -317,7 +317,7 @@
     </foreach>
   </select>
 
-  <select id="selectTotalMsSamples" parameterType="com.nxin.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultType="java.lang.Integer">
+  <select id="selectTotalMsSamples" parameterType="com.fip.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultType="java.lang.Integer">
     SELECT total_ms
     FROM chat_message_reply_timing
     WHERE <include refid="Statistic_Where_Clause"/>
@@ -326,7 +326,7 @@
     LIMIT 50000
   </select>
 
-  <select id="selectFirstWaitMsSamples" parameterType="com.nxin.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultType="java.lang.Integer">
+  <select id="selectFirstWaitMsSamples" parameterType="com.fip.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultType="java.lang.Integer">
     SELECT first_wait_ms
     FROM chat_message_reply_timing
     WHERE <include refid="Statistic_Where_Clause"/>
@@ -335,7 +335,7 @@
     LIMIT 50000
   </select>
 
-  <select id="selectPreChannelMsSamples" parameterType="com.nxin.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultType="java.lang.Integer">
+  <select id="selectPreChannelMsSamples" parameterType="com.fip.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultType="java.lang.Integer">
     SELECT pre_channel_ms
     FROM chat_message_reply_timing
     WHERE <include refid="Statistic_Where_Clause"/>
@@ -344,13 +344,13 @@
     LIMIT 50000
   </select>
 
-  <resultMap id="MetricSampleMap" type="com.nxin.chatbot.digital.vo.ReplyTimingMetricSampleVo">
+  <resultMap id="MetricSampleMap" type="com.fip.chatbot.digital.vo.ReplyTimingMetricSampleVo">
     <result column="group_key" jdbcType="VARCHAR" property="groupKey"/>
     <result column="stat_date" jdbcType="DATE" property="statDate"/>
     <result column="total_ms" jdbcType="INTEGER" property="totalMs"/>
   </resultMap>
 
-  <select id="selectEntryTotalMsSamples" parameterType="com.nxin.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultMap="MetricSampleMap">
+  <select id="selectEntryTotalMsSamples" parameterType="com.fip.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultMap="MetricSampleMap">
     SELECT entry_point AS group_key, total_ms
     FROM chat_message_reply_timing
     WHERE <include refid="Statistic_Where_Clause"/>
@@ -360,7 +360,7 @@
     LIMIT 50000
   </select>
 
-  <select id="selectChannelTotalMsSamples" parameterType="com.nxin.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultMap="MetricSampleMap">
+  <select id="selectChannelTotalMsSamples" parameterType="com.fip.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultMap="MetricSampleMap">
     SELECT CONCAT(channel_source, '/', channel_impl) AS group_key, total_ms
     FROM chat_message_reply_timing
     WHERE <include refid="Statistic_Where_Clause"/>
@@ -371,7 +371,7 @@
     LIMIT 50000
   </select>
 
-  <select id="selectDayTotalMsSamples" parameterType="com.nxin.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultMap="MetricSampleMap">
+  <select id="selectDayTotalMsSamples" parameterType="com.fip.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultMap="MetricSampleMap">
     SELECT DATE(create_time) AS stat_date, total_ms
     FROM chat_message_reply_timing
     WHERE <include refid="Statistic_Where_Clause"/>

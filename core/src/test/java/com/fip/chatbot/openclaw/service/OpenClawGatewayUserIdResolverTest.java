@@ -1,6 +1,6 @@
-package com.nxin.chatbot.openclaw.service;
+package com.fip.chatbot.openclaw.service;
 
-import com.nxin.chatbot.llm.openclaw.service.impl.OpenClawGatewayUserIdResolverImpl;
+import com.fip.chatbot.llm.openclaw.service.impl.OpenClawGatewayUserIdResolverImpl;
 import com.ctrip.framework.apollo.Config;
 import com.ctrip.framework.apollo.ConfigService;
 import org.junit.jupiter.api.Test;

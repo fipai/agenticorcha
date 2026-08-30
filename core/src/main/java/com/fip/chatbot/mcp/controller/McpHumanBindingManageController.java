@@ -1,9 +1,9 @@
-package com.nxin.chatbot.mcp.controller;
+package com.fip.chatbot.mcp.controller;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.mcp.domain.param.McpHumanBindingParam;
-import com.nxin.chatbot.mcp.service.McpHumanBindingService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.mcp.domain.param.McpHumanBindingParam;
+import com.fip.chatbot.mcp.service.McpHumanBindingService;
+import com.fip.common.entity.SysResult;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;

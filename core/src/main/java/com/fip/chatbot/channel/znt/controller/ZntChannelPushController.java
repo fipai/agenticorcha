@@ -1,10 +1,10 @@
-package com.nxin.chatbot.channel.znt.controller;
+package com.fip.chatbot.channel.znt.controller;
 
-import com.nxin.chatbot.channel.znt.config.ZntChannelProperties;
-import com.nxin.chatbot.channel.znt.domain.ZntProactivePushRequest;
-import com.nxin.chatbot.channel.znt.service.ZntChannelPushService;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.channel.znt.config.ZntChannelProperties;
+import com.fip.chatbot.channel.znt.domain.ZntProactivePushRequest;
+import com.fip.chatbot.channel.znt.service.ZntChannelPushService;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;

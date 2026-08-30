@@ -1,6 +1,6 @@
-package com.nxin.chatbot.enterprise.service;
+package com.fip.chatbot.enterprise.service;
 
-import com.nxin.chatbot.enterprise.support.EnterpriseOrgContext;
+import com.fip.chatbot.enterprise.support.EnterpriseOrgContext;
 
 import java.util.Map;
 

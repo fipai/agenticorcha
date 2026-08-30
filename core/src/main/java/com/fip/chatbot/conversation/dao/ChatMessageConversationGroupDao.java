@@ -1,6 +1,6 @@
-package com.nxin.chatbot.conversation.dao;
+package com.fip.chatbot.conversation.dao;
 
-import com.nxin.chatbot.conversation.domain.ChatMessageConversationGroup;
+import com.fip.chatbot.conversation.domain.ChatMessageConversationGroup;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;

@@ -11,5 +11,5 @@ spring:
     password: dev_only_not_for_prod
 logging:
   level:
-    com.nxin.agenticorcha.console: DEBUG
+    com.fip.agenticorcha.console: DEBUG
     org.springframework.security: DEBUG

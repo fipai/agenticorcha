@@ -1,4 +1,4 @@
-package com.nxin.chatbot.engram.domain;
+package com.fip.chatbot.engram.domain;
 
 import lombok.Data;
 

@@ -1,6 +1,6 @@
-package com.nxin.chatbot.llm.enums;
+package com.fip.chatbot.llm.enums;
 
-import com.nxin.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.common.utils.StringUtils;
 import lombok.Getter;
 
 /**

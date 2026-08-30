@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.api.v1.platform.audit.dto;
+package com.fip.agenticorcha.console.api.v1.platform.audit.dto;
 
 import java.time.Instant;
 import java.util.Map;

@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.api.v1.runtime.versions.dto;
+package com.fip.agenticorcha.console.api.v1.runtime.versions.dto;
 
 import java.time.Instant;
 

@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.exception;
+package com.fip.chatbot.common.exception;
 
 /**
  * 应用统一错误码

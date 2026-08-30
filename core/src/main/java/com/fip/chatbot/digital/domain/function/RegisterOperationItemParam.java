@@ -1,4 +1,4 @@
-package com.nxin.chatbot.digital.domain.function;
+package com.fip.chatbot.digital.domain.function;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-import com.nxin.chatbot.digital.enums.UniSphereCrudPositionalBit;
+import com.fip.chatbot.digital.enums.UniSphereCrudPositionalBit;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

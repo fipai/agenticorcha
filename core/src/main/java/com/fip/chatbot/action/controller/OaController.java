@@ -1,9 +1,9 @@
-package com.nxin.chatbot.action.controller;
+package com.fip.chatbot.action.controller;
 
-import com.nxin.chatbot.action.service.AttendanceService;
-import com.nxin.chatbot.action.vo.AttendanceParams;
-import com.nxin.chatbot.action.vo.SignParams;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.action.service.AttendanceService;
+import com.fip.chatbot.action.vo.AttendanceParams;
+import com.fip.chatbot.action.vo.SignParams;
+import com.fip.common.entity.SysResult;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

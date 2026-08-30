@@ -1,4 +1,4 @@
-package com.nxin.chatbot.digital.domain;
+package com.fip.chatbot.digital.domain;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -22,8 +22,8 @@ public class ToolExternalBinding implements Serializable {
     private Long toolId;
 
     /**
-     * 绑定种类业务码（TINYINT），如 {@link com.nxin.chatbot.common.constants.ConstantsSystem#FUNCTION_EXTERNAL_BINDING_TYPE_DATASET}、
-     * {@link com.nxin.chatbot.common.constants.ConstantsSystem#FUNCTION_EXTERNAL_BINDING_TYPE_UNISPHERE}
+     * 绑定种类业务码（TINYINT），如 {@link com.fip.chatbot.common.constants.ConstantsSystem#FUNCTION_EXTERNAL_BINDING_TYPE_DATASET}、
+     * {@link com.fip.chatbot.common.constants.ConstantsSystem#FUNCTION_EXTERNAL_BINDING_TYPE_UNISPHERE}
      */
     private Byte bindingType;
 

@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.jwt;
+package com.fip.chatbot.common.jwt;
 
 import io.jsonwebtoken.Claims;
 import jakarta.annotation.Resource;

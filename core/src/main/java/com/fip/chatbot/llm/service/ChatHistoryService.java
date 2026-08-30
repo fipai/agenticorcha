@@ -1,8 +1,8 @@
-package com.nxin.chatbot.llm.service;
+package com.fip.chatbot.llm.service;
 
 import com.alibaba.fastjson2.JSONArray;
-import com.nxin.chatbot.llm.kimi.tools.ChatCompletionMessage;
-import com.nxin.chatbot.llm.domain.ChatHistory;
+import com.fip.chatbot.llm.kimi.tools.ChatCompletionMessage;
+import com.fip.chatbot.llm.domain.ChatHistory;
 
 import java.util.List;
 

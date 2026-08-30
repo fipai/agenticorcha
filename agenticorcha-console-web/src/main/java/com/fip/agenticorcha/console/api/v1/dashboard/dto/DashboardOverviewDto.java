@@ -1,6 +1,6 @@
-package com.nxin.agenticorcha.console.api.v1.dashboard.dto;
+package com.fip.agenticorcha.console.api.v1.dashboard.dto;
 
-import com.nxin.agenticorcha.console.api.v1.builder.agents.dto.AgentDto;
+import com.fip.agenticorcha.console.api.v1.builder.agents.dto.AgentDto;
 
 import java.time.LocalDate;
 import java.util.List;

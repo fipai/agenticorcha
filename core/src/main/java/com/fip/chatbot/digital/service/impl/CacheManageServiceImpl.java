@@ -1,13 +1,13 @@
-package com.nxin.chatbot.digital.service.impl;
+package com.fip.chatbot.digital.service.impl;
 
-import com.nxin.chatbot.common.constants.RedisConstants;
-import com.nxin.chatbot.common.redis.RedisCache;
-import com.nxin.chatbot.digital.dao.DigitalFunctionDao;
-import com.nxin.chatbot.digital.dao.DigitalHumanDao;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.digital.domain.function.DigitalFunction;
-import com.nxin.chatbot.digital.service.CacheManageService;
-import com.nxin.chatbot.digital.service.function.FunctionExternalBindingService;
+import com.fip.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.redis.RedisCache;
+import com.fip.chatbot.digital.dao.DigitalFunctionDao;
+import com.fip.chatbot.digital.dao.DigitalHumanDao;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.domain.function.DigitalFunction;
+import com.fip.chatbot.digital.service.CacheManageService;
+import com.fip.chatbot.digital.service.function.FunctionExternalBindingService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;

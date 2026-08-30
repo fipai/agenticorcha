@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 |----|-----|
-| 源码包 | `com.nxin.chatbot.rasa`（10 文件） |
+| 源码包 | `com.fip.chatbot.rasa`（10 文件） |
 | 实现状态 | 📋 `RasaChannel` @Deprecated，仍注册 |
 | 最后核对 | 2026-07-06 |
 

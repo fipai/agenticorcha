@@ -1,4 +1,4 @@
-package com.nxin.chatbot.toolproxy.config;
+package com.fip.chatbot.toolproxy.config;
 
 import org.junit.jupiter.api.Test;
 

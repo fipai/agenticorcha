@@ -1,4 +1,4 @@
-package com.nxin.chatbot.llm.openclaw.domain;
+package com.fip.chatbot.llm.openclaw.domain;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -36,7 +36,7 @@ public class UserOpenClawSkillDeploy implements Serializable {
     /** 对方 batch 返回的 deliveryId */
     private String lastDeliveryId;
 
-    /** 下发状态：ready / deleted / failed，见 {@link com.nxin.chatbot.llm.openclaw.support.OpenClawSkillDeployConstants} */
+    /** 下发状态：ready / deleted / failed，见 {@link com.fip.chatbot.llm.openclaw.support.OpenClawSkillDeployConstants} */
     private String deployStatus;
 
     /** 最近一次 batch 动作：add / update / delete / skip */

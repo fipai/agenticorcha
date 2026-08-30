@@ -1,18 +1,18 @@
-package com.nxin.agenticorcha.console.api.v1.builder.agents.service;
+package com.fip.agenticorcha.console.api.v1.builder.agents.service;
 
-import com.nxin.agenticorcha.console.api.v1.builder.agents.dto.AgentDetailDto;
-import com.nxin.agenticorcha.console.api.v1.builder.agents.dto.AgentDto;
-import com.nxin.agenticorcha.console.api.v1.builder.agents.dto.AgentStatus;
-import com.nxin.agenticorcha.console.api.v1.builder.agents.dto.OwnerType;
-import com.nxin.agenticorcha.console.api.v1.builder.agents.dto.SkillRefDto;
-import com.nxin.agenticorcha.console.common.error.BizException;
-import com.nxin.agenticorcha.console.common.error.ErrorCode;
-import com.nxin.agenticorcha.console.common.page.PageRequest;
-import com.nxin.agenticorcha.console.common.page.PageResponse;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
-import com.nxin.agenticorcha.console.integration.fip.FipAgentClient;
-import com.nxin.agenticorcha.console.integration.fip.FipAgentRawClient;
-import com.nxin.agenticorcha.console.integration.fip.FipSkillClient;
+import com.fip.agenticorcha.console.api.v1.builder.agents.dto.AgentDetailDto;
+import com.fip.agenticorcha.console.api.v1.builder.agents.dto.AgentDto;
+import com.fip.agenticorcha.console.api.v1.builder.agents.dto.AgentStatus;
+import com.fip.agenticorcha.console.api.v1.builder.agents.dto.OwnerType;
+import com.fip.agenticorcha.console.api.v1.builder.agents.dto.SkillRefDto;
+import com.fip.agenticorcha.console.common.error.BizException;
+import com.fip.agenticorcha.console.common.error.ErrorCode;
+import com.fip.agenticorcha.console.common.page.PageRequest;
+import com.fip.agenticorcha.console.common.page.PageResponse;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.integration.fip.FipAgentClient;
+import com.fip.agenticorcha.console.integration.fip.FipAgentRawClient;
+import com.fip.agenticorcha.console.integration.fip.FipSkillClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

@@ -1,13 +1,13 @@
-package com.nxin.chatbot.schedule.support;
+package com.fip.chatbot.schedule.support;
 
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.llm.enums.CallbackType;
-import com.nxin.chatbot.llm.support.ReplyTimingEntryPoint;
-import com.nxin.chatbot.llm.support.ReplyTimingIngressSupport;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
-import com.nxin.chatbot.sse.entity.ChatChannelEvent;
-import com.nxin.chatbot.sse.enums.SSEChannel;
-import com.nxin.chatbot.sse.service.SsePushService;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.llm.enums.CallbackType;
+import com.fip.chatbot.llm.support.ReplyTimingEntryPoint;
+import com.fip.chatbot.llm.support.ReplyTimingIngressSupport;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.sse.entity.ChatChannelEvent;
+import com.fip.chatbot.sse.enums.SSEChannel;
+import com.fip.chatbot.sse.service.SsePushService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

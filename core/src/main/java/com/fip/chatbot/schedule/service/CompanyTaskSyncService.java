@@ -1,6 +1,6 @@
-package com.nxin.chatbot.schedule.service;
+package com.fip.chatbot.schedule.service;
 
-import com.nxin.chatbot.schedule.domain.ScheduleTaskInstance;
+import com.fip.chatbot.schedule.domain.ScheduleTaskInstance;
 
 /**
  * 公司任务 Outbox 入队（不阻塞主链路 HTTP）

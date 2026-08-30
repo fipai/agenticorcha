@@ -1,7 +1,7 @@
-package com.nxin.chatbot.channel.znt.service;
+package com.fip.chatbot.channel.znt.service;
 
-import com.nxin.chatbot.channel.znt.domain.ZntProactivePushRequest;
-import com.nxin.chatbot.channel.znt.domain.ZntProactivePushResult;
+import com.fip.chatbot.channel.znt.domain.ZntProactivePushRequest;
+import com.fip.chatbot.channel.znt.domain.ZntProactivePushResult;
 
 public interface ZntChannelPushService {
 

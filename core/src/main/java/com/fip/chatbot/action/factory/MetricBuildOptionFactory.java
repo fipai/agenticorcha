@@ -1,9 +1,9 @@
-package com.nxin.chatbot.action.factory;
+package com.fip.chatbot.action.factory;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.action.domain.MetricParams;
-import com.nxin.chatbot.action.enums.MetricTypeEnum;
-import com.nxin.chatbot.echarts.service.metric.MetricEchartsService;
+import com.fip.chatbot.action.domain.MetricParams;
+import com.fip.chatbot.action.enums.MetricTypeEnum;
+import com.fip.chatbot.echarts.service.metric.MetricEchartsService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 

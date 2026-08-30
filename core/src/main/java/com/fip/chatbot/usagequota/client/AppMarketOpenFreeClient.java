@@ -1,10 +1,10 @@
-package com.nxin.chatbot.usagequota.client;
+package com.fip.chatbot.usagequota.client;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.constants.ConstantConfig;
-import com.nxin.chatbot.common.constants.ConstantsSystem;
-import com.nxin.chatbot.usagequota.UsageQuotaConstants;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.chatbot.common.constants.ConstantConfig;
+import com.fip.chatbot.common.constants.ConstantsSystem;
+import com.fip.chatbot.usagequota.UsageQuotaConstants;
+import com.fip.common.utils.HttpClientService;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;

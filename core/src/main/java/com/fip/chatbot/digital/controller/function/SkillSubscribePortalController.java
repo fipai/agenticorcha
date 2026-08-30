@@ -1,11 +1,11 @@
-package com.nxin.chatbot.digital.controller.function;
+package com.fip.chatbot.digital.controller.function;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.common.constants.ConstantsSystem;
-import com.nxin.chatbot.digital.domain.param.SkillSubscribeCommandParam;
-import com.nxin.chatbot.digital.domain.param.SkillSubscribeQueryParam;
-import com.nxin.chatbot.digital.service.function.SkillSubscribeService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.common.constants.ConstantsSystem;
+import com.fip.chatbot.digital.domain.param.SkillSubscribeCommandParam;
+import com.fip.chatbot.digital.domain.param.SkillSubscribeQueryParam;
+import com.fip.chatbot.digital.service.function.SkillSubscribeService;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;

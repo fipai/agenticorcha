@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.config;
+package com.fip.chatbot.common.config;
 
 //import io.swagger.annotations.Api;
 //import org.springframework.context.annotation.Bean;

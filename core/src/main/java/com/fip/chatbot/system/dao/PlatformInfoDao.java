@@ -1,7 +1,7 @@
-package com.nxin.chatbot.system.dao;
+package com.fip.chatbot.system.dao;
 
 
-import com.nxin.chatbot.system.domain.PlatformInfo;
+import com.fip.chatbot.system.domain.PlatformInfo;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;

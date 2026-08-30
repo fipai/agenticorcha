@@ -1,6 +1,6 @@
-package com.nxin.chatbot.enterprise.support;
+package com.fip.chatbot.enterprise.support;
 
-import com.nxin.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.bot.domain.BotChannel;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

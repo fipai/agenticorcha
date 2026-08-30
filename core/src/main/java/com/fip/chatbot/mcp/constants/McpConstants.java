@@ -1,4 +1,4 @@
-package com.nxin.chatbot.mcp.constants;
+package com.fip.chatbot.mcp.constants;
 
 import java.util.Set;
 

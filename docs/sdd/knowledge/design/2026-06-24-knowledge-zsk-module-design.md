@@ -9,7 +9,7 @@
 ## 2. 模块结构
 
 ```
-com.nxin.chatbot.knowledge
+com.fip.chatbot.knowledge
 └── zsk
     ├── ZskKnowledgeConstants.java      # 常量、Apollo Key、msgInput 字段名
     ├── client
@@ -113,7 +113,7 @@ zsk.open.retrieve.timeout-seconds=60
 
 - **新 LLM 通道**：入站合并 → 调用 `ZskKnowledgeRetrieveService` 或 `buildZskKnowledgePayload`（视下游是否自带召回）。
 - **OpenClaw Skill 二次检索**：复用 `ZskKnowledgeApiClient.openRetrieve`，勿重复写 HTTP。
-- **自建 / RAGFlow**：在 `com.nxin.chatbot.knowledge` 下新增子包（如 `ragflow`），与本模块并列。
+- **自建 / RAGFlow**：在 `com.fip.chatbot.knowledge` 下新增子包（如 `ragflow`），与本模块并列。
 
 ## 8. 兼容
 

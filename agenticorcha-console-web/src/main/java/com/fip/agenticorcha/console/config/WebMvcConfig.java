@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.config;
+package com.fip.agenticorcha.console.config;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;

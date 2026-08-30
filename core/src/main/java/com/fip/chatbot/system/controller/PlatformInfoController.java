@@ -1,8 +1,8 @@
-package com.nxin.chatbot.system.controller;
+package com.fip.chatbot.system.controller;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.system.service.PlatformInfoService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.system.service.PlatformInfoService;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;

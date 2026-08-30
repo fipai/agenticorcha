@@ -1,8 +1,8 @@
-package com.nxin.chatbot.digital.support;
+package com.fip.chatbot.digital.support;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.digital.domain.KnowledgeBase;
-import com.nxin.chatbot.knowledge.zsk.support.ZskMsgInputSupport;
+import com.fip.chatbot.digital.domain.KnowledgeBase;
+import com.fip.chatbot.knowledge.zsk.support.ZskMsgInputSupport;
 
 import java.util.List;
 
@@ -12,7 +12,7 @@ import java.util.List;
 @Deprecated
 public final class ZskKnowledgeMsgInputSupport {
 
-    public static final int BASE_TYPE_ZSK = com.nxin.chatbot.knowledge.zsk.ZskKnowledgeConstants.BASE_TYPE_ZSK;
+    public static final int BASE_TYPE_ZSK = com.fip.chatbot.knowledge.zsk.ZskKnowledgeConstants.BASE_TYPE_ZSK;
 
     private ZskKnowledgeMsgInputSupport() {
     }

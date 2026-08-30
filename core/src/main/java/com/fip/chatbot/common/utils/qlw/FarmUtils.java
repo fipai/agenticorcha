@@ -1,13 +1,13 @@
-package com.nxin.chatbot.common.utils.qlw;
+package com.fip.chatbot.common.utils.qlw;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.ctrip.framework.apollo.ConfigService;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.llm.dto.PigFarmUserInfo;
-import com.nxin.common.constants.Constants;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.llm.dto.PigFarmUserInfo;
+import com.fip.common.constants.Constants;
+import com.fip.common.utils.HttpClientService;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;

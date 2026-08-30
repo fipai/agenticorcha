@@ -1,7 +1,7 @@
-package com.nxin.agenticorcha.console.integration.fip;
+package com.fip.agenticorcha.console.integration.fip;
 
-import com.nxin.agenticorcha.console.common.error.BizException;
-import com.nxin.agenticorcha.console.common.error.ErrorCode;
+import com.fip.agenticorcha.console.common.error.BizException;
+import com.fip.agenticorcha.console.common.error.ErrorCode;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.retry.annotation.Retry;
 import org.slf4j.Logger;

@@ -1,7 +1,7 @@
-package com.nxin.chatbot.usagequota.dao;
+package com.fip.chatbot.usagequota.dao;
 
-import com.nxin.chatbot.usagequota.domain.OrgProductActivation;
-import com.nxin.chatbot.usagequota.domain.param.ProductActivationPageParam;
+import com.fip.chatbot.usagequota.domain.OrgProductActivation;
+import com.fip.chatbot.usagequota.domain.param.ProductActivationPageParam;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;

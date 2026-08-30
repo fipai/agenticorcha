@@ -1,12 +1,12 @@
-package com.nxin.chatbot.toolauth.controller;
+package com.fip.chatbot.toolauth.controller;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
-import com.nxin.chatbot.toolauth.domain.ToolAuthSession;
-import com.nxin.chatbot.toolauth.service.ToolAuthTokenService;
-import com.nxin.chatbot.toolproxy.config.ToolGatewayProperties;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.toolauth.domain.ToolAuthSession;
+import com.fip.chatbot.toolauth.service.ToolAuthTokenService;
+import com.fip.chatbot.toolproxy.config.ToolGatewayProperties;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.StringUtils;

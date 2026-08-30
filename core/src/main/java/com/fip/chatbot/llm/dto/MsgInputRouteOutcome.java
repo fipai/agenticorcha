@@ -1,10 +1,10 @@
-package com.nxin.chatbot.llm.dto;
+package com.fip.chatbot.llm.dto;
 
-import com.nxin.chatbot.bot.domain.BotChannel;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.digital.domain.function.FunctionDetail;
-import com.nxin.chatbot.llm.LLMChannelAndData;
-import com.nxin.chatbot.llm.enums.ChannelRouteReason;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.domain.function.FunctionDetail;
+import com.fip.chatbot.llm.LLMChannelAndData;
+import com.fip.chatbot.llm.enums.ChannelRouteReason;
 
 /**
  * msgInput 通道路由解析结果。

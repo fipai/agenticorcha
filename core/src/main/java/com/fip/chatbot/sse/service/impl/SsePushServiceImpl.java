@@ -1,15 +1,15 @@
-package com.nxin.chatbot.sse.service.impl;
+package com.fip.chatbot.sse.service.impl;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.llm.enums.CallbackType;
-import com.nxin.chatbot.sse.entity.ChatChannelEvent;
-import com.nxin.chatbot.sse.entity.PublishDTO;
-import com.nxin.chatbot.sse.entity.Scope;
-import com.nxin.chatbot.sse.enums.SSEChannel;
-import com.nxin.chatbot.conversation.support.StreamLogTags;
-import com.nxin.chatbot.llm.support.ChannelReplyTimingSupport;
-import com.nxin.chatbot.sse.service.SsePushService;
-import com.nxin.chatbot.sse.support.SseChannelRegistry;
+import com.fip.chatbot.llm.enums.CallbackType;
+import com.fip.chatbot.sse.entity.ChatChannelEvent;
+import com.fip.chatbot.sse.entity.PublishDTO;
+import com.fip.chatbot.sse.entity.Scope;
+import com.fip.chatbot.sse.enums.SSEChannel;
+import com.fip.chatbot.conversation.support.StreamLogTags;
+import com.fip.chatbot.llm.support.ChannelReplyTimingSupport;
+import com.fip.chatbot.sse.service.SsePushService;
+import com.fip.chatbot.sse.support.SseChannelRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RedissonClient;

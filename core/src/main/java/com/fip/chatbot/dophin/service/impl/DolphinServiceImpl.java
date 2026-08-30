@@ -1,15 +1,15 @@
-package com.nxin.chatbot.dophin.service.impl;
+package com.fip.chatbot.dophin.service.impl;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.utils.DateTimeUtils;
-import com.nxin.chatbot.common.utils.dolphin.DolphinSchedulerClient;
-import com.nxin.chatbot.digital.dao.ScriptInfoDao;
-import com.nxin.chatbot.digital.domain.arithmetic.ScriptInfo;
-import com.nxin.chatbot.dophin.service.DolphinService;
-import com.nxin.chatbot.dophin.domain.ProcessDefinition;
-import com.nxin.chatbot.dophin.domain.ProcessSchedule;
-import com.nxin.chatbot.dophin.domain.TaskDetail;
-import com.nxin.common.utils.CommonUtils;
+import com.fip.chatbot.common.utils.DateTimeUtils;
+import com.fip.chatbot.common.utils.dolphin.DolphinSchedulerClient;
+import com.fip.chatbot.digital.dao.ScriptInfoDao;
+import com.fip.chatbot.digital.domain.arithmetic.ScriptInfo;
+import com.fip.chatbot.dophin.service.DolphinService;
+import com.fip.chatbot.dophin.domain.ProcessDefinition;
+import com.fip.chatbot.dophin.domain.ProcessSchedule;
+import com.fip.chatbot.dophin.domain.TaskDetail;
+import com.fip.common.utils.CommonUtils;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;

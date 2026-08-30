@@ -1,8 +1,8 @@
-package com.nxin.chatbot.llm.service;
+package com.fip.chatbot.llm.service;
 
-import com.nxin.chatbot.llm.domain.ChatStageDetail;
-import com.nxin.chatbot.llm.domain.LLMCallback;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.llm.domain.ChatStageDetail;
+import com.fip.chatbot.llm.domain.LLMCallback;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 
 import java.util.List;
 

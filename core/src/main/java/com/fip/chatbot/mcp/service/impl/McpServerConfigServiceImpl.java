@@ -1,15 +1,15 @@
-package com.nxin.chatbot.mcp.service.impl;
+package com.fip.chatbot.mcp.service.impl;
 
-import com.nxin.chatbot.mcp.constants.McpConstants;
-import com.nxin.chatbot.mcp.dao.McpHumanBindingDao;
-import com.nxin.chatbot.mcp.dao.McpServerConfigDao;
-import com.nxin.chatbot.mcp.domain.McpServerConfig;
-import com.nxin.chatbot.mcp.domain.param.McpCredentialsParam;
-import com.nxin.chatbot.mcp.domain.param.McpServerConfigParam;
-import com.nxin.chatbot.mcp.domain.vo.McpServerConfigVo;
-import com.nxin.chatbot.mcp.service.McpServerConfigService;
-import com.nxin.chatbot.mcp.support.McpServerConfigAssembler;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.mcp.constants.McpConstants;
+import com.fip.chatbot.mcp.dao.McpHumanBindingDao;
+import com.fip.chatbot.mcp.dao.McpServerConfigDao;
+import com.fip.chatbot.mcp.domain.McpServerConfig;
+import com.fip.chatbot.mcp.domain.param.McpCredentialsParam;
+import com.fip.chatbot.mcp.domain.param.McpServerConfigParam;
+import com.fip.chatbot.mcp.domain.vo.McpServerConfigVo;
+import com.fip.chatbot.mcp.service.McpServerConfigService;
+import com.fip.chatbot.mcp.support.McpServerConfigAssembler;
+import com.fip.common.entity.SysResult;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

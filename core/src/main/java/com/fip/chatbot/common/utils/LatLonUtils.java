@@ -1,10 +1,10 @@
-package com.nxin.chatbot.common.utils;
+package com.fip.chatbot.common.utils;
 
 import com.alibaba.fastjson2.JSONObject;
 import com.ctrip.framework.apollo.ConfigService;
-import com.nxin.common.constants.Constants;
-import com.nxin.common.entity.SysResult;
-import com.nxin.common.utils.OkHttpClientManager;
+import com.fip.common.constants.Constants;
+import com.fip.common.entity.SysResult;
+import com.fip.common.utils.OkHttpClientManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.DigestUtils;

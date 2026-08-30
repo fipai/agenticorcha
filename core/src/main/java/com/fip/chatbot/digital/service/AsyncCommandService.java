@@ -1,4 +1,4 @@
-package com.nxin.chatbot.digital.service;
+package com.fip.chatbot.digital.service;
 
 /**
  * 异步指令服务

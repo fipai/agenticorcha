@@ -1,9 +1,9 @@
-package com.nxin.chatbot.common.utils.business;
+package com.fip.chatbot.common.utils.business;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.constants.ConstantConfig;
-import com.nxin.chatbot.digital.vo.FunctionDetailVo;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.chatbot.common.constants.ConstantConfig;
+import com.fip.chatbot.digital.vo.FunctionDetailVo;
+import com.fip.common.utils.HttpClientService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.util.CollectionUtils;

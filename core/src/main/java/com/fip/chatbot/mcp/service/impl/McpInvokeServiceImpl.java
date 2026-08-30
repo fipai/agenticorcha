@@ -1,15 +1,15 @@
-package com.nxin.chatbot.mcp.service.impl;
+package com.fip.chatbot.mcp.service.impl;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import com.alibaba.fastjson2.TypeReference;
-import com.nxin.chatbot.mcp.client.McpProtocolClient;
-import com.nxin.chatbot.mcp.constants.McpConstants;
-import com.nxin.chatbot.mcp.dao.McpServerConfigDao;
-import com.nxin.chatbot.mcp.domain.McpServerConfig;
-import com.nxin.chatbot.mcp.domain.param.McpToolCallParam;
-import com.nxin.chatbot.mcp.service.McpInvokeService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.mcp.client.McpProtocolClient;
+import com.fip.chatbot.mcp.constants.McpConstants;
+import com.fip.chatbot.mcp.dao.McpServerConfigDao;
+import com.fip.chatbot.mcp.domain.McpServerConfig;
+import com.fip.chatbot.mcp.domain.param.McpToolCallParam;
+import com.fip.chatbot.mcp.service.McpInvokeService;
+import com.fip.common.entity.SysResult;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

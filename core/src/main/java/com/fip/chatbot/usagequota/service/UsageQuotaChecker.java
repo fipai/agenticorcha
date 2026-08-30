@@ -1,6 +1,6 @@
-package com.nxin.chatbot.usagequota.service;
+package com.fip.chatbot.usagequota.service;
 
-import com.nxin.chatbot.usagequota.domain.vo.UsageQuotaCheckResult;
+import com.fip.chatbot.usagequota.domain.vo.UsageQuotaCheckResult;
 
 /**
  * 配置 → 热路径校验/扣减 → 管理端读已用量 闭环。

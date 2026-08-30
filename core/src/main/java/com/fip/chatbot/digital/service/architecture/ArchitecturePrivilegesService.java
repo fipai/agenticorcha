@@ -1,14 +1,14 @@
-package com.nxin.chatbot.digital.service.architecture;
+package com.fip.chatbot.digital.service.architecture;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.digital.domain.SkillDetail;
-import com.nxin.chatbot.digital.domain.function.ArchitecturePrivilegeParam;
-import com.nxin.chatbot.digital.domain.function.FunctionAIBrainParam;
-import com.nxin.chatbot.digital.domain.function.FunctionDetail;
-import com.nxin.chatbot.digital.domain.function.UniSphereFunctionRegisterParam;
-import com.nxin.chatbot.digital.enums.UniSphereCrudPositionalBit;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.domain.SkillDetail;
+import com.fip.chatbot.digital.domain.function.ArchitecturePrivilegeParam;
+import com.fip.chatbot.digital.domain.function.FunctionAIBrainParam;
+import com.fip.chatbot.digital.domain.function.FunctionDetail;
+import com.fip.chatbot.digital.domain.function.UniSphereFunctionRegisterParam;
+import com.fip.chatbot.digital.enums.UniSphereCrudPositionalBit;
+import com.fip.common.entity.SysResult;
 
 import java.util.List;
 
@@ -107,7 +107,7 @@ public interface ArchitecturePrivilegesService {
 
     /**
      * 管理端：将数字人注册到 UniSphere（调用下游与技能同源），从 {@code skillConfig.humanCategoryRels} 读取分类关联；
-     * **不写**本地表，仅返回 {@code uniSphereExternalId}，由 {@link com.nxin.chatbot.digital.service.DigitalHumanService} 写入
+     * **不写**本地表，仅返回 {@code uniSphereExternalId}，由 {@link com.fip.chatbot.digital.service.DigitalHumanService} 写入
      * {@code human_external_binding}。
      *
      * @param human          数字人（名称、code 用于组装注册体）

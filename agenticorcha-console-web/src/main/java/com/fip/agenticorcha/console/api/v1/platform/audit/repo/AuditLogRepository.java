@@ -1,6 +1,6 @@
-package com.nxin.agenticorcha.console.api.v1.platform.audit.repo;
+package com.fip.agenticorcha.console.api.v1.platform.audit.repo;
 
-import com.nxin.agenticorcha.console.api.v1.platform.audit.domain.AuditLog;
+import com.fip.agenticorcha.console.api.v1.platform.audit.domain.AuditLog;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 

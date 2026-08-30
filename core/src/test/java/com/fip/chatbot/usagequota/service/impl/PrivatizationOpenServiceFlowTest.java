@@ -1,24 +1,24 @@
-package com.nxin.chatbot.usagequota.service.impl;
+package com.fip.chatbot.usagequota.service.impl;
 
-import com.nxin.chatbot.enterprise.service.EnterpriseHumanService;
-import com.nxin.chatbot.usagequota.UsageQuotaConstants;
-import com.nxin.chatbot.usagequota.client.AppMarketOpenFreeClient;
-import com.nxin.chatbot.usagequota.dao.OrgProductActivationDao;
-import com.nxin.chatbot.usagequota.dao.OrgTenantSystemConfigDao;
-import com.nxin.chatbot.usagequota.dao.OrgUsageActivationDao;
-import com.nxin.chatbot.usagequota.dao.OrgUsageQuotaConfigDao;
-import com.nxin.chatbot.usagequota.dao.OrgUsageQuotaPackageDao;
-import com.nxin.chatbot.usagequota.domain.OrgProductActivation;
-import com.nxin.chatbot.usagequota.domain.OrgTenantSystemConfig;
-import com.nxin.chatbot.usagequota.domain.OrgUsageActivation;
-import com.nxin.chatbot.usagequota.domain.OrgUsageQuotaConfig;
-import com.nxin.chatbot.usagequota.domain.param.ActivationStatusParam;
-import com.nxin.chatbot.usagequota.domain.param.PrivatizationOpenParam;
-import com.nxin.chatbot.usagequota.domain.param.QuotaConfigSaveParam;
-import com.nxin.chatbot.usagequota.domain.param.TenantSystemConfigSaveParam;
-import com.nxin.chatbot.usagequota.domain.vo.PrivatizationOpenResult;
-import com.nxin.chatbot.usagequota.domain.vo.ProductActivationDetailVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.enterprise.service.EnterpriseHumanService;
+import com.fip.chatbot.usagequota.UsageQuotaConstants;
+import com.fip.chatbot.usagequota.client.AppMarketOpenFreeClient;
+import com.fip.chatbot.usagequota.dao.OrgProductActivationDao;
+import com.fip.chatbot.usagequota.dao.OrgTenantSystemConfigDao;
+import com.fip.chatbot.usagequota.dao.OrgUsageActivationDao;
+import com.fip.chatbot.usagequota.dao.OrgUsageQuotaConfigDao;
+import com.fip.chatbot.usagequota.dao.OrgUsageQuotaPackageDao;
+import com.fip.chatbot.usagequota.domain.OrgProductActivation;
+import com.fip.chatbot.usagequota.domain.OrgTenantSystemConfig;
+import com.fip.chatbot.usagequota.domain.OrgUsageActivation;
+import com.fip.chatbot.usagequota.domain.OrgUsageQuotaConfig;
+import com.fip.chatbot.usagequota.domain.param.ActivationStatusParam;
+import com.fip.chatbot.usagequota.domain.param.PrivatizationOpenParam;
+import com.fip.chatbot.usagequota.domain.param.QuotaConfigSaveParam;
+import com.fip.chatbot.usagequota.domain.param.TenantSystemConfigSaveParam;
+import com.fip.chatbot.usagequota.domain.vo.PrivatizationOpenResult;
+import com.fip.chatbot.usagequota.domain.vo.ProductActivationDetailVo;
+import com.fip.common.entity.SysResult;
 import cn.dbn.userCenter.client.UserCenterClient;
 import cn.dbn.userCenter.domain.ActionResult;
 import cn.dbn.userCenter.domain.OrgDetail;
@@ -62,7 +62,7 @@ class PrivatizationOpenServiceFlowTest {
     @Mock
     private AppMarketOpenFreeClient appMarketOpenFreeClient;
     @Mock
-    private com.nxin.chatbot.usagequota.service.UsageQuotaChecker usageQuotaChecker;
+    private com.fip.chatbot.usagequota.service.UsageQuotaChecker usageQuotaChecker;
 
     @InjectMocks
     private PrivatizationOpenServiceImpl service;

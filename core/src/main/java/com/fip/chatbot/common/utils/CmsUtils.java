@@ -1,8 +1,8 @@
-package com.nxin.chatbot.common.utils;
+package com.fip.chatbot.common.utils;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.constants.ConstantConfig;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.chatbot.common.constants.ConstantConfig;
+import com.fip.common.utils.HttpClientService;
 import lombok.extern.slf4j.Slf4j;
 
 import java.security.NoSuchAlgorithmException;

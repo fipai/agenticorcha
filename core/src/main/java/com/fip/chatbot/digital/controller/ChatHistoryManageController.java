@@ -1,12 +1,12 @@
-package com.nxin.chatbot.digital.controller;
+package com.fip.chatbot.digital.controller;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.common.utils.ExcelUtils;
-import com.nxin.chatbot.digital.domain.StageHistoryParam;
-import com.nxin.chatbot.llm.domain.ChatStageDetail;
-import com.nxin.chatbot.llm.domain.ChatStageList;
-import com.nxin.chatbot.llm.service.ChatStageListService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.common.utils.ExcelUtils;
+import com.fip.chatbot.digital.domain.StageHistoryParam;
+import com.fip.chatbot.llm.domain.ChatStageDetail;
+import com.fip.chatbot.llm.domain.ChatStageList;
+import com.fip.chatbot.llm.service.ChatStageListService;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;

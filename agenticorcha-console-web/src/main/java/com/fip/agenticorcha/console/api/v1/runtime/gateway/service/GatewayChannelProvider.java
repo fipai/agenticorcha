@@ -1,6 +1,6 @@
-package com.nxin.agenticorcha.console.api.v1.runtime.gateway.service;
+package com.fip.agenticorcha.console.api.v1.runtime.gateway.service;
 
-import com.nxin.agenticorcha.console.api.v1.runtime.gateway.dto.GatewayChannelDto;
+import com.fip.agenticorcha.console.api.v1.runtime.gateway.dto.GatewayChannelDto;
 
 /**
  * Phase 5 abstraction over the LLM-gateway channel source.

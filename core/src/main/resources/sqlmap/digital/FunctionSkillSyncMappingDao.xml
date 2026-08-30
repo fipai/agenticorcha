@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.digital.dao.FunctionSkillSyncMappingDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.function.FunctionSkillSyncMapping">
+<mapper namespace="com.fip.chatbot.digital.dao.FunctionSkillSyncMappingDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.function.FunctionSkillSyncMapping">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="function_id" jdbcType="BIGINT" property="functionId" />
     <result column="function_code" jdbcType="VARCHAR" property="functionCode" />
@@ -32,7 +32,7 @@
   </select>
 
   <insert id="insertSelective" keyColumn="id" keyProperty="id"
-    parameterType="com.nxin.chatbot.digital.domain.function.FunctionSkillSyncMapping" useGeneratedKeys="true">
+    parameterType="com.fip.chatbot.digital.domain.function.FunctionSkillSyncMapping" useGeneratedKeys="true">
     insert into function_skill_sync_mapping
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="functionId != null">function_id,</if>
@@ -59,7 +59,7 @@
   </insert>
 
   <update id="updateByPrimaryKeySelective"
-    parameterType="com.nxin.chatbot.digital.domain.function.FunctionSkillSyncMapping">
+    parameterType="com.fip.chatbot.digital.domain.function.FunctionSkillSyncMapping">
     update function_skill_sync_mapping
     <set>
       <if test="functionId != null">function_id = #{functionId,jdbcType=BIGINT},</if>

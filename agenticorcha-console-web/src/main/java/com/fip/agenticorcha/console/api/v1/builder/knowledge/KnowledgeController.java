@@ -1,12 +1,12 @@
-package com.nxin.agenticorcha.console.api.v1.builder.knowledge;
+package com.fip.agenticorcha.console.api.v1.builder.knowledge;
 
-import com.nxin.agenticorcha.console.api.v1.builder.knowledge.dto.CreateKnowledgeRequest;
-import com.nxin.agenticorcha.console.api.v1.builder.knowledge.dto.IndexConfigDto;
-import com.nxin.agenticorcha.console.api.v1.builder.knowledge.dto.KnowledgeDto;
-import com.nxin.agenticorcha.console.api.v1.builder.knowledge.service.KnowledgeService;
-import com.nxin.agenticorcha.console.common.page.PageRequest;
-import com.nxin.agenticorcha.console.common.page.PageResponse;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.api.v1.builder.knowledge.dto.CreateKnowledgeRequest;
+import com.fip.agenticorcha.console.api.v1.builder.knowledge.dto.IndexConfigDto;
+import com.fip.agenticorcha.console.api.v1.builder.knowledge.dto.KnowledgeDto;
+import com.fip.agenticorcha.console.api.v1.builder.knowledge.service.KnowledgeService;
+import com.fip.agenticorcha.console.common.page.PageRequest;
+import com.fip.agenticorcha.console.common.page.PageResponse;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

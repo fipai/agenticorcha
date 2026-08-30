@@ -1,4 +1,4 @@
-package com.nxin.common.constants;
+package com.fip.common.constants;
 
 import com.ctrip.framework.apollo.ConfigService;
 

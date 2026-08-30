@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.constants;
+package com.fip.chatbot.common.constants;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;

@@ -1,15 +1,15 @@
-package com.nxin.chatbot.user.controller.controller;
+package com.fip.chatbot.user.controller.controller;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.digital.service.*;
-import com.nxin.chatbot.user.domain.UserCardConfig;
-import com.nxin.chatbot.user.domain.param.UserCardConfigParam;
-import com.nxin.chatbot.user.domain.param.UserCardConfigVoParam;
-import com.nxin.chatbot.user.service.UserCardConfigService;
-import com.nxin.chatbot.user.vo.UserCardConfigVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.service.*;
+import com.fip.chatbot.user.domain.UserCardConfig;
+import com.fip.chatbot.user.domain.param.UserCardConfigParam;
+import com.fip.chatbot.user.domain.param.UserCardConfigVoParam;
+import com.fip.chatbot.user.service.UserCardConfigService;
+import com.fip.chatbot.user.vo.UserCardConfigVo;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.StringUtils;

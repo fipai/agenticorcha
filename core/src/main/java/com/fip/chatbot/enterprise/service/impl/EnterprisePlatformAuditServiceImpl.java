@@ -1,8 +1,8 @@
-package com.nxin.chatbot.enterprise.service.impl;
+package com.fip.chatbot.enterprise.service.impl;
 
-import com.nxin.chatbot.common.redis.RedisCache;
-import com.nxin.chatbot.enterprise.service.EnterprisePlatformAuditService;
-import com.nxin.chatbot.enterprise.support.EnterpriseOrgContext;
+import com.fip.chatbot.common.redis.RedisCache;
+import com.fip.chatbot.enterprise.service.EnterprisePlatformAuditService;
+import com.fip.chatbot.enterprise.support.EnterpriseOrgContext;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 

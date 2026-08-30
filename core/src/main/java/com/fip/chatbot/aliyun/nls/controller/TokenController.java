@@ -1,8 +1,8 @@
-package com.nxin.chatbot.aliyun.nls.controller;
+package com.fip.chatbot.aliyun.nls.controller;
 
-import com.nxin.chatbot.aliyun.nls.service.AlibabaNLSService;
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.aliyun.nls.service.AlibabaNLSService;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;

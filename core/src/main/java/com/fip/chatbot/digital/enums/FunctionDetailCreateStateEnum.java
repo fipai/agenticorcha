@@ -1,4 +1,4 @@
-package com.nxin.chatbot.digital.enums;
+package com.fip.chatbot.digital.enums;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

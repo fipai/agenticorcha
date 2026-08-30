@@ -1,4 +1,4 @@
-package com.nxin.chatbot.action.enums;
+package com.fip.chatbot.action.enums;
 
 public enum AlarmSendResultDescEnum {
     NO_ENTERPRISE_INFO("对不起，暂未查询到您的企业信息，无法发送。"),

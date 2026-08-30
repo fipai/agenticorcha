@@ -1,4 +1,4 @@
-package com.nxin.chatbot.enterprise.support;
+package com.fip.chatbot.enterprise.support;
 
 /**
  * 企业端缺少 enterpriseId 时抛出，由 {@link EnterpriseExceptionHandler} 转为业务失败响应。

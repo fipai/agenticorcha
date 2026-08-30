@@ -1,7 +1,7 @@
-package com.nxin.chatbot.llm.openclaw.service;
+package com.fip.chatbot.llm.openclaw.service;
 
-import com.nxin.chatbot.llm.openclaw.domain.UserOpenClawBinding;
-import com.nxin.chatbot.llm.openclaw.vo.OpenClawGatewayStatusResponse;
+import com.fip.chatbot.llm.openclaw.domain.UserOpenClawBinding;
+import com.fip.chatbot.llm.openclaw.vo.OpenClawGatewayStatusResponse;
 
 public interface UserOpenClawBindingService {
 

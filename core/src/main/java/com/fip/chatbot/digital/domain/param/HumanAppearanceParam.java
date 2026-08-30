@@ -1,7 +1,7 @@
-package com.nxin.chatbot.digital.domain.param;
+package com.fip.chatbot.digital.domain.param;
 
-import com.nxin.chatbot.digital.domain.HumanAppearance;
-import com.nxin.chatbot.digital.domain.voice.VoiceConfig;
+import com.fip.chatbot.digital.domain.HumanAppearance;
+import com.fip.chatbot.digital.domain.voice.VoiceConfig;
 import lombok.Data;
 
 import java.io.Serial;

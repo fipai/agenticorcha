@@ -1,9 +1,9 @@
-package com.nxin.chatbot.digital.vo;
+package com.fip.chatbot.digital.vo;
 
 import cn.afterturn.easypoi.excel.annotation.Excel;
 import cn.afterturn.easypoi.excel.annotation.ExcelTarget;
-import com.nxin.chatbot.llm.support.ReplyTimingEntryPoint;
-import com.nxin.chatbot.llm.support.ReplyTimingStatus;
+import com.fip.chatbot.llm.support.ReplyTimingEntryPoint;
+import com.fip.chatbot.llm.support.ReplyTimingStatus;
 import java.io.Serializable;
 import java.util.Date;
 import lombok.Data;

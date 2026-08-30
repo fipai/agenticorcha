@@ -1,14 +1,14 @@
-package com.nxin.chatbot.channel.znt;
+package com.fip.chatbot.channel.znt;
 
-import com.nxin.chatbot.channel.znt.config.ZntChannelProperties;
-import com.nxin.chatbot.channel.znt.domain.ZntProactivePushRequest;
-import com.nxin.chatbot.channel.znt.service.ZntPushConversationService;
-import com.nxin.chatbot.channel.znt.service.impl.ZntChannelPushServiceImpl;
-import com.nxin.chatbot.common.properties.ZntServiceProperties;
-import com.nxin.chatbot.common.redis.RedisCache;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.digital.service.DigitalHumanService;
-import com.nxin.chatbot.llm.domain.ReplyData;
+import com.fip.chatbot.channel.znt.config.ZntChannelProperties;
+import com.fip.chatbot.channel.znt.domain.ZntProactivePushRequest;
+import com.fip.chatbot.channel.znt.service.ZntPushConversationService;
+import com.fip.chatbot.channel.znt.service.impl.ZntChannelPushServiceImpl;
+import com.fip.chatbot.common.properties.ZntServiceProperties;
+import com.fip.chatbot.common.redis.RedisCache;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.service.DigitalHumanService;
+import com.fip.chatbot.llm.domain.ReplyData;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

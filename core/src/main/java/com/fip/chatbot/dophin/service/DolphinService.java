@@ -1,8 +1,8 @@
-package com.nxin.chatbot.dophin.service;
+package com.fip.chatbot.dophin.service;
 
-import com.nxin.chatbot.digital.domain.arithmetic.ScriptInfo;
-import com.nxin.chatbot.dophin.domain.ProcessDefinition;
-import com.nxin.chatbot.dophin.domain.TaskDetail;
+import com.fip.chatbot.digital.domain.arithmetic.ScriptInfo;
+import com.fip.chatbot.dophin.domain.ProcessDefinition;
+import com.fip.chatbot.dophin.domain.TaskDetail;
 
 public interface DolphinService {
 

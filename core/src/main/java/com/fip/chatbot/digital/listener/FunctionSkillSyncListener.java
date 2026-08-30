@@ -1,7 +1,7 @@
-package com.nxin.chatbot.digital.listener;
+package com.fip.chatbot.digital.listener;
 
-import com.nxin.chatbot.digital.event.FunctionChangedEvent;
-import com.nxin.chatbot.digital.service.function.SkillSyncService;
+import com.fip.chatbot.digital.event.FunctionChangedEvent;
+import com.fip.chatbot.digital.service.function.SkillSyncService;
 import jakarta.annotation.Resource;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;

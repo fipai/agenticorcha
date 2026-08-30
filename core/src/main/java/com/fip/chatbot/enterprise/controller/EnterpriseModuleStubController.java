@@ -1,6 +1,6 @@
-package com.nxin.chatbot.enterprise.controller;
+package com.fip.chatbot.enterprise.controller;
 
-import com.nxin.common.entity.SysResult;
+import com.fip.common.entity.SysResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

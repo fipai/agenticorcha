@@ -1,9 +1,9 @@
-package com.nxin.chatbot.system.service;
+package com.fip.chatbot.system.service;
 
-import com.nxin.chatbot.system.domain.SysMenu;
-import com.nxin.chatbot.system.entity.TreeSelect;
-import com.nxin.chatbot.system.vo.RouterVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.system.domain.SysMenu;
+import com.fip.chatbot.system.entity.TreeSelect;
+import com.fip.chatbot.system.vo.RouterVo;
+import com.fip.common.entity.SysResult;
 
 import java.util.List;
 

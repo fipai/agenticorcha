@@ -1,15 +1,15 @@
-package com.nxin.chatbot.action.service.impl.echarts;
+package com.fip.chatbot.action.service.impl.echarts;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.action.enums.EchartsTypeEnum;
-import com.nxin.chatbot.action.service.echarts.EchartsService;
-import com.nxin.chatbot.action.vo.EchartsParams;
-import com.nxin.chatbot.common.utils.EchartsUtils;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.common.utils.echarts.RelationEchartsUtils;
-import com.nxin.chatbot.echarts.service.EchartsExportService;
-import com.nxin.chatbot.echarts.vo.ConvertParams;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.action.enums.EchartsTypeEnum;
+import com.fip.chatbot.action.service.echarts.EchartsService;
+import com.fip.chatbot.action.vo.EchartsParams;
+import com.fip.chatbot.common.utils.EchartsUtils;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.common.utils.echarts.RelationEchartsUtils;
+import com.fip.chatbot.echarts.service.EchartsExportService;
+import com.fip.chatbot.echarts.vo.ConvertParams;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;

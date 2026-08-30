@@ -1,6 +1,6 @@
-package com.nxin.agenticorcha.console.api.v1.builder.workflows.repo;
+package com.fip.agenticorcha.console.api.v1.builder.workflows.repo;
 
-import com.nxin.agenticorcha.console.api.v1.builder.workflows.domain.ConsoleWorkflow;
+import com.fip.agenticorcha.console.api.v1.builder.workflows.domain.ConsoleWorkflow;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

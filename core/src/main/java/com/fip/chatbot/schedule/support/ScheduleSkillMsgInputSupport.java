@@ -1,9 +1,9 @@
-package com.nxin.chatbot.schedule.support;
+package com.fip.chatbot.schedule.support;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.digital.domain.function.FunctionDetail;
-import com.nxin.chatbot.digital.enums.FunctionCategoryEnum;
-import com.nxin.chatbot.digital.enums.FunctionVersionTypeEnum;
+import com.fip.chatbot.digital.domain.function.FunctionDetail;
+import com.fip.chatbot.digital.enums.FunctionCategoryEnum;
+import com.fip.chatbot.digital.enums.FunctionVersionTypeEnum;
 
 /**
  * 定时任务执行时，按技能 {@code version_type} 写入 {@code msgInput} 路由字段：

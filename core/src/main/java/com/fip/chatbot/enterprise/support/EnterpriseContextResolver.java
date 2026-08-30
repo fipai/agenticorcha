@@ -1,8 +1,8 @@
-package com.nxin.chatbot.enterprise.support;
+package com.fip.chatbot.enterprise.support;
 
-import com.nxin.chatbot.enterprise.bizenv.BizEnvSession;
-import com.nxin.chatbot.enterprise.bizenv.BizEnvTokenService;
-import com.nxin.chatbot.enterprise.param.EnterpriseBizEnvParam;
+import com.fip.chatbot.enterprise.bizenv.BizEnvSession;
+import com.fip.chatbot.enterprise.bizenv.BizEnvTokenService;
+import com.fip.chatbot.enterprise.param.EnterpriseBizEnvParam;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.StringUtils;
@@ -48,18 +48,18 @@ public class EnterpriseContextResolver {
         if (map == null || map.isEmpty()) {
             return env;
         }
-        Object nested = map.get(com.nxin.chatbot.enterprise.EnterpriseConstants.BODY_BIZ_ENV);
+        Object nested = map.get(com.fip.chatbot.enterprise.EnterpriseConstants.BODY_BIZ_ENV);
         if (nested instanceof Map<?, ?> nestedMap) {
-            env.setEnterpriseId(toStringVal(nestedMap.get(com.nxin.chatbot.enterprise.EnterpriseConstants.PARAM_ENTERPRISE_ID)));
-            env.setGroupId(toStringVal(nestedMap.get(com.nxin.chatbot.enterprise.EnterpriseConstants.PARAM_GROUP_ID)));
-            env.setFactoryId(toStringVal(nestedMap.get(com.nxin.chatbot.enterprise.EnterpriseConstants.PARAM_FACTORY_ID)));
-            env.setSystems(toInt(nestedMap.get(com.nxin.chatbot.enterprise.EnterpriseConstants.PARAM_SYSTEMS)));
+            env.setEnterpriseId(toStringVal(nestedMap.get(com.fip.chatbot.enterprise.EnterpriseConstants.PARAM_ENTERPRISE_ID)));
+            env.setGroupId(toStringVal(nestedMap.get(com.fip.chatbot.enterprise.EnterpriseConstants.PARAM_GROUP_ID)));
+            env.setFactoryId(toStringVal(nestedMap.get(com.fip.chatbot.enterprise.EnterpriseConstants.PARAM_FACTORY_ID)));
+            env.setSystems(toInt(nestedMap.get(com.fip.chatbot.enterprise.EnterpriseConstants.PARAM_SYSTEMS)));
             return env;
         }
-        env.setEnterpriseId(toStringVal(map.get(com.nxin.chatbot.enterprise.EnterpriseConstants.PARAM_ENTERPRISE_ID)));
-        env.setGroupId(toStringVal(map.get(com.nxin.chatbot.enterprise.EnterpriseConstants.PARAM_GROUP_ID)));
-        env.setFactoryId(toStringVal(map.get(com.nxin.chatbot.enterprise.EnterpriseConstants.PARAM_FACTORY_ID)));
-        env.setSystems(toInt(map.get(com.nxin.chatbot.enterprise.EnterpriseConstants.PARAM_SYSTEMS)));
+        env.setEnterpriseId(toStringVal(map.get(com.fip.chatbot.enterprise.EnterpriseConstants.PARAM_ENTERPRISE_ID)));
+        env.setGroupId(toStringVal(map.get(com.fip.chatbot.enterprise.EnterpriseConstants.PARAM_GROUP_ID)));
+        env.setFactoryId(toStringVal(map.get(com.fip.chatbot.enterprise.EnterpriseConstants.PARAM_FACTORY_ID)));
+        env.setSystems(toInt(map.get(com.fip.chatbot.enterprise.EnterpriseConstants.PARAM_SYSTEMS)));
         return env;
     }
 

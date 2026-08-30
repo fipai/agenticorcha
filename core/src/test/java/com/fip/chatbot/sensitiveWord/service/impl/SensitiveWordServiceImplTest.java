@@ -1,16 +1,16 @@
-package com.nxin.chatbot.sensitiveWord.service.impl;
+package com.fip.chatbot.sensitiveWord.service.impl;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.constants.ConstantsSystem;
-import com.nxin.chatbot.common.utils.moderation.UserContentModerationUtil;
-import com.nxin.chatbot.conversation.domain.ChatMessageConversation;
-import com.nxin.chatbot.digital.domain.SensitiveWordCheckResult;
-import com.nxin.chatbot.rasa.vo.Messages;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
-import com.nxin.chatbot.sensitiveWord.service.AsyncSensitiveWordPersistService;
-import com.nxin.chatbot.sensitiveWord.support.ModerationConfigResolver;
-import com.nxin.chatbot.sensitiveWord.support.ModerationRuntimeFlags;
-import com.nxin.chatbot.sensitiveWord.support.QuestionModerationOutcome;
+import com.fip.chatbot.common.constants.ConstantsSystem;
+import com.fip.chatbot.common.utils.moderation.UserContentModerationUtil;
+import com.fip.chatbot.conversation.domain.ChatMessageConversation;
+import com.fip.chatbot.digital.domain.SensitiveWordCheckResult;
+import com.fip.chatbot.rasa.vo.Messages;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.sensitiveWord.service.AsyncSensitiveWordPersistService;
+import com.fip.chatbot.sensitiveWord.support.ModerationConfigResolver;
+import com.fip.chatbot.sensitiveWord.support.ModerationRuntimeFlags;
+import com.fip.chatbot.sensitiveWord.support.QuestionModerationOutcome;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

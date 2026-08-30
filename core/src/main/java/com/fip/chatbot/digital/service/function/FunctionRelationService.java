@@ -1,6 +1,6 @@
-package com.nxin.chatbot.digital.service.function;
+package com.fip.chatbot.digital.service.function;
 
-import com.nxin.chatbot.digital.domain.param.FunctionRelationParam;
+import com.fip.chatbot.digital.domain.param.FunctionRelationParam;
 
 /**
  * @Description: 功能分类

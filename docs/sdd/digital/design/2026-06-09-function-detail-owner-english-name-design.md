@@ -115,7 +115,7 @@ ALTER TABLE `function_property`
 - 类型：`functionPropertyParam.processDesc?: string`。
 - UI：DetailDialog 新增 Tab「标准流程」，复用 `MdFormEditor`（同 `instruction` Tab）。
 ### 2.5 常量（`ConstantsSystem`）
-在 `com.nxin.chatbot.common.constants.ConstantsSystem` 增加分区注释，例如：
+在 `com.fip.chatbot.common.constants.ConstantsSystem` 增加分区注释，例如：
 ```java
 /** function_detail 数据归属：系统级 */
 public static final int FUNCTION_OWNER_TYPE_SYSTEM = 1;

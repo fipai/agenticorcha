@@ -1,8 +1,8 @@
-package com.nxin.chatbot.schedule.support;
+package com.fip.chatbot.schedule.support;
 
-import com.nxin.chatbot.rasa.vo.WebhookVo;
-import com.nxin.chatbot.schedule.domain.ScheduleTaskDef;
-import com.nxin.chatbot.schedule.domain.ScheduleTaskInstance;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.schedule.domain.ScheduleTaskDef;
+import com.fip.chatbot.schedule.domain.ScheduleTaskInstance;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

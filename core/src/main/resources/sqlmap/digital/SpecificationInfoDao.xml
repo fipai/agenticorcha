@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.digital.dao.SpecificationInfoDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.SpecificationInfo">
+<mapper namespace="com.fip.chatbot.digital.dao.SpecificationInfoDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.SpecificationInfo">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="name" jdbcType="VARCHAR" property="name" />
     <result column="description" jdbcType="VARCHAR" property="description" />
@@ -35,7 +35,7 @@
     delete from specification_info
     where id = #{id,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.SpecificationInfo" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.SpecificationInfo" useGeneratedKeys="true">
     insert into specification_info (`name`, description, icon_url, 
       `status`, create_by, create_name, 
       update_by, update_name, create_time, 
@@ -47,7 +47,7 @@
   </insert>
 
 
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.SpecificationInfo" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.SpecificationInfo" useGeneratedKeys="true">
     insert into specification_info
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="name != null">
@@ -114,7 +114,7 @@
       </if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.SpecificationInfo">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.SpecificationInfo">
     update specification_info
     <set>
       <if test="name != null">
@@ -150,7 +150,7 @@
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.SpecificationInfo">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.SpecificationInfo">
     update specification_info
     set `name` = #{name,jdbcType=VARCHAR},
       description = #{description,jdbcType=VARCHAR},
@@ -174,7 +174,7 @@
 
 
 
-  <select id="selectAmount" parameterType="com.nxin.chatbot.digital.vo.ManageSpecificationParam" resultType="int">
+  <select id="selectAmount" parameterType="com.fip.chatbot.digital.vo.ManageSpecificationParam" resultType="int">
     select
     count(*)
     from specification_info info
@@ -183,7 +183,7 @@
   </select>
 
 
-  <select id="selectPageList" parameterType="com.nxin.chatbot.digital.vo.ManageSpecificationParam" resultMap="BaseResultMap">
+  <select id="selectPageList" parameterType="com.fip.chatbot.digital.vo.ManageSpecificationParam" resultMap="BaseResultMap">
     select
     <include refid="Base_Column_List"/>
     from specification_info info

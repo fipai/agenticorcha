@@ -1,27 +1,27 @@
-package com.nxin.chatbot.llm.service.channel;
+package com.fip.chatbot.llm.service.channel;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.constants.RedisConstants;
-import com.nxin.chatbot.common.redis.RedisCache;
-import com.nxin.chatbot.llm.domain.LLMCallback;
-import com.nxin.chatbot.llm.domain.ReplyData;
-import com.nxin.chatbot.llm.enums.CallbackType;
-import com.nxin.chatbot.llm.enums.ContentType;
-import com.nxin.chatbot.llm.service.AsyncLLMService;
-import com.nxin.chatbot.llm.service.channel.zxh.ZXHChatStreamResponseBase;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.llm.support.ChannelReplyTimingSupport;
-import com.nxin.chatbot.bot.domain.BotChannel;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.digital.service.DigitalHumanService;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
-import com.nxin.chatbot.sensitiveWord.support.ModerationConfigResolver;
-import com.nxin.chatbot.sensitiveWord.service.SensitiveWordService;
-import com.nxin.chatbot.sse.entity.ChatChannelEvent;
-import com.nxin.chatbot.sse.entity.PublishDTO;
-import com.nxin.chatbot.sse.entity.Scope;
-import com.nxin.chatbot.sse.enums.SSEChannel;
-import com.nxin.chatbot.sse.service.SsePushService;
+import com.fip.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.redis.RedisCache;
+import com.fip.chatbot.llm.domain.LLMCallback;
+import com.fip.chatbot.llm.domain.ReplyData;
+import com.fip.chatbot.llm.enums.CallbackType;
+import com.fip.chatbot.llm.enums.ContentType;
+import com.fip.chatbot.llm.service.AsyncLLMService;
+import com.fip.chatbot.llm.service.channel.zxh.ZXHChatStreamResponseBase;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.llm.support.ChannelReplyTimingSupport;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.service.DigitalHumanService;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.sensitiveWord.support.ModerationConfigResolver;
+import com.fip.chatbot.sensitiveWord.service.SensitiveWordService;
+import com.fip.chatbot.sse.entity.ChatChannelEvent;
+import com.fip.chatbot.sse.entity.PublishDTO;
+import com.fip.chatbot.sse.entity.Scope;
+import com.fip.chatbot.sse.enums.SSEChannel;
+import com.fip.chatbot.sse.service.SsePushService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -70,7 +70,7 @@ public abstract class AbstractChannel {
     }
 
     /**
-     * BYPASS：SSE + 智农通/im-hook 双推（对齐 {@link com.nxin.chatbot.llm.service.impl.AsyncLLMServiceImpl handleZxh2ChatCallback}）。
+     * BYPASS：SSE + 智农通/im-hook 双推（对齐 {@link com.fip.chatbot.llm.service.impl.AsyncLLMServiceImpl handleZxh2ChatCallback}）。
      */
     public void runNextStepWithZntBypass(
             WebhookVo webhookVo,

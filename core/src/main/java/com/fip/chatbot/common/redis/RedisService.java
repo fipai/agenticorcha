@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.redis;
+package com.fip.chatbot.common.redis;
 
 import java.util.Collection;
 import java.util.List;

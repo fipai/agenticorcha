@@ -1,4 +1,4 @@
-package com.nxin.chatbot.llm.openclaw.config;
+package com.fip.chatbot.llm.openclaw.config;
 
 import com.ctrip.framework.apollo.ConfigService;
 import org.springframework.stereotype.Component;

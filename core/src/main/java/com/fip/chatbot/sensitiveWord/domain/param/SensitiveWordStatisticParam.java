@@ -1,4 +1,4 @@
-package com.nxin.chatbot.sensitiveWord.domain.param;
+package com.fip.chatbot.sensitiveWord.domain.param;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;

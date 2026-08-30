@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.constants;
+package com.fip.chatbot.common.constants;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
@@ -166,12 +166,12 @@ public class RedisConstants {
 
     /**
      * 按「外部主键 + 绑定类型」缓存单条有效绑定（如 UniSphere 反查）；完整 key 见 {@link #getFunctionExternalActiveBindingByExtCacheKey(byte, String)}。
-     * 值由 {@link com.nxin.chatbot.digital.service.impl.function.FunctionExternalBindingServiceImpl} 写入 Fastjson2 JSON 字符串。
+     * 值由 {@link com.fip.chatbot.digital.service.impl.function.FunctionExternalBindingServiceImpl} 写入 Fastjson2 JSON 字符串。
      */
     public static final String FUNCTION_EXTERNAL_ACTIVE_BINDING_BY_EXT = PLAT_PREFIX + "function:ext_bind_active:";
 
     /**
-     * @param bindingType {@link com.nxin.chatbot.common.constants.ConstantsSystem#FUNCTION_EXTERNAL_BINDING_TYPE_UNISPHERE} 等
+     * @param bindingType {@link com.fip.chatbot.common.constants.ConstantsSystem#FUNCTION_EXTERNAL_BINDING_TYPE_UNISPHERE} 等
      * @param externalId  表 {@code function_external_binding.external_id}，允许含特殊字符，key 内用 Base64URL 编码
      */
     public static String getFunctionExternalActiveBindingByExtCacheKey(byte bindingType, String externalId) {
@@ -200,7 +200,7 @@ public class RedisConstants {
 
     /**
      * 架构权限：用户在某集团下「数字人挂载树」{@code privilege} 节点列表（与
-     * {@link com.nxin.chatbot.digital.service.architecture.ArchitecturePrivilegesService#listUserArchitectureHumanPrivilegesWithCache}
+     * {@link com.fip.chatbot.digital.service.architecture.ArchitecturePrivilegesService#listUserArchitectureHumanPrivilegesWithCache}
      * 对应）。完整 key = 本前缀 + userId + ':' + groupId；TTL 由业务写入（默认 5 分钟）。
      */
     public static final String ARCHITECTURE_USER_HUMAN_PRIVILEGES =
@@ -321,8 +321,8 @@ public class RedisConstants {
     /**
      * 门户：用户自建技能 options-tree「我的」段缓存（按 userId + ownerType + 场/非场分桶）。
      *
-     * @param ownerType {@link com.nxin.chatbot.common.constants.ConstantsSystem#FUNCTION_OWNER_TYPE_USER} 或
-     *                  {@link com.nxin.chatbot.common.constants.ConstantsSystem#FUNCTION_OWNER_TYPE_SYSTEM}
+     * @param ownerType {@link com.fip.chatbot.common.constants.ConstantsSystem#FUNCTION_OWNER_TYPE_USER} 或
+     *                  {@link com.fip.chatbot.common.constants.ConstantsSystem#FUNCTION_OWNER_TYPE_SYSTEM}
      */
     public static String getPortalMyCreatedForOptionsTreeCacheKey(Long userId, int ownerType,
         Boolean farmAudienceShowsAll, Integer versionType) {

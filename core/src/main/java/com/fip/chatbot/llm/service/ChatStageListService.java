@@ -1,9 +1,9 @@
-package com.nxin.chatbot.llm.service;
+package com.fip.chatbot.llm.service;
 
-import com.nxin.chatbot.digital.domain.StageHistoryParam;
-import com.nxin.chatbot.llm.domain.ChatStageDetail;
-import com.nxin.chatbot.llm.domain.ChatStageList;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.domain.StageHistoryParam;
+import com.fip.chatbot.llm.domain.ChatStageDetail;
+import com.fip.chatbot.llm.domain.ChatStageList;
+import com.fip.common.entity.SysResult;
 
 import java.util.List;
 

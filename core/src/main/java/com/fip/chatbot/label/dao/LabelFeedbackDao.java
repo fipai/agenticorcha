@@ -1,7 +1,7 @@
-package com.nxin.chatbot.label.dao;
+package com.fip.chatbot.label.dao;
 
-import com.nxin.chatbot.label.domain.LabelFeedback;
-import com.nxin.chatbot.label.vo.LabelDetailVo;
+import com.fip.chatbot.label.domain.LabelFeedback;
+import com.fip.chatbot.label.vo.LabelDetailVo;
 import org.apache.ibatis.annotations.MapKey;
 import org.apache.ibatis.annotations.Param;
 

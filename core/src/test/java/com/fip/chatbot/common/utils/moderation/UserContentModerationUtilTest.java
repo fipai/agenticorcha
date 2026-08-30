@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.utils.moderation;
+package com.fip.chatbot.common.utils.moderation;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;

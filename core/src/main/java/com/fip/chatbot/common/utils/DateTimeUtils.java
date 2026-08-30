@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.utils;
+package com.fip.chatbot.common.utils;
 
 import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;

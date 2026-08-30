@@ -1,4 +1,4 @@
-package com.nxin.chatbot.enterprise.support;
+package com.fip.chatbot.enterprise.support;
 
 /**
  * 企业端业务环境上下文（对齐 tool-auth / Home 左上角）。

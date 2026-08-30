@@ -1,6 +1,6 @@
-package com.nxin.chatbot.llm.kimi.dao;
+package com.fip.chatbot.llm.kimi.dao;
 
-import com.nxin.chatbot.llm.kimi.domain.DigitalHumanKimiFile;
+import com.fip.chatbot.llm.kimi.domain.DigitalHumanKimiFile;
 import org.springframework.stereotype.Repository;
 
 @Repository

@@ -1,10 +1,10 @@
-package com.nxin.chatbot.digital.service.function;
+package com.fip.chatbot.digital.service.function;
 
-import com.nxin.chatbot.digital.domain.param.SkillSubscribeCommandParam;
-import com.nxin.chatbot.digital.domain.param.SkillSubscribeQueryParam;
-import com.nxin.chatbot.digital.vo.SkillSubscribeCountVo;
-import com.nxin.chatbot.digital.vo.SkillSubscribeStatusVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.domain.param.SkillSubscribeCommandParam;
+import com.fip.chatbot.digital.domain.param.SkillSubscribeQueryParam;
+import com.fip.chatbot.digital.vo.SkillSubscribeCountVo;
+import com.fip.chatbot.digital.vo.SkillSubscribeStatusVo;
+import com.fip.common.entity.SysResult;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;

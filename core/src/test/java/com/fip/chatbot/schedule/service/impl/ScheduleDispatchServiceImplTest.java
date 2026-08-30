@@ -1,8 +1,8 @@
-package com.nxin.chatbot.schedule.service.impl;
+package com.fip.chatbot.schedule.service.impl;
 
-import com.nxin.chatbot.schedule.config.ScheduleProperties;
-import com.nxin.chatbot.schedule.dao.ScheduleTaskInstanceDao;
-import com.nxin.chatbot.schedule.support.ScheduleRedisSupport;
+import com.fip.chatbot.schedule.config.ScheduleProperties;
+import com.fip.chatbot.schedule.dao.ScheduleTaskInstanceDao;
+import com.fip.chatbot.schedule.support.ScheduleRedisSupport;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

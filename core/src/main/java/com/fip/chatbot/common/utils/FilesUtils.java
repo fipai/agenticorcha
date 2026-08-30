@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.utils;
+package com.fip.chatbot.common.utils;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

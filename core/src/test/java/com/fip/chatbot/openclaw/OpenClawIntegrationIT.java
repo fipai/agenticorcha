@@ -1,4 +1,4 @@
-package com.nxin.chatbot.openclaw;
+package com.fip.chatbot.openclaw;
 
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Tag;

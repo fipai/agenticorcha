@@ -1,4 +1,4 @@
-package com.nxin.common.enums;
+package com.fip.common.enums;
 
 /**
  * redis缓存数据类型枚举

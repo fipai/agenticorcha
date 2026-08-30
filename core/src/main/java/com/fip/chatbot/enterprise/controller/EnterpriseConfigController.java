@@ -1,8 +1,8 @@
-package com.nxin.chatbot.enterprise.controller;
+package com.fip.chatbot.enterprise.controller;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.usagequota.service.PrivatizationOpenService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.usagequota.service.PrivatizationOpenService;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.StringUtils;

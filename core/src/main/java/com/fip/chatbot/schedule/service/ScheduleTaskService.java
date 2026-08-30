@@ -1,11 +1,11 @@
-package com.nxin.chatbot.schedule.service;
+package com.fip.chatbot.schedule.service;
 
-import com.nxin.chatbot.schedule.domain.ScheduleTaskDef;
-import com.nxin.chatbot.schedule.domain.ScheduleTaskInstance;
-import com.nxin.chatbot.schedule.dto.ScheduleTaskCreateRequest;
-import com.nxin.chatbot.schedule.dto.SchedulePageRequest;
-import com.nxin.chatbot.schedule.dto.ScheduleTaskOperateRequest;
-import com.nxin.chatbot.schedule.dto.ScheduleTaskUpdateRequest;
+import com.fip.chatbot.schedule.domain.ScheduleTaskDef;
+import com.fip.chatbot.schedule.domain.ScheduleTaskInstance;
+import com.fip.chatbot.schedule.dto.ScheduleTaskCreateRequest;
+import com.fip.chatbot.schedule.dto.SchedulePageRequest;
+import com.fip.chatbot.schedule.dto.ScheduleTaskOperateRequest;
+import com.fip.chatbot.schedule.dto.ScheduleTaskUpdateRequest;
 import com.alibaba.fastjson2.JSONObject;
 
 /**

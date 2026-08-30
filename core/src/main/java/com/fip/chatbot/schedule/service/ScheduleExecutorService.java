@@ -1,8 +1,8 @@
-package com.nxin.chatbot.schedule.service;
+package com.fip.chatbot.schedule.service;
 
-import com.nxin.chatbot.schedule.domain.ScheduleTaskDef;
-import com.nxin.chatbot.schedule.domain.ScheduleTaskExecutor;
-import com.nxin.chatbot.schedule.enums.ExecutorRouteStrategyEnum;
+import com.fip.chatbot.schedule.domain.ScheduleTaskDef;
+import com.fip.chatbot.schedule.domain.ScheduleTaskExecutor;
+import com.fip.chatbot.schedule.enums.ExecutorRouteStrategyEnum;
 
 import java.util.List;
 

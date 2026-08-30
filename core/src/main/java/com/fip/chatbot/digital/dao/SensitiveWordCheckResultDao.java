@@ -1,9 +1,9 @@
-package com.nxin.chatbot.digital.dao;
+package com.fip.chatbot.digital.dao;
 
-import com.nxin.chatbot.digital.domain.SensitiveWordCheckResult;
-import com.nxin.chatbot.sensitiveWord.domain.param.SensitiveWordStatisticParam;
-import com.nxin.chatbot.sensitiveWord.vo.SensitiveWordStatisticVo;
-import com.nxin.chatbot.sensitiveWord.vo.SensitiveWordTotalStatisticVo;
+import com.fip.chatbot.digital.domain.SensitiveWordCheckResult;
+import com.fip.chatbot.sensitiveWord.domain.param.SensitiveWordStatisticParam;
+import com.fip.chatbot.sensitiveWord.vo.SensitiveWordStatisticVo;
+import com.fip.chatbot.sensitiveWord.vo.SensitiveWordTotalStatisticVo;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.stereotype.Repository;
 

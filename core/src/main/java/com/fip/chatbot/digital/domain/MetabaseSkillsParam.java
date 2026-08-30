@@ -1,4 +1,4 @@
-package com.nxin.chatbot.digital.domain;
+package com.fip.chatbot.digital.domain;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;

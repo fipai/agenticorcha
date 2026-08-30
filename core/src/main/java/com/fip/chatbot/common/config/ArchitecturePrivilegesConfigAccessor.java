@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.config;
+package com.fip.chatbot.common.config;
 
 import com.alibaba.fastjson2.JSONObject;
 import org.apache.commons.lang3.StringUtils;

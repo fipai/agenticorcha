@@ -1,10 +1,10 @@
-package com.nxin.chatbot.sensitiveWord.controller;
+package com.fip.chatbot.sensitiveWord.controller;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.sensitiveWord.domain.param.SensitiveWordStatisticParam;
-import com.nxin.chatbot.sensitiveWord.service.SensitiveWordService;
-import com.nxin.chatbot.sensitiveWord.vo.SensitiveWordStatisticVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.sensitiveWord.domain.param.SensitiveWordStatisticParam;
+import com.fip.chatbot.sensitiveWord.service.SensitiveWordService;
+import com.fip.chatbot.sensitiveWord.vo.SensitiveWordStatisticVo;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;

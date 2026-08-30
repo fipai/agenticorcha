@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.label.dao.UserFeedbackDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.label.domain.UserFeedback">
+<mapper namespace="com.fip.chatbot.label.dao.UserFeedbackDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.label.domain.UserFeedback">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="human_id" jdbcType="BIGINT" property="humanId" />
     <result column="human_name" jdbcType="VARCHAR" property="humanName" />
@@ -27,7 +27,7 @@
     <result column="status" jdbcType="BOOLEAN" property="status" />
   </resultMap>
 
-  <resultMap id="DtoResultMap" extends="BaseResultMap" type="com.nxin.chatbot.label.dto.UserFeedbackDto">
+  <resultMap id="DtoResultMap" extends="BaseResultMap" type="com.fip.chatbot.label.dto.UserFeedbackDto">
     <result column="list_id" jdbcType="BIGINT" property="stageListId" />
   </resultMap>
 
@@ -110,7 +110,7 @@
     delete from user_feedback
     where id = #{id,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.label.domain.UserFeedback" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.label.domain.UserFeedback" useGeneratedKeys="true">
     insert into user_feedback (human_id, human_name, account_id, 
       account_name, role_type, role_type_name, 
       model_name, question_id, question_content, 
@@ -128,7 +128,7 @@
       #{createBy,jdbcType=BIGINT}, #{createName,jdbcType=VARCHAR}, #{createTime,jdbcType=TIMESTAMP}, 
       #{status,jdbcType=BOOLEAN})
   </insert>
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.label.domain.UserFeedback" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.label.domain.UserFeedback" useGeneratedKeys="true">
     insert into user_feedback
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="humanId != null">
@@ -267,7 +267,7 @@
       </if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.label.domain.UserFeedback">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.label.domain.UserFeedback">
     update user_feedback
     <set>
       <if test="humanId != null">
@@ -339,7 +339,7 @@
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.label.domain.UserFeedback">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.label.domain.UserFeedback">
     update user_feedback
     set human_id = #{humanId,jdbcType=BIGINT},
       human_name = #{humanName,jdbcType=VARCHAR},
@@ -368,7 +368,7 @@
 
 
 
-  <select id="findTotalAmount" parameterType="com.nxin.chatbot.label.domain.UserFeedback"  resultType="int">
+  <select id="findTotalAmount" parameterType="com.fip.chatbot.label.domain.UserFeedback"  resultType="int">
     select count(*)
     from user_feedback
     where status = 1
@@ -376,7 +376,7 @@
   </select>
 
 
-  <select id="findUserFeedbackPageList" parameterType="com.nxin.chatbot.label.domain.UserFeedback" resultMap="BaseResultMap">
+  <select id="findUserFeedbackPageList" parameterType="com.fip.chatbot.label.domain.UserFeedback" resultMap="BaseResultMap">
     select
     <include refid="Base_Column_List"/>
     from user_feedback

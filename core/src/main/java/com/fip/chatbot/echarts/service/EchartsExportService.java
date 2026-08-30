@@ -1,7 +1,7 @@
-package com.nxin.chatbot.echarts.service;
+package com.fip.chatbot.echarts.service;
 
-import com.nxin.chatbot.echarts.vo.ConvertParams;
-import com.nxin.chatbot.echarts.vo.ConvertResult;
+import com.fip.chatbot.echarts.vo.ConvertParams;
+import com.fip.chatbot.echarts.vo.ConvertResult;
 
 /**
  * echarts 服务端组件成图输出服务

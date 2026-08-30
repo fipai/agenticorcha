@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.integration.fip;
+package com.fip.agenticorcha.console.integration.fip;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;

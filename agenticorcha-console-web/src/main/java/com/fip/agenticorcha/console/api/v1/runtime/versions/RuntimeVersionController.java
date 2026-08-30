@@ -1,10 +1,10 @@
-package com.nxin.agenticorcha.console.api.v1.runtime.versions;
+package com.fip.agenticorcha.console.api.v1.runtime.versions;
 
-import com.nxin.agenticorcha.console.api.v1.runtime.versions.dto.RuntimeVersionDto;
-import com.nxin.agenticorcha.console.api.v1.runtime.versions.service.RuntimeVersionService;
-import com.nxin.agenticorcha.console.common.page.PageRequest;
-import com.nxin.agenticorcha.console.common.page.PageResponse;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.api.v1.runtime.versions.dto.RuntimeVersionDto;
+import com.fip.agenticorcha.console.api.v1.runtime.versions.service.RuntimeVersionService;
+import com.fip.agenticorcha.console.common.page.PageRequest;
+import com.fip.agenticorcha.console.common.page.PageResponse;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;

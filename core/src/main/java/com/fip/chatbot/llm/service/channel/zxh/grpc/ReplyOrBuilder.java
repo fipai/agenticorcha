@@ -3,7 +3,7 @@
 // source: agenticorcha-console.proto
 // Protobuf Java Version: 4.29.2
 
-package com.nxin.chatbot.llm.service.channel.zxh.grpc;
+package com.fip.chatbot.llm.service.channel.zxh.grpc;
 
 public interface ReplyOrBuilder extends
     // @@protoc_insertion_point(interface_extends:Reply)

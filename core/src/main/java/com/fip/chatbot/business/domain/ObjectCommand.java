@@ -1,10 +1,10 @@
-package com.nxin.chatbot.business.domain;
+package com.fip.chatbot.business.domain;
 
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;
 
-import com.nxin.common.entity.PageInfo;
+import com.fip.common.entity.PageInfo;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 

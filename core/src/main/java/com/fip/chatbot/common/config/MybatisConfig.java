@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.config;
+package com.fip.chatbot.common.config;
 
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.context.annotation.Configuration;
@@ -10,6 +10,6 @@ import org.springframework.context.annotation.Configuration;
  * @date 2021-10-07
  */
 @Configuration
-@MapperScan({"com.nxin.chatbot.*.dao","com.nxin.chatbot.*.*.dao"})
+@MapperScan({"com.fip.chatbot.*.dao","com.fip.chatbot.*.*.dao"})
 public class MybatisConfig {
 }

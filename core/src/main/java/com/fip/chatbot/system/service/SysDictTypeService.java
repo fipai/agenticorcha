@@ -1,9 +1,9 @@
-package com.nxin.chatbot.system.service;
+package com.fip.chatbot.system.service;
 
-import com.nxin.chatbot.system.domain.SysDictData;
-import com.nxin.chatbot.system.domain.SysDictType;
-import com.nxin.chatbot.system.vo.DictTypeParams;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.system.domain.SysDictData;
+import com.fip.chatbot.system.domain.SysDictType;
+import com.fip.chatbot.system.vo.DictTypeParams;
+import com.fip.common.entity.SysResult;
 
 
 import java.util.List;

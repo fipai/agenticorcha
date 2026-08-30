@@ -1,7 +1,7 @@
 # Function Skill Meta 缓存分层与 ApiSet 片段失效设计
 
 **日期**：2026-04-23（**2026-04-23 修订**：数据集片段缓存不再与 JWT 绑定）  
-**范围**：`com.nxin.chatbot.digital.service.impl.function.FunctionSkillServiceImpl#getFunctionSkillMetaInfo`（及类内批量加载实现）、`ApiSetClient` 数据集 metabase 片段缓存、绑定变更写路径上的缓存失效。  
+**范围**：`com.fip.chatbot.digital.service.impl.function.FunctionSkillServiceImpl#getFunctionSkillMetaInfo`（及类内批量加载实现）、`ApiSetClient` 数据集 metabase 片段缓存、绑定变更写路径上的缓存失效。  
 **状态**：已评审需求与方案取舍，可进入实现计划。
 
 ---

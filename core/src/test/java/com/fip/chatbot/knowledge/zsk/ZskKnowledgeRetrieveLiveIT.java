@@ -1,13 +1,13 @@
-package com.nxin.chatbot.knowledge.zsk;
+package com.fip.chatbot.knowledge.zsk;
 
 import com.alibaba.fastjson2.JSONObject;
 import com.ctrip.framework.apollo.ConfigService;
-import com.nxin.chatbot.ChatServiceApplication;
-import com.nxin.chatbot.knowledge.zsk.model.ZskRetrieveResult;
-import com.nxin.chatbot.knowledge.zsk.service.ZskKnowledgeRetrieveService;
-import com.nxin.chatbot.knowledge.zsk.support.ZskKnowledgeContextFormatter;
-import com.nxin.chatbot.knowledge.zsk.support.ZskKnowledgeTestFixtures;
-import com.nxin.chatbot.knowledge.zsk.support.ZskMsgInputSupport;
+import com.fip.chatbot.ChatServiceApplication;
+import com.fip.chatbot.knowledge.zsk.model.ZskRetrieveResult;
+import com.fip.chatbot.knowledge.zsk.service.ZskKnowledgeRetrieveService;
+import com.fip.chatbot.knowledge.zsk.support.ZskKnowledgeContextFormatter;
+import com.fip.chatbot.knowledge.zsk.support.ZskKnowledgeTestFixtures;
+import com.fip.chatbot.knowledge.zsk.support.ZskMsgInputSupport;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Tag;

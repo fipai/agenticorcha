@@ -1,11 +1,11 @@
-package com.nxin.chatbot.digital.service;
+package com.fip.chatbot.digital.service;
 
-import com.nxin.chatbot.digital.domain.param.ReplyTimingStatisticParam;
-import com.nxin.chatbot.digital.vo.ReplyTimingDayTrendVo;
-import com.nxin.chatbot.digital.vo.ReplyTimingDetailVo;
-import com.nxin.chatbot.digital.vo.ReplyTimingGroupVo;
-import com.nxin.chatbot.digital.vo.ReplyTimingExportVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.domain.param.ReplyTimingStatisticParam;
+import com.fip.chatbot.digital.vo.ReplyTimingDayTrendVo;
+import com.fip.chatbot.digital.vo.ReplyTimingDetailVo;
+import com.fip.chatbot.digital.vo.ReplyTimingGroupVo;
+import com.fip.chatbot.digital.vo.ReplyTimingExportVo;
+import com.fip.common.entity.SysResult;
 import java.util.List;
 
 public interface ReplyTimingStatisticService {

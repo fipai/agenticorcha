@@ -1,12 +1,12 @@
-package com.nxin.chatbot.enterprise.controller;
+package com.fip.chatbot.enterprise.controller;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.enterprise.bizenv.BizEnvSession;
-import com.nxin.chatbot.enterprise.bizenv.BizEnvTokenService;
-import com.nxin.chatbot.enterprise.param.EnterpriseBizEnvParam;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
-import com.nxin.chatbot.toolproxy.config.ToolGatewayProperties;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.enterprise.bizenv.BizEnvSession;
+import com.fip.chatbot.enterprise.bizenv.BizEnvTokenService;
+import com.fip.chatbot.enterprise.param.EnterpriseBizEnvParam;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.toolproxy.config.ToolGatewayProperties;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.StringUtils;

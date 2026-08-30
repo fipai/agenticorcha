@@ -1,4 +1,4 @@
-package com.nxin.chatbot.engram.support;
+package com.fip.chatbot.engram.support;
 
 import org.junit.jupiter.api.Test;
 

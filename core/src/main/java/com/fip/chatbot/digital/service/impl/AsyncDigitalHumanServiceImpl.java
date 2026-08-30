@@ -1,15 +1,15 @@
-package com.nxin.chatbot.digital.service.impl;
+package com.fip.chatbot.digital.service.impl;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.constants.RedisConstants;
-import com.nxin.chatbot.common.redis.RedisService;
-import com.nxin.chatbot.digital.controller.DigitalHumanSkillsManageController;
-import com.nxin.chatbot.digital.dao.DigitalHumanDataDao;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.digital.domain.DigitalHumanData;
-import com.nxin.chatbot.digital.service.AsyncDigitalHumanService;
-import com.nxin.chatbot.llm.domain.LLMCallback;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.redis.RedisService;
+import com.fip.chatbot.digital.controller.DigitalHumanSkillsManageController;
+import com.fip.chatbot.digital.dao.DigitalHumanDataDao;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.domain.DigitalHumanData;
+import com.fip.chatbot.digital.service.AsyncDigitalHumanService;
+import com.fip.chatbot.llm.domain.LLMCallback;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

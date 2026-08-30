@@ -1,16 +1,16 @@
-package com.nxin.chatbot.enterprise.controller;
+package com.fip.chatbot.enterprise.controller;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.digital.domain.Command;
-import com.nxin.chatbot.digital.domain.CommandGroup;
-import com.nxin.chatbot.digital.enums.DigitalCommandTypeEnum;
-import com.nxin.chatbot.digital.service.CommandService;
-import com.nxin.chatbot.digital.vo.ManageCommandParam;
-import com.nxin.chatbot.enterprise.param.EnterpriseBizEnvParam;
-import com.nxin.chatbot.enterprise.support.EnterpriseBindingScopeSupport;
-import com.nxin.chatbot.enterprise.support.EnterpriseMenuPermissionSupport;
-import com.nxin.chatbot.enterprise.support.EnterpriseOrgContext;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.domain.Command;
+import com.fip.chatbot.digital.domain.CommandGroup;
+import com.fip.chatbot.digital.enums.DigitalCommandTypeEnum;
+import com.fip.chatbot.digital.service.CommandService;
+import com.fip.chatbot.digital.vo.ManageCommandParam;
+import com.fip.chatbot.enterprise.param.EnterpriseBizEnvParam;
+import com.fip.chatbot.enterprise.support.EnterpriseBindingScopeSupport;
+import com.fip.chatbot.enterprise.support.EnterpriseMenuPermissionSupport;
+import com.fip.chatbot.enterprise.support.EnterpriseOrgContext;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.validation.annotation.Validated;

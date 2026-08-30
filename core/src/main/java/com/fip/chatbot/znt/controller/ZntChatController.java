@@ -1,8 +1,8 @@
-package com.nxin.chatbot.znt.controller;
+package com.fip.chatbot.znt.controller;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.common.properties.ZntServiceProperties;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.common.properties.ZntServiceProperties;
+import com.fip.common.entity.SysResult;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 

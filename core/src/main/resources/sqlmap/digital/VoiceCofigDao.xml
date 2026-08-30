@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.digital.dao.VoiceCofigDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.voice.VoiceConfig">
+<mapper namespace="com.fip.chatbot.digital.dao.VoiceCofigDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.voice.VoiceConfig">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="voice_type" jdbcType="INTEGER" property="voiceType" />
     <result column="voice_name" jdbcType="VARCHAR" property="voiceName" />
@@ -26,7 +26,7 @@
     delete from voice_config
     where id = #{id,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.voice.VoiceConfig" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.voice.VoiceConfig" useGeneratedKeys="true">
     insert into voice_config (voice_type, voice_name, app_config,
       `status`, create_by, create_time, 
       update_by, update_time)
@@ -34,7 +34,7 @@
       #{status,jdbcType=BOOLEAN}, #{createBy,jdbcType=BIGINT}, #{createTime,jdbcType=TIMESTAMP}, 
       #{updateBy,jdbcType=BIGINT}, #{updateTime,jdbcType=TIMESTAMP})
   </insert>
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.voice.VoiceConfig" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.voice.VoiceConfig" useGeneratedKeys="true">
     insert into voice_config
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="voiceType != null">
@@ -89,7 +89,7 @@
       </if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.voice.VoiceConfig">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.voice.VoiceConfig">
     update voice_config
     <set>
       <if test="voiceType != null">
@@ -119,7 +119,7 @@
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.voice.VoiceConfig">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.voice.VoiceConfig">
     update voice_config
     set voice_type = #{voiceType,jdbcType=INTEGER},
       voice_name = #{voiceName,jdbcType=VARCHAR},

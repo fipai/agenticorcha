@@ -1,10 +1,10 @@
-package com.nxin.chatbot.common.utils.dataSource;
+package com.fip.chatbot.common.utils.dataSource;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.digital.domain.arithmetic.DataSourceConfig;
-import com.nxin.chatbot.digital.domain.arithmetic.DataSourceConfigParam;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.chatbot.digital.domain.arithmetic.DataSourceConfig;
+import com.fip.chatbot.digital.domain.arithmetic.DataSourceConfigParam;
+import com.fip.common.utils.HttpClientService;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;

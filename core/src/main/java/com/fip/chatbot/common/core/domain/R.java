@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.core.domain;
+package com.fip.chatbot.common.core.domain;
 
 import java.io.Serializable;
 

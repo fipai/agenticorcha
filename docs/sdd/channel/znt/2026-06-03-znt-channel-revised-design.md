@@ -519,9 +519,9 @@ flowchart TD
 
 | 层级 | 编号 | 内容 | 命令 / 入口 |
 |------|------|------|-------------|
-| 自动化 | **T0** | `ZntChannelPushServiceImplTest`：humanCode 解析、无 accountId 拒绝、dedupe | `gradle :core:test --tests "com.nxin.chatbot.channel.znt.*"` |
+| 自动化 | **T0** | `ZntChannelPushServiceImplTest`：humanCode 解析、无 accountId 拒绝、dedupe | `gradle :core:test --tests "com.fip.chatbot.channel.znt.*"` |
 | 自动化 | **T1** | `ZntChannelPushControllerTest`：Bearer 鉴权、portal/test 路径、失败映射 | 同上 |
-| 自动化 | **T2** | `AbstractChannelZntBypassTest`：BYPASS 白名单事件、非 BYPASS 跳过、敏感词过滤 | `gradle :core:test --tests "com.nxin.chatbot.llm.service.channel.AbstractChannelZntBypassTest"` |
+| 自动化 | **T2** | `AbstractChannelZntBypassTest`：BYPASS 白名单事件、非 BYPASS 跳过、敏感词过滤 | `gradle :core:test --tests "com.fip.chatbot.llm.service.channel.AbstractChannelZntBypassTest"` |
 | 自动化 | **T3** | `push-client.test.ts`：env 解析、POST Bearer | `cd extensions/nxin-znt-push && npx tsx --test src/push-client.test.ts` |
 | 集成 | **T4** | 启动 core + curl 推送 | 见 §10.3 |
 | 端到端 | **T5** | 智农通对话 + APP 收 HTML | 见 §7.4 矩阵 T1/T7/T8 |
@@ -532,8 +532,8 @@ flowchart TD
 
 ```bash
 gradle -p agenticorcha-console-service :core:test \
-  --tests "com.nxin.chatbot.channel.znt.*" \
-  --tests "com.nxin.chatbot.llm.service.channel.AbstractChannelZntBypassTest"
+  --tests "com.fip.chatbot.channel.znt.*" \
+  --tests "com.fip.chatbot.llm.service.channel.AbstractChannelZntBypassTest"
 ```
 
 ### 10.2 自动化用例清单（已实现）

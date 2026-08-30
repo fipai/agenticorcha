@@ -1,6 +1,6 @@
-package com.nxin.chatbot.digital.service.function;
+package com.fip.chatbot.digital.service.function;
 
-import com.nxin.chatbot.digital.event.FunctionSyncDeletePayload;
+import com.fip.chatbot.digital.event.FunctionSyncDeletePayload;
 
 /**
  * 技能同步第三方（AI Ability）增量推送。

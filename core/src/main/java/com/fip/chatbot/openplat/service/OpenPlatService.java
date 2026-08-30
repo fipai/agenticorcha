@@ -1,4 +1,4 @@
-package com.nxin.chatbot.openplat.service;
+package com.fip.chatbot.openplat.service;
 
 /**
  * 农信公众平台服务封装

@@ -1,6 +1,6 @@
-package com.nxin.chatbot.digital.service;
+package com.fip.chatbot.digital.service;
 
-import com.nxin.chatbot.digital.domain.param.SkillRelationParam;
+import com.fip.chatbot.digital.domain.param.SkillRelationParam;
 
 /**
  * @Description: 技能关联关系

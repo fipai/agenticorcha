@@ -1,9 +1,9 @@
-package com.nxin.chatbot.digital.service;
+package com.fip.chatbot.digital.service;
 
 
-import com.nxin.chatbot.digital.domain.ExpertMindsetType;
-import com.nxin.chatbot.digital.domain.ExpertMindsetTypeParam;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.domain.ExpertMindsetType;
+import com.fip.chatbot.digital.domain.ExpertMindsetTypeParam;
+import com.fip.common.entity.SysResult;
 
 import java.util.List;
 

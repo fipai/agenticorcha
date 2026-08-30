@@ -1,13 +1,13 @@
-package com.nxin.chatbot.enterprise.controller;
+package com.fip.chatbot.enterprise.controller;
 
-import com.nxin.chatbot.digital.domain.DigitalKnowledge;
-import com.nxin.chatbot.digital.domain.KnowledgeBase;
-import com.nxin.chatbot.digital.service.DigitalHumanKnowledgeService;
-import com.nxin.chatbot.enterprise.param.EnterpriseBizEnvParam;
-import com.nxin.chatbot.enterprise.support.EnterpriseBindingScopeSupport;
-import com.nxin.chatbot.enterprise.support.EnterpriseMenuPermissionSupport;
-import com.nxin.chatbot.enterprise.support.EnterpriseOrgContext;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.domain.DigitalKnowledge;
+import com.fip.chatbot.digital.domain.KnowledgeBase;
+import com.fip.chatbot.digital.service.DigitalHumanKnowledgeService;
+import com.fip.chatbot.enterprise.param.EnterpriseBizEnvParam;
+import com.fip.chatbot.enterprise.support.EnterpriseBindingScopeSupport;
+import com.fip.chatbot.enterprise.support.EnterpriseMenuPermissionSupport;
+import com.fip.chatbot.enterprise.support.EnterpriseOrgContext;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.DeleteMapping;

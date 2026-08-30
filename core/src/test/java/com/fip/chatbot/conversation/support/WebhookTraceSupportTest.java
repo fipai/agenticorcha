@@ -1,6 +1,6 @@
-package com.nxin.chatbot.conversation.support;
+package com.fip.chatbot.conversation.support;
 
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;

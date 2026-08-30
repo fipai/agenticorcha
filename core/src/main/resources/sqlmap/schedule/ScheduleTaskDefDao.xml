@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.schedule.dao.ScheduleTaskDefDao">
+<mapper namespace="com.fip.chatbot.schedule.dao.ScheduleTaskDefDao">
 
-    <resultMap id="BaseResultMap" type="com.nxin.chatbot.schedule.domain.ScheduleTaskDef">
+    <resultMap id="BaseResultMap" type="com.fip.chatbot.schedule.domain.ScheduleTaskDef">
         <id column="id" jdbcType="BIGINT" property="id"/>
         <result column="task_code" property="taskCode"/>
         <result column="task_name" property="taskName"/>
@@ -36,7 +36,7 @@
         <result column="updated_time" property="updatedTime"/>
     </resultMap>
 
-    <insert id="insertSelective" parameterType="com.nxin.chatbot.schedule.domain.ScheduleTaskDef" useGeneratedKeys="true" keyProperty="id">
+    <insert id="insertSelective" parameterType="com.fip.chatbot.schedule.domain.ScheduleTaskDef" useGeneratedKeys="true" keyProperty="id">
         insert into schedule_task_def
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="taskCode != null">task_code,</if>
@@ -98,7 +98,7 @@
         </trim>
     </insert>
 
-    <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.schedule.domain.ScheduleTaskDef">
+    <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.schedule.domain.ScheduleTaskDef">
         update schedule_task_def
         <set>
             <if test="taskName != null">task_name = #{taskName},</if>
@@ -156,7 +156,7 @@
           and is_deleted = 0
     </update>
 
-    <select id="listByCreatedBy" resultMap="BaseResultMap" parameterType="com.nxin.chatbot.schedule.dto.SchedulePageRequest">
+    <select id="listByCreatedBy" resultMap="BaseResultMap" parameterType="com.fip.chatbot.schedule.dto.SchedulePageRequest">
         select * from schedule_task_def
         where created_by = #{userId}
           and is_deleted = 0
@@ -173,7 +173,7 @@
         limit #{pageNum,jdbcType=INTEGER},#{pageSize,jdbcType=INTEGER}
     </select>
 
-    <select id="countByCreatedBy" resultType="int" parameterType="com.nxin.chatbot.schedule.dto.SchedulePageRequest">
+    <select id="countByCreatedBy" resultType="int" parameterType="com.fip.chatbot.schedule.dto.SchedulePageRequest">
         select count(1) from schedule_task_def
         where created_by = #{userId}
           and is_deleted = 0
@@ -188,7 +188,7 @@
         </if>
     </select>
 
-    <select id="listByExecutorUserId" resultMap="BaseResultMap" parameterType="com.nxin.chatbot.schedule.dto.SchedulePageRequest">
+    <select id="listByExecutorUserId" resultMap="BaseResultMap" parameterType="com.fip.chatbot.schedule.dto.SchedulePageRequest">
         select * from schedule_task_def d
         where d.is_deleted = 0
           and (
@@ -211,7 +211,7 @@
         limit #{pageNum,jdbcType=INTEGER},#{pageSize,jdbcType=INTEGER}
     </select>
 
-    <select id="countByExecutorUserId" resultType="int" parameterType="com.nxin.chatbot.schedule.dto.SchedulePageRequest">
+    <select id="countByExecutorUserId" resultType="int" parameterType="com.fip.chatbot.schedule.dto.SchedulePageRequest">
         select count(1) from schedule_task_def d
         where d.is_deleted = 0
           and (

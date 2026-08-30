@@ -1,6 +1,6 @@
-package com.nxin.chatbot.bot.dao;
+package com.fip.chatbot.bot.dao;
 
-import com.nxin.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.bot.domain.BotChannel;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;

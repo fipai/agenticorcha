@@ -1,4 +1,4 @@
-package com.nxin.chatbot.schedule.enums;
+package com.fip.chatbot.schedule.enums;
 
 /**
  * 执行模式；当前仅 AGENT 走主链路，BIZ_API 预留保护

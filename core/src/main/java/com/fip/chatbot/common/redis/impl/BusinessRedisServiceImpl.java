@@ -1,8 +1,8 @@
-package com.nxin.chatbot.common.redis.impl;
+package com.fip.chatbot.common.redis.impl;
 
-import com.nxin.chatbot.common.constants.RedisConstants;
-import com.nxin.chatbot.common.redis.BusinessRedisService;
-import com.nxin.chatbot.common.redis.RedisCache;
+import com.fip.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.redis.BusinessRedisService;
+import com.fip.chatbot.common.redis.RedisCache;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;

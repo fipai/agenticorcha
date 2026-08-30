@@ -1,21 +1,21 @@
-package com.nxin.chatbot.system.service.impl;
+package com.fip.chatbot.system.service.impl;
 
 import com.alibaba.fastjson2.JSONObject;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
-import com.nxin.chatbot.common.constants.QlwConstants;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.system.dao.SysMenuDao;
-import com.nxin.chatbot.system.domain.SysMenu;
-import com.nxin.chatbot.system.entity.TreeSelect;
-import com.nxin.chatbot.system.service.QlwApiService;
-import com.nxin.chatbot.system.service.SysMenuService;
-import com.nxin.chatbot.system.vo.MetaVo;
-import com.nxin.chatbot.system.vo.QlwPermissionCheckResultVo;
-import com.nxin.chatbot.system.vo.QlwPermissionMenuListVo;
-import com.nxin.chatbot.system.vo.RouterVo;
-import com.nxin.common.constants.Constants;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.constants.QlwConstants;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.system.dao.SysMenuDao;
+import com.fip.chatbot.system.domain.SysMenu;
+import com.fip.chatbot.system.entity.TreeSelect;
+import com.fip.chatbot.system.service.QlwApiService;
+import com.fip.chatbot.system.service.SysMenuService;
+import com.fip.chatbot.system.vo.MetaVo;
+import com.fip.chatbot.system.vo.QlwPermissionCheckResultVo;
+import com.fip.chatbot.system.vo.QlwPermissionMenuListVo;
+import com.fip.chatbot.system.vo.RouterVo;
+import com.fip.common.constants.Constants;
+import com.fip.common.entity.SysResult;
 import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,7 +28,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static com.nxin.common.constants.Constants.*;
+import static com.fip.common.constants.Constants.*;
 
 @Service
 public class SysMenuServiceImpl implements SysMenuService {

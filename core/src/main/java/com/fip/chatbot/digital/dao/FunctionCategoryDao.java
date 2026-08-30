@@ -1,8 +1,8 @@
-package com.nxin.chatbot.digital.dao;
+package com.fip.chatbot.digital.dao;
 
 
-import com.nxin.chatbot.digital.domain.function.FunctionCategory;
-import com.nxin.chatbot.digital.vo.FunctionCategoryDO;
+import com.fip.chatbot.digital.domain.function.FunctionCategory;
+import com.fip.chatbot.digital.vo.FunctionCategoryDO;
 import org.apache.ibatis.annotations.MapKey;
 import org.apache.ibatis.annotations.Param;
 

@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 |----|-----|
-| 源码包 | `com.nxin.chatbot.business`（10 文件） |
+| 源码包 | `com.fip.chatbot.business`（10 文件） |
 | 实现状态 | ✅ 已落地 |
 | 最后核对 | 2026-07-06 |
 

@@ -1,6 +1,6 @@
-package com.nxin.chatbot.digital.cache;
+package com.fip.chatbot.digital.cache;
 
-import com.nxin.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.domain.DigitalHuman;
 
 public interface CommandCacheService {
 

@@ -1,12 +1,12 @@
-package com.nxin.chatbot.common.config;
+package com.fip.chatbot.common.config;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import com.nxin.chatbot.common.redis.RedisService;
-import com.nxin.chatbot.mall.client.NewxMemberApiClient;
-import com.nxin.chatbot.mall.filter.MallAuthFilter;
+import com.fip.chatbot.common.redis.RedisService;
+import com.fip.chatbot.mall.client.NewxMemberApiClient;
+import com.fip.chatbot.mall.filter.MallAuthFilter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;

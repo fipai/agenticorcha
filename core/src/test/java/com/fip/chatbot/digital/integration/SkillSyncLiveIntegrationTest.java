@@ -1,14 +1,14 @@
-package com.nxin.chatbot.digital.integration;
+package com.fip.chatbot.digital.integration;
 
 import com.alibaba.fastjson2.JSONObject;
 import com.ctrip.framework.apollo.ConfigService;
-import com.nxin.chatbot.ChatServiceApplication;
-import com.nxin.chatbot.common.client.SkillSyncRemoteClient;
-import com.nxin.chatbot.common.config.AiAbilityConfigAccessor;
-import com.nxin.chatbot.common.constants.ConstantsSystem;
-import com.nxin.chatbot.digital.dao.FunctionSkillSyncMappingDao;
-import com.nxin.chatbot.digital.domain.function.FunctionSkillSyncMapping;
-import com.nxin.chatbot.digital.service.function.SkillSyncService;
+import com.fip.chatbot.ChatServiceApplication;
+import com.fip.chatbot.common.client.SkillSyncRemoteClient;
+import com.fip.chatbot.common.config.AiAbilityConfigAccessor;
+import com.fip.chatbot.common.constants.ConstantsSystem;
+import com.fip.chatbot.digital.dao.FunctionSkillSyncMappingDao;
+import com.fip.chatbot.digital.domain.function.FunctionSkillSyncMapping;
+import com.fip.chatbot.digital.service.function.SkillSyncService;
 import jakarta.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;

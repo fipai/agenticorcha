@@ -1,7 +1,7 @@
-package com.nxin.common.entity;
+package com.fip.common.entity;
 
 
-import com.nxin.common.constants.Constants;
+import com.fip.common.constants.Constants;
 import lombok.Getter;
 import lombok.Setter;
 

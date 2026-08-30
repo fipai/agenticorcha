@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 |----|-----|
-| 源码包 | `com.nxin.chatbot.aliyun.nls`（3 文件） |
+| 源码包 | `com.fip.chatbot.aliyun.nls`（3 文件） |
 | 实现状态 | ✅ 已落地 |
 | 最后核对 | 2026-07-06 |
 

@@ -1,7 +1,7 @@
-package com.nxin.chatbot.rasa.service;
+package com.fip.chatbot.rasa.service;
 
-import com.nxin.chatbot.rasa.vo.WebhookVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.common.entity.SysResult;
 
 
 /**

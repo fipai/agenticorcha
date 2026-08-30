@@ -1,9 +1,9 @@
-package com.nxin.chatbot.kimi.tools;
+package com.fip.chatbot.kimi.tools;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
-import com.nxin.chatbot.llm.kimi.service.impl.KimiServiceImpl;
-import com.nxin.chatbot.llm.kimi.tools.*;
+import com.fip.chatbot.llm.kimi.service.impl.KimiServiceImpl;
+import com.fip.chatbot.llm.kimi.tools.*;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

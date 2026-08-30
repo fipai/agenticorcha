@@ -1,11 +1,11 @@
-package com.nxin.agenticorcha.console.api.v1.builder.scheduler.service;
+package com.fip.agenticorcha.console.api.v1.builder.scheduler.service;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.agenticorcha.console.api.v1.builder.scheduler.dto.SchedulerJobDto;
-import com.nxin.agenticorcha.console.common.error.BizException;
-import com.nxin.agenticorcha.console.common.error.ErrorCode;
-import com.nxin.chatbot.schedule.dto.ScheduleTaskCreateRequest;
-import com.nxin.chatbot.schedule.service.ScheduleTaskService;
+import com.fip.agenticorcha.console.api.v1.builder.scheduler.dto.SchedulerJobDto;
+import com.fip.agenticorcha.console.common.error.BizException;
+import com.fip.agenticorcha.console.common.error.ErrorCode;
+import com.fip.chatbot.schedule.dto.ScheduleTaskCreateRequest;
+import com.fip.chatbot.schedule.service.ScheduleTaskService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
@@ -33,8 +33,8 @@ public class ChatServiceSchedulerJobGateway implements SchedulerJobGateway {
     @Override
     public List<SchedulerJobDto> list(String tenantId) {
         try {
-            com.nxin.chatbot.schedule.dto.SchedulePageRequest req =
-                    new com.nxin.chatbot.schedule.dto.SchedulePageRequest();
+            com.fip.chatbot.schedule.dto.SchedulePageRequest req =
+                    new com.fip.chatbot.schedule.dto.SchedulePageRequest();
             JSONObject body = scheduleTaskService.listCreatedTasks(req);
             return parseJobs(body);
         } catch (Exception e) {
@@ -54,8 +54,8 @@ public class ChatServiceSchedulerJobGateway implements SchedulerJobGateway {
             // chat-service does not expose a single-task getter; we re-list and
             // filter. For Phase 4 this is sufficient (Phase 4 traffic is small
             // — admin-only mutations, page-sized reads).
-            com.nxin.chatbot.schedule.dto.SchedulePageRequest req =
-                    new com.nxin.chatbot.schedule.dto.SchedulePageRequest();
+            com.fip.chatbot.schedule.dto.SchedulePageRequest req =
+                    new com.fip.chatbot.schedule.dto.SchedulePageRequest();
             req.setTaskDefId(numericId);
             JSONObject body = scheduleTaskService.listCreatedTasks(req);
             List<SchedulerJobDto> rows = parseJobs(body);

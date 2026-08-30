@@ -1,8 +1,8 @@
-package com.nxin.chatbot.digital.controller.function;
+package com.fip.chatbot.digital.controller.function;
 
-import com.nxin.chatbot.digital.domain.param.FunctionCategoryQueryParam;
-import com.nxin.chatbot.digital.service.function.FunctionCategoryService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.domain.param.FunctionCategoryQueryParam;
+import com.fip.chatbot.digital.service.function.FunctionCategoryService;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -26,11 +26,11 @@ public class FunctionCategoryPortalController {
     /**
      * 按 {@code function_category.category_code} 返回 function 列表：分组树节点上的 {@code businessTypeCode}、
      * {@code businessTypeName} 与每项 function 上同名字段，语义为 {@code homepage_function.code}、
-     * {@code homepage_function.name}（与 {@link com.nxin.chatbot.digital.service.function.HomepageFunctionService#getFunctionHomepageFunctionMap} 一致），
+     * {@code homepage_function.name}（与 {@link com.fip.chatbot.digital.service.function.HomepageFunctionService#getFunctionHomepageFunctionMap} 一致），
      * 非「字典 function_business_type」；未绑定首页分类的技能归入合成「未分类」节点。字段名未改，便于已对接前端。
      * 走 Service 内 Redis 缓存（独立 key，与历史「纯平铺 id/code/name」缓存区分）。
      *
-     * @param param {@code categoryCode} 必填；{@code isFarm} 与 {@link com.nxin.chatbot.digital.dto.FunctionDetailRecord#isFarmFunction()} 同义：
+     * @param param {@code categoryCode} 必填；{@code isFarm} 与 {@link com.fip.chatbot.digital.dto.FunctionDetailRecord#isFarmFunction()} 同义：
      *              {@code true} 场级全量；{@code false}/未传为非场（不返回场级功能）
      */
     @PostMapping("/list-all")

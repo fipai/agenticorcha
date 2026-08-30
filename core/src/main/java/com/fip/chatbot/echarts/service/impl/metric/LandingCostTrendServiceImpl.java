@@ -1,14 +1,14 @@
-package com.nxin.chatbot.echarts.service.impl.metric;
+package com.fip.chatbot.echarts.service.impl.metric;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.action.domain.MetricParams;
-import com.nxin.chatbot.action.enums.MetricTypeEnum;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.digital.domain.MetabaseSkillsParam;
-import com.nxin.chatbot.digital.service.MetabaseCategoryService;
-import com.nxin.chatbot.echarts.service.impl.EchartsOptionBuilds;
-import com.nxin.chatbot.echarts.service.metric.MetricEchartsService;
+import com.fip.chatbot.action.domain.MetricParams;
+import com.fip.chatbot.action.enums.MetricTypeEnum;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.digital.domain.MetabaseSkillsParam;
+import com.fip.chatbot.digital.service.MetabaseCategoryService;
+import com.fip.chatbot.echarts.service.impl.EchartsOptionBuilds;
+import com.fip.chatbot.echarts.service.metric.MetricEchartsService;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

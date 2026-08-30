@@ -1,11 +1,11 @@
-package com.nxin.chatbot.user.utils;
+package com.fip.chatbot.user.utils;
 
-import com.nxin.chatbot.digital.domain.Command;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.digital.domain.DigitalHumanCommandGroup;
-import com.nxin.chatbot.digital.vo.CommandVo;
-import com.nxin.chatbot.user.vo.UserCardConfigVo;
-import com.nxin.common.utils.ColorUtils;
+import com.fip.chatbot.digital.domain.Command;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.domain.DigitalHumanCommandGroup;
+import com.fip.chatbot.digital.vo.CommandVo;
+import com.fip.chatbot.user.vo.UserCardConfigVo;
+import com.fip.common.utils.ColorUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.CollectionUtils;
 

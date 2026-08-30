@@ -1,4 +1,4 @@
-package com.nxin.chatbot.schedule.exception;
+package com.fip.chatbot.schedule.exception;
 
 /**
  * 参数/业务错误，不宜自动重试

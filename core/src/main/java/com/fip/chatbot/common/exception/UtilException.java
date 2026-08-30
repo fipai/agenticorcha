@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.exception;
+package com.fip.chatbot.common.exception;
 
 /**
  * 工具类异常

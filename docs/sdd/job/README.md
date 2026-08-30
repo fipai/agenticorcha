@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 |----|-----|
-| 源码包 | `com.nxin.chatbot.job`（2 文件） |
+| 源码包 | `com.fip.chatbot.job`（2 文件） |
 | 实现状态 | 📋 Job 类已注册；`JobConfig` 整类 **`//@Configuration` 注释**，Worker 默认未启动 |
 | 最后核对 | 2026-07-06 |
 

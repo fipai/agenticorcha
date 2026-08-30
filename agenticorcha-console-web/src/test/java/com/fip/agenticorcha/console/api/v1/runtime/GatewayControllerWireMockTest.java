@@ -1,12 +1,12 @@
-package com.nxin.agenticorcha.console.api.v1.runtime;
+package com.fip.agenticorcha.console.api.v1.runtime;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.nxin.agenticorcha.console.api.v1.ApiV1ControllerTestApp;
-import com.nxin.agenticorcha.console.api.v1.builder.Phase4BuilderTestSupport;
-import com.nxin.agenticorcha.console.api.v1.runtime.gateway.dto.GatewayChannelDto;
-import com.nxin.agenticorcha.console.api.v1.runtime.gateway.service.GatewayChannelProvider;
-import com.nxin.agenticorcha.console.common.auth.AuthModeResolver;
+import com.fip.agenticorcha.console.api.v1.ApiV1ControllerTestApp;
+import com.fip.agenticorcha.console.api.v1.builder.Phase4BuilderTestSupport;
+import com.fip.agenticorcha.console.api.v1.runtime.gateway.dto.GatewayChannelDto;
+import com.fip.agenticorcha.console.api.v1.runtime.gateway.service.GatewayChannelProvider;
+import com.fip.agenticorcha.console.common.auth.AuthModeResolver;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

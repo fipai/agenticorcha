@@ -1,11 +1,11 @@
-package com.nxin.chatbot.echarts.service.impl;
+package com.fip.chatbot.echarts.service.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.action.enums.EchartsTypeEnum;
-import com.nxin.chatbot.common.elasticsearch.ElasticSearchUtil;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.common.utils.CommonUtils;
+import com.fip.chatbot.action.enums.EchartsTypeEnum;
+import com.fip.chatbot.common.elasticsearch.ElasticSearchUtil;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.common.utils.CommonUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;

@@ -1,36 +1,36 @@
-package com.nxin.chatbot.llm.openclaw.service.impl;
+package com.fip.chatbot.llm.openclaw.service.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.ctrip.framework.apollo.ConfigService;
-import com.nxin.chatbot.bot.domain.BotChannel;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.engram.domain.EngramPrepareResult;
-import com.nxin.chatbot.engram.service.EngramMemoryOrchestrator;
-import com.nxin.chatbot.engram.support.EngramFeedbackIdSupport;
-import com.nxin.chatbot.engram.support.EngramPromptInjector;
-import com.nxin.chatbot.conversation.dto.TokenUsageDetail;
-import com.nxin.chatbot.conversation.service.ChatMessageService;
-import com.nxin.chatbot.conversation.service.TokenUsageRecorder;
-import com.nxin.chatbot.conversation.support.TokenUsageParser;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.digital.domain.function.FunctionSkillMetaInfo;
-import com.nxin.chatbot.digital.service.DigitalHumanSkillsService;
-import com.nxin.chatbot.llm.enums.CallbackType;
-import com.nxin.chatbot.llm.enums.ContentType;
-import com.nxin.chatbot.llm.service.channel.AbstractChannel;
-import com.nxin.chatbot.llm.openclaw.service.OpenClawService;
-import com.nxin.chatbot.llm.support.ResolvedChannelSupport;
-import com.nxin.chatbot.knowledge.zsk.service.ZskKnowledgeRetrieveService;
-import com.nxin.chatbot.knowledge.zsk.support.ZskMsgInputSupport;
-import com.nxin.chatbot.llm.openclaw.support.OpenClawBusinessContextBuilder;
-import com.nxin.chatbot.llm.openclaw.vo.OpenClawPendingItem;
-import com.nxin.chatbot.rasa.vo.Messages;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
-import com.nxin.chatbot.sse.entity.Scope;
-import com.nxin.chatbot.sse.enums.SSEChannel;
-import com.nxin.common.utils.HttpClientService;
-import com.nxin.common.utils.OkHttpUtil;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.engram.domain.EngramPrepareResult;
+import com.fip.chatbot.engram.service.EngramMemoryOrchestrator;
+import com.fip.chatbot.engram.support.EngramFeedbackIdSupport;
+import com.fip.chatbot.engram.support.EngramPromptInjector;
+import com.fip.chatbot.conversation.dto.TokenUsageDetail;
+import com.fip.chatbot.conversation.service.ChatMessageService;
+import com.fip.chatbot.conversation.service.TokenUsageRecorder;
+import com.fip.chatbot.conversation.support.TokenUsageParser;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.domain.function.FunctionSkillMetaInfo;
+import com.fip.chatbot.digital.service.DigitalHumanSkillsService;
+import com.fip.chatbot.llm.enums.CallbackType;
+import com.fip.chatbot.llm.enums.ContentType;
+import com.fip.chatbot.llm.service.channel.AbstractChannel;
+import com.fip.chatbot.llm.openclaw.service.OpenClawService;
+import com.fip.chatbot.llm.support.ResolvedChannelSupport;
+import com.fip.chatbot.knowledge.zsk.service.ZskKnowledgeRetrieveService;
+import com.fip.chatbot.knowledge.zsk.support.ZskMsgInputSupport;
+import com.fip.chatbot.llm.openclaw.support.OpenClawBusinessContextBuilder;
+import com.fip.chatbot.llm.openclaw.vo.OpenClawPendingItem;
+import com.fip.chatbot.rasa.vo.Messages;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.sse.entity.Scope;
+import com.fip.chatbot.sse.enums.SSEChannel;
+import com.fip.common.utils.HttpClientService;
+import com.fip.common.utils.OkHttpUtil;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.MediaType;
@@ -924,7 +924,7 @@ public class OpenClawServiceImpl implements OpenClawService {
     }
 
     /**
-     * 技能 HTTP 地址（与 {@link com.nxin.chatbot.digital.domain.SkillDetail} url/urlTest 等对齐），仅用于拼 description。
+     * 技能 HTTP 地址（与 {@link com.fip.chatbot.digital.domain.SkillDetail} url/urlTest 等对齐），仅用于拼 description。
      */
     private String resolveSkillRequestUrl(JSONObject skill) {
         return firstNonBlank(

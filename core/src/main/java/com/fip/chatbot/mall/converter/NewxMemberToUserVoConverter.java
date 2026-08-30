@@ -1,7 +1,7 @@
-package com.nxin.chatbot.mall.converter;
+package com.fip.chatbot.mall.converter;
 
-import com.nxin.common.constants.Constants;
-import com.nxin.common.entity.UserVo;
+import com.fip.common.constants.Constants;
+import com.fip.common.entity.UserVo;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.Map;

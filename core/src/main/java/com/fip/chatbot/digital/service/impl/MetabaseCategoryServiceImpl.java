@@ -1,17 +1,17 @@
-package com.nxin.chatbot.digital.service.impl;
+package com.fip.chatbot.digital.service.impl;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.action.domain.MetricParams;
-import com.nxin.chatbot.common.constants.ConstantConfig;
-import com.nxin.chatbot.common.properties.DsjApiProperties;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.digital.domain.MetabaseSkillsParam;
-import com.nxin.chatbot.digital.service.MetabaseCategoryService;
-import com.nxin.chatbot.llm.domain.AlarmMessageParams;
-import com.nxin.common.constants.Constants;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.chatbot.action.domain.MetricParams;
+import com.fip.chatbot.common.constants.ConstantConfig;
+import com.fip.chatbot.common.properties.DsjApiProperties;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.digital.domain.MetabaseSkillsParam;
+import com.fip.chatbot.digital.service.MetabaseCategoryService;
+import com.fip.chatbot.llm.domain.AlarmMessageParams;
+import com.fip.common.constants.Constants;
+import com.fip.common.utils.HttpClientService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;

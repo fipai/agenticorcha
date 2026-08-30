@@ -1,15 +1,15 @@
-package com.nxin.chatbot.rasa.service.impl;
+package com.fip.chatbot.rasa.service.impl;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.properties.RasaProperties;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.rasa.service.RasaService;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
-import com.nxin.common.constants.Constants;
-import com.nxin.common.entity.SysResult;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.chatbot.common.properties.RasaProperties;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.rasa.service.RasaService;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.common.constants.Constants;
+import com.fip.common.entity.SysResult;
+import com.fip.common.utils.HttpClientService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

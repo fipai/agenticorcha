@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.api.v1.builder.workflows.dto;
+package com.fip.agenticorcha.console.api.v1.builder.workflows.dto;
 
 import java.util.Map;
 

@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.api.v1.builder.skills.dto;
+package com.fip.agenticorcha.console.api.v1.builder.skills.dto;
 
 import java.time.Instant;
 

@@ -83,7 +83,7 @@ Cookie: CAS 登录态
 | Redis Session | `chatbot:biz-env:session:{sid}` |
 | 请求头 | **`X-Biz-Env-Token: Bearer <bizEnvToken>`** |
 
-实现：`com.nxin.chatbot.enterprise.bizenv.BizEnvTokenService`、`EnterpriseBizEnvController`。
+实现：`com.fip.chatbot.enterprise.bizenv.BizEnvTokenService`、`EnterpriseBizEnvController`。
 
 ### 3.2 企业菜单调用（约定）
 

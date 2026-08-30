@@ -1,8 +1,8 @@
-package com.nxin.chatbot.conversation.service;
+package com.fip.chatbot.conversation.service;
 
-import com.nxin.chatbot.rasa.vo.WebhookVo;
-import com.nxin.common.entity.SysResult;
-import com.nxin.common.entity.UserVo;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.common.entity.SysResult;
+import com.fip.common.entity.UserVo;
 
 /**
  * 会话服务 2023-7-13

@@ -1,8 +1,8 @@
-package com.nxin.chatbot.digital.service;
+package com.fip.chatbot.digital.service;
 
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.digital.domain.DigitalHumanData;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.domain.DigitalHumanData;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 
 /**
  * 异步数字人服务

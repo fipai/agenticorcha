@@ -17,7 +17,7 @@
 | Gradle Wrapper | **8.5**（`gradle/wrapper/gradle-wrapper.properties`） | 与 Docker 镜像版本混淆 |
 | Docker 构建镜像 | **gradle:8.10.2-jdk21**（`Dockerfile`） | 写 wrapper 即 8.10.2 |
 | 主应用打包 | `:core` 使用 `war` 插件 + `bootJar` | 仅 WAR 或仅 JAR |
-| 主类 | `com.nxin.chatbot.ChatServiceApplication` | — |
+| 主类 | `com.fip.chatbot.ChatServiceApplication` | — |
 
 ---
 

@@ -1,6 +1,6 @@
-package com.nxin.chatbot.common.utils.uuid;
+package com.fip.chatbot.common.utils.uuid;
 
-import com.nxin.chatbot.common.utils.DateTimeUtils;
+import com.fip.chatbot.common.utils.DateTimeUtils;
 
 /**
  * ID生成器工具类

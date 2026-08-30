@@ -1,11 +1,11 @@
-package com.nxin.chatbot.llm.openclaw.listener;
+package com.fip.chatbot.llm.openclaw.listener;
 
-import com.nxin.chatbot.common.redis.RedisService;
-import com.nxin.chatbot.digital.dao.FunctionDetailDao;
-import com.nxin.chatbot.digital.domain.function.FunctionDetail;
-import com.nxin.chatbot.digital.enums.FunctionVersionTypeEnum;
-import com.nxin.chatbot.digital.event.FunctionChangedEvent;
-import com.nxin.chatbot.llm.openclaw.support.OpenClawSkillDeployRedisKeys;
+import com.fip.chatbot.common.redis.RedisService;
+import com.fip.chatbot.digital.dao.FunctionDetailDao;
+import com.fip.chatbot.digital.domain.function.FunctionDetail;
+import com.fip.chatbot.digital.enums.FunctionVersionTypeEnum;
+import com.fip.chatbot.digital.event.FunctionChangedEvent;
+import com.fip.chatbot.llm.openclaw.support.OpenClawSkillDeployRedisKeys;
 import jakarta.annotation.Resource;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;

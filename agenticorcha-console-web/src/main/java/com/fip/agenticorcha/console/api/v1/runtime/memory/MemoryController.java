@@ -1,8 +1,8 @@
-package com.nxin.agenticorcha.console.api.v1.runtime.memory;
+package com.fip.agenticorcha.console.api.v1.runtime.memory;
 
-import com.nxin.agenticorcha.console.api.v1.runtime.memory.dto.MemoryStatsDto;
-import com.nxin.agenticorcha.console.api.v1.runtime.memory.service.MemoryService;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.api.v1.runtime.memory.dto.MemoryStatsDto;
+import com.fip.agenticorcha.console.api.v1.runtime.memory.service.MemoryService;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;

@@ -1,9 +1,9 @@
-package com.nxin.chatbot.knowledge.zsk.support;
+package com.fip.chatbot.knowledge.zsk.support;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.digital.domain.KnowledgeBase;
-import com.nxin.chatbot.knowledge.zsk.model.ZskRetrieveParams;
+import com.fip.chatbot.digital.domain.KnowledgeBase;
+import com.fip.chatbot.knowledge.zsk.model.ZskRetrieveParams;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

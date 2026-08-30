@@ -27,7 +27,7 @@
 **后端单测（上线前可再跑）**
 
 ```bash
-./gradlew :core:test --tests "com.nxin.chatbot.enterprise.*"
+./gradlew :core:test --tests "com.fip.chatbot.enterprise.*"
 ```
 
 期望：全绿（当前基线 22 cases）。【 】

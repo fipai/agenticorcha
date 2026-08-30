@@ -1,7 +1,7 @@
-package com.nxin.chatbot.engram.support;
+package com.fip.chatbot.engram.support;
 
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.llm.fastchannel.support.FastChannelRequestBuilder;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.llm.fastchannel.support.FastChannelRequestBuilder;
 import org.springframework.stereotype.Component;
 
 /**

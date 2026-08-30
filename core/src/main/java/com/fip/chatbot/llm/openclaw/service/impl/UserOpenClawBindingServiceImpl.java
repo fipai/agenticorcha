@@ -1,13 +1,13 @@
-package com.nxin.chatbot.llm.openclaw.service.impl;
+package com.fip.chatbot.llm.openclaw.service.impl;
 
 import com.ctrip.framework.apollo.ConfigService;
-import com.nxin.chatbot.common.constants.RedisConstants;
-import com.nxin.chatbot.common.redis.RedisCache;
-import com.nxin.chatbot.llm.openclaw.dao.UserOpenClawBindingDao;
-import com.nxin.chatbot.llm.openclaw.domain.UserOpenClawBinding;
-import com.nxin.chatbot.llm.openclaw.service.UserOpenClawBindingService;
-import com.nxin.chatbot.llm.openclaw.util.OpenClawCryptoUtil;
-import com.nxin.chatbot.llm.openclaw.vo.OpenClawGatewayStatusResponse;
+import com.fip.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.redis.RedisCache;
+import com.fip.chatbot.llm.openclaw.dao.UserOpenClawBindingDao;
+import com.fip.chatbot.llm.openclaw.domain.UserOpenClawBinding;
+import com.fip.chatbot.llm.openclaw.service.UserOpenClawBindingService;
+import com.fip.chatbot.llm.openclaw.util.OpenClawCryptoUtil;
+import com.fip.chatbot.llm.openclaw.vo.OpenClawGatewayStatusResponse;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 

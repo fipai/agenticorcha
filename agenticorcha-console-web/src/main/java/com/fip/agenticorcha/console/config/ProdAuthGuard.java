@@ -1,7 +1,7 @@
-package com.nxin.agenticorcha.console.config;
+package com.fip.agenticorcha.console.config;
 
-import com.nxin.agenticorcha.console.common.auth.AuthMode;
-import com.nxin.agenticorcha.console.common.auth.AuthModeResolver;
+import com.fip.agenticorcha.console.common.auth.AuthMode;
+import com.fip.agenticorcha.console.common.auth.AuthModeResolver;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

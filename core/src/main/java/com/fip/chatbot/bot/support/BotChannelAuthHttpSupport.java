@@ -1,7 +1,7 @@
-package com.nxin.chatbot.bot.support;
+package com.fip.chatbot.bot.support;
 
-import com.nxin.chatbot.bot.domain.BotChannel;
-import com.nxin.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.common.utils.StringUtils;
 import okhttp3.Request;
 
 import java.util.Collections;

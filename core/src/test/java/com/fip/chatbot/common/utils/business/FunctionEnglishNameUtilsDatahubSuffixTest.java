@@ -1,6 +1,6 @@
-package com.nxin.chatbot.common.utils.business;
+package com.fip.chatbot.common.utils.business;
 
-import com.nxin.chatbot.digital.enums.DatasetFetchModeEnum;
+import com.fip.chatbot.digital.enums.DatasetFetchModeEnum;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

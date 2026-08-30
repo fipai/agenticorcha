@@ -1,4 +1,4 @@
-package com.nxin.chatbot.llm.openclaw.support;
+package com.fip.chatbot.llm.openclaw.support;
 
 /**
  * OpenClaw 用户技能下发业务常量（映射表状态、batch operation、锁参数）。
@@ -41,7 +41,7 @@ public final class OpenClawSkillDeployConstants {
     /** 对方返回：add 时 pod 侧目录已存在，本地须对齐为 ready 后由 diff 走 update */
     public static final String BATCH_STATUS_EXISTED = "existed";
 
-    /*======== 用户级 Redis 锁（{@link com.nxin.chatbot.common.redis.RedisLock}）========*/
+    /*======== 用户级 Redis 锁（{@link com.fip.chatbot.common.redis.RedisLock}）========*/
 
     /** 抢锁等待时间（毫秒）；0 表示不等待，拿不到立即跳过 */
     public static final int USER_LOCK_WAIT_MS = 0;

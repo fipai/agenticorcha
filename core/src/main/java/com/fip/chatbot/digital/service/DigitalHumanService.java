@@ -1,11 +1,11 @@
-package com.nxin.chatbot.digital.service;
+package com.fip.chatbot.digital.service;
 
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.digital.domain.function.FunctionAIBrainParam;
-import com.nxin.chatbot.digital.domain.PublicAccountParam;
-import com.nxin.chatbot.digital.domain.param.HumanAppearanceParam;
-import com.nxin.chatbot.digital.vo.DigitalHumanAccountBriefVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.domain.function.FunctionAIBrainParam;
+import com.fip.chatbot.digital.domain.PublicAccountParam;
+import com.fip.chatbot.digital.domain.param.HumanAppearanceParam;
+import com.fip.chatbot.digital.vo.DigitalHumanAccountBriefVo;
+import com.fip.common.entity.SysResult;
 
 import java.util.List;
 
@@ -204,10 +204,10 @@ public interface DigitalHumanService {
      * 门户：附属数字人列表（仅保留用户在「数字人挂载」架构树下具备 privilege 且与该附属人
      * {@code human_external_binding}（{@code binding_type=2}，每人仅一行）的 {@code external_id} 一致）。
      * 成功时 {@code data} 为 **数组**：元素类型
-     * {@link com.nxin.chatbot.digital.vo.HumanUniSphereExternalRow.AffHuman}（含 {@code externalId}），**不分页**；
+     * {@link com.fip.chatbot.digital.vo.HumanUniSphereExternalRow.AffHuman}（含 {@code externalId}），**不分页**；
      * 条数即 {@code data.length}，不再包一层 {@code countTotal}/{@code list}。
      *
-     * @param param 须含主数字人 {@code code}（与 {@link com.nxin.chatbot.digital.domain.function.FunctionAIBrainParam#getCode} 一致）；可选 {@code businessType}、{@code listShow}
+     * @param param 须含主数字人 {@code code}（与 {@link com.fip.chatbot.digital.domain.function.FunctionAIBrainParam#getCode} 一致）；可选 {@code businessType}、{@code listShow}
      * @param userId  当前用户 boId
      * @param groupId 集团 id（权限树维度）
      */

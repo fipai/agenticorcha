@@ -1,6 +1,6 @@
-package com.nxin.chatbot.common.utils;
+package com.fip.chatbot.common.utils;
 
-import com.nxin.chatbot.common.constants.ConstantConfig;
+import com.fip.chatbot.common.constants.ConstantConfig;
 
 import javax.crypto.*;
 import javax.crypto.spec.IvParameterSpec;

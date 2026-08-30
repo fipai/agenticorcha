@@ -1,6 +1,6 @@
-package com.nxin.chatbot.system.domain;
+package com.fip.chatbot.system.domain;
 
-import com.nxin.chatbot.system.vo.SysMenuVo;
+import com.fip.chatbot.system.vo.SysMenuVo;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 

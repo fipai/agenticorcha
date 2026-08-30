@@ -1,13 +1,13 @@
-package com.nxin.chatbot.conversation.service;
+package com.fip.chatbot.conversation.service;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.conversation.domain.ChatMessageConversation;
-import com.nxin.chatbot.conversation.domain.ChatMessageConversationGroup;
-import com.nxin.chatbot.conversation.domain.ChatMessageHistory;
-import com.nxin.chatbot.llm.enums.CallbackType;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.conversation.domain.ChatMessageConversation;
+import com.fip.chatbot.conversation.domain.ChatMessageConversationGroup;
+import com.fip.chatbot.conversation.domain.ChatMessageHistory;
+import com.fip.chatbot.llm.enums.CallbackType;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.common.entity.SysResult;
 
 import java.util.HashMap;
 

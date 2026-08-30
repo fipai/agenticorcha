@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.common.page;
+package com.fip.agenticorcha.console.common.page;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Page;

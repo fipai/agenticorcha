@@ -1,12 +1,12 @@
-package com.nxin.chatbot.action.controller;
+package com.fip.chatbot.action.controller;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.llm.domain.SmsMessageParams;
-import com.nxin.chatbot.llm.domain.ZntAccountMessageParams;
-import com.nxin.chatbot.message.service.MessageService;
-import com.nxin.common.entity.SysResult;
-import com.nxin.common.enums.ExceptionCodeEnum;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.llm.domain.SmsMessageParams;
+import com.fip.chatbot.llm.domain.ZntAccountMessageParams;
+import com.fip.chatbot.message.service.MessageService;
+import com.fip.common.entity.SysResult;
+import com.fip.common.enums.ExceptionCodeEnum;
 import jakarta.annotation.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.digital.dao.FunctionCategoryDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.function.FunctionCategory">
+<mapper namespace="com.fip.chatbot.digital.dao.FunctionCategoryDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.function.FunctionCategory">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="function_id" jdbcType="BIGINT" property="functionId" />
     <result column="category_code" jdbcType="VARCHAR" property="categoryCode" />
@@ -13,7 +13,7 @@
     <result column="status" jdbcType="BOOLEAN" property="status" />
   </resultMap>
 
-  <resultMap id="DoResultMap" type="com.nxin.chatbot.digital.vo.FunctionCategoryDO">
+  <resultMap id="DoResultMap" type="com.fip.chatbot.digital.vo.FunctionCategoryDO">
     <result column="function_id" jdbcType="BIGINT" property="functionId" />
     <result column="functionCategoryStr" jdbcType="VARCHAR" property="functionCategoryStr" />
     <result column="functionCategoryNameStr" jdbcType="VARCHAR" property="functionCategoryNameStr" />
@@ -33,7 +33,7 @@
     delete from function_category
     where id = #{id,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.function.FunctionCategory" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.function.FunctionCategory" useGeneratedKeys="true">
     insert into function_category (function_id, category_code, category_name, 
       create_by, create_time, update_by, 
       update_time, `status`)
@@ -41,7 +41,7 @@
       #{createBy,jdbcType=BIGINT}, #{createTime,jdbcType=TIMESTAMP}, #{updateBy,jdbcType=BIGINT}, 
       #{updateTime,jdbcType=TIMESTAMP}, #{status,jdbcType=BOOLEAN})
   </insert>
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.function.FunctionCategory" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.function.FunctionCategory" useGeneratedKeys="true">
     insert into function_category
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="functionId != null">
@@ -96,7 +96,7 @@
       </if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.function.FunctionCategory">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.function.FunctionCategory">
     update function_category
     <set>
       <if test="functionId != null">
@@ -126,7 +126,7 @@
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.function.FunctionCategory">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.function.FunctionCategory">
     update function_category
     set function_id = #{functionId,jdbcType=BIGINT},
       category_code = #{categoryCode,jdbcType=VARCHAR},

@@ -1,10 +1,10 @@
-package com.nxin.chatbot.digital.service.impl;
+package com.fip.chatbot.digital.service.impl;
 
 
-import com.nxin.chatbot.common.constants.ConstantsSystem;
-import com.nxin.chatbot.digital.dao.HumanExternalBindingDao;
-import com.nxin.chatbot.digital.domain.HumanExternalBinding;
-import com.nxin.chatbot.digital.service.HumanExternalBindingService;
+import com.fip.chatbot.common.constants.ConstantsSystem;
+import com.fip.chatbot.digital.dao.HumanExternalBindingDao;
+import com.fip.chatbot.digital.domain.HumanExternalBinding;
+import com.fip.chatbot.digital.service.HumanExternalBindingService;
 
 import jakarta.annotation.Resource;
 

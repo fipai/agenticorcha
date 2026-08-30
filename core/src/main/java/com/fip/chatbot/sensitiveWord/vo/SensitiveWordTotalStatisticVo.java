@@ -1,4 +1,4 @@
-package com.nxin.chatbot.sensitiveWord.vo;
+package com.fip.chatbot.sensitiveWord.vo;
 
 import lombok.Data;
 

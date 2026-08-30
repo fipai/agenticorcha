@@ -1,12 +1,12 @@
-package com.nxin.chatbot.digital.service;
+package com.fip.chatbot.digital.service;
 
-import com.nxin.chatbot.digital.domain.param.StatisticParam;
-import com.nxin.chatbot.digital.vo.QuestionModelCountVo;
-import com.nxin.chatbot.digital.vo.StatisticDayDetailVo;
-import com.nxin.chatbot.digital.vo.TokenMultiModelQuestionVo;
-import com.nxin.chatbot.digital.vo.TokenQuestionDetailVo;
-import com.nxin.chatbot.digital.vo.TokenUsageGroupVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.domain.param.StatisticParam;
+import com.fip.chatbot.digital.vo.QuestionModelCountVo;
+import com.fip.chatbot.digital.vo.StatisticDayDetailVo;
+import com.fip.chatbot.digital.vo.TokenMultiModelQuestionVo;
+import com.fip.chatbot.digital.vo.TokenQuestionDetailVo;
+import com.fip.chatbot.digital.vo.TokenUsageGroupVo;
+import com.fip.common.entity.SysResult;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;

@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.api.v1.builder.mcp.dto;
+package com.fip.agenticorcha.console.api.v1.builder.mcp.dto;
 
 import java.time.Instant;
 import java.util.List;

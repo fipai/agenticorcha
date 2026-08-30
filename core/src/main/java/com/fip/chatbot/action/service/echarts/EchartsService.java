@@ -1,7 +1,7 @@
-package com.nxin.chatbot.action.service.echarts;
+package com.fip.chatbot.action.service.echarts;
 
-import com.nxin.chatbot.action.vo.EchartsParams;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.action.vo.EchartsParams;
+import com.fip.common.entity.SysResult;
 
 import java.util.Map;
 

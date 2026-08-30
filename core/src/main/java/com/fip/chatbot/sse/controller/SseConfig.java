@@ -1,4 +1,4 @@
-package com.nxin.chatbot.sse.controller;
+package com.fip.chatbot.sse.controller;
 
 public abstract class SseConfig {
     // 定义超时时间为常量，单位为毫秒

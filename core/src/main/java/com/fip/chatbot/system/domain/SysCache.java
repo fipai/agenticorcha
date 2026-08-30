@@ -1,7 +1,7 @@
-package com.nxin.chatbot.system.domain;
+package com.fip.chatbot.system.domain;
 
 
-import com.nxin.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.common.utils.StringUtils;
 
 /**
  * 缓存

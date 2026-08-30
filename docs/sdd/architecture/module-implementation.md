@@ -43,7 +43,7 @@
 
 ## §3.1 conversation — 会话管理
 
-**包路径**：`com.nxin.chatbot.conversation`（39 个 Java 文件）  
+**包路径**：`com.fip.chatbot.conversation`（39 个 Java 文件）  
 **实现状态**：✅ 已落地（Controller 收敛、SsePush 注入已完成）
 
 ### 职责
@@ -101,7 +101,7 @@ ConversationChatChannelController.chat()
 
 ## §3.2 sse — 流式推送
 
-**包路径**：`com.nxin.chatbot.sse`（18 个 Java 文件）  
+**包路径**：`com.fip.chatbot.sse`（18 个 Java 文件）  
 **实现状态**：✅ 已落地
 
 ### 职责
@@ -151,7 +151,7 @@ ConversationChatChannelController.chat()
 
 ## §3.3 llm — LLM 通道与回调
 
-**包路径**：`com.nxin.chatbot.llm`（约 150 个 Java 文件，含子包）  
+**包路径**：`com.fip.chatbot.llm`（约 150 个 Java 文件，含子包）  
 **实现状态**：✅ 通道路由与 11 通道均已落地
 
 ### 职责
@@ -214,7 +214,7 @@ ConversationChatChannelController.chat()
 
 ## §3.4 bot — Bot 通道配置
 
-**包路径**：`com.nxin.chatbot.bot`（7 个 Java 文件）  
+**包路径**：`com.fip.chatbot.bot`（7 个 Java 文件）  
 **实现状态**：✅ 已落地
 
 ### 职责
@@ -244,7 +244,7 @@ ConversationChatChannelController.chat()
 
 ## §3.5 digital — 数字人与技能
 
-**包路径**：`com.nxin.chatbot.digital`（约 355 个 Java 文件）  
+**包路径**：`com.fip.chatbot.digital`（约 355 个 Java 文件）  
 **实现状态**：✅ 核心能力已落地
 
 ### 职责
@@ -289,7 +289,7 @@ ConversationChatChannelController.chat()
 
 ## §3.6 schedule — 定时任务
 
-**包路径**：`com.nxin.chatbot.schedule`（64 个 Java 文件）  
+**包路径**：`com.fip.chatbot.schedule`（64 个 Java 文件）  
 **实现状态**：✅ Redis ZSet 延迟队列 + Stream 就绪队列已落地
 
 ### 职责
@@ -327,7 +327,7 @@ ConversationChatChannelController.chat()
 
 ## §3.7 engram — 记忆（Soul & Memory）
 
-**包路径**：`com.nxin.chatbot.engram`（10 个 Java 文件）  
+**包路径**：`com.fip.chatbot.engram`（10 个 Java 文件）  
 **实现状态**：📋 代码已存在，默认 **disabled**
 
 ### 职责
@@ -347,7 +347,7 @@ ConversationChatChannelController.chat()
 
 ## §3.8 knowledge/zsk — 知识库
 
-**包路径**：`com.nxin.chatbot.knowledge`（约 10 个 Java 文件）  
+**包路径**：`com.fip.chatbot.knowledge`（约 10 个 Java 文件）  
 **实现状态**：✅ 已落地
 
 ### 职责
@@ -369,7 +369,7 @@ ConversationChatChannelController.chat()
 
 ## §3.9 channel/znt — 智农通通道推送
 
-**包路径**：`com.nxin.chatbot.channel.znt`（10 个 Java 文件）  
+**包路径**：`com.fip.chatbot.channel.znt`（10 个 Java 文件）  
 **实现状态**：✅ 已落地
 
 ### 职责
@@ -396,7 +396,7 @@ ConversationChatChannelController.chat()
 
 ## §3.10 sensitiveWord — 敏感词
 
-**包路径**：`com.nxin.chatbot.sensitiveWord`（11 个 Java 文件）  
+**包路径**：`com.fip.chatbot.sensitiveWord`（11 个 Java 文件）  
 **实现状态**：✅ 已落地
 
 ### 职责
@@ -422,7 +422,7 @@ ConversationChatChannelController.chat()
 
 ## §3.11 clawagent — ClawAgent 客户端
 
-**包路径**：`com.nxin.chatbot.clawagent`（2 个 Java 文件）  
+**包路径**：`com.fip.chatbot.clawagent`（2 个 Java 文件）  
 **实现状态**：✅ core 侧 HTTP 客户端已落地；ClawAgent 模块独立部署
 
 ### 职责
@@ -439,7 +439,7 @@ ConversationChatChannelController.chat()
 ## §3.12 action — 业务 Action 技能
 
 **主文档**：[action/README.md](../action/README.md)  
-**包路径**：`com.nxin.chatbot.action`（49 个 Java 文件）  
+**包路径**：`com.fip.chatbot.action`（49 个 Java 文件）  
 **实现状态**：✅ 已落地
 
 ### 职责
@@ -474,7 +474,7 @@ ConversationChatChannelController.chat()
 
 ## §3.13 echarts — 图表生成
 
-**包路径**：`com.nxin.chatbot.echarts`（14 个 Java 文件）  
+**包路径**：`com.fip.chatbot.echarts`（14 个 Java 文件）  
 **实现状态**：✅ 已落地（与 action 包 EchartsController 配合）
 
 ### 职责
@@ -493,7 +493,7 @@ ConversationChatChannelController.chat()
 
 ## §3.14 rasa — Rasa NLU 集成
 
-**包路径**：`com.nxin.chatbot.rasa`（10 个 Java 文件）  
+**包路径**：`com.fip.chatbot.rasa`（10 个 Java 文件）  
 **实现状态**：📋 `RasaChannel` 仍注册但类级 @Deprecated
 
 ### 职责
@@ -510,7 +510,7 @@ ConversationChatChannelController.chat()
 
 ## §3.15 dify — Dify 集成
 
-**包路径**：`com.nxin.chatbot.dify`（6 个 Java 文件）  
+**包路径**：`com.fip.chatbot.dify`（6 个 Java 文件）  
 **实现状态**：✅ 已落地
 
 ### 职责
@@ -521,7 +521,7 @@ ConversationChatChannelController.chat()
 
 ## §3.16 mall — 商城独立认证
 
-**包路径**：`com.nxin.chatbot.mall`（5 个 Java 文件）  
+**包路径**：`com.fip.chatbot.mall`（5 个 Java 文件）  
 **实现状态**：✅ 已落地
 
 ### 职责
@@ -540,7 +540,7 @@ ConversationChatChannelController.chat()
 
 ## §3.17 common — 公共基础设施
 
-**包路径**：`com.nxin.chatbot.common`（约 126 个 Java 文件）  
+**包路径**：`com.fip.chatbot.common`（约 126 个 Java 文件）  
 **实现状态**：✅ 已落地
 
 ### 子包职责
@@ -566,7 +566,7 @@ ConversationChatChannelController.chat()
 
 ## §3.18 system — 系统管理
 
-**包路径**：`com.nxin.chatbot.system`（33 个 Java 文件）  
+**包路径**：`com.fip.chatbot.system`（33 个 Java 文件）  
 **实现状态**：✅ 已落地（若依衍生）
 
 ### 职责
@@ -587,7 +587,7 @@ ConversationChatChannelController.chat()
 
 ## §3.19 label — 反馈标签
 
-**包路径**：`com.nxin.chatbot.label`（15 个 Java 文件）  
+**包路径**：`com.fip.chatbot.label`（15 个 Java 文件）  
 **实现状态**：✅ 已落地
 
 ### 职责
@@ -602,7 +602,7 @@ ConversationChatChannelController.chat()
 
 ## §3.20 business — 业务对象
 
-**包路径**：`com.nxin.chatbot.business`（10 个 Java 文件）  
+**包路径**：`com.fip.chatbot.business`（10 个 Java 文件）  
 **实现状态**：✅ 已落地
 
 ### 职责
@@ -613,7 +613,7 @@ ConversationChatChannelController.chat()
 
 ## §3.21 user — 用户配置
 
-**包路径**：`com.nxin.chatbot.user`（10 个 Java 文件）  
+**包路径**：`com.fip.chatbot.user`（10 个 Java 文件）  
 **实现状态**：✅ 已落地
 
 ### 职责
@@ -628,7 +628,7 @@ ConversationChatChannelController.chat()
 
 ## §3.22 es — Elasticsearch
 
-**包路径**：`com.nxin.chatbot.es`（6 个 Java 文件）  
+**包路径**：`com.fip.chatbot.es`（6 个 Java 文件）  
 **实现状态**：✅ 已落地（ES 6.5.1）
 
 ### 职责
@@ -639,7 +639,7 @@ ConversationChatChannelController.chat()
 
 ## §3.23 openplat — 开放平台
 
-**包路径**：`com.nxin.chatbot.openplat`（6 个 Java 文件）  
+**包路径**：`com.fip.chatbot.openplat`（6 个 Java 文件）  
 **实现状态**：✅ 已落地
 
 ### 职责
@@ -650,7 +650,7 @@ ConversationChatChannelController.chat()
 
 ## §3.24 message — 消息发送
 
-**包路径**：`com.nxin.chatbot.message`（2 个 Java 文件）  
+**包路径**：`com.fip.chatbot.message`（2 个 Java 文件）  
 **实现状态**：✅ 已落地
 
 ### 职责
@@ -661,7 +661,7 @@ ConversationChatChannelController.chat()
 
 ## §3.25 file / upload — 文件
 
-**包路径**：`com.nxin.chatbot.file` + `common/upload`  
+**包路径**：`com.fip.chatbot.file` + `common/upload`  
 **实现状态**：✅ 已落地
 
 ### 职责
@@ -676,7 +676,7 @@ ConversationChatChannelController.chat()
 
 ## §3.26 aliyun/nls — 语音
 
-**包路径**：`com.nxin.chatbot.aliyun.nls`（3 个 Java 文件）  
+**包路径**：`com.fip.chatbot.aliyun.nls`（3 个 Java 文件）  
 **实现状态**：✅ 已落地
 
 ### 职责
@@ -691,7 +691,7 @@ ConversationChatChannelController.chat()
 
 ## §3.27 znt — 智农通集成
 
-**包路径**：`com.nxin.chatbot.znt`（3 个 Java 文件）  
+**包路径**：`com.fip.chatbot.znt`（3 个 Java 文件）  
 **实现状态**：✅ 已落地
 
 ### 职责
@@ -702,7 +702,7 @@ ConversationChatChannelController.chat()
 
 ## §3.28 job — 分布式任务
 
-**包路径**：`com.nxin.chatbot.job`（2 个 Java 文件）  
+**包路径**：`com.fip.chatbot.job`（2 个 Java 文件）  
 **实现状态**：✅ 已落地
 
 ### 职责
@@ -713,7 +713,7 @@ ConversationChatChannelController.chat()
 
 ## §3.29 dophin — Dolphin 集成
 
-**包路径**：`com.nxin.chatbot.dophin`（6 个 Java 文件）  
+**包路径**：`com.fip.chatbot.dophin`（6 个 Java 文件）  
 **实现状态**：✅ 已落地
 
 ### 职责

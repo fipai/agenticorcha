@@ -1,6 +1,6 @@
-package com.nxin.chatbot.system.service;
+package com.fip.chatbot.system.service;
 
-import com.nxin.common.entity.SysResult;
+import com.fip.common.entity.SysResult;
 
 
 public interface PlatformInfoService {

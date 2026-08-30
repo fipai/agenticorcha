@@ -1,9 +1,9 @@
-package com.nxin.chatbot.mcp.client;
+package com.fip.chatbot.mcp.client;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.common.constants.RuntimeIdentity;
+import com.fip.common.constants.RuntimeIdentity;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -1,12 +1,12 @@
-package com.nxin.chatbot.digital.controller;
+package com.fip.chatbot.digital.controller;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.digital.domain.DigitalKnowledge;
-import com.nxin.chatbot.digital.domain.KnowledgeBase;
-import com.nxin.chatbot.digital.param.ZskKnowledgeImportParam;
-import com.nxin.chatbot.digital.service.DigitalHumanKnowledgeService;
-import com.nxin.common.entity.SysResult;
-import com.nxin.common.entity.UserVo;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.digital.domain.DigitalKnowledge;
+import com.fip.chatbot.digital.domain.KnowledgeBase;
+import com.fip.chatbot.digital.param.ZskKnowledgeImportParam;
+import com.fip.chatbot.digital.service.DigitalHumanKnowledgeService;
+import com.fip.common.entity.SysResult;
+import com.fip.common.entity.UserVo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.*;

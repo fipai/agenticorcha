@@ -1,13 +1,13 @@
-package com.nxin.chatbot.digital.service.impl;
+package com.fip.chatbot.digital.service.impl;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.digital.dao.DigitalHumanDao;
-import com.nxin.chatbot.digital.dao.SpecificationInfoDao;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.digital.domain.SpecificationInfo;
-import com.nxin.chatbot.digital.service.SpecificationService;
-import com.nxin.chatbot.digital.vo.ManageSpecificationParam;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.dao.DigitalHumanDao;
+import com.fip.chatbot.digital.dao.SpecificationInfoDao;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.domain.SpecificationInfo;
+import com.fip.chatbot.digital.service.SpecificationService;
+import com.fip.chatbot.digital.vo.ManageSpecificationParam;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

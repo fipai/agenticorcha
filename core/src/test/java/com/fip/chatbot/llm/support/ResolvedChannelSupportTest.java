@@ -1,10 +1,10 @@
-package com.nxin.chatbot.llm.support;
+package com.fip.chatbot.llm.support;
 
-import com.nxin.chatbot.bot.domain.BotChannel;
-import com.nxin.chatbot.digital.domain.function.FunctionDetail;
-import com.nxin.chatbot.llm.enums.ChannelRouteReason;
-import com.nxin.chatbot.llm.enums.RoleType;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.digital.domain.function.FunctionDetail;
+import com.fip.chatbot.llm.enums.ChannelRouteReason;
+import com.fip.chatbot.llm.enums.RoleType;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

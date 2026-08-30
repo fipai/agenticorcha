@@ -1,12 +1,12 @@
-package com.nxin.chatbot.digital.service.impl;
+package com.fip.chatbot.digital.service.impl;
 
 import com.alibaba.fastjson2.JSONArray;
-import com.nxin.chatbot.common.constants.RedisConstants;
-import com.nxin.chatbot.common.redis.RedisCache;
-import com.nxin.chatbot.digital.dao.*;
-import com.nxin.chatbot.digital.domain.*;
-import com.nxin.chatbot.digital.service.*;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.redis.RedisCache;
+import com.fip.chatbot.digital.dao.*;
+import com.fip.chatbot.digital.domain.*;
+import com.fip.chatbot.digital.service.*;
+import com.fip.common.entity.SysResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Lazy;

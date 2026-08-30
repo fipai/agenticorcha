@@ -1,6 +1,6 @@
-package com.nxin.common.utils;
+package com.fip.common.utils;
 
-import com.nxin.common.entity.PageInfo;
+import com.fip.common.entity.PageInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.scheduling.support.CronExpression;
@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import static com.nxin.common.constants.Constants.*;
+import static com.fip.common.constants.Constants.*;
 
 /**
  * @Classname CommonUtils

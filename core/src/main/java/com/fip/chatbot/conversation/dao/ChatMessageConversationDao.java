@@ -1,6 +1,6 @@
-package com.nxin.chatbot.conversation.dao;
+package com.fip.chatbot.conversation.dao;
 
-import com.nxin.chatbot.conversation.domain.ChatMessageConversation;
+import com.fip.chatbot.conversation.domain.ChatMessageConversation;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.stereotype.Repository;
 

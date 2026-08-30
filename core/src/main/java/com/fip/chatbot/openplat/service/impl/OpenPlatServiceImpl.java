@@ -1,12 +1,12 @@
-package com.nxin.chatbot.openplat.service.impl;
+package com.fip.chatbot.openplat.service.impl;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.redis.RedisCache;
-import com.nxin.chatbot.openplat.properties.OpenPlatProperties;
-import com.nxin.chatbot.openplat.service.OpenPlatService;
-import com.nxin.chatbot.openplat.vo.OpenPlatResult;
-import com.nxin.common.constants.Constants;
+import com.fip.chatbot.common.redis.RedisCache;
+import com.fip.chatbot.openplat.properties.OpenPlatProperties;
+import com.fip.chatbot.openplat.service.OpenPlatService;
+import com.fip.chatbot.openplat.vo.OpenPlatResult;
+import com.fip.common.constants.Constants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -15,7 +15,7 @@ import jakarta.annotation.Resource;
 
 import java.util.concurrent.TimeUnit;
 
-import static com.nxin.chatbot.common.constants.RedisConstants.OPEN_PLAT_TOKEN;
+import static com.fip.chatbot.common.constants.RedisConstants.OPEN_PLAT_TOKEN;
 
 /**
  * 农信开放平台服务封装

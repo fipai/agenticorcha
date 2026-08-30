@@ -1,22 +1,22 @@
-package com.nxin.chatbot.llm.service.channel;
+package com.fip.chatbot.llm.service.channel;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import com.ctrip.framework.apollo.ConfigService;
-import com.nxin.chatbot.bot.domain.BotChannel;
-import com.nxin.chatbot.common.constants.RedisConstants;
-import com.nxin.chatbot.common.redis.RedisCache;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.digital.domain.function.FunctionSkillMetaInfo;
-import com.nxin.chatbot.llm.domain.*;
-import com.nxin.chatbot.llm.enums.CallbackType;
-import com.nxin.chatbot.llm.service.LLMChannel;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
-import com.nxin.chatbot.sse.enums.SSEChannel;
-import com.nxin.common.constants.Constants;
-import com.nxin.common.entity.SysResult;
-import com.nxin.common.utils.OkHttpClientManager;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.redis.RedisCache;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.domain.function.FunctionSkillMetaInfo;
+import com.fip.chatbot.llm.domain.*;
+import com.fip.chatbot.llm.enums.CallbackType;
+import com.fip.chatbot.llm.service.LLMChannel;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.sse.enums.SSEChannel;
+import com.fip.common.constants.Constants;
+import com.fip.common.entity.SysResult;
+import com.fip.common.utils.OkHttpClientManager;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -25,7 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-import static com.nxin.common.constants.Constants.*;
+import static com.fip.common.constants.Constants.*;
 
 /**
  * 报告-通道

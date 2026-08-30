@@ -1,6 +1,6 @@
-package com.nxin.chatbot.common.properties;
+package com.fip.chatbot.common.properties;
 
-import com.nxin.chatbot.common.utils.MD5;
+import com.fip.chatbot.common.utils.MD5;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;

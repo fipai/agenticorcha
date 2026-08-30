@@ -1,9 +1,9 @@
-package com.nxin.chatbot.rasa.vo;
+package com.fip.chatbot.rasa.vo;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.utils.DateTimeUtils;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.llm.service.channel.zxh.ZXHChatStreamResponseBase;
+import com.fip.chatbot.common.utils.DateTimeUtils;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.llm.service.channel.zxh.ZXHChatStreamResponseBase;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -118,7 +118,7 @@ public class WebhookVo extends Webhook {
      */
     private String resolvedChannelName;
     /**
-     * 路由原因（见 {@link com.nxin.chatbot.llm.enums.ChannelRouteReason}）
+     * 路由原因（见 {@link com.fip.chatbot.llm.enums.ChannelRouteReason}）
      */
     private String channelRouteReason;
     /**

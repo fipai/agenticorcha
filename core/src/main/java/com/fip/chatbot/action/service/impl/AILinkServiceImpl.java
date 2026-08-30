@@ -1,12 +1,12 @@
-package com.nxin.chatbot.action.service.impl;
+package com.fip.chatbot.action.service.impl;
 
 import com.alibaba.fastjson2.JSONObject;
 import com.ctrip.framework.apollo.ConfigService;
-import com.nxin.chatbot.action.service.AILinkService;
+import com.fip.chatbot.action.service.AILinkService;
 
-import com.nxin.chatbot.action.vo.CourseInfo;
-import com.nxin.common.exception.ServiceException;
-import com.nxin.common.utils.OkHttpClientManager;
+import com.fip.chatbot.action.vo.CourseInfo;
+import com.fip.common.exception.ServiceException;
+import com.fip.common.utils.OkHttpClientManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 

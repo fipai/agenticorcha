@@ -1,7 +1,7 @@
-package com.nxin.agenticorcha.console.api.v1.platform.audit.service;
+package com.fip.agenticorcha.console.api.v1.platform.audit.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;

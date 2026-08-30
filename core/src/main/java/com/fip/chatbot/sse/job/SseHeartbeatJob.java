@@ -1,7 +1,7 @@
-package com.nxin.chatbot.sse.job;
+package com.fip.chatbot.sse.job;
 
-import com.nxin.chatbot.sse.controller.SseEmitterServer;
-import com.nxin.chatbot.sse.support.SseHeartbeatSupport;
+import com.fip.chatbot.sse.controller.SseEmitterServer;
+import com.fip.chatbot.sse.support.SseHeartbeatSupport;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

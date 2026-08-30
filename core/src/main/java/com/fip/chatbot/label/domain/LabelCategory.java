@@ -1,4 +1,4 @@
-package com.nxin.chatbot.label.domain;
+package com.fip.chatbot.label.domain;
 
 import java.io.Serial;
 import java.io.Serializable;

@@ -1,8 +1,8 @@
-package com.nxin.chatbot.digital.service.function;
+package com.fip.chatbot.digital.service.function;
 
-import com.nxin.chatbot.digital.domain.param.HomepageFunctionParam;
-import com.nxin.chatbot.digital.vo.HomepageFunctionDetailVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.domain.param.HomepageFunctionParam;
+import com.fip.chatbot.digital.vo.HomepageFunctionDetailVo;
+import com.fip.common.entity.SysResult;
 
 import java.util.List;
 import java.util.Map;

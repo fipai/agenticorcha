@@ -1,10 +1,10 @@
-package com.nxin.agenticorcha.console.api.v1.builder.channels;
+package com.fip.agenticorcha.console.api.v1.builder.channels;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.WireMockServer;
-import com.nxin.agenticorcha.console.api.v1.ApiV1ControllerTestApp;
-import com.nxin.agenticorcha.console.common.auth.AuthModeResolver;
+import com.fip.agenticorcha.console.api.v1.ApiV1ControllerTestApp;
+import com.fip.agenticorcha.console.common.auth.AuthModeResolver;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -1,4 +1,4 @@
-package com.nxin.chatbot.usagequota.support;
+package com.fip.chatbot.usagequota.support;
 
 /**
  * 配额包用量 Redis Key。

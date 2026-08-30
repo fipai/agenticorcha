@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.api.v1.builder.agents.dto;
+package com.fip.agenticorcha.console.api.v1.builder.agents.dto;
 
 /**
  * Owner classification for an Agent. Maps to fip {@code owner_type} integer:

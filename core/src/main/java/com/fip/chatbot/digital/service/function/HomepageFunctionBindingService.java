@@ -1,4 +1,4 @@
-package com.nxin.chatbot.digital.service.function;
+package com.fip.chatbot.digital.service.function;
 
 import java.util.List;
 
@@ -10,7 +10,7 @@ public interface HomepageFunctionBindingService {
     /**
      * 按 bind_type 查询全库去重的 bind_value 列表（内部 Redis，默认 TTL 见配置）。
      *
-     * @param bindType 绑定类型，参见 {@link com.nxin.chatbot.digital.domain.function.HomepageFunctionBindType}
+     * @param bindType 绑定类型，参见 {@link com.fip.chatbot.digital.domain.function.HomepageFunctionBindType}
      * @return 去重后的编码列表，不会为 null
      */
     List<String> getDistinctBindValues(int bindType);

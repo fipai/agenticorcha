@@ -1,15 +1,15 @@
-package com.nxin.chatbot.llm.openclaw.service.impl;
+package com.fip.chatbot.llm.openclaw.service.impl;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import com.ctrip.framework.apollo.ConfigService;
-import com.nxin.chatbot.bot.domain.BotChannel;
-import com.nxin.chatbot.common.constants.RedisConstants;
-import com.nxin.chatbot.common.redis.RedisCache;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.llm.openclaw.service.OpenClawPendingQueueService;
-import com.nxin.chatbot.llm.openclaw.vo.OpenClawPendingItem;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.redis.RedisCache;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.llm.openclaw.service.OpenClawPendingQueueService;
+import com.fip.chatbot.llm.openclaw.vo.OpenClawPendingItem;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.ListOperations;

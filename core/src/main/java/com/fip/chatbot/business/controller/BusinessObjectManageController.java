@@ -1,13 +1,13 @@
-package com.nxin.chatbot.business.controller;
+package com.fip.chatbot.business.controller;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.business.domain.BusinessObject;
-import com.nxin.chatbot.business.domain.param.BusinessObjectParam;
-import com.nxin.chatbot.business.domain.param.ObjectCommandParam;
-import com.nxin.chatbot.business.service.BusinessObjectService;
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.common.entity.SysResult;
-import com.nxin.common.entity.UserVo;
+import com.fip.chatbot.business.domain.BusinessObject;
+import com.fip.chatbot.business.domain.param.BusinessObjectParam;
+import com.fip.chatbot.business.domain.param.ObjectCommandParam;
+import com.fip.chatbot.business.service.BusinessObjectService;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.common.entity.SysResult;
+import com.fip.common.entity.UserVo;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;

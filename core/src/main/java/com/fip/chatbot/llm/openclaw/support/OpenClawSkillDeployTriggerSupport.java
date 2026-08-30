@@ -1,8 +1,8 @@
-package com.nxin.chatbot.llm.openclaw.support;
+package com.fip.chatbot.llm.openclaw.support;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.llm.openclaw.service.OpenClawSkillDeployService;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.llm.openclaw.service.OpenClawSkillDeployService;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

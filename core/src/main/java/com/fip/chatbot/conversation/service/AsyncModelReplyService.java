@@ -1,7 +1,7 @@
-package com.nxin.chatbot.conversation.service;
+package com.fip.chatbot.conversation.service;
 
-import com.nxin.chatbot.llm.domain.ReplyData;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.llm.domain.ReplyData;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 
 import java.util.List;
 

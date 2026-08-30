@@ -1,4 +1,4 @@
-package com.nxin.chatbot.schedule.config;
+package com.fip.chatbot.schedule.config;
 
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Configuration;

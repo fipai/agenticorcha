@@ -1,6 +1,6 @@
-package com.nxin.chatbot.rasa.controller;
+package com.fip.chatbot.rasa.controller;
 
-import com.nxin.chatbot.common.base.BaseController;
+import com.fip.chatbot.common.base.BaseController;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.GetMapping;

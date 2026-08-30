@@ -1,11 +1,11 @@
-package com.nxin.chatbot.schedule.client;
+package com.fip.chatbot.schedule.client;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.schedule.config.ScheduleDatasetTokenProperties;
-import com.nxin.chatbot.schedule.exception.NonRetryableScheduleException;
-import com.nxin.chatbot.schedule.exception.RetryableScheduleException;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.schedule.config.ScheduleDatasetTokenProperties;
+import com.fip.chatbot.schedule.exception.NonRetryableScheduleException;
+import com.fip.chatbot.schedule.exception.RetryableScheduleException;
+import com.fip.common.utils.HttpClientService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

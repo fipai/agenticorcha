@@ -77,7 +77,7 @@ void keepsEnterpriseOverSystem() {
 - [ ] **Step 2: 跑测确认失败**
 
 ```bash
-./gradlew :core:test --tests com.nxin.chatbot.digital.support.GeneralSkillsMetaMergeRulesTest
+./gradlew :core:test --tests com.fip.chatbot.digital.support.GeneralSkillsMetaMergeRulesTest
 ```
 
 Expected: 编译失败（无 `FUNCTION_OWNER_TYPE_ENTERPRISE`）或断言失败（3 未进优先级，输给 1）。
@@ -321,7 +321,7 @@ public static String rejectReason(FunctionDetail skill) {
 
 跨企业仍由 `assertSkillOwned` 抛 `EnterpriseForbiddenException`（已有单测）。
 
-- [ ] **Step 4: `./gradlew :core:test --tests com.nxin.chatbot.enterprise.support.EnterpriseSkillBindSupportTest`**
+- [ ] **Step 4: `./gradlew :core:test --tests com.fip.chatbot.enterprise.support.EnterpriseSkillBindSupportTest`**
 
 Expected: PASS
 
@@ -332,7 +332,7 @@ Expected: PASS
 - [ ] **Step 1:**
 
 ```bash
-./gradlew :core:test --tests com.nxin.chatbot.digital.support.GeneralSkillsMetaMergeRulesTest --tests com.nxin.chatbot.enterprise.support.EnterpriseSkillBindSupportTest --tests com.nxin.chatbot.enterprise.support.EnterpriseBindingScopeSupportTest
+./gradlew :core:test --tests com.fip.chatbot.digital.support.GeneralSkillsMetaMergeRulesTest --tests com.fip.chatbot.enterprise.support.EnterpriseSkillBindSupportTest --tests com.fip.chatbot.enterprise.support.EnterpriseBindingScopeSupportTest
 ./gradlew :core:compileJava
 ```
 

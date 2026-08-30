@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.common.page;
+package com.fip.agenticorcha.console.common.page;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;

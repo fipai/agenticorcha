@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.llm.dao.ChatHistoryDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.llm.domain.ChatHistory">
+<mapper namespace="com.fip.chatbot.llm.dao.ChatHistoryDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.llm.domain.ChatHistory">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="message_round" jdbcType="VARCHAR" property="messageRound" />
     <result column="content" jdbcType="VARCHAR" property="content" />
@@ -22,7 +22,7 @@
     from chat_history
     where id = #{id,jdbcType=BIGINT}
   </select>
-  <select id="getChatHistoryByMessageRound" resultType="com.nxin.chatbot.llm.domain.ChatHistory">
+  <select id="getChatHistoryByMessageRound" resultType="com.fip.chatbot.llm.domain.ChatHistory">
     select
     <include refid="sample_Column_List" />
     from chat_history
@@ -31,7 +31,7 @@
     order by id desc
     limit 0,#{size,jdbcType=INTEGER}
   </select>
-  <select id="getChatHistoryByMessageRoundAndRoleType" resultType="com.nxin.chatbot.llm.domain.ChatHistory">
+  <select id="getChatHistoryByMessageRoundAndRoleType" resultType="com.fip.chatbot.llm.domain.ChatHistory">
     select
     <include refid="sample_Column_List" />
     from chat_history
@@ -45,13 +45,13 @@
     delete from chat_history
     where id = #{id,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.llm.domain.ChatHistory" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.llm.domain.ChatHistory" useGeneratedKeys="true">
     insert into chat_history (message_round, content, role_type, `status`,
       create_time)
     values (#{messageRound,jdbcType=VARCHAR}, #{content,jdbcType=VARCHAR}, #{roleType,jdbcType=TINYINT}, #{status,jdbcType=BOOLEAN},
       #{createTime,jdbcType=TIMESTAMP})
   </insert>
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.llm.domain.ChatHistory" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.llm.domain.ChatHistory" useGeneratedKeys="true">
     insert into chat_history
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="messageRound != null">
@@ -91,7 +91,7 @@
     content = VALUES(content),
     role_type = VALUES(role_type)
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.llm.domain.ChatHistory">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.llm.domain.ChatHistory">
     update chat_history
     <set>
       <if test="messageRound != null">
@@ -112,7 +112,7 @@
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.llm.domain.ChatHistory">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.llm.domain.ChatHistory">
     update chat_history
     set message_round = #{messageRound,jdbcType=VARCHAR},
       content = #{content,jdbcType=VARCHAR},

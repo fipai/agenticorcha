@@ -1,9 +1,9 @@
-package com.nxin.chatbot.digital.dao;
+package com.fip.chatbot.digital.dao;
 
 
-import com.nxin.chatbot.digital.domain.function.FunctionDetail;
-import com.nxin.chatbot.digital.domain.param.FunctionDetailParam;
-import com.nxin.chatbot.digital.vo.FunctionDetailVo;
+import com.fip.chatbot.digital.domain.function.FunctionDetail;
+import com.fip.chatbot.digital.domain.param.FunctionDetailParam;
+import com.fip.chatbot.digital.vo.FunctionDetailVo;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;

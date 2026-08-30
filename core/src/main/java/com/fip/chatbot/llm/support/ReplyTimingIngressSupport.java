@@ -1,7 +1,7 @@
-package com.nxin.chatbot.llm.support;
+package com.fip.chatbot.llm.support;
 
-import com.nxin.chatbot.bot.domain.BotChannel;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 

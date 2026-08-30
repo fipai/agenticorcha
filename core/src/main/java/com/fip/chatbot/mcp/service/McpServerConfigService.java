@@ -1,9 +1,9 @@
-package com.nxin.chatbot.mcp.service;
+package com.fip.chatbot.mcp.service;
 
-import com.nxin.chatbot.mcp.domain.param.McpCredentialsParam;
-import com.nxin.chatbot.mcp.domain.param.McpServerConfigParam;
-import com.nxin.chatbot.mcp.domain.vo.McpServerConfigVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.mcp.domain.param.McpCredentialsParam;
+import com.fip.chatbot.mcp.domain.param.McpServerConfigParam;
+import com.fip.chatbot.mcp.domain.vo.McpServerConfigVo;
+import com.fip.common.entity.SysResult;
 
 import java.util.List;
 

@@ -1,4 +1,4 @@
-package com.nxin.chatbot.enterprise.param;
+package com.fip.chatbot.enterprise.param;
 
 import lombok.Data;
 import lombok.EqualsAndHashCode;

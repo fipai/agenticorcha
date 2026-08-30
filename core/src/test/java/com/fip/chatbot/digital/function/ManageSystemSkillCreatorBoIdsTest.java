@@ -1,6 +1,6 @@
-package com.nxin.chatbot.digital.function;
+package com.fip.chatbot.digital.function;
 
-import com.nxin.chatbot.common.config.ArchitecturePrivilegesConfigAccessor;
+import com.fip.chatbot.common.config.ArchitecturePrivilegesConfigAccessor;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 

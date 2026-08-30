@@ -1,9 +1,9 @@
-package com.nxin.chatbot.common.upload.controller;
+package com.fip.chatbot.common.upload.controller;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.common.upload.service.FileUploadService;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.common.upload.service.FileUploadService;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;

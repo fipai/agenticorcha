@@ -1,8 +1,8 @@
-package com.nxin.chatbot.llm.domain;
+package com.fip.chatbot.llm.domain;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.ctrip.framework.apollo.ConfigService;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 import lombok.Data;
 import lombok.ToString;
 

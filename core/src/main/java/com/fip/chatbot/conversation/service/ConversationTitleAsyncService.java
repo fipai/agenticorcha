@@ -1,14 +1,14 @@
-package com.nxin.chatbot.conversation.service;
+package com.fip.chatbot.conversation.service;
 
-import com.nxin.chatbot.channel.znt.service.ZntPushConversationService;
-import com.nxin.chatbot.common.constants.RedisConstants;
-import com.nxin.chatbot.common.redis.RedisCache;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.conversation.support.ConversationTitleGenerateComponent;
-import com.nxin.chatbot.conversation.dao.ChatMessageConversationDao;
-import com.nxin.chatbot.conversation.domain.ChatMessageConversation;
-import com.nxin.chatbot.conversation.domain.TitleGenerateTask;
-import com.nxin.chatbot.sensitiveWord.service.SensitiveWordService;
+import com.fip.chatbot.channel.znt.service.ZntPushConversationService;
+import com.fip.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.redis.RedisCache;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.conversation.support.ConversationTitleGenerateComponent;
+import com.fip.chatbot.conversation.dao.ChatMessageConversationDao;
+import com.fip.chatbot.conversation.domain.ChatMessageConversation;
+import com.fip.chatbot.conversation.domain.TitleGenerateTask;
+import com.fip.chatbot.sensitiveWord.service.SensitiveWordService;
 import jakarta.annotation.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

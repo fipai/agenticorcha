@@ -1,7 +1,7 @@
-package com.nxin.chatbot.llm.openclaw.client;
+package com.fip.chatbot.llm.openclaw.client;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.common.utils.HttpClientService;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;

@@ -1,9 +1,9 @@
-package com.nxin.chatbot.conversation.support;
+package com.fip.chatbot.conversation.support;
 
-import com.nxin.chatbot.conversation.domain.ChatMessageConversation;
-import com.nxin.chatbot.conversation.domain.ChatMessageHistory;
-import com.nxin.chatbot.conversation.domain.ChatMessageToken;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.conversation.domain.ChatMessageConversation;
+import com.fip.chatbot.conversation.domain.ChatMessageHistory;
+import com.fip.chatbot.conversation.domain.ChatMessageToken;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

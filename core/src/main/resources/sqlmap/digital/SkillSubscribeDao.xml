@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <!-- 技能订阅明细 skill_subscribe -->
-<mapper namespace="com.nxin.chatbot.digital.dao.SkillSubscribeDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.function.SkillSubscribe">
+<mapper namespace="com.fip.chatbot.digital.dao.SkillSubscribeDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.function.SkillSubscribe">
     <id column="id" jdbcType="BIGINT" property="id"/>
     <result column="skill_id" jdbcType="BIGINT" property="skillId"/>
     <result column="user_id" jdbcType="BIGINT" property="userId"/>
@@ -112,7 +112,7 @@
   </select>
 
   <insert id="insertSelective" keyColumn="id" keyProperty="id"
-          parameterType="com.nxin.chatbot.digital.domain.function.SkillSubscribe" useGeneratedKeys="true">
+          parameterType="com.fip.chatbot.digital.domain.function.SkillSubscribe" useGeneratedKeys="true">
     insert into skill_subscribe
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="skillId != null">skill_id,</if>
@@ -138,7 +138,7 @@
     </trim>
   </insert>
 
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.function.SkillSubscribe">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.function.SkillSubscribe">
     update skill_subscribe
     <set>
       <if test="skillId != null">skill_id = #{skillId,jdbcType=BIGINT},</if>

@@ -1,11 +1,11 @@
-package com.nxin.agenticorcha.console.api.v1.dashboard.analytics;
+package com.fip.agenticorcha.console.api.v1.dashboard.analytics;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.nxin.agenticorcha.console.api.v1.ApiV1ControllerTestApp;
-import com.nxin.agenticorcha.console.api.v1.builder.Phase4BuilderTestSupport;
-import com.nxin.agenticorcha.console.api.v1.dashboard.analytics.service.FipAnalyticsClient;
-import com.nxin.agenticorcha.console.common.auth.AuthModeResolver;
+import com.fip.agenticorcha.console.api.v1.ApiV1ControllerTestApp;
+import com.fip.agenticorcha.console.api.v1.builder.Phase4BuilderTestSupport;
+import com.fip.agenticorcha.console.api.v1.dashboard.analytics.service.FipAnalyticsClient;
+import com.fip.agenticorcha.console.common.auth.AuthModeResolver;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -108,9 +108,9 @@ class AnalyticsControllerWireMockTest {
         mvc.perform(get("/api/v1/dashboard/analytics"))
                 .andExpect(status().isOk());
 
-        org.mockito.ArgumentCaptor<com.nxin.agenticorcha.console.common.principal.UserPrincipal> captor =
+        org.mockito.ArgumentCaptor<com.fip.agenticorcha.console.common.principal.UserPrincipal> captor =
                 org.mockito.ArgumentCaptor.forClass(
-                        com.nxin.agenticorcha.console.common.principal.UserPrincipal.class);
+                        com.fip.agenticorcha.console.common.principal.UserPrincipal.class);
         org.mockito.Mockito.verify(fipAnalyticsClient).snapshot(captor.capture());
         assertThat(captor.getValue()).isNotNull();
         assertThat(captor.getValue().tenantId()).isEqualTo("default-tenant");

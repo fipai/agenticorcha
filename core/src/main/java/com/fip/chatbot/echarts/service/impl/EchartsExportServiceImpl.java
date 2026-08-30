@@ -1,14 +1,14 @@
-package com.nxin.chatbot.echarts.service.impl;
+package com.fip.chatbot.echarts.service.impl;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.properties.EchartsExport;
-import com.nxin.chatbot.common.properties.NxinUploadClient;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.echarts.service.EchartsExportService;
-import com.nxin.chatbot.echarts.vo.ConvertParams;
-import com.nxin.common.constants.Constants;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.chatbot.common.properties.EchartsExport;
+import com.fip.chatbot.common.properties.NxinUploadClient;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.echarts.service.EchartsExportService;
+import com.fip.chatbot.echarts.vo.ConvertParams;
+import com.fip.common.constants.Constants;
+import com.fip.common.utils.HttpClientService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

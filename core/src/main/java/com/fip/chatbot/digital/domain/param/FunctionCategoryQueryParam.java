@@ -1,4 +1,4 @@
-package com.nxin.chatbot.digital.domain.param;
+package com.fip.chatbot.digital.domain.param;
 
 import lombok.Data;
 
@@ -14,6 +14,6 @@ public class FunctionCategoryQueryParam {
     private String categoryCode;
 
     /**
-     * 与 {@link com.nxin.chatbot.digital.dto.FunctionDetailRecord#isFarmFunction()} 同义：{@code true} 场级全量；{@code false} 或未传为非场（不返回场级功能）。
+     * 与 {@link com.fip.chatbot.digital.dto.FunctionDetailRecord#isFarmFunction()} 同义：{@code true} 场级全量；{@code false} 或未传为非场（不返回场级功能）。
      */
     private Boolean isFarm;}

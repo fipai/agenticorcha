@@ -1,12 +1,12 @@
-package com.nxin.agenticorcha.console.api.v1.builder.triggers.service;
+package com.fip.agenticorcha.console.api.v1.builder.triggers.service;
 
-import com.nxin.agenticorcha.console.api.v1.builder.triggers.dto.TriggerDto;
-import com.nxin.agenticorcha.console.common.error.BizException;
-import com.nxin.agenticorcha.console.common.error.ErrorCode;
-import com.nxin.agenticorcha.console.common.page.PageRequest;
-import com.nxin.agenticorcha.console.common.page.PageResponse;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
-import com.nxin.agenticorcha.console.integration.fip.FipTriggerClient;
+import com.fip.agenticorcha.console.api.v1.builder.triggers.dto.TriggerDto;
+import com.fip.agenticorcha.console.common.error.BizException;
+import com.fip.agenticorcha.console.common.error.ErrorCode;
+import com.fip.agenticorcha.console.common.page.PageRequest;
+import com.fip.agenticorcha.console.common.page.PageResponse;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.integration.fip.FipTriggerClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

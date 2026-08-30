@@ -1,6 +1,6 @@
-package com.nxin.common.utils;
+package com.fip.common.utils;
 
-import com.nxin.common.constants.Constants;
+import com.fip.common.constants.Constants;
 import org.apache.hc.client5.http.async.methods.SimpleHttpRequest;
 import org.apache.hc.client5.http.async.methods.SimpleHttpRequests;
 import org.apache.hc.client5.http.async.methods.SimpleHttpResponse;

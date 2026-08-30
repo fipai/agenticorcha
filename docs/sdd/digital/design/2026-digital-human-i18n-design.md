@@ -158,7 +158,7 @@ ON DUPLICATE KEY UPDATE
 
 ```java
 // core/src/main/java/com/nxin/chatbot/digital/domain/DigitalHumanI18n.java
-package com.nxin.chatbot.digital.domain;
+package com.fip.chatbot.digital.domain;
 
 import lombok.Data;
 import java.io.Serializable;
@@ -207,9 +207,9 @@ private Map<String, DigitalHumanI18n> i18nData;
 
 ```java
 // core/src/main/java/com/nxin/chatbot/digital/dao/DigitalHumanI18nDao.java
-package com.nxin.chatbot.digital.dao;
+package com.fip.chatbot.digital.dao;
 
-import com.nxin.chatbot.digital.domain.DigitalHumanI18n;
+import com.fip.chatbot.digital.domain.DigitalHumanI18n;
 import org.apache.ibatis.annotations.Param;
 import tk.mybatis.mapper.common.Mapper;
 
@@ -241,9 +241,9 @@ public interface DigitalHumanI18nDao extends Mapper<DigitalHumanI18n> {
 <!-- core/src/main/resources/sqlmap/digital/DigitalHumanI18nDao.xml -->
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.digital.dao.DigitalHumanI18nDao">
+<mapper namespace="com.fip.chatbot.digital.dao.DigitalHumanI18nDao">
     
-    <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.DigitalHumanI18n">
+    <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.DigitalHumanI18n">
         <id column="id" jdbcType="BIGINT" property="id"/>
         <result column="human_id" jdbcType="BIGINT" property="humanId"/>
         <result column="language_code" jdbcType="VARCHAR" property="languageCode"/>
@@ -283,7 +283,7 @@ public interface DigitalHumanI18nDao extends Mapper<DigitalHumanI18n> {
 
 ```java
 // core/src/main/java/com/nxin/chatbot/common/utils/LanguageUtils.java
-package com.nxin.chatbot.common.utils;
+package com.fip.chatbot.common.utils;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.StringUtils;

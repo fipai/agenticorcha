@@ -1,16 +1,16 @@
-package com.nxin.chatbot.digital.service.impl;
+package com.fip.chatbot.digital.service.impl;
 
-import static com.nxin.chatbot.common.constants.ConstantConfig.EXEC_SCRIPT_URL;
+import static com.fip.chatbot.common.constants.ConstantConfig.EXEC_SCRIPT_URL;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.digital.dao.FdrnAlgorithmMapper;
-import com.nxin.chatbot.digital.dao.FdrnAlgorithmResultMapper;
-import com.nxin.chatbot.digital.domain.FdrnAlgorithm;
-import com.nxin.chatbot.digital.domain.FdrnAlgorithmQuery;
-import com.nxin.chatbot.digital.domain.FdrnAlgorithmResult;
-import com.nxin.chatbot.digital.service.FdrnAlgorithmService;
-import com.nxin.common.entity.SysResult;
-import com.nxin.common.utils.OkHttpClientManager;
+import com.fip.chatbot.digital.dao.FdrnAlgorithmMapper;
+import com.fip.chatbot.digital.dao.FdrnAlgorithmResultMapper;
+import com.fip.chatbot.digital.domain.FdrnAlgorithm;
+import com.fip.chatbot.digital.domain.FdrnAlgorithmQuery;
+import com.fip.chatbot.digital.domain.FdrnAlgorithmResult;
+import com.fip.chatbot.digital.service.FdrnAlgorithmService;
+import com.fip.common.entity.SysResult;
+import com.fip.common.utils.OkHttpClientManager;
 import jakarta.annotation.Resource;
 import java.util.Collections;
 import java.util.HashMap;

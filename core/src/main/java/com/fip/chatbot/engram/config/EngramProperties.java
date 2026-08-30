@@ -1,4 +1,4 @@
-package com.nxin.chatbot.engram.config;
+package com.fip.chatbot.engram.config;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;

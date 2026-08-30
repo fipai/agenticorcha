@@ -1,6 +1,6 @@
-package com.nxin.chatbot.digital.dao;
+package com.fip.chatbot.digital.dao;
 
-import com.nxin.chatbot.digital.domain.DigitalHumanData;
+import com.fip.chatbot.digital.domain.DigitalHumanData;
 
 public interface DigitalHumanDataDao {
     int deleteByPrimaryKey(Long id);

@@ -1,4 +1,4 @@
-package com.nxin.chatbot.conversation.dto;
+package com.fip.chatbot.conversation.dto;
 
 import lombok.Data;
 

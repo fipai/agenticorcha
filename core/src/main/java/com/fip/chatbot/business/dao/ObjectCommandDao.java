@@ -1,6 +1,6 @@
-package com.nxin.chatbot.business.dao;
+package com.fip.chatbot.business.dao;
 
-import com.nxin.chatbot.business.domain.ObjectCommand;
+import com.fip.chatbot.business.domain.ObjectCommand;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.stereotype.Repository;
 

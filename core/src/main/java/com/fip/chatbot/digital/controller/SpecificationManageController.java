@@ -1,11 +1,11 @@
-package com.nxin.chatbot.digital.controller;
+package com.fip.chatbot.digital.controller;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.digital.domain.SpecificationInfo;
-import com.nxin.chatbot.digital.service.SpecificationService;
-import com.nxin.chatbot.digital.vo.ManageSpecificationParam;
-import com.nxin.common.entity.SysResult;
-import com.nxin.common.entity.UserVo;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.digital.domain.SpecificationInfo;
+import com.fip.chatbot.digital.service.SpecificationService;
+import com.fip.chatbot.digital.vo.ManageSpecificationParam;
+import com.fip.common.entity.SysResult;
+import com.fip.common.entity.UserVo;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;

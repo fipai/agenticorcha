@@ -1,11 +1,11 @@
-package com.nxin.chatbot.digital.support;
+package com.fip.chatbot.digital.support;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.nxin.chatbot.conversation.domain.ChatMessageHistory;
-import com.nxin.chatbot.conversation.domain.ChatMessageToken;
-import com.nxin.chatbot.digital.vo.ReplyTimingDetailVo;
-import com.nxin.chatbot.llm.support.ReplyTimingContext;
+import com.fip.chatbot.conversation.domain.ChatMessageHistory;
+import com.fip.chatbot.conversation.domain.ChatMessageToken;
+import com.fip.chatbot.digital.vo.ReplyTimingDetailVo;
+import com.fip.chatbot.llm.support.ReplyTimingContext;
 import org.junit.jupiter.api.Test;
 
 class ReplyTimingChannelEnrichSupportTest {

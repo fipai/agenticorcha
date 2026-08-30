@@ -1,8 +1,8 @@
-package com.nxin.chatbot.digital.domain;
+package com.fip.chatbot.digital.domain;
 
-import com.nxin.chatbot.conversation.domain.ChatMessageToken;
-import com.nxin.chatbot.label.domain.UserFeedback;
-import com.nxin.chatbot.llm.domain.ChatStageDetail;
+import com.fip.chatbot.conversation.domain.ChatMessageToken;
+import com.fip.chatbot.label.domain.UserFeedback;
+import com.fip.chatbot.llm.domain.ChatStageDetail;
 import lombok.Data;
 
 import java.io.Serial;

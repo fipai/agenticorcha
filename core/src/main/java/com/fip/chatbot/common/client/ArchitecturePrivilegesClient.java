@@ -1,16 +1,16 @@
-package com.nxin.chatbot.common.client;
+package com.fip.chatbot.common.client;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.constants.ConstantConfig;
-import com.nxin.chatbot.common.constants.ConstantsSystem;
-import com.nxin.chatbot.common.jwt.JwtPayloadSnapshot;
-import com.nxin.chatbot.common.jwt.JwtUnsignedPayloadParser;
-import com.nxin.chatbot.digital.domain.function.RegisterOperationItemParam;
-import com.nxin.chatbot.digital.domain.function.UniSphereFunctionRegisterParam;
-import com.nxin.common.constants.Constants;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.chatbot.common.constants.ConstantConfig;
+import com.fip.chatbot.common.constants.ConstantsSystem;
+import com.fip.chatbot.common.jwt.JwtPayloadSnapshot;
+import com.fip.chatbot.common.jwt.JwtUnsignedPayloadParser;
+import com.fip.chatbot.digital.domain.function.RegisterOperationItemParam;
+import com.fip.chatbot.digital.domain.function.UniSphereFunctionRegisterParam;
+import com.fip.common.constants.Constants;
+import com.fip.common.utils.HttpClientService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
@@ -41,7 +41,7 @@ import java.util.Map;
  * </p>
  * <p>
  * JWT：{@link #parseJwtBasicInfo(String)} / {@link #(JwtPayloadSnapshot, String)} 仅解码 payload（不验签），
- * 鉴权请用 {@link com.nxin.chatbot.common.jwt.JwtExternalTokenVerifier}。
+ * 鉴权请用 {@link com.fip.chatbot.common.jwt.JwtExternalTokenVerifier}。
  * </p>
  *
  * @see ConstantConfig#OPEN_ARCHITECTURE_PRIVILEGES_LIST
@@ -59,7 +59,7 @@ public class ArchitecturePrivilegesClient {
     private static final String PATH_FUNCTION_REGISTER = "/api/function-register";
 
     /**
-     * 开放平台该接口成功时 {@code code} 为 HTTP 风格 200（与 {@link com.nxin.common.constants.Constants#SUCCESS} 的 0 不同）。
+     * 开放平台该接口成功时 {@code code} 为 HTTP 风格 200（与 {@link com.fip.common.constants.Constants#SUCCESS} 的 0 不同）。
      */
     private static final int OPEN_ARCHITECTURE_PDPI_SUCCESS_CODE = 200;
 
@@ -130,7 +130,7 @@ public class ArchitecturePrivilegesClient {
     /**
      * 仅从 JWT 解码 payload 得到声明键值（<strong>不验签</strong>）。
      * <p>用于读取 {@code user_id}、{@code group_id}、{@code mentu_id}、{@code exp} 等；若需可信身份请使用
-     * {@link com.nxin.chatbot.common.jwt.JwtExternalTokenVerifier}。</p>
+     * {@link com.fip.chatbot.common.jwt.JwtExternalTokenVerifier}。</p>
      *
      * @param jwtOrBearer 紧凑 JWT，或 {@code Bearer eyJ...} 形式
      * @return 解码成功返回快照；否则 null

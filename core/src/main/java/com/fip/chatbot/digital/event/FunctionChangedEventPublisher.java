@@ -1,6 +1,6 @@
-package com.nxin.chatbot.digital.event;
+package com.fip.chatbot.digital.event;
 
-import com.nxin.chatbot.digital.domain.function.FunctionDetail;
+import com.fip.chatbot.digital.domain.function.FunctionDetail;
 import jakarta.annotation.Resource;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;

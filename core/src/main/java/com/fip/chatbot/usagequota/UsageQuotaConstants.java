@@ -1,4 +1,4 @@
-package com.nxin.chatbot.usagequota;
+package com.fip.chatbot.usagequota;
 
 /**
  * 用量控额 / 开通作用域与指标常量。

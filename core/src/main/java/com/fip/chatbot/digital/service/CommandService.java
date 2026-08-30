@@ -1,11 +1,11 @@
-package com.nxin.chatbot.digital.service;
+package com.fip.chatbot.digital.service;
 
-import com.nxin.chatbot.digital.domain.Command;
-import com.nxin.chatbot.digital.domain.CommandGroup;
-import com.nxin.chatbot.digital.vo.CommandAiBrainRequest;
-import com.nxin.chatbot.digital.vo.CommandParam;
-import com.nxin.chatbot.digital.vo.ManageCommandParam;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.domain.Command;
+import com.fip.chatbot.digital.domain.CommandGroup;
+import com.fip.chatbot.digital.vo.CommandAiBrainRequest;
+import com.fip.chatbot.digital.vo.CommandParam;
+import com.fip.chatbot.digital.vo.ManageCommandParam;
+import com.fip.common.entity.SysResult;
 
 public interface CommandService {
     /**

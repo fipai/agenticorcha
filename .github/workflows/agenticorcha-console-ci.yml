@@ -63,11 +63,11 @@ jobs:
 
       - name: Generate API types (frontend)
         run: |
-          cd ../nxin-manage-back-ui-develop
+          cd ../fip-manage-back-ui-develop
           npm ci
           bash ../chatbot-service-develop/scripts/gen-api-types.sh
 
       - name: Frontend type check
         run: |
-          cd ../nxin-manage-back-ui-develop
+          cd ../fip-manage-back-ui-develop
           npx tsc --noEmit

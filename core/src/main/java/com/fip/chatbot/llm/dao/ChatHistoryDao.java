@@ -1,7 +1,7 @@
-package com.nxin.chatbot.llm.dao;
+package com.fip.chatbot.llm.dao;
 
-import com.nxin.chatbot.llm.kimi.tools.ChatCompletionMessage;
-import com.nxin.chatbot.llm.domain.ChatHistory;
+import com.fip.chatbot.llm.kimi.tools.ChatCompletionMessage;
+import com.fip.chatbot.llm.domain.ChatHistory;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.Date;

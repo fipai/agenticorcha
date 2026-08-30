@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.common.time;
+package com.fip.agenticorcha.console.common.time;
 
 import java.time.Clock;
 import org.springframework.context.annotation.Bean;

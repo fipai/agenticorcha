@@ -1,7 +1,7 @@
-package com.nxin.common.utils;
+package com.fip.common.utils;
 
-import com.nxin.common.constants.Constants;
-import com.nxin.common.exception.ServiceException;
+import com.fip.common.constants.Constants;
+import com.fip.common.exception.ServiceException;
 import okhttp3.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

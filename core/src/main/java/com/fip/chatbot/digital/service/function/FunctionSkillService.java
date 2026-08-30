@@ -1,10 +1,10 @@
-package com.nxin.chatbot.digital.service.function;
+package com.fip.chatbot.digital.service.function;
 
-import com.nxin.chatbot.digital.domain.function.FunctionSkill;
-import com.nxin.chatbot.digital.domain.function.FunctionSkillMetaInfo;
-import com.nxin.chatbot.digital.domain.function.FunctionSkillParam;
-import com.nxin.chatbot.digital.vo.FunctionSkillsVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.domain.function.FunctionSkill;
+import com.fip.chatbot.digital.domain.function.FunctionSkillMetaInfo;
+import com.fip.chatbot.digital.domain.function.FunctionSkillParam;
+import com.fip.chatbot.digital.vo.FunctionSkillsVo;
+import com.fip.common.entity.SysResult;
 
 import java.util.List;
 
@@ -57,7 +57,7 @@ public interface FunctionSkillService {
     /**
      * 门户 {@code general_skills_info} 专用：批量加载 meta 后过滤<strong>已发布</strong>，
      * 再按 {@code skill_english_name} 冲突消解（规则见
-     * {@link com.nxin.chatbot.digital.support.GeneralSkillsMetaMergeRules}）。
+     * {@link com.fip.chatbot.digital.support.GeneralSkillsMetaMergeRules}）。
      *
      * @param functionIds 前端 skillIds 顺序
      * @param token       数据集 token

@@ -1,6 +1,6 @@
-package com.nxin.chatbot.llm.service.channel.zxh.support;
+package com.fip.chatbot.llm.service.channel.zxh.support;
 
-import com.nxin.chatbot.conversation.dto.TokenUsageDetail;
+import com.fip.chatbot.conversation.dto.TokenUsageDetail;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;

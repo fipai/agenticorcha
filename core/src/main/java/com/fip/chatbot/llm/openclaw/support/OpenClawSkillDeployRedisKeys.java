@@ -1,4 +1,4 @@
-package com.nxin.chatbot.llm.openclaw.support;
+package com.fip.chatbot.llm.openclaw.support;
 
 /**
  * OpenClaw 技能下发 Redis 键名（多实例共享锁、闸门与旁路快照）。

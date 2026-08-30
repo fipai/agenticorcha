@@ -1,9 +1,9 @@
-package com.nxin.chatbot.digital.controller.function;
+package com.fip.chatbot.digital.controller.function;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.utils.IpUtils;
-import com.nxin.chatbot.digital.service.function.ProcessDescCallbackService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.utils.IpUtils;
+import com.fip.chatbot.digital.service.function.ProcessDescCallbackService;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.StringUtils;

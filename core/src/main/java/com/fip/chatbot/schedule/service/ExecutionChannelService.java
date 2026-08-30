@@ -1,9 +1,9 @@
-package com.nxin.chatbot.schedule.service;
+package com.fip.chatbot.schedule.service;
 
-import com.nxin.chatbot.schedule.enums.ExecutionChannelEnum;
-import com.nxin.chatbot.schedule.domain.ScheduleTaskDef;
-import com.nxin.chatbot.schedule.domain.ScheduleTaskInstance;
-import com.nxin.chatbot.schedule.domain.TaskExecutionResult;
+import com.fip.chatbot.schedule.enums.ExecutionChannelEnum;
+import com.fip.chatbot.schedule.domain.ScheduleTaskDef;
+import com.fip.chatbot.schedule.domain.ScheduleTaskInstance;
+import com.fip.chatbot.schedule.domain.TaskExecutionResult;
 
 public interface ExecutionChannelService {
 

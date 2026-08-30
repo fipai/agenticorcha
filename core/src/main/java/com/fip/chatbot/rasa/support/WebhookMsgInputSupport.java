@@ -1,9 +1,9 @@
-package com.nxin.chatbot.rasa.support;
+package com.fip.chatbot.rasa.support;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.mall.client.NewxMemberApiClient;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.mall.client.NewxMemberApiClient;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.Arrays;

@@ -1,11 +1,11 @@
-package com.nxin.agenticorcha.console.api.v1.builder.channels;
+package com.fip.agenticorcha.console.api.v1.builder.channels;
 
-import com.nxin.agenticorcha.console.api.v1.builder.channels.dto.ChannelDto;
-import com.nxin.agenticorcha.console.api.v1.builder.channels.dto.CreateChannelRequest;
-import com.nxin.agenticorcha.console.api.v1.builder.channels.service.ChannelService;
-import com.nxin.agenticorcha.console.common.page.PageRequest;
-import com.nxin.agenticorcha.console.common.page.PageResponse;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.api.v1.builder.channels.dto.ChannelDto;
+import com.fip.agenticorcha.console.api.v1.builder.channels.dto.CreateChannelRequest;
+import com.fip.agenticorcha.console.api.v1.builder.channels.service.ChannelService;
+import com.fip.agenticorcha.console.common.page.PageRequest;
+import com.fip.agenticorcha.console.common.page.PageResponse;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;

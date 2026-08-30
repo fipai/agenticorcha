@@ -1,9 +1,9 @@
-package com.nxin.chatbot.enterprise.bizenv;
+package com.fip.chatbot.enterprise.bizenv;
 
 import com.alibaba.fastjson2.JSON;
-import com.nxin.chatbot.common.constants.RedisConstants;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.toolproxy.config.ToolGatewayProperties;
+import com.fip.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.toolproxy.config.ToolGatewayProperties;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;

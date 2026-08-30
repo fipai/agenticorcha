@@ -1,4 +1,4 @@
-package com.nxin.chatbot.digital.domain;
+package com.fip.chatbot.digital.domain;
 
 import com.alibaba.fastjson2.JSONObject;
 import lombok.Data;

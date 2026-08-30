@@ -1,8 +1,8 @@
-package com.nxin.chatbot.sse.listener;
+package com.fip.chatbot.sse.listener;
 
-import com.nxin.chatbot.llm.enums.CallbackType;
-import com.nxin.chatbot.sse.controller.SseEmitterAsyncServer;
-import com.nxin.chatbot.sse.entity.PublishDTO;
+import com.fip.chatbot.llm.enums.CallbackType;
+import com.fip.chatbot.sse.controller.SseEmitterAsyncServer;
+import com.fip.chatbot.sse.entity.PublishDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.listener.MessageListener;

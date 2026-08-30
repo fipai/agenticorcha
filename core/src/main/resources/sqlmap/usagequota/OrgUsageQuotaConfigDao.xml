@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.usagequota.dao.OrgUsageQuotaConfigDao">
+<mapper namespace="com.fip.chatbot.usagequota.dao.OrgUsageQuotaConfigDao">
 
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.usagequota.domain.OrgUsageQuotaConfig">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.usagequota.domain.OrgUsageQuotaConfig">
     <id column="id" jdbcType="BIGINT" property="id"/>
     <result column="activation_id" jdbcType="BIGINT" property="activationId"/>
     <result column="package_id" jdbcType="BIGINT" property="packageId"/>
@@ -26,7 +26,7 @@
   </sql>
 
   <insert id="insertSelective" keyColumn="id" keyProperty="id"
-          parameterType="com.nxin.chatbot.usagequota.domain.OrgUsageQuotaConfig" useGeneratedKeys="true">
+          parameterType="com.fip.chatbot.usagequota.domain.OrgUsageQuotaConfig" useGeneratedKeys="true">
     insert into org_usage_quota_config
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="activationId != null">activation_id,</if>
@@ -62,7 +62,7 @@
     </trim>
   </insert>
 
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.usagequota.domain.OrgUsageQuotaConfig">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.usagequota.domain.OrgUsageQuotaConfig">
     update org_usage_quota_config
     <set>
       <if test="limitValue != null">limit_value = #{limitValue,jdbcType=BIGINT},</if>

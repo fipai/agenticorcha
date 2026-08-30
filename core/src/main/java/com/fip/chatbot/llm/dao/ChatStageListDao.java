@@ -1,8 +1,8 @@
-package com.nxin.chatbot.llm.dao;
+package com.fip.chatbot.llm.dao;
 
 
-import com.nxin.chatbot.digital.domain.StageHistoryParam;
-import com.nxin.chatbot.llm.domain.ChatStageList;
+import com.fip.chatbot.digital.domain.StageHistoryParam;
+import com.fip.chatbot.llm.domain.ChatStageList;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.Date;

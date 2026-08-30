@@ -1,20 +1,20 @@
-package com.nxin.chatbot.schedule.service.impl;
+package com.fip.chatbot.schedule.service.impl;
 
-import com.nxin.chatbot.schedule.config.ScheduleProperties;
-import com.nxin.chatbot.schedule.dao.ScheduleTaskDefDao;
-import com.nxin.chatbot.schedule.dao.ScheduleTaskInstanceDao;
-import com.nxin.chatbot.schedule.domain.ScheduleTaskDef;
-import com.nxin.chatbot.schedule.domain.ScheduleTaskInstance;
-import com.nxin.chatbot.schedule.domain.TaskExecutionResult;
-import com.nxin.chatbot.schedule.enums.TaskStatusEnum;
-import com.nxin.chatbot.schedule.exception.NonRetryableScheduleException;
-import com.nxin.chatbot.schedule.exception.RetryableScheduleException;
-import com.nxin.chatbot.schedule.service.CompanyTaskSyncService;
-import com.nxin.chatbot.schedule.service.ExecutionChannelService;
-import com.nxin.chatbot.schedule.service.ScheduleExecuteService;
-import com.nxin.chatbot.schedule.service.ScheduleTaskService;
-import com.nxin.chatbot.schedule.support.ScheduleRedisSupport;
-import com.nxin.chatbot.schedule.support.ScheduleStreamSupport;
+import com.fip.chatbot.schedule.config.ScheduleProperties;
+import com.fip.chatbot.schedule.dao.ScheduleTaskDefDao;
+import com.fip.chatbot.schedule.dao.ScheduleTaskInstanceDao;
+import com.fip.chatbot.schedule.domain.ScheduleTaskDef;
+import com.fip.chatbot.schedule.domain.ScheduleTaskInstance;
+import com.fip.chatbot.schedule.domain.TaskExecutionResult;
+import com.fip.chatbot.schedule.enums.TaskStatusEnum;
+import com.fip.chatbot.schedule.exception.NonRetryableScheduleException;
+import com.fip.chatbot.schedule.exception.RetryableScheduleException;
+import com.fip.chatbot.schedule.service.CompanyTaskSyncService;
+import com.fip.chatbot.schedule.service.ExecutionChannelService;
+import com.fip.chatbot.schedule.service.ScheduleExecuteService;
+import com.fip.chatbot.schedule.service.ScheduleTaskService;
+import com.fip.chatbot.schedule.support.ScheduleRedisSupport;
+import com.fip.chatbot.schedule.support.ScheduleStreamSupport;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.connection.stream.MapRecord;
@@ -28,7 +28,7 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * 方案 <b>阶段 C（执行）</b> 主实现，与 §2.1、§2.2.3、§5.3、伪代码 12.8 对齐。
  * <p>
- * <b>消费与确认 MUST</b>：仅当「可安全结束本条消息处理」时 {@link com.nxin.chatbot.schedule.support.ScheduleStreamSupport#acknowledge}（成功、
+ * <b>消费与确认 MUST</b>：仅当「可安全结束本条消息处理」时 {@link com.fip.chatbot.schedule.support.ScheduleStreamSupport#acknowledge}（成功、
  * 他节点已抢占、DB 已终态等）；<b>禁止</b>先 XACK 再执行业务。若实例仍为 INIT 且 INIT→READY 修复失败，<b>不</b> XACK，留 PEL/巡检（§2.2.3 #1）。
  * </p>
  * <p>

@@ -1,6 +1,6 @@
-package com.nxin.chatbot.common.constants;
+package com.fip.chatbot.common.constants;
 
-import com.nxin.common.constants.RuntimeIdentity;
+import com.fip.common.constants.RuntimeIdentity;
 
 /**
  * 通用常量信息
@@ -149,7 +149,7 @@ public class ConstantsSystem {
     /*======== 外发 HttpClient（HttpClientService）默认超时（秒）========*/
 
     /**
-     * 开放平台架构权限、ApiSet 批量等外发 GET/POST JSON 的默认超时，与 {@link com.nxin.common.utils.HttpClientService} 入参一致。
+     * 开放平台架构权限、ApiSet 批量等外发 GET/POST JSON 的默认超时，与 {@link com.fip.common.utils.HttpClientService} 入参一致。
      */
     public static final int HTTP_CLIENT_OUTBOUND_DEFAULT_TIMEOUT_SECONDS = 15;
 
@@ -249,7 +249,7 @@ public class ConstantsSystem {
     /** 门户批量查询订阅状态/计数时，{@code functionIds} 单次上限 */
     public static final int FUNCTION_SUBSCRIBE_BATCH_MAX_SIZE = 100;
     /**
-     * Apollo 配置项：订阅「是否已订」匹配策略，取值见 {@link com.nxin.chatbot.digital.enums.SkillSubscribeMatchModeEnum}；
+     * Apollo 配置项：订阅「是否已订」匹配策略，取值见 {@link com.fip.chatbot.digital.enums.SkillSubscribeMatchModeEnum}；
      * 未配置时默认 {@code ALL_CONTEXT}（四元组全匹配）。
      */
     public static final String FUNCTION_SUBSCRIBE_MATCH_MODE_APOLLO_KEY = "function.subscribe.match.mode";

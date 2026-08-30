@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.constants;
+package com.fip.chatbot.common.constants;
 
 import com.ctrip.framework.apollo.ConfigService;
 import org.springframework.context.annotation.Configuration;

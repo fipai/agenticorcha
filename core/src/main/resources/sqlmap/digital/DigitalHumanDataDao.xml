@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.digital.dao.DigitalHumanDataDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.DigitalHumanData">
+<mapper namespace="com.fip.chatbot.digital.dao.DigitalHumanDataDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.DigitalHumanData">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="chat_num" jdbcType="BIGINT" property="chatNum" />
     <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
@@ -20,13 +20,13 @@
     delete from digital_human_data
     where id = #{id,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.DigitalHumanData" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.DigitalHumanData" useGeneratedKeys="true">
     insert into digital_human_data (chat_num, create_time, update_time
       )
     values (#{chatNum,jdbcType=BIGINT}, #{createTime,jdbcType=TIMESTAMP}, #{updateTime,jdbcType=TIMESTAMP}
       )
   </insert>
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.DigitalHumanData" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.DigitalHumanData" useGeneratedKeys="true">
     insert into digital_human_data
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="chatNum != null">
@@ -52,14 +52,14 @@
     </trim>
   </insert>
 
-  <insert id="insertOrUpdateChatNum" parameterType="com.nxin.chatbot.digital.domain.DigitalHumanData" >
+  <insert id="insertOrUpdateChatNum" parameterType="com.fip.chatbot.digital.domain.DigitalHumanData" >
     insert into digital_human_data (id, chat_num)
     values (#{id,jdbcType=BIGINT},#{chatNum,jdbcType=BIGINT})
       ON DUPLICATE KEY UPDATE
       chat_num = chat_num+1
   </insert>
 
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.DigitalHumanData">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.DigitalHumanData">
     update digital_human_data
     <set>
       <if test="chatNum != null">
@@ -74,7 +74,7 @@
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.DigitalHumanData">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.DigitalHumanData">
     update digital_human_data
     set chat_num = #{chatNum,jdbcType=BIGINT},
       create_time = #{createTime,jdbcType=TIMESTAMP},

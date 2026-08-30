@@ -1,13 +1,13 @@
-package com.nxin.chatbot.enterprise.controller;
+package com.fip.chatbot.enterprise.controller;
 
-import com.nxin.chatbot.digital.domain.param.StatisticParam;
-import com.nxin.chatbot.digital.service.HumanStatisticService;
-import com.nxin.chatbot.enterprise.param.EnterpriseBizEnvParam;
-import com.nxin.chatbot.enterprise.support.EnterpriseMenuPermissionSupport;
-import com.nxin.chatbot.enterprise.support.EnterpriseOrgContext;
-import com.nxin.chatbot.enterprise.support.EnterpriseQuotaOverviewSupport;
-import com.nxin.chatbot.usagequota.service.PrivatizationOpenService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.domain.param.StatisticParam;
+import com.fip.chatbot.digital.service.HumanStatisticService;
+import com.fip.chatbot.enterprise.param.EnterpriseBizEnvParam;
+import com.fip.chatbot.enterprise.support.EnterpriseMenuPermissionSupport;
+import com.fip.chatbot.enterprise.support.EnterpriseOrgContext;
+import com.fip.chatbot.enterprise.support.EnterpriseQuotaOverviewSupport;
+import com.fip.chatbot.usagequota.service.PrivatizationOpenService;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.GetMapping;

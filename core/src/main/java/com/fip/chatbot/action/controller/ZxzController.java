@@ -1,9 +1,9 @@
-package com.nxin.chatbot.action.controller;
+package com.fip.chatbot.action.controller;
 
-import com.nxin.chatbot.action.domain.ZxzParams;
-import com.nxin.chatbot.action.service.ZxzService;
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.action.domain.ZxzParams;
+import com.fip.chatbot.action.service.ZxzService;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;

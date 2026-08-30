@@ -1,7 +1,7 @@
-package com.nxin.chatbot;
+package com.fip.chatbot;
 
 import com.ctrip.framework.apollo.spring.annotation.EnableApolloConfig;
-import com.nxin.common.constants.RuntimeIdentity;
+import com.fip.common.constants.RuntimeIdentity;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -26,7 +26,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
         HttpClientAutoConfiguration.class,
         RestClientAutoConfiguration.class
     },
-    scanBasePackages = {"com.nxin.chatbot"}  // 明确指定扫描包，避免扫描不必要的包
+    scanBasePackages = {"com.fip.chatbot"}  // 明确指定扫描包，避免扫描不必要的包
 )
 @Slf4j
 public class ChatServiceApplication {

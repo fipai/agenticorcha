@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.digital.dao.ToolExternalBindingDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.ToolExternalBinding">
+<mapper namespace="com.fip.chatbot.digital.dao.ToolExternalBindingDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.ToolExternalBinding">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="tool_id" jdbcType="BIGINT" property="toolId" />
     <result column="binding_type" jdbcType="TINYINT" property="bindingType" />
@@ -28,7 +28,7 @@
     delete from tool_external_binding
     where id = #{id,jdbcType=BIGINT}
   </delete>
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.ToolExternalBinding" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.ToolExternalBinding" useGeneratedKeys="true">
     insert into tool_external_binding
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="toolId != null">

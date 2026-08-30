@@ -1,11 +1,11 @@
-package com.nxin.chatbot.sensitiveWord.service;
+package com.fip.chatbot.sensitiveWord.service;
 
-import com.nxin.chatbot.conversation.domain.ChatMessageConversation;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
-import com.nxin.chatbot.sensitiveWord.domain.param.SensitiveWordStatisticParam;
-import com.nxin.chatbot.sensitiveWord.vo.SensitiveWordStatisticVo;
-import com.nxin.chatbot.sensitiveWord.vo.SensitiveWordTotalStatisticVo;
+import com.fip.chatbot.conversation.domain.ChatMessageConversation;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.sensitiveWord.domain.param.SensitiveWordStatisticParam;
+import com.fip.chatbot.sensitiveWord.vo.SensitiveWordStatisticVo;
+import com.fip.chatbot.sensitiveWord.vo.SensitiveWordTotalStatisticVo;
 
 import java.util.List;
 

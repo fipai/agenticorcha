@@ -1,7 +1,7 @@
-package com.nxin.chatbot.file.dao;
+package com.fip.chatbot.file.dao;
 
-import com.nxin.chatbot.file.domain.UploadFileInfo;
-import com.nxin.chatbot.file.domain.UploadFileInfoParam;
+import com.fip.chatbot.file.domain.UploadFileInfo;
+import com.fip.chatbot.file.domain.UploadFileInfoParam;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;

@@ -1,8 +1,8 @@
-package com.nxin.chatbot.digital.service.impl.function;
+package com.fip.chatbot.digital.service.impl.function;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
-import com.nxin.chatbot.digital.domain.function.FunctionExternalBinding;
+import com.fip.chatbot.digital.domain.function.FunctionExternalBinding;
 import java.util.List;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;

@@ -1,7 +1,7 @@
-package com.nxin.chatbot.system.vo;
+package com.fip.chatbot.system.vo;
 
-import com.nxin.chatbot.system.domain.SysMenu;
-import com.nxin.common.entity.PageInfo;
+import com.fip.chatbot.system.domain.SysMenu;
+import com.fip.common.entity.PageInfo;
 
 import java.io.Serial;
 import java.io.Serializable;

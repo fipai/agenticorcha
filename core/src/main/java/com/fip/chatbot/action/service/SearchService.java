@@ -1,7 +1,7 @@
-package com.nxin.chatbot.action.service;
+package com.fip.chatbot.action.service;
 
-import com.nxin.chatbot.action.vo.SearchParams;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.action.vo.SearchParams;
+import com.fip.common.entity.SysResult;
 
 import java.util.Map;
 

@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.api.v1;
+package com.fip.agenticorcha.console.api.v1;
 
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
@@ -20,14 +20,14 @@ import org.springframework.context.annotation.ComponentScan;
 @SpringBootConfiguration
 @EnableAutoConfiguration
 @ComponentScan(basePackages = {
-        "com.nxin.agenticorcha.console.api.v1.builder",
-        "com.nxin.agenticorcha.console.api.v1.dashboard",
-        "com.nxin.agenticorcha.console.api.v1.platform",
-        "com.nxin.agenticorcha.console.api.v1.runtime",
-        "com.nxin.agenticorcha.console.common",
-        "com.nxin.agenticorcha.console.config",
-        "com.nxin.agenticorcha.console.integration.fip",
-        "com.nxin.agenticorcha.console.web"
+        "com.fip.agenticorcha.console.api.v1.builder",
+        "com.fip.agenticorcha.console.api.v1.dashboard",
+        "com.fip.agenticorcha.console.api.v1.platform",
+        "com.fip.agenticorcha.console.api.v1.runtime",
+        "com.fip.agenticorcha.console.common",
+        "com.fip.agenticorcha.console.config",
+        "com.fip.agenticorcha.console.integration.fip",
+        "com.fip.agenticorcha.console.web"
 })
 public class ApiV1ControllerTestApp {
 }

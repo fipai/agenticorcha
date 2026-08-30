@@ -1,10 +1,10 @@
-package com.nxin.chatbot.common.utils.dolphin;
+package com.fip.chatbot.common.utils.dolphin;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.dophin.domain.ProcessDefinition;
-import com.nxin.chatbot.dophin.domain.ProcessSchedule;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.chatbot.dophin.domain.ProcessDefinition;
+import com.fip.chatbot.dophin.domain.ProcessSchedule;
+import com.fip.common.utils.HttpClientService;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.ConfigurationProperties;

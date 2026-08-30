@@ -1,12 +1,12 @@
-package com.nxin.agenticorcha.console.api.v1.builder.channels.service;
+package com.fip.agenticorcha.console.api.v1.builder.channels.service;
 
-import com.nxin.agenticorcha.console.api.v1.builder.channels.dto.ChannelDto;
-import com.nxin.agenticorcha.console.api.v1.builder.channels.dto.CreateChannelRequest;
-import com.nxin.agenticorcha.console.common.error.BizException;
-import com.nxin.agenticorcha.console.common.error.ErrorCode;
-import com.nxin.agenticorcha.console.common.page.PageRequest;
-import com.nxin.agenticorcha.console.common.page.PageResponse;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.api.v1.builder.channels.dto.ChannelDto;
+import com.fip.agenticorcha.console.api.v1.builder.channels.dto.CreateChannelRequest;
+import com.fip.agenticorcha.console.common.error.BizException;
+import com.fip.agenticorcha.console.common.error.ErrorCode;
+import com.fip.agenticorcha.console.common.page.PageRequest;
+import com.fip.agenticorcha.console.common.page.PageResponse;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

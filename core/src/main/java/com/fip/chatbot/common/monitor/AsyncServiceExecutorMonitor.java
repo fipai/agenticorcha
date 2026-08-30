@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.monitor;
+package com.fip.chatbot.common.monitor;
 
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;

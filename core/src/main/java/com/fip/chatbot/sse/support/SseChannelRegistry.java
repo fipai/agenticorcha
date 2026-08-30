@@ -1,8 +1,8 @@
-package com.nxin.chatbot.sse.support;
+package com.fip.chatbot.sse.support;
 
-import com.nxin.chatbot.sse.controller.SseEmitterAsyncServer;
-import com.nxin.chatbot.sse.controller.SseEmitterServer;
-import com.nxin.chatbot.sse.enums.SSEChannel;
+import com.fip.chatbot.sse.controller.SseEmitterAsyncServer;
+import com.fip.chatbot.sse.controller.SseEmitterServer;
+import com.fip.chatbot.sse.enums.SSEChannel;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.Map;

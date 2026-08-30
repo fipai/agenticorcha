@@ -2,7 +2,7 @@
 
 | 项 | 值 |
 |----|-----|
-| 源码包 | `com.nxin.chatbot.engram`（10 文件） |
+| 源码包 | `com.fip.chatbot.engram`（10 文件） |
 | 实现状态 | ✅ 双后端已落地；默认 `backend=engram`，Apollo 切 `ai-brain` 启用迁移 |
 | 最后核对 | 2026-07-06 |
 

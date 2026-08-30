@@ -1,11 +1,11 @@
-package com.nxin.chatbot.common.utils.business;
+package com.fip.chatbot.common.utils.business;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.digital.domain.function.FunctionDetail;
-import com.nxin.common.constants.Constants;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.chatbot.digital.domain.function.FunctionDetail;
+import com.fip.common.constants.Constants;
+import com.fip.common.utils.HttpClientService;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.slf4j.Logger;

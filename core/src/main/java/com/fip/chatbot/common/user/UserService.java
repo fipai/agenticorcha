@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.user;
+package com.fip.chatbot.common.user;
 
 import cn.dbn.userCenter.domain.UserArchive;
 

@@ -1,4 +1,4 @@
-package com.nxin.chatbot.channel.znt.domain;
+package com.fip.chatbot.channel.znt.domain;
 
 import lombok.Builder;
 import lombok.Data;

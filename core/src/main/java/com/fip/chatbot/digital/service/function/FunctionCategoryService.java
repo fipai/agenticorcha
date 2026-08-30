@@ -1,7 +1,7 @@
-package com.nxin.chatbot.digital.service.function;
+package com.fip.chatbot.digital.service.function;
 
-import com.nxin.chatbot.digital.domain.param.FunctionDetailParam;
-import com.nxin.chatbot.digital.vo.FunctionCategoryListAllVo;
+import com.fip.chatbot.digital.domain.param.FunctionDetailParam;
+import com.fip.chatbot.digital.vo.FunctionCategoryListAllVo;
 
 /**
  * @Description: 功能分类
@@ -20,7 +20,7 @@ public interface FunctionCategoryService {
     /**
      * 按 {@code function_category.category_code} 查询 function 并组装树：响应里仍使用
      * {@code businessTypeCode}、{@code businessTypeName} 字段名，语义为 {@code homepage_function} 的 code、name，
-     * 数据口径与 {@link com.nxin.chatbot.digital.service.function.HomepageFunctionService#getFunctionHomepageFunctionMap(java.util.List)} 一致（非字典
+     * 数据口径与 {@link com.fip.chatbot.digital.service.function.HomepageFunctionService#getFunctionHomepageFunctionMap(java.util.List)} 一致（非字典
      * {@code function_business_type}）。结果带 Redis 缓存。
      *
      * @param categoryCode     分类编码，空则返回空壳对象

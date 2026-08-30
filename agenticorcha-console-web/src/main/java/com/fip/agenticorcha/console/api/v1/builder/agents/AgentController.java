@@ -1,11 +1,11 @@
-package com.nxin.agenticorcha.console.api.v1.builder.agents;
+package com.fip.agenticorcha.console.api.v1.builder.agents;
 
-import com.nxin.agenticorcha.console.api.v1.builder.agents.dto.AgentDetailDto;
-import com.nxin.agenticorcha.console.api.v1.builder.agents.dto.AgentDto;
-import com.nxin.agenticorcha.console.api.v1.builder.agents.service.AgentService;
-import com.nxin.agenticorcha.console.common.page.PageRequest;
-import com.nxin.agenticorcha.console.common.page.PageResponse;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.api.v1.builder.agents.dto.AgentDetailDto;
+import com.fip.agenticorcha.console.api.v1.builder.agents.dto.AgentDto;
+import com.fip.agenticorcha.console.api.v1.builder.agents.service.AgentService;
+import com.fip.agenticorcha.console.common.page.PageRequest;
+import com.fip.agenticorcha.console.common.page.PageResponse;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;

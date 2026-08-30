@@ -1,7 +1,7 @@
-package com.nxin.chatbot.digital.dao;
+package com.fip.chatbot.digital.dao;
 
-import com.nxin.chatbot.digital.domain.function.FunctionSkill;
-import com.nxin.chatbot.digital.vo.FunctionSkillsVo;
+import com.fip.chatbot.digital.domain.function.FunctionSkill;
+import com.fip.chatbot.digital.vo.FunctionSkillsVo;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.stereotype.Repository;
 

@@ -1,7 +1,7 @@
-package com.nxin.chatbot.schedule.support;
+package com.fip.chatbot.schedule.support;
 
-import com.nxin.chatbot.schedule.config.ScheduleConstants;
-import com.nxin.chatbot.schedule.config.ScheduleProperties;
+import com.fip.chatbot.schedule.config.ScheduleConstants;
+import com.fip.chatbot.schedule.config.ScheduleProperties;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;

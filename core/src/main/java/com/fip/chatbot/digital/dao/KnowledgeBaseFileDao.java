@@ -1,6 +1,6 @@
-package com.nxin.chatbot.digital.dao;
+package com.fip.chatbot.digital.dao;
 
-import com.nxin.chatbot.digital.domain.KnowledgeBaseFile;
+import com.fip.chatbot.digital.domain.KnowledgeBaseFile;
 
 public interface KnowledgeBaseFileDao {
     int deleteByPrimaryKey(Long fileId);

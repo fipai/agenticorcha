@@ -1,12 +1,12 @@
-package com.nxin.chatbot.sse.controller;
+package com.fip.chatbot.sse.controller;
 
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.llm.enums.CallbackType;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
-import com.nxin.chatbot.sse.entity.ChatChannelEvent;
-import com.nxin.chatbot.sse.entity.PublishDTO;
-import com.nxin.chatbot.sse.listener.LLMMessageListener;
+import com.fip.chatbot.llm.enums.CallbackType;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.sse.entity.ChatChannelEvent;
+import com.fip.chatbot.sse.entity.PublishDTO;
+import com.fip.chatbot.sse.listener.LLMMessageListener;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RTopic;

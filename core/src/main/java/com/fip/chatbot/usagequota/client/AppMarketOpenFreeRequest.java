@@ -1,4 +1,4 @@
-package com.nxin.chatbot.usagequota.client;
+package com.fip.chatbot.usagequota.client;
 
 import lombok.Builder;
 import lombok.Data;

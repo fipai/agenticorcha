@@ -1,12 +1,12 @@
-package com.nxin.chatbot.llm.kimi.service;
+package com.fip.chatbot.llm.kimi.service;
 
-import com.nxin.chatbot.bot.domain.BotChannel;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.llm.kimi.tools.ChatCompletionRequest;
-import com.nxin.chatbot.llm.kimi.tools.KimiFile;
-import com.nxin.chatbot.llm.kimi.tools.KimiFiles;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.llm.kimi.tools.ChatCompletionRequest;
+import com.fip.chatbot.llm.kimi.tools.KimiFile;
+import com.fip.chatbot.llm.kimi.tools.KimiFiles;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.common.entity.SysResult;
 import org.springframework.web.multipart.MultipartFile;
 
 public interface KimiService {

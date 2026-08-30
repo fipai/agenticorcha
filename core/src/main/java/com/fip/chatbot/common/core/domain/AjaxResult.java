@@ -1,8 +1,8 @@
-package com.nxin.chatbot.common.core.domain;
+package com.fip.chatbot.common.core.domain;
 
 
-import com.nxin.common.constants.HttpStatus;
-import com.nxin.chatbot.common.utils.StringUtils;
+import com.fip.common.constants.HttpStatus;
+import com.fip.chatbot.common.utils.StringUtils;
 
 import java.util.HashMap;
 

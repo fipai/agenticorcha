@@ -1,8 +1,8 @@
-package com.nxin.chatbot.schedule.job;
+package com.fip.chatbot.schedule.job;
 
-import com.nxin.chatbot.schedule.config.ScheduleProperties;
-import com.nxin.chatbot.schedule.dao.ScheduleOutboxDao;
-import com.nxin.chatbot.schedule.domain.ScheduleCompanySyncOutbox;
+import com.fip.chatbot.schedule.config.ScheduleProperties;
+import com.fip.chatbot.schedule.dao.ScheduleOutboxDao;
+import com.fip.chatbot.schedule.domain.ScheduleCompanySyncOutbox;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;

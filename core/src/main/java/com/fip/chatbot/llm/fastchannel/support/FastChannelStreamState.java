@@ -1,9 +1,9 @@
-package com.nxin.chatbot.llm.fastchannel.support;
+package com.fip.chatbot.llm.fastchannel.support;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.llm.enums.CallbackType;
-import com.nxin.chatbot.sse.entity.ChatChannelEvent;
+import com.fip.chatbot.llm.enums.CallbackType;
+import com.fip.chatbot.sse.entity.ChatChannelEvent;
 import lombok.Getter;
 
 import java.util.ArrayList;

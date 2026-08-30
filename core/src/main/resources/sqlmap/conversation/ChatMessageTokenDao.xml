@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.conversation.dao.ChatMessageTokenDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.conversation.domain.ChatMessageToken">
+<mapper namespace="com.fip.chatbot.conversation.dao.ChatMessageTokenDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.conversation.domain.ChatMessageToken">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="user_id" jdbcType="BIGINT" property="userId" />
     <result column="human_code" jdbcType="VARCHAR" property="humanCode" />
@@ -29,7 +29,7 @@
     input_token_num, output_token_num, cache_hit_token_num, cache_miss_token_num, cache_write_token_num,
     thread_id, channel_source, system_id, enterprise_id, group_id, `status`, create_time, update_time
   </sql>
-  <resultMap id="TokenDetailMap" type="com.nxin.chatbot.digital.vo.StatisticDayDetailVo">
+  <resultMap id="TokenDetailMap" type="com.fip.chatbot.digital.vo.StatisticDayDetailVo">
     <result column="model_name" jdbcType="VARCHAR" property="modelName" />
     <result column="token_count" jdbcType="BIGINT" property="tokenCount" />
     <result column="input_token_count" jdbcType="BIGINT" property="inputTokenCount" />
@@ -40,7 +40,7 @@
     <result column="channel_source" jdbcType="VARCHAR" property="channelSource" />
     <result column="date" jdbcType="DATE" property="date" />
   </resultMap>
-  <resultMap id="TokenTotalMap" type="com.nxin.chatbot.digital.vo.StatisticTotalVo">
+  <resultMap id="TokenTotalMap" type="com.fip.chatbot.digital.vo.StatisticTotalVo">
     <result column="token_total_count" jdbcType="BIGINT" property="tokenTotalCount" />
     <result column="input_token_total_count" jdbcType="BIGINT" property="inputTokenTotalCount" />
     <result column="output_token_total_count" jdbcType="BIGINT" property="outputTokenTotalCount" />
@@ -48,7 +48,7 @@
     <result column="cache_miss_token_total_count" jdbcType="BIGINT" property="cacheMissTokenTotalCount" />
   </resultMap>
 
-  <resultMap id="TokenGroupMap" type="com.nxin.chatbot.digital.vo.TokenUsageGroupVo">
+  <resultMap id="TokenGroupMap" type="com.fip.chatbot.digital.vo.TokenUsageGroupVo">
     <result column="model_name" jdbcType="VARCHAR" property="modelName" />
     <result column="channel_source" jdbcType="VARCHAR" property="channelSource" />
     <result column="human_code" jdbcType="VARCHAR" property="humanCode" />
@@ -80,7 +80,7 @@
     delete from chat_message_token
     where id = #{id,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.conversation.domain.ChatMessageToken" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.conversation.domain.ChatMessageToken" useGeneratedKeys="true">
     insert into chat_message_token (user_id, human_code, role_type,
       conversation_id, question_id, model_name,
       token_num, input_token_num, output_token_num, cache_hit_token_num, cache_miss_token_num, cache_write_token_num,
@@ -94,7 +94,7 @@
       #{enterpriseId,jdbcType=VARCHAR}, #{groupId,jdbcType=VARCHAR}, #{status,jdbcType=BOOLEAN},
       #{createTime,jdbcType=TIMESTAMP}, #{updateTime,jdbcType=TIMESTAMP})
   </insert>
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.conversation.domain.ChatMessageToken" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.conversation.domain.ChatMessageToken" useGeneratedKeys="true">
     insert into chat_message_token
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="userId != null">user_id,</if>
@@ -141,7 +141,7 @@
       <if test="updateTime != null">#{updateTime,jdbcType=TIMESTAMP},</if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.conversation.domain.ChatMessageToken">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.conversation.domain.ChatMessageToken">
     update chat_message_token
     <set>
       <if test="userId != null">user_id = #{userId,jdbcType=BIGINT},</if>
@@ -167,7 +167,7 @@
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.conversation.domain.ChatMessageToken">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.conversation.domain.ChatMessageToken">
     update chat_message_token
     set user_id = #{userId,jdbcType=BIGINT},
       human_code = #{humanCode,jdbcType=VARCHAR},
@@ -220,7 +220,7 @@
     </if>
   </sql>
 
-  <select id="selectTokenDayDetailList" parameterType="com.nxin.chatbot.digital.domain.param.StatisticParam"  resultMap="TokenDetailMap">
+  <select id="selectTokenDayDetailList" parameterType="com.fip.chatbot.digital.domain.param.StatisticParam"  resultMap="TokenDetailMap">
     SELECT
     model_name ,
     DATE(create_time) AS date,
@@ -244,7 +244,7 @@
     </foreach>
   </select>
 
-  <select id="selectTokenNumByQuestionIdList" parameterType="com.nxin.chatbot.digital.domain.param.StatisticParam"  resultMap="TokenDetailMap">
+  <select id="selectTokenNumByQuestionIdList" parameterType="com.fip.chatbot.digital.domain.param.StatisticParam"  resultMap="TokenDetailMap">
     SELECT
     SUM(token_num) as token_count,
     question_id
@@ -273,7 +273,7 @@
       and question_id = #{questionId,jdbcType=VARCHAR}
   </select>
 
-  <select id="selectTokenUsageTotal" parameterType="com.nxin.chatbot.digital.domain.param.StatisticParam" resultMap="TokenTotalMap">
+  <select id="selectTokenUsageTotal" parameterType="com.fip.chatbot.digital.domain.param.StatisticParam" resultMap="TokenTotalMap">
     SELECT
     COALESCE(SUM(token_num), 0) AS token_total_count,
     COALESCE(SUM(input_token_num), 0) AS input_token_total_count,
@@ -284,7 +284,7 @@
     WHERE <include refid="TokenStatistic_Where_Clause"/>
   </select>
 
-  <select id="selectTokenModelSummaryList" parameterType="com.nxin.chatbot.digital.domain.param.StatisticParam" resultMap="TokenGroupMap">
+  <select id="selectTokenModelSummaryList" parameterType="com.fip.chatbot.digital.domain.param.StatisticParam" resultMap="TokenGroupMap">
     SELECT model_name, <include refid="TokenGroup_Select_Columns"/>
     FROM chat_message_token
     WHERE <include refid="TokenStatistic_Where_Clause"/>
@@ -293,7 +293,7 @@
     ORDER BY token_count DESC
   </select>
 
-  <select id="selectTokenChannelSummaryList" parameterType="com.nxin.chatbot.digital.domain.param.StatisticParam" resultMap="TokenGroupMap">
+  <select id="selectTokenChannelSummaryList" parameterType="com.fip.chatbot.digital.domain.param.StatisticParam" resultMap="TokenGroupMap">
     SELECT IFNULL(NULLIF(channel_source, ''), 'unknown') AS channel_source, <include refid="TokenGroup_Select_Columns"/>
     FROM chat_message_token
     WHERE <include refid="TokenStatistic_Where_Clause"/>
@@ -301,7 +301,7 @@
     ORDER BY token_count DESC
   </select>
 
-  <select id="selectTokenHumanRankingList" parameterType="com.nxin.chatbot.digital.domain.param.StatisticParam" resultMap="TokenGroupMap">
+  <select id="selectTokenHumanRankingList" parameterType="com.fip.chatbot.digital.domain.param.StatisticParam" resultMap="TokenGroupMap">
     SELECT human_code, <include refid="TokenGroup_Select_Columns"/>
     FROM chat_message_token
     WHERE <include refid="TokenStatistic_Where_Clause"/>
@@ -311,7 +311,7 @@
     LIMIT #{rankLimit}
   </select>
 
-  <select id="selectTokenUserRankingList" parameterType="com.nxin.chatbot.digital.domain.param.StatisticParam" resultMap="TokenGroupMap">
+  <select id="selectTokenUserRankingList" parameterType="com.fip.chatbot.digital.domain.param.StatisticParam" resultMap="TokenGroupMap">
     SELECT user_id, <include refid="TokenGroup_Select_Columns"/>
     FROM chat_message_token
     WHERE <include refid="TokenStatistic_Where_Clause"/>
@@ -321,7 +321,7 @@
     LIMIT #{rankLimit}
   </select>
 
-  <select id="selectTokenStructureDayList" parameterType="com.nxin.chatbot.digital.domain.param.StatisticParam" resultMap="TokenDetailMap">
+  <select id="selectTokenStructureDayList" parameterType="com.fip.chatbot.digital.domain.param.StatisticParam" resultMap="TokenDetailMap">
     SELECT
     DATE(create_time) AS date,
     COALESCE(SUM(input_token_num), 0) AS input_token_count,
@@ -335,12 +335,12 @@
     ORDER BY date
   </select>
 
-  <resultMap id="QuestionModelCountMap" type="com.nxin.chatbot.digital.vo.QuestionModelCountVo">
+  <resultMap id="QuestionModelCountMap" type="com.fip.chatbot.digital.vo.QuestionModelCountVo">
     <result column="model_count" jdbcType="INTEGER" property="modelCount" />
     <result column="question_count" jdbcType="BIGINT" property="questionCount" />
   </resultMap>
 
-  <resultMap id="MultiModelQuestionMap" type="com.nxin.chatbot.digital.vo.TokenMultiModelQuestionVo">
+  <resultMap id="MultiModelQuestionMap" type="com.fip.chatbot.digital.vo.TokenMultiModelQuestionVo">
     <result column="question_id" jdbcType="VARCHAR" property="questionId" />
     <result column="model_count" jdbcType="INTEGER" property="modelCount" />
     <result column="token_count" jdbcType="BIGINT" property="tokenCount" />
@@ -349,7 +349,7 @@
     <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
   </resultMap>
 
-  <select id="selectTokenChannelDayList" parameterType="com.nxin.chatbot.digital.domain.param.StatisticParam" resultMap="TokenDetailMap">
+  <select id="selectTokenChannelDayList" parameterType="com.fip.chatbot.digital.domain.param.StatisticParam" resultMap="TokenDetailMap">
     SELECT
     DATE(create_time) AS date,
     IFNULL(NULLIF(channel_source, ''), 'unknown') AS channel_source,
@@ -360,7 +360,7 @@
     ORDER BY date, channel_source
   </select>
 
-  <select id="selectQuestionModelCountDistribution" parameterType="com.nxin.chatbot.digital.domain.param.StatisticParam" resultMap="QuestionModelCountMap">
+  <select id="selectQuestionModelCountDistribution" parameterType="com.fip.chatbot.digital.domain.param.StatisticParam" resultMap="QuestionModelCountMap">
     SELECT model_cnt AS model_count, COUNT(*) AS question_count
     FROM (
       SELECT question_id, COUNT(DISTINCT model_name) AS model_cnt
@@ -374,7 +374,7 @@
     ORDER BY model_cnt
   </select>
 
-  <select id="selectMultiModelQuestionList" parameterType="com.nxin.chatbot.digital.domain.param.StatisticParam" resultMap="MultiModelQuestionMap">
+  <select id="selectMultiModelQuestionList" parameterType="com.fip.chatbot.digital.domain.param.StatisticParam" resultMap="MultiModelQuestionMap">
     SELECT
     question_id,
     COUNT(DISTINCT model_name) AS model_count,

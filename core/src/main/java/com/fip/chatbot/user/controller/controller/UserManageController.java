@@ -1,13 +1,13 @@
-package com.nxin.chatbot.user.controller.controller;
+package com.fip.chatbot.user.controller.controller;
 
 import cn.dbn.userCenter.client.UserCenterClient;
 import cn.dbn.userCenter.domain.ActionResult;
 import cn.dbn.userCenter.domain.OrgDetail;
-import com.nxin.chatbot.action.service.GatewayService;
-import com.nxin.chatbot.action.vo.UserQueryParamRecord;
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.action.service.GatewayService;
+import com.fip.chatbot.action.vo.UserQueryParamRecord;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;

@@ -1,10 +1,10 @@
-package com.nxin.chatbot.digital.dao;
+package com.fip.chatbot.digital.dao;
 
-import com.nxin.chatbot.business.domain.param.ObjectCommandParam;
-import com.nxin.chatbot.digital.domain.Command;
-import com.nxin.chatbot.digital.dto.CommandGroupDto;
-import com.nxin.chatbot.digital.vo.CommandVo;
-import com.nxin.chatbot.digital.vo.ManageCommandParam;
+import com.fip.chatbot.business.domain.param.ObjectCommandParam;
+import com.fip.chatbot.digital.domain.Command;
+import com.fip.chatbot.digital.dto.CommandGroupDto;
+import com.fip.chatbot.digital.vo.CommandVo;
+import com.fip.chatbot.digital.vo.ManageCommandParam;
 import org.apache.ibatis.annotations.MapKey;
 import org.apache.ibatis.annotations.Param;
 

@@ -1,8 +1,8 @@
-package com.nxin.agenticorcha.console.config;
+package com.fip.agenticorcha.console.config;
 
-import com.nxin.agenticorcha.console.common.auth.AuthMode;
-import com.nxin.agenticorcha.console.common.auth.AuthModeResolver;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.common.auth.AuthMode;
+import com.fip.agenticorcha.console.common.auth.AuthModeResolver;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

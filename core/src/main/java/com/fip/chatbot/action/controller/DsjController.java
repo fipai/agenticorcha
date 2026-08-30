@@ -1,13 +1,13 @@
-package com.nxin.chatbot.action.controller;
+package com.fip.chatbot.action.controller;
 
-import com.nxin.chatbot.action.domain.MetricParams;
-import com.nxin.chatbot.action.service.DsjService;
-import com.nxin.chatbot.action.service.PigFarmAlarmMsgService;
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.llm.domain.AlarmMessageParams;
-import com.nxin.common.entity.SysResult;
-import com.nxin.common.enums.ExceptionCodeEnum;
+import com.fip.chatbot.action.domain.MetricParams;
+import com.fip.chatbot.action.service.DsjService;
+import com.fip.chatbot.action.service.PigFarmAlarmMsgService;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.llm.domain.AlarmMessageParams;
+import com.fip.common.entity.SysResult;
+import com.fip.common.enums.ExceptionCodeEnum;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.Marker;

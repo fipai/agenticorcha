@@ -1,4 +1,4 @@
-package com.nxin.chatbot.llm.openclaw.config;
+package com.fip.chatbot.llm.openclaw.config;
 
 import com.alibaba.fastjson2.JSONObject;
 import org.apache.commons.lang3.StringUtils;
@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
  * 解析 Apollo / 本地 {@code openclaw.skill-deploy.config} JSON（仅 {@code enabled}、{@code batchUrl}）。
  * <p>
  * {@code skillsPath}、{@code batchSize}、{@code cooldownSeconds}、{@code conversationSyncIntervalSeconds}
- * 见 {@link com.nxin.chatbot.llm.openclaw.support.OpenClawSkillDeployConstants}。
+ * 见 {@link com.fip.chatbot.llm.openclaw.support.OpenClawSkillDeployConstants}。
  */
 @Component
 public class OpenClawSkillDeployConfigAccessor {

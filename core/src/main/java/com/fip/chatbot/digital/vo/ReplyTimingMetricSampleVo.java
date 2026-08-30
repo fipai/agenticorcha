@@ -1,4 +1,4 @@
-package com.nxin.chatbot.digital.vo;
+package com.fip.chatbot.digital.vo;
 
 import java.io.Serializable;
 import java.util.Date;

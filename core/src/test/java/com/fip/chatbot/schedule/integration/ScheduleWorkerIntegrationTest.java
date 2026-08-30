@@ -1,15 +1,15 @@
-package com.nxin.chatbot.schedule.integration;
+package com.fip.chatbot.schedule.integration;
 
-import com.nxin.chatbot.schedule.config.ScheduleProperties;
-import com.nxin.chatbot.schedule.dao.ScheduleTaskDefDao;
-import com.nxin.chatbot.schedule.dao.ScheduleTaskInstanceDao;
-import com.nxin.chatbot.schedule.job.ScheduleStreamWorkerJob;
-import com.nxin.chatbot.schedule.service.CompanyTaskSyncService;
-import com.nxin.chatbot.schedule.service.ExecutionChannelService;
-import com.nxin.chatbot.schedule.service.ScheduleTaskService;
-import com.nxin.chatbot.schedule.service.impl.ScheduleExecuteServiceImpl;
-import com.nxin.chatbot.schedule.support.ScheduleRedisSupport;
-import com.nxin.chatbot.schedule.support.ScheduleStreamSupport;
+import com.fip.chatbot.schedule.config.ScheduleProperties;
+import com.fip.chatbot.schedule.dao.ScheduleTaskDefDao;
+import com.fip.chatbot.schedule.dao.ScheduleTaskInstanceDao;
+import com.fip.chatbot.schedule.job.ScheduleStreamWorkerJob;
+import com.fip.chatbot.schedule.service.CompanyTaskSyncService;
+import com.fip.chatbot.schedule.service.ExecutionChannelService;
+import com.fip.chatbot.schedule.service.ScheduleTaskService;
+import com.fip.chatbot.schedule.service.impl.ScheduleExecuteServiceImpl;
+import com.fip.chatbot.schedule.support.ScheduleRedisSupport;
+import com.fip.chatbot.schedule.support.ScheduleStreamSupport;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

@@ -1,4 +1,4 @@
-package com.nxin.chatbot.schedule.config;
+package com.fip.chatbot.schedule.config;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;

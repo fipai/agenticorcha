@@ -1,10 +1,10 @@
-package com.nxin.chatbot.schedule.integration;
+package com.fip.chatbot.schedule.integration;
 
-import com.nxin.chatbot.schedule.config.ScheduleProperties;
-import com.nxin.chatbot.schedule.dao.ScheduleTaskInstanceDao;
-import com.nxin.chatbot.schedule.job.DelayedScanJob;
-import com.nxin.chatbot.schedule.service.impl.ScheduleDispatchServiceImpl;
-import com.nxin.chatbot.schedule.support.ScheduleRedisSupport;
+import com.fip.chatbot.schedule.config.ScheduleProperties;
+import com.fip.chatbot.schedule.dao.ScheduleTaskInstanceDao;
+import com.fip.chatbot.schedule.job.DelayedScanJob;
+import com.fip.chatbot.schedule.service.impl.ScheduleDispatchServiceImpl;
+import com.fip.chatbot.schedule.support.ScheduleRedisSupport;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

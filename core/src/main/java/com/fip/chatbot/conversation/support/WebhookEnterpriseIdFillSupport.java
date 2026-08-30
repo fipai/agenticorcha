@@ -1,7 +1,7 @@
-package com.nxin.chatbot.conversation.support;
+package com.fip.chatbot.conversation.support;
 
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 import org.apache.commons.lang3.StringUtils;
 
 /**

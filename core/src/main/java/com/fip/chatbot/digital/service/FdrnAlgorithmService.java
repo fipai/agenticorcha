@@ -1,9 +1,9 @@
-package com.nxin.chatbot.digital.service;
+package com.fip.chatbot.digital.service;
 
-import com.nxin.chatbot.digital.domain.FdrnAlgorithm;
-import com.nxin.chatbot.digital.domain.FdrnAlgorithmQuery;
-import com.nxin.chatbot.digital.domain.FdrnAlgorithmResult;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.domain.FdrnAlgorithm;
+import com.fip.chatbot.digital.domain.FdrnAlgorithmQuery;
+import com.fip.chatbot.digital.domain.FdrnAlgorithmResult;
+import com.fip.common.entity.SysResult;
 
 /**
  * @author 86186

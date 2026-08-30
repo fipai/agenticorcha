@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.digital.dao.DigitalExpertMindsetDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.DigitalExpertMindset">
+<mapper namespace="com.fip.chatbot.digital.dao.DigitalExpertMindsetDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.DigitalExpertMindset">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="human_id" jdbcType="BIGINT" property="humanId" />
     <result column="mindset_id" jdbcType="BIGINT" property="mindsetId" />
@@ -12,7 +12,7 @@
     <result column="status" jdbcType="BOOLEAN" property="status" />
   </resultMap>
 
-  <resultMap id="VoResultMap" type="com.nxin.chatbot.digital.vo.DigitalExpertMindsetVo">
+  <resultMap id="VoResultMap" type="com.fip.chatbot.digital.vo.DigitalExpertMindsetVo">
     <result column="mindset_name" jdbcType="VARCHAR" property="mindsetName" />
     <result column="summary" jdbcType="VARCHAR" property="summary" />
     <result column="mindset_type" jdbcType="BIGINT" property="mindsetType" />
@@ -36,7 +36,7 @@
     delete from digital_expert_mindset
     where id = #{id,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.DigitalExpertMindset" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.DigitalExpertMindset" useGeneratedKeys="true">
     insert into digital_expert_mindset (human_id, mindset_id, create_by,
       create_time, update_by, update_time, 
       `status`)
@@ -44,7 +44,7 @@
       #{createTime,jdbcType=TIMESTAMP}, #{updateBy,jdbcType=BIGINT}, #{updateTime,jdbcType=TIMESTAMP}, 
       #{status,jdbcType=BOOLEAN})
   </insert>
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.DigitalExpertMindset" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.DigitalExpertMindset" useGeneratedKeys="true">
     insert into digital_expert_mindset
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="humanId != null">
@@ -93,7 +93,7 @@
       </if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.DigitalExpertMindset">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.DigitalExpertMindset">
     update digital_expert_mindset
     <set>
       <if test="humanId != null">
@@ -120,7 +120,7 @@
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.DigitalExpertMindset">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.DigitalExpertMindset">
     update digital_expert_mindset
     set human_id = #{humanId,jdbcType=BIGINT},
       mindset_id = #{mindsetId,jdbcType=BIGINT},

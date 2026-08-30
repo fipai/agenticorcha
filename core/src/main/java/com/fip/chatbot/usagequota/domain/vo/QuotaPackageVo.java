@@ -1,7 +1,7 @@
-package com.nxin.chatbot.usagequota.domain.vo;
+package com.fip.chatbot.usagequota.domain.vo;
 
-import com.nxin.chatbot.usagequota.domain.OrgUsageQuotaConfig;
-import com.nxin.chatbot.usagequota.domain.OrgUsageQuotaPackage;
+import com.fip.chatbot.usagequota.domain.OrgUsageQuotaConfig;
+import com.fip.chatbot.usagequota.domain.OrgUsageQuotaPackage;
 import lombok.Data;
 import org.springframework.beans.BeanUtils;
 

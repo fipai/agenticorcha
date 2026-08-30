@@ -1,4 +1,4 @@
-package com.nxin.chatbot.usagequota.support;
+package com.fip.chatbot.usagequota.support;
 
 import jakarta.annotation.Resource;
 import org.springframework.data.redis.core.RedisTemplate;

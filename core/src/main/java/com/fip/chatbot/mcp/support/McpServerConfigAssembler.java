@@ -1,12 +1,12 @@
-package com.nxin.chatbot.mcp.support;
+package com.fip.chatbot.mcp.support;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import com.alibaba.fastjson2.TypeReference;
-import com.nxin.chatbot.mcp.constants.McpConstants;
-import com.nxin.chatbot.mcp.domain.McpServerConfig;
-import com.nxin.chatbot.mcp.domain.param.McpServerConfigParam;
-import com.nxin.chatbot.mcp.domain.vo.McpServerConfigVo;
+import com.fip.chatbot.mcp.constants.McpConstants;
+import com.fip.chatbot.mcp.domain.McpServerConfig;
+import com.fip.chatbot.mcp.domain.param.McpServerConfigParam;
+import com.fip.chatbot.mcp.domain.vo.McpServerConfigVo;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.Collections;

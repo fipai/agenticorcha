@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.client;
+package com.fip.chatbot.common.client;
 
 import java.util.List;
 

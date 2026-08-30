@@ -1,9 +1,9 @@
-package com.nxin.chatbot.digital.service.impl.function;
+package com.fip.chatbot.digital.service.impl.function;
 
-import com.nxin.chatbot.digital.dao.FunctionRelationDao;
-import com.nxin.chatbot.digital.domain.function.FunctionRelation;
-import com.nxin.chatbot.digital.domain.param.FunctionRelationParam;
-import com.nxin.chatbot.digital.service.function.FunctionRelationService;
+import com.fip.chatbot.digital.dao.FunctionRelationDao;
+import com.fip.chatbot.digital.domain.function.FunctionRelation;
+import com.fip.chatbot.digital.domain.param.FunctionRelationParam;
+import com.fip.chatbot.digital.service.function.FunctionRelationService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -13,7 +13,7 @@ import org.springframework.util.CollectionUtils;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.nxin.common.constants.Constants.HOMEPAGE_FUNCTION_RELATION_TYPE;
+import static com.fip.common.constants.Constants.HOMEPAGE_FUNCTION_RELATION_TYPE;
 
 /**
  * @Description:

@@ -1,4 +1,4 @@
-package com.nxin.chatbot.digital.sse;
+package com.fip.chatbot.digital.sse;
 
 import lombok.Data;
 

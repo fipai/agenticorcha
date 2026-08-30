@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.conversation.dao.ChatMessageHistoryDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.conversation.domain.ChatMessageHistory">
+<mapper namespace="com.fip.chatbot.conversation.dao.ChatMessageHistoryDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.conversation.domain.ChatMessageHistory">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="user_id" jdbcType="BIGINT" property="userId" />
     <result column="human_code" jdbcType="VARCHAR" property="humanCode" />
@@ -25,7 +25,7 @@
     <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
   </resultMap>
 
-  <resultMap id="StatisticMap" type="com.nxin.chatbot.digital.vo.StatisticTotalVo">
+  <resultMap id="StatisticMap" type="com.fip.chatbot.digital.vo.StatisticTotalVo">
     <result column="question_total_count" jdbcType="INTEGER" property="questionTotalCount" />
     <result column="user_total_count" jdbcType="INTEGER" property="userTotalCount" />
     <result column="token_total_count" jdbcType="BIGINT" property="tokenTotalCount" />
@@ -33,7 +33,7 @@
     <result column="human_total_count" jdbcType="INTEGER" property="humanTotalCount" />
   </resultMap>
 
-  <resultMap id="DayDetailMap" type="com.nxin.chatbot.digital.vo.StatisticDayDetailVo">
+  <resultMap id="DayDetailMap" type="com.fip.chatbot.digital.vo.StatisticDayDetailVo">
     <result column="question_count" jdbcType="INTEGER" property="questionCount" />
     <result column="user_count" jdbcType="INTEGER" property="userCount" />
     <result column="conversation_count" jdbcType="INTEGER" property="conversationCount" />
@@ -100,7 +100,7 @@
     delete from chat_message_history
     where id = #{id,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.conversation.domain.ChatMessageHistory" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.conversation.domain.ChatMessageHistory" useGeneratedKeys="true">
     insert into chat_message_history (user_id, human_code, role_type, 
       conversation_id, question_id, params, content, 
       `position`,token_num, has_human_response, is_read, read_time, message_count, last_message_type, system_id,
@@ -112,7 +112,7 @@
       #{enterpriseId,jdbcType=VARCHAR}, #{groupId,jdbcType=VARCHAR}, #{status,jdbcType=BOOLEAN},
       #{createTime,jdbcType=TIMESTAMP}, #{updateTime,jdbcType=TIMESTAMP})
   </insert>
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.conversation.domain.ChatMessageHistory" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.conversation.domain.ChatMessageHistory" useGeneratedKeys="true">
     insert into chat_message_history
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="userId != null">
@@ -239,7 +239,7 @@
       </if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.conversation.domain.ChatMessageHistory">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.conversation.domain.ChatMessageHistory">
     update chat_message_history
     <set>
       <if test="userId != null">
@@ -305,7 +305,7 @@
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.conversation.domain.ChatMessageHistory">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.conversation.domain.ChatMessageHistory">
     update chat_message_history
     set user_id = #{userId,jdbcType=BIGINT},
       human_code = #{humanCode,jdbcType=VARCHAR},
@@ -356,7 +356,7 @@
     </if>
   </sql>
 
-  <select id="selectTotalCount" parameterType="com.nxin.chatbot.digital.domain.param.StatisticParam" resultMap="StatisticMap">
+  <select id="selectTotalCount" parameterType="com.fip.chatbot.digital.domain.param.StatisticParam" resultMap="StatisticMap">
     SELECT
     COUNT(*) AS question_total_count,
     COUNT(DISTINCT user_id) AS user_total_count,
@@ -367,7 +367,7 @@
     WHERE <include refid="Statistic_Where_Clause"/>
   </select>
 
-  <select id="selectDayDetailList" parameterType="com.nxin.chatbot.digital.domain.param.StatisticParam" resultMap="DayDetailMap">
+  <select id="selectDayDetailList" parameterType="com.fip.chatbot.digital.domain.param.StatisticParam" resultMap="DayDetailMap">
       SELECT
       COUNT(*) AS question_count,
       COUNT(DISTINCT user_id) AS user_count,
@@ -426,7 +426,7 @@
     limit 1
   </select>
 
-  <update id="updateTokenNumByQuestionId" parameterType="com.nxin.chatbot.conversation.domain.ChatMessageHistory">
+  <update id="updateTokenNumByQuestionId" parameterType="com.fip.chatbot.conversation.domain.ChatMessageHistory">
     update chat_message_history
     set token_num = #{tokenNum,jdbcType=INTEGER}
     where question_id = #{questionId,jdbcType=VARCHAR}

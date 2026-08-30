@@ -1,7 +1,7 @@
-package com.nxin.chatbot.echarts.service.metric;
+package com.fip.chatbot.echarts.service.metric;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.action.domain.MetricParams;
+import com.fip.chatbot.action.domain.MetricParams;
 
 
 /**

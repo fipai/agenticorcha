@@ -1,6 +1,6 @@
-package com.nxin.chatbot.common.jwt;
+package com.fip.chatbot.common.jwt;
 
-import com.nxin.common.exception.ServiceException;
+import com.fip.common.exception.ServiceException;
 import io.jsonwebtoken.Claims;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;

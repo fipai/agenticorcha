@@ -1,9 +1,9 @@
-package com.nxin.chatbot.digital.domain.function;
+package com.fip.chatbot.digital.domain.function;
 
 import java.io.Serializable;
 import java.util.Date;
 
-import com.nxin.common.entity.PageInfo;
+import com.fip.common.entity.PageInfo;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -45,7 +45,7 @@ public class FunctionDetail extends PageInfo implements Serializable {
     private String name;
 
     /**
-     * 技能定义版本：{@link com.nxin.chatbot.digital.enums.FunctionVersionTypeEnum}
+     * 技能定义版本：{@link com.fip.chatbot.digital.enums.FunctionVersionTypeEnum}
      */
     private Integer versionType;
 
@@ -139,7 +139,7 @@ public class FunctionDetail extends PageInfo implements Serializable {
     private Integer resourceBindType;
 
     /**
-     * 数据集取数方式：{@link com.nxin.chatbot.digital.enums.DatasetFetchModeEnum}
+     * 数据集取数方式：{@link com.fip.chatbot.digital.enums.DatasetFetchModeEnum}
      */
     private Integer datasetFetchMode;
 

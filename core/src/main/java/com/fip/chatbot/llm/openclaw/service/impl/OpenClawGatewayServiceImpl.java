@@ -1,11 +1,11 @@
-package com.nxin.chatbot.llm.openclaw.service.impl;
+package com.fip.chatbot.llm.openclaw.service.impl;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import com.ctrip.framework.apollo.ConfigService;
-import com.nxin.chatbot.llm.openclaw.service.OpenClawGatewayService;
-import com.nxin.chatbot.llm.openclaw.vo.OpenClawGatewayStatusResponse;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.chatbot.llm.openclaw.service.OpenClawGatewayService;
+import com.fip.chatbot.llm.openclaw.vo.OpenClawGatewayStatusResponse;
+import com.fip.common.utils.HttpClientService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 

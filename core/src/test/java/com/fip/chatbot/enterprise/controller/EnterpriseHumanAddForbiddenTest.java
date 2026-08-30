@@ -1,6 +1,6 @@
-package com.nxin.chatbot.enterprise.controller;
+package com.fip.chatbot.enterprise.controller;
 
-import com.nxin.chatbot.enterprise.support.EnterpriseForbiddenException;
+import com.fip.chatbot.enterprise.support.EnterpriseForbiddenException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

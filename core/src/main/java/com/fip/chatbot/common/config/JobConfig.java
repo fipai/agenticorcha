@@ -1,14 +1,14 @@
-package com.nxin.chatbot.common.config;
+package com.fip.chatbot.common.config;
 
 import com.ctrip.framework.apollo.ConfigService;
-import com.nxin.chatbot.job.ConsumeStageDetailJob;
-import com.nxin.chatbot.job.DeleteOutOfDateHistoryJob;
-import com.nxin.framework.job.client.IJob;
-import com.nxin.framework.job.client.JobWorker;
-import com.nxin.framework.job.client.RpcJobWorker;
-import com.nxin.framework.job.codec.KryoCodec;
-import com.nxin.framework.job.core.JobMessageRpcHelper;
-import com.nxin.framework.job.core.ZkServiceRegister;
+import com.fip.chatbot.job.ConsumeStageDetailJob;
+import com.fip.chatbot.job.DeleteOutOfDateHistoryJob;
+import com.fip.framework.job.client.IJob;
+import com.fip.framework.job.client.JobWorker;
+import com.fip.framework.job.client.RpcJobWorker;
+import com.fip.framework.job.codec.KryoCodec;
+import com.fip.framework.job.core.JobMessageRpcHelper;
+import com.fip.framework.job.core.ZkServiceRegister;
 import jakarta.annotation.Resource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

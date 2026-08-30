@@ -1,6 +1,6 @@
-package com.nxin.chatbot.schedule.support;
+package com.fip.chatbot.schedule.support;
 
-import com.nxin.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.common.utils.StringUtils;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

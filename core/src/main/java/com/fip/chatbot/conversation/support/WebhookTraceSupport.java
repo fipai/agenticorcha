@@ -1,8 +1,8 @@
-package com.nxin.chatbot.conversation.support;
+package com.fip.chatbot.conversation.support;
 
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.common.utils.uuid.UUID;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.common.utils.uuid.UUID;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;

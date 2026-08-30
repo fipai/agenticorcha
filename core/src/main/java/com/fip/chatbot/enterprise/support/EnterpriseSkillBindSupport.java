@@ -1,8 +1,8 @@
-package com.nxin.chatbot.enterprise.support;
+package com.fip.chatbot.enterprise.support;
 
-import com.nxin.chatbot.common.constants.ConstantsSystem;
-import com.nxin.chatbot.digital.domain.function.FunctionDetail;
-import com.nxin.chatbot.digital.enums.FunctionDetailStateEnum;
+import com.fip.chatbot.common.constants.ConstantsSystem;
+import com.fip.chatbot.digital.domain.function.FunctionDetail;
+import com.fip.chatbot.digital.enums.FunctionDetailStateEnum;
 
 /**
  * 企业端数字人绑技能规则：仅本企业已发布的 ownerType=3 技能。

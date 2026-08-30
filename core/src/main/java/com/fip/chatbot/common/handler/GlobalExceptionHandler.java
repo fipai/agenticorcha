@@ -1,9 +1,9 @@
-package com.nxin.chatbot.common.handler;
+package com.fip.chatbot.common.handler;
 
-import com.nxin.chatbot.common.exception.AppErrorCode;
-import com.nxin.chatbot.common.exception.AppException;
-import com.nxin.common.entity.SysResult;
-import com.nxin.common.utils.CommonUtils;
+import com.fip.chatbot.common.exception.AppErrorCode;
+import com.fip.chatbot.common.exception.AppException;
+import com.fip.common.entity.SysResult;
+import com.fip.common.utils.CommonUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

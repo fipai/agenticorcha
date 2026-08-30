@@ -1,11 +1,11 @@
-package com.nxin.chatbot.digital.support;
+package com.fip.chatbot.digital.support;
 
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.conversation.domain.ChatMessageHistory;
-import com.nxin.chatbot.conversation.domain.ChatMessageToken;
-import com.nxin.chatbot.digital.vo.ReplyTimingDetailVo;
-import com.nxin.chatbot.llm.support.ReplyTimingContext;
-import com.nxin.chatbot.llm.support.ResolvedChannelSupport;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.conversation.domain.ChatMessageHistory;
+import com.fip.chatbot.conversation.domain.ChatMessageToken;
+import com.fip.chatbot.digital.vo.ReplyTimingDetailVo;
+import com.fip.chatbot.llm.support.ReplyTimingContext;
+import com.fip.chatbot.llm.support.ResolvedChannelSupport;
 
 public final class ReplyTimingChannelEnrichSupport {
 

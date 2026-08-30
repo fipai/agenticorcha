@@ -1,8 +1,8 @@
-package com.nxin.common.utils;
+package com.fip.common.utils;
 
 import com.alibaba.fastjson2.JSONObject;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
-import com.nxin.common.constants.Constants;
+import com.fip.common.constants.Constants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,7 +25,7 @@ import java.util.Map;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicLong;
 
-import static com.nxin.common.constants.Constants.ENV;
+import static com.fip.common.constants.Constants.ENV;
 
 /**
  * Java11+ HttpClient 工具类

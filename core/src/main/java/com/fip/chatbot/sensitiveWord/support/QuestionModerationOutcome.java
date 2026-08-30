@@ -1,4 +1,4 @@
-package com.nxin.chatbot.sensitiveWord.support;
+package com.fip.chatbot.sensitiveWord.support;
 
 import com.alibaba.fastjson2.JSONObject;
 

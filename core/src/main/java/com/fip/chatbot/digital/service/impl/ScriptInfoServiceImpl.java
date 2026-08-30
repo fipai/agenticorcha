@@ -1,12 +1,12 @@
-package com.nxin.chatbot.digital.service.impl;
+package com.fip.chatbot.digital.service.impl;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.digital.dao.ScriptInfoDao;
-import com.nxin.chatbot.digital.domain.arithmetic.ScriptInfo;
-import com.nxin.chatbot.digital.service.ScriptInfoService;
-import com.nxin.common.entity.SysResult;
-import com.nxin.common.utils.HttpClientService;
-import com.nxin.common.utils.OkHttpClientManager;
+import com.fip.chatbot.digital.dao.ScriptInfoDao;
+import com.fip.chatbot.digital.domain.arithmetic.ScriptInfo;
+import com.fip.chatbot.digital.service.ScriptInfoService;
+import com.fip.common.entity.SysResult;
+import com.fip.common.utils.HttpClientService;
+import com.fip.common.utils.OkHttpClientManager;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -20,7 +20,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
-import static com.nxin.chatbot.common.constants.ConstantConfig.EXEC_SCRIPT_URL;
+import static com.fip.chatbot.common.constants.ConstantConfig.EXEC_SCRIPT_URL;
 
 /**
  * @author jinxl

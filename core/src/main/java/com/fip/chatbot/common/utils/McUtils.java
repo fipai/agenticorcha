@@ -1,10 +1,10 @@
-package com.nxin.chatbot.common.utils;
+package com.fip.chatbot.common.utils;
 
-import com.nxin.chatbot.llm.dto.message.MessageHtml;
-import com.nxin.chatbot.llm.dto.message.MessageHtmlData;
-import com.nxin.chatbot.llm.dto.message.MessageHtmlSend;
-import com.nxin.common.constants.Constants;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.chatbot.llm.dto.message.MessageHtml;
+import com.fip.chatbot.llm.dto.message.MessageHtmlData;
+import com.fip.chatbot.llm.dto.message.MessageHtmlSend;
+import com.fip.common.constants.Constants;
+import com.fip.common.utils.HttpClientService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;

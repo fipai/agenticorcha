@@ -1,15 +1,15 @@
-package com.nxin.chatbot.llm.support;
+package com.fip.chatbot.llm.support;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.bot.domain.BotChannel;
-import com.nxin.chatbot.bot.service.BotChannelService;
-import com.nxin.chatbot.conversation.enums.ConversationType;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.digital.domain.function.FunctionDetail;
-import com.nxin.chatbot.digital.service.DigitalHumanChannelService;
-import com.nxin.chatbot.digital.service.DigitalHumanService;
-import com.nxin.chatbot.llm.enums.ChannelRouteReason;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.bot.service.BotChannelService;
+import com.fip.chatbot.conversation.enums.ConversationType;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.domain.function.FunctionDetail;
+import com.fip.chatbot.digital.service.DigitalHumanChannelService;
+import com.fip.chatbot.digital.service.DigitalHumanService;
+import com.fip.chatbot.llm.enums.ChannelRouteReason;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

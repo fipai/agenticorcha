@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.config.aop;
+package com.fip.chatbot.common.config.aop;
 
 import com.alibaba.fastjson2.JSONObject;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -31,7 +31,7 @@ public class MethodServiceAspect {
 
 //    private static boolean LOG_RETURN = false;
 
-    @Pointcut("execution(public * com.nxin.chatbot.*.controller.*.*(..))")
+    @Pointcut("execution(public * com.fip.chatbot.*.controller.*.*(..))")
     public void method() {
     }
 

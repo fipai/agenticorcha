@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.common.auth;
+package com.fip.agenticorcha.console.common.auth;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;

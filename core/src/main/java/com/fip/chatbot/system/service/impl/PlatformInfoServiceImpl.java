@@ -1,8 +1,8 @@
-package com.nxin.chatbot.system.service.impl;
+package com.fip.chatbot.system.service.impl;
 
-import com.nxin.chatbot.system.dao.PlatformInfoDao;
-import com.nxin.chatbot.system.service.PlatformInfoService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.system.dao.PlatformInfoDao;
+import com.fip.chatbot.system.service.PlatformInfoService;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 

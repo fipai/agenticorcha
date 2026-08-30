@@ -1,6 +1,6 @@
-package com.nxin.chatbot.schedule.dao;
+package com.fip.chatbot.schedule.dao;
 
-import com.nxin.chatbot.schedule.domain.ScheduleTaskExecutor;
+import com.fip.chatbot.schedule.domain.ScheduleTaskExecutor;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;

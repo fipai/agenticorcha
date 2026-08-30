@@ -1,8 +1,8 @@
-package com.nxin.chatbot.digital.dao;
+package com.fip.chatbot.digital.dao;
 
-import com.nxin.chatbot.digital.domain.DigitalHumanChannel;
-import com.nxin.chatbot.digital.vo.DigitalHumanChannelVo;
-import com.nxin.chatbot.digital.vo.HumanChannelCountRow;
+import com.fip.chatbot.digital.domain.DigitalHumanChannel;
+import com.fip.chatbot.digital.vo.DigitalHumanChannelVo;
+import com.fip.chatbot.digital.vo.HumanChannelCountRow;
 import java.util.List;
 import org.apache.ibatis.annotations.Param;
 

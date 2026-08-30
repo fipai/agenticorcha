@@ -1,9 +1,9 @@
-package com.nxin.agenticorcha.console.api.v1.platform.audit;
+package com.fip.agenticorcha.console.api.v1.platform.audit;
 
-import com.nxin.agenticorcha.console.api.v1.platform.audit.service.AuditExportService;
-import com.nxin.agenticorcha.console.common.error.BizException;
-import com.nxin.agenticorcha.console.common.error.ErrorCode;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.api.v1.platform.audit.service.AuditExportService;
+import com.fip.agenticorcha.console.common.error.BizException;
+import com.fip.agenticorcha.console.common.error.ErrorCode;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;

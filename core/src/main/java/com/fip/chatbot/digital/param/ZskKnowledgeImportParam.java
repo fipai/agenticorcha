@@ -1,4 +1,4 @@
-package com.nxin.chatbot.digital.param;
+package com.fip.chatbot.digital.param;
 
 import lombok.Data;
 

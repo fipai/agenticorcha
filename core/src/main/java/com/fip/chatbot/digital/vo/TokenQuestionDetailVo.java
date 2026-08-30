@@ -1,7 +1,7 @@
-package com.nxin.chatbot.digital.vo;
+package com.fip.chatbot.digital.vo;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.nxin.chatbot.conversation.domain.ChatMessageToken;
+import com.fip.chatbot.conversation.domain.ChatMessageToken;
 import lombok.Data;
 
 import java.io.Serial;

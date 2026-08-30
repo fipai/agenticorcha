@@ -1,4 +1,4 @@
-package com.nxin.chatbot.dophin.domain;
+package com.fip.chatbot.dophin.domain;
 
 import lombok.Data;
 

@@ -1,10 +1,10 @@
-package com.nxin.chatbot.aliyun.nls.service.impl;
+package com.fip.chatbot.aliyun.nls.service.impl;
 
 import com.alibaba.fastjson2.JSONObject;
 import com.alibaba.nls.client.AccessToken;
 import com.ctrip.framework.apollo.ConfigService;
-import com.nxin.chatbot.aliyun.nls.service.AlibabaNLSService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.aliyun.nls.service.AlibabaNLSService;
+import com.fip.common.entity.SysResult;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.logging.log4j.util.Strings;
 import org.springframework.stereotype.Service;

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.digital.dao.SkillPropertyDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.SkillProperty">
+<mapper namespace="com.fip.chatbot.digital.dao.SkillPropertyDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.SkillProperty">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="skill_id" jdbcType="BIGINT" property="skillId" />
     <result column="frequent_questions" jdbcType="VARCHAR" property="frequentQuestions" />
@@ -30,7 +30,7 @@
     delete from skill_property
     where id = #{id,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.SkillProperty" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.SkillProperty" useGeneratedKeys="true">
     insert into skill_property (skill_id, frequent_questions, introduce, 
       icon, show_in_square, business_type_code, 
       permission_description, virtual_num, dify_token, ex,
@@ -40,7 +40,7 @@
       #{permissionDescription,jdbcType=VARCHAR}, #{virtualNum,jdbcType=INTEGER}, #{difyToken,jdbcType=VARCHAR}, #{ex,jdbcType=VARCHAR},
       #{updateBy,jdbcType=BIGINT}, #{updateTime,jdbcType=TIMESTAMP})
   </insert>
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.SkillProperty" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.SkillProperty" useGeneratedKeys="true">
     insert into skill_property
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="skillId != null">
@@ -119,7 +119,7 @@
       </if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.SkillProperty">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.SkillProperty">
     update skill_property
     <set>
       <if test="skillId != null">
@@ -161,7 +161,7 @@
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.SkillProperty">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.SkillProperty">
     update skill_property
     set skill_id = #{skillId,jdbcType=BIGINT},
       frequent_questions = #{frequentQuestions,jdbcType=VARCHAR},

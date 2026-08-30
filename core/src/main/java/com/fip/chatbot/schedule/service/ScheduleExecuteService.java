@@ -1,4 +1,4 @@
-package com.nxin.chatbot.schedule.service;
+package com.fip.chatbot.schedule.service;
 
 import org.springframework.data.redis.connection.stream.MapRecord;
 

@@ -1,9 +1,9 @@
-package com.nxin.chatbot.mall.controller;
+package com.fip.chatbot.mall.controller;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.common.constants.Constants;
-import com.nxin.common.entity.SysResult;
-import com.nxin.common.entity.UserVo;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.common.constants.Constants;
+import com.fip.common.entity.SysResult;
+import com.fip.common.entity.UserVo;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;

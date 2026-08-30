@@ -1,4 +1,4 @@
-package com.nxin.common.utils;
+package com.fip.common.utils;
 
 import org.apache.commons.lang3.StringUtils;
 

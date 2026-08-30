@@ -1,6 +1,6 @@
-package com.nxin.chatbot.digital.service;
+package com.fip.chatbot.digital.service;
 
-import com.nxin.chatbot.digital.domain.DigitalHumanI18n;
+import com.fip.chatbot.digital.domain.DigitalHumanI18n;
 
 import java.util.List;
 

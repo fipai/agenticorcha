@@ -1,4 +1,4 @@
-package com.nxin.chatbot.llm.dto;
+package com.fip.chatbot.llm.dto;
 
 import com.alibaba.fastjson2.JSONObject;
 import lombok.Data;

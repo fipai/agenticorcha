@@ -1,7 +1,7 @@
-package com.nxin.chatbot.mcp.service;
+package com.fip.chatbot.mcp.service;
 
-import com.nxin.chatbot.mcp.domain.param.McpToolCallParam;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.mcp.domain.param.McpToolCallParam;
+import com.fip.common.entity.SysResult;
 
 public interface McpInvokeService {
 

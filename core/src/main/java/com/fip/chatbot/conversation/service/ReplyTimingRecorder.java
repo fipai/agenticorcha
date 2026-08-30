@@ -1,7 +1,7 @@
-package com.nxin.chatbot.conversation.service;
+package com.fip.chatbot.conversation.service;
 
-import com.nxin.chatbot.llm.support.ReplyTimingContext;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.llm.support.ReplyTimingContext;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 
 public interface ReplyTimingRecorder {
 

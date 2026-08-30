@@ -1,4 +1,4 @@
-package com.nxin.chatbot.schedule.dto;
+package com.fip.chatbot.schedule.dto;
 
 import lombok.Data;
 

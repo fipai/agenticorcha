@@ -1,6 +1,6 @@
-package com.nxin.chatbot.usagequota.dao;
+package com.fip.chatbot.usagequota.dao;
 
-import com.nxin.chatbot.usagequota.domain.OrgTenantSystemConfig;
+import com.fip.chatbot.usagequota.domain.OrgTenantSystemConfig;
 import org.apache.ibatis.annotations.Param;
 
 public interface OrgTenantSystemConfigDao {

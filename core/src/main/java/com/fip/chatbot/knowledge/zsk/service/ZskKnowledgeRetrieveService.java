@@ -1,15 +1,15 @@
-package com.nxin.chatbot.knowledge.zsk.service;
+package com.fip.chatbot.knowledge.zsk.service;
 
 import com.alibaba.fastjson2.JSONObject;
 import com.ctrip.framework.apollo.ConfigService;
-import com.nxin.chatbot.knowledge.zsk.ZskKnowledgeConstants;
-import com.nxin.chatbot.knowledge.zsk.client.ZskKnowledgeApiClient;
-import com.nxin.chatbot.knowledge.zsk.model.ZskRetrieveChunk;
-import com.nxin.chatbot.knowledge.zsk.model.ZskRetrieveParams;
-import com.nxin.chatbot.knowledge.zsk.model.ZskRetrieveResult;
-import com.nxin.chatbot.knowledge.zsk.support.ZskKnowledgeChunkDeduplicator;
-import com.nxin.chatbot.knowledge.zsk.support.ZskKnowledgeContextFormatter;
-import com.nxin.chatbot.knowledge.zsk.support.ZskMsgInputSupport;
+import com.fip.chatbot.knowledge.zsk.ZskKnowledgeConstants;
+import com.fip.chatbot.knowledge.zsk.client.ZskKnowledgeApiClient;
+import com.fip.chatbot.knowledge.zsk.model.ZskRetrieveChunk;
+import com.fip.chatbot.knowledge.zsk.model.ZskRetrieveParams;
+import com.fip.chatbot.knowledge.zsk.model.ZskRetrieveResult;
+import com.fip.chatbot.knowledge.zsk.support.ZskKnowledgeChunkDeduplicator;
+import com.fip.chatbot.knowledge.zsk.support.ZskKnowledgeContextFormatter;
+import com.fip.chatbot.knowledge.zsk.support.ZskMsgInputSupport;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;

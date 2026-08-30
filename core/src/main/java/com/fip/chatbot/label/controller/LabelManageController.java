@@ -1,12 +1,12 @@
-package com.nxin.chatbot.label.controller;
+package com.fip.chatbot.label.controller;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.label.domain.LabelFeedback;
-import com.nxin.chatbot.label.domain.UserFeedback;
-import com.nxin.chatbot.label.service.LabelService;
-import com.nxin.chatbot.label.vo.CategoryParamDetailVo;
-import com.nxin.chatbot.label.vo.LabelDetailVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.label.domain.LabelFeedback;
+import com.fip.chatbot.label.domain.UserFeedback;
+import com.fip.chatbot.label.service.LabelService;
+import com.fip.chatbot.label.vo.CategoryParamDetailVo;
+import com.fip.chatbot.label.vo.LabelDetailVo;
+import com.fip.common.entity.SysResult;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 

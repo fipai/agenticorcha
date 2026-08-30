@@ -1,4 +1,4 @@
-package com.nxin.chatbot.digital.enums;
+package com.fip.chatbot.digital.enums;
 
 import java.util.Arrays;
 import java.util.LinkedHashMap;

@@ -1,27 +1,27 @@
-package com.nxin.chatbot.digital.service.impl.function;
+package com.fip.chatbot.digital.service.impl.function;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.client.ApiSetClient;
-import com.nxin.chatbot.common.constants.RedisConstants;
-import com.nxin.chatbot.common.redis.RedisCache;
-import com.nxin.chatbot.digital.dao.FunctionDetailDao;
-import com.nxin.chatbot.digital.dao.FunctionPropertyDao;
-import com.nxin.chatbot.digital.dao.FunctionSkillDao;
-import com.nxin.chatbot.digital.dao.SkillDetailDao;
-import com.nxin.chatbot.digital.domain.SkillDetail;
-import com.nxin.chatbot.digital.domain.function.*;
-import com.nxin.chatbot.digital.enums.FunctionDetailStateEnum;
-import com.nxin.chatbot.digital.enums.ResourceBindTypeEnum;
-import com.nxin.chatbot.digital.event.FunctionChangedEventPublisher;
-import com.nxin.chatbot.digital.service.SkillDetailService;
-import com.nxin.chatbot.digital.service.function.FunctionDetailService;
-import com.nxin.chatbot.digital.service.function.FunctionExternalBindingService;
-import com.nxin.chatbot.digital.service.function.FunctionSkillService;
-import com.nxin.chatbot.digital.support.EnterpriseSkillMetaProxySupport;
-import com.nxin.chatbot.digital.support.GeneralSkillsMetaMergeRules;
-import com.nxin.chatbot.digital.vo.FunctionSkillsVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.client.ApiSetClient;
+import com.fip.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.redis.RedisCache;
+import com.fip.chatbot.digital.dao.FunctionDetailDao;
+import com.fip.chatbot.digital.dao.FunctionPropertyDao;
+import com.fip.chatbot.digital.dao.FunctionSkillDao;
+import com.fip.chatbot.digital.dao.SkillDetailDao;
+import com.fip.chatbot.digital.domain.SkillDetail;
+import com.fip.chatbot.digital.domain.function.*;
+import com.fip.chatbot.digital.enums.FunctionDetailStateEnum;
+import com.fip.chatbot.digital.enums.ResourceBindTypeEnum;
+import com.fip.chatbot.digital.event.FunctionChangedEventPublisher;
+import com.fip.chatbot.digital.service.SkillDetailService;
+import com.fip.chatbot.digital.service.function.FunctionDetailService;
+import com.fip.chatbot.digital.service.function.FunctionExternalBindingService;
+import com.fip.chatbot.digital.service.function.FunctionSkillService;
+import com.fip.chatbot.digital.support.EnterpriseSkillMetaProxySupport;
+import com.fip.chatbot.digital.support.GeneralSkillsMetaMergeRules;
+import com.fip.chatbot.digital.vo.FunctionSkillsVo;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import jakarta.validation.constraints.NotNull;
 import lombok.extern.slf4j.Slf4j;
@@ -51,7 +51,7 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 public class FunctionSkillServiceImpl implements FunctionSkillService {
 
-    /** function_detail 侧字段写入基础块；写路径 {@link com.nxin.chatbot.digital.service.CacheManageService#evictFunctionDetailWriteCaches} 失效，命中后不再查库。 */
+    /** function_detail 侧字段写入基础块；写路径 {@link com.fip.chatbot.digital.service.CacheManageService#evictFunctionDetailWriteCaches} 失效，命中后不再查库。 */
     private static final long META_CACHE_TTL_MINUTES = 10L;
 
     @Resource
@@ -550,7 +550,7 @@ public class FunctionSkillServiceImpl implements FunctionSkillService {
 
     /**
      * 写入 function_detail 侧下发字段；仅在缓存 miss 回源写入 Redis 前调用。
-     * 命中后直接使用基础块内字段；主档变更由 {@link com.nxin.chatbot.digital.service.CacheManageService#evictFunctionDetailWriteCaches} 失效。
+     * 命中后直接使用基础块内字段；主档变更由 {@link com.fip.chatbot.digital.service.CacheManageService#evictFunctionDetailWriteCaches} 失效。
      */
     private void applyFunctionDetailFields(FunctionSkillMetaInfo meta, FunctionDetail functionDetail) {
         if (meta == null) {

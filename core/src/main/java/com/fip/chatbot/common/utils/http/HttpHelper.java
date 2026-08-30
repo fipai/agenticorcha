@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.utils.http;
+package com.fip.chatbot.common.utils.http;
 
 import jakarta.servlet.ServletRequest;
 import org.apache.commons.lang3.exception.ExceptionUtils;

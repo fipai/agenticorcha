@@ -1,8 +1,8 @@
-package com.nxin.agenticorcha.console.api.v1.runtime.gateway.service;
+package com.fip.agenticorcha.console.api.v1.runtime.gateway.service;
 
-import com.nxin.agenticorcha.console.api.v1.runtime.gateway.dto.GatewayChannelDto;
-import com.nxin.chatbot.llm.openclaw.service.OpenClawGatewayService;
-import com.nxin.chatbot.llm.openclaw.vo.OpenClawGatewayStatusResponse;
+import com.fip.agenticorcha.console.api.v1.runtime.gateway.dto.GatewayChannelDto;
+import com.fip.chatbot.llm.openclaw.service.OpenClawGatewayService;
+import com.fip.chatbot.llm.openclaw.vo.OpenClawGatewayStatusResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;

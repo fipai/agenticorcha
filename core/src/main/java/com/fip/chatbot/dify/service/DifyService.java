@@ -1,10 +1,10 @@
-package com.nxin.chatbot.dify.service;
+package com.fip.chatbot.dify.service;
 
-import com.nxin.chatbot.bot.domain.BotChannel;
-import com.nxin.chatbot.dify.vo.MessageDify;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.dify.vo.MessageDify;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.common.entity.SysResult;
 
 public interface DifyService {
     /**

@@ -1,4 +1,4 @@
-package com.nxin.common.enums;
+package com.fip.common.enums;
 
 /**
  * 用户类型

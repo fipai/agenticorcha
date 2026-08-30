@@ -1,4 +1,4 @@
-package com.nxin.chatbot.llm.support;
+package com.fip.chatbot.llm.support;
 
 /**
  * 耗时分析 HTTP/调度入口枚举（与 {@code messageChannel} 语义分离）。

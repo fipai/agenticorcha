@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.digital.dao.DigitalSkillsDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.DigitalSkills">
+<mapper namespace="com.fip.chatbot.digital.dao.DigitalSkillsDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.DigitalSkills">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="human_id" jdbcType="BIGINT" property="humanId" />
     <result column="detail_id" jdbcType="BIGINT" property="detailId" />
@@ -18,7 +18,7 @@
     <result column="status" jdbcType="BOOLEAN" property="status" />
   </resultMap>
 
-  <resultMap id="VoResultMap" type="com.nxin.chatbot.digital.vo.DigitalSkillsVo">
+  <resultMap id="VoResultMap" type="com.fip.chatbot.digital.vo.DigitalSkillsVo">
     <result column="skill_type" jdbcType="VARCHAR" property="skillType" />
     <result column="summary" jdbcType="VARCHAR" property="summary" />
   </resultMap>
@@ -71,7 +71,7 @@
     delete from digital_skills
     where id = #{id,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.DigitalSkills" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.DigitalSkills" useGeneratedKeys="true">
     insert into digital_skills (human_id, detail_id, strategy_id, `type`,
       strategy_content, `name`, description, 
       remark, create_by, create_time, 
@@ -84,7 +84,7 @@
       #{updateBy,jdbcType=BIGINT}, #{updateTime,jdbcType=TIMESTAMP}, #{status,jdbcType=BOOLEAN}
       )
   </insert>
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.DigitalSkills" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.DigitalSkills" useGeneratedKeys="true">
     insert into digital_skills
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="humanId != null">
@@ -169,7 +169,7 @@
       </if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.DigitalSkills">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.DigitalSkills">
     update digital_skills
     <set>
       <if test="humanId != null">
@@ -214,7 +214,7 @@
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.DigitalSkills">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.DigitalSkills">
     update digital_skills
     set human_id = #{humanId,jdbcType=BIGINT},
        detail_id = #{detailId,jdbcType=BIGINT},

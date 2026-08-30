@@ -1,11 +1,11 @@
-package com.nxin.agenticorcha.console.api.v1.builder.skills;
+package com.fip.agenticorcha.console.api.v1.builder.skills;
 
-import com.nxin.agenticorcha.console.api.v1.builder.skills.dto.CreateSkillRequest;
-import com.nxin.agenticorcha.console.api.v1.builder.skills.dto.SkillDto;
-import com.nxin.agenticorcha.console.api.v1.builder.skills.service.SkillService;
-import com.nxin.agenticorcha.console.common.page.PageRequest;
-import com.nxin.agenticorcha.console.common.page.PageResponse;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.api.v1.builder.skills.dto.CreateSkillRequest;
+import com.fip.agenticorcha.console.api.v1.builder.skills.dto.SkillDto;
+import com.fip.agenticorcha.console.api.v1.builder.skills.service.SkillService;
+import com.fip.agenticorcha.console.common.page.PageRequest;
+import com.fip.agenticorcha.console.common.page.PageResponse;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

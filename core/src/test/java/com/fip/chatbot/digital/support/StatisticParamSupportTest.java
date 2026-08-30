@@ -1,6 +1,6 @@
-package com.nxin.chatbot.digital.support;
+package com.fip.chatbot.digital.support;
 
-import com.nxin.chatbot.digital.domain.param.StatisticParam;
+import com.fip.chatbot.digital.domain.param.StatisticParam;
 import org.junit.jupiter.api.Test;
 
 import java.util.Calendar;

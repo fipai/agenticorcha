@@ -1,8 +1,8 @@
-package com.nxin.chatbot.test.controller;
+package com.fip.chatbot.test.controller;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.elasticsearch.ElasticSearchUtil;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.elasticsearch.ElasticSearchUtil;
+import com.fip.common.entity.SysResult;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

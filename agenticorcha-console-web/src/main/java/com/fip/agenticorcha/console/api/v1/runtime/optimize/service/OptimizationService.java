@@ -1,10 +1,10 @@
-package com.nxin.agenticorcha.console.api.v1.runtime.optimize.service;
+package com.fip.agenticorcha.console.api.v1.runtime.optimize.service;
 
-import com.nxin.agenticorcha.console.api.v1.dashboard.dto.TimeBucket;
-import com.nxin.agenticorcha.console.api.v1.runtime.optimize.dto.OptimizationDto;
-import com.nxin.agenticorcha.console.common.error.BizException;
-import com.nxin.agenticorcha.console.common.error.ErrorCode;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.api.v1.dashboard.dto.TimeBucket;
+import com.fip.agenticorcha.console.api.v1.runtime.optimize.dto.OptimizationDto;
+import com.fip.agenticorcha.console.common.error.BizException;
+import com.fip.agenticorcha.console.common.error.ErrorCode;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

@@ -1,6 +1,6 @@
-package com.nxin.chatbot.channel.znt.service;
+package com.fip.chatbot.channel.znt.service;
 
-import com.nxin.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.domain.DigitalHuman;
 
 /**
  * OpenClaw 主动推送：每人一条爱思 claw 推送会话（conversation_type=3）。

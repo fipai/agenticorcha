@@ -1,13 +1,13 @@
-package com.nxin.chatbot.digital.service.impl;
+package com.fip.chatbot.digital.service.impl;
 
-import com.nxin.chatbot.common.constants.RedisConstants;
-import com.nxin.chatbot.common.redis.RedisCache;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.digital.dao.DigitalHumanDao;
-import com.nxin.chatbot.digital.dao.DigitalHumanI18nDao;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.digital.domain.DigitalHumanI18n;
-import com.nxin.chatbot.digital.service.DigitalHumanI18nService;
+import com.fip.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.redis.RedisCache;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.digital.dao.DigitalHumanDao;
+import com.fip.chatbot.digital.dao.DigitalHumanI18nDao;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.domain.DigitalHumanI18n;
+import com.fip.chatbot.digital.service.DigitalHumanI18nService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

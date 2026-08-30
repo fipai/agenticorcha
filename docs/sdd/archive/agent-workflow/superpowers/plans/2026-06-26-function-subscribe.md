@@ -60,7 +60,7 @@ public static final String FUNCTION_SUBSCRIBE_MATCH_MODE_APOLLO_KEY = "function.
 - [ ] **Step 2: 新建匹配策略枚举**
 
 ```java
-package com.nxin.chatbot.digital.enums;
+package com.fip.chatbot.digital.enums;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -123,9 +123,9 @@ Run: `./gradlew.bat :core:compileJava`
 - [ ] **Step 1: Dao 接口方法**
 
 ```java
-package com.nxin.chatbot.digital.dao;
+package com.fip.chatbot.digital.dao;
 
-import com.nxin.chatbot.digital.domain.function.SkillSubscribe;
+import com.fip.chatbot.digital.domain.function.SkillSubscribe;
 import org.apache.ibatis.annotations.Param;
 import java.util.Collection;
 import java.util.List;
@@ -497,7 +497,7 @@ Mock config 返回 `USER_ONLY`；verify 调用 `existsActiveUserOnly` 而非四�
 
 - [ ] **Step 5: 运行测试**
 
-Run: `./gradlew.bat :core:test --tests "com.nxin.chatbot.digital.service.impl.function.FunctionSubscribeServiceImplTest"`
+Run: `./gradlew.bat :core:test --tests "com.fip.chatbot.digital.service.impl.function.FunctionSubscribeServiceImplTest"`
 Expected: BUILD SUCCESSFUL
 
 ---
@@ -557,7 +557,7 @@ Run: `./gradlew.bat :core:compileJava`
 
 - [ ] **Step 2: 测试**
 
-Run: `./gradlew.bat :core:test --tests "com.nxin.chatbot.digital.service.impl.function.FunctionSubscribeServiceImplTest"`
+Run: `./gradlew.bat :core:test --tests "com.fip.chatbot.digital.service.impl.function.FunctionSubscribeServiceImplTest"`
 
 - [ ] **Step 3: （可选）本地 DDL**
 

@@ -1,8 +1,8 @@
-package com.nxin.chatbot.common.properties;
+package com.fip.chatbot.common.properties;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.common.utils.HttpClientService;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -12,7 +12,7 @@ import org.springframework.util.CollectionUtils;
 import java.util.HashMap;
 import java.util.HashSet;
 
-import static com.nxin.chatbot.common.utils.BasicServiceUtil.UC_SYSTEM_ID;
+import static com.fip.chatbot.common.utils.BasicServiceUtil.UC_SYSTEM_ID;
 
 @Component
 @ConfigurationProperties(prefix = "uc")

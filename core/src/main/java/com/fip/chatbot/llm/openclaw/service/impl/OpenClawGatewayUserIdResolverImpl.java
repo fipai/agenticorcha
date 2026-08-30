@@ -1,7 +1,7 @@
-package com.nxin.chatbot.llm.openclaw.service.impl;
+package com.fip.chatbot.llm.openclaw.service.impl;
 
 import com.ctrip.framework.apollo.ConfigService;
-import com.nxin.chatbot.llm.openclaw.service.OpenClawGatewayUserIdResolver;
+import com.fip.chatbot.llm.openclaw.service.OpenClawGatewayUserIdResolver;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;

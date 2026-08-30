@@ -1,6 +1,6 @@
-package com.nxin.chatbot.schedule.support;
+package com.fip.chatbot.schedule.support;
 
-import com.nxin.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.common.utils.StringUtils;
 
 /**
  * 定时任务执行失败时对前端的可读提示（立即执行 / SSE 旁路）。

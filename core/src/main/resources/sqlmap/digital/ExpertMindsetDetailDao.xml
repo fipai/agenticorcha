@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.digital.dao.ExpertMindsetDetailDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.ExpertMindsetDetail">
+<mapper namespace="com.fip.chatbot.digital.dao.ExpertMindsetDetailDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.ExpertMindsetDetail">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="mindset_name" jdbcType="VARCHAR" property="mindsetName" />
     <result column="summary" jdbcType="VARCHAR" property="summary" />
@@ -19,7 +19,7 @@
     <result column="status" jdbcType="BOOLEAN" property="status" />
   </resultMap>
 
-  <resultMap id="VoResultMap" type="com.nxin.chatbot.digital.vo.ExpertMindsetDetailVo">
+  <resultMap id="VoResultMap" type="com.fip.chatbot.digital.vo.ExpertMindsetDetailVo">
     <result column="mindset_type_name" jdbcType="VARCHAR" property="mindsetTypeName" />
 
   </resultMap>
@@ -85,7 +85,7 @@
     delete from expert_mindset_detail
     where id = #{id,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.ExpertMindsetDetail" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.ExpertMindsetDetail" useGeneratedKeys="true">
     insert into expert_mindset_detail (mindset_name, summary,mindset_type, question_characteristic,
       reply_way, skill_stream, skill_stream_url, creater_bo_id,
       creater_user_name, update_bo_id, update_user_name, 
@@ -97,7 +97,7 @@
       #{createTime,jdbcType=TIMESTAMP}, #{updateTime,jdbcType=TIMESTAMP}, #{status,jdbcType=BOOLEAN}
       )
   </insert>
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.ExpertMindsetDetail" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.ExpertMindsetDetail" useGeneratedKeys="true">
     insert into expert_mindset_detail
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="mindsetName != null">
@@ -188,7 +188,7 @@
       </if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.ExpertMindsetDetail">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.ExpertMindsetDetail">
     update expert_mindset_detail
     <set>
       <if test="mindsetName != null">
@@ -236,7 +236,7 @@
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.ExpertMindsetDetail">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.ExpertMindsetDetail">
     update expert_mindset_detail
     set mindset_name = #{mindsetName,jdbcType=VARCHAR},
         summary = #{summary,jdbcType=VARCHAR},
@@ -256,7 +256,7 @@
   </update>
 
 
-  <select id="selectTotalAmount" parameterType="com.nxin.chatbot.digital.domain.ExpertMindsetDetailParam" resultType="int">
+  <select id="selectTotalAmount" parameterType="com.fip.chatbot.digital.domain.ExpertMindsetDetailParam" resultType="int">
     select
     count(*)
     from expert_mindset_detail d
@@ -265,7 +265,7 @@
   </select>
 
 
-  <select id="selectPageList" parameterType="com.nxin.chatbot.digital.domain.ExpertMindsetDetailParam" resultMap="VoResultMap">
+  <select id="selectPageList" parameterType="com.fip.chatbot.digital.domain.ExpertMindsetDetailParam" resultMap="VoResultMap">
     select
     d.id, d.mindset_name, d.summary, d.mindset_type, d.question_characteristic, d.reply_way, d.skill_stream,d.skill_stream_url,
     d.creater_bo_id, d.creater_user_name, d.update_bo_id, d.update_user_name, d.create_time, d.update_time,

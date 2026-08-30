@@ -1,4 +1,4 @@
-package com.nxin.chatbot.system.domain;
+package com.fip.chatbot.system.domain;
 
 import java.io.Serializable;
 import java.util.Date;

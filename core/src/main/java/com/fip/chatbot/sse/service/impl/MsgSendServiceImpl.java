@@ -1,10 +1,10 @@
-package com.nxin.chatbot.sse.service.impl;
+package com.fip.chatbot.sse.service.impl;
 
-import com.nxin.chatbot.sse.entity.PublishDTO;
-import com.nxin.chatbot.sse.entity.Scope;
-import com.nxin.chatbot.sse.enums.SSEChannel;
-import com.nxin.chatbot.sse.service.MsgSendService;
-import com.nxin.chatbot.sse.support.SseChannelRegistry;
+import com.fip.chatbot.sse.entity.PublishDTO;
+import com.fip.chatbot.sse.entity.Scope;
+import com.fip.chatbot.sse.enums.SSEChannel;
+import com.fip.chatbot.sse.service.MsgSendService;
+import com.fip.chatbot.sse.support.SseChannelRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RedissonClient;

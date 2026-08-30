@@ -1,11 +1,11 @@
-package com.nxin.chatbot.fastchannel.support;
+package com.fip.chatbot.fastchannel.support;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.bot.domain.BotChannel;
-import com.nxin.chatbot.llm.fastchannel.support.FastChannelRequestBuilder;
-import com.nxin.chatbot.llm.fastchannel.support.FastChannelSkillResolver;
-import com.nxin.chatbot.rasa.vo.Messages;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.llm.fastchannel.support.FastChannelRequestBuilder;
+import com.fip.chatbot.llm.fastchannel.support.FastChannelSkillResolver;
+import com.fip.chatbot.rasa.vo.Messages;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

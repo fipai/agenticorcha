@@ -1,4 +1,4 @@
-package com.nxin.chatbot.digital.domain;
+package com.fip.chatbot.digital.domain;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -22,7 +22,7 @@ public class HumanExternalBinding implements Serializable {
     private Long humanId;
 
     /**
-     * 绑定种类（TINYINT），与 {@link com.nxin.chatbot.common.constants.ConstantsSystem} 中功能外部绑定业务码一致；
+     * 绑定种类（TINYINT），与 {@link com.fip.chatbot.common.constants.ConstantsSystem} 中功能外部绑定业务码一致；
      * 库表注释：2=UniSphere 等。**业务约定**：{@code binding_type=2} 时同一 {@code human_id} 仅一条有效绑定。
      */
     private Byte bindingType;

@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.api.v1.platform.permissions.dto;
+package com.fip.agenticorcha.console.api.v1.platform.permissions.dto;
 
 /**
  * Wire contract for a single permission entry — see PHASE6-PLAN §3.5.

@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.redis;
+package com.fip.chatbot.common.redis;
 
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;

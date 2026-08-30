@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.redis;
+package com.fip.chatbot.common.redis;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.BoundSetOperations;

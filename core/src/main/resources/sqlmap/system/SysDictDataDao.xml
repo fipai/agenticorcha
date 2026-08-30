@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.system.dao.SysDictDataDao">
-    <resultMap id="BaseResultMap" type="com.nxin.chatbot.system.domain.SysDictData">
+<mapper namespace="com.fip.chatbot.system.dao.SysDictDataDao">
+    <resultMap id="BaseResultMap" type="com.fip.chatbot.system.domain.SysDictData">
         <id column="dict_code" jdbcType="BIGINT" property="dictCode"/>
         <result column="dict_sort" jdbcType="INTEGER" property="dictSort"/>
         <result column="dict_label" jdbcType="VARCHAR" property="dictLabel"/>
@@ -91,7 +91,7 @@
         from sys_dict_data
         where dict_code = #{dictCode,jdbcType=BIGINT}
     </delete>
-    <insert id="insert" parameterType="com.nxin.chatbot.system.domain.SysDictData">
+    <insert id="insert" parameterType="com.fip.chatbot.system.domain.SysDictData">
         insert into sys_dict_data (dict_code, dict_sort, dict_label,
                                    dict_value, dict_type, css_class,
                                    list_class, is_default, status,
@@ -103,7 +103,7 @@
                 #{createBy,jdbcType=VARCHAR}, #{createTime,jdbcType=TIMESTAMP}, #{updateBy,jdbcType=VARCHAR},
                 #{updateTime,jdbcType=TIMESTAMP}, #{remark,jdbcType=VARCHAR})
     </insert>
-    <insert id="insertSelective" parameterType="com.nxin.chatbot.system.domain.SysDictData">
+    <insert id="insertSelective" parameterType="com.fip.chatbot.system.domain.SysDictData">
         insert into sys_dict_data
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="dictCode != null">
@@ -194,7 +194,7 @@
             </if>
         </trim>
     </insert>
-    <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.system.domain.SysDictData">
+    <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.system.domain.SysDictData">
         update sys_dict_data
         <set>
             <if test="dictSort != null">
@@ -239,7 +239,7 @@
         </set>
         where dict_code = #{dictCode,jdbcType=BIGINT}
     </update>
-    <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.system.domain.SysDictData">
+    <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.system.domain.SysDictData">
         update sys_dict_data
         set dict_sort   = #{dictSort,jdbcType=INTEGER},
             dict_label  = #{dictLabel,jdbcType=VARCHAR},
@@ -272,14 +272,14 @@
       order by dta.update_time desc
     </select>
 
-    <select id="selectTotalAmount" parameterType="com.nxin.chatbot.system.domain.SysDictData" resultType="int">
+    <select id="selectTotalAmount" parameterType="com.fip.chatbot.system.domain.SysDictData" resultType="int">
         select count(*) from sys_dict_data
         where 1 = 1
         <include refid="Page_Condition_Sql"/>
     </select>
 
 
-    <select id="selectPageDictDataList" parameterType="com.nxin.chatbot.system.domain.SysDictData"
+    <select id="selectPageDictDataList" parameterType="com.fip.chatbot.system.domain.SysDictData"
             resultMap="BaseResultMap">
         select
         <include refid="Base_Column_List"/>
@@ -290,7 +290,7 @@
         LIMIT #{pageNum}, #{pageSize}
     </select>
 
-    <select id="selectDictDataList" parameterType="com.nxin.chatbot.system.domain.SysDictData"
+    <select id="selectDictDataList" parameterType="com.fip.chatbot.system.domain.SysDictData"
             resultMap="BaseResultMap">
         select
         <include refid="Base_Column_List"/>
@@ -301,7 +301,7 @@
     </select>
 
 
-    <select id="selectEntity" parameterType="com.nxin.chatbot.system.domain.SysDictData"
+    <select id="selectEntity" parameterType="com.fip.chatbot.system.domain.SysDictData"
             resultMap="BaseResultMap">
         select
         <include refid="Base_Column_List"/>

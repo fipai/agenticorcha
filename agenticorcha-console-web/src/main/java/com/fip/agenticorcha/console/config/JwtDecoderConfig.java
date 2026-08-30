@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.config;
+package com.fip.agenticorcha.console.config;
 
 import java.time.Duration;
 import java.util.List;

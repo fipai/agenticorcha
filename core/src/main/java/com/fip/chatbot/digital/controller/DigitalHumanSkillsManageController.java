@@ -1,13 +1,13 @@
-package com.nxin.chatbot.digital.controller;
+package com.fip.chatbot.digital.controller;
 
 import com.alibaba.fastjson2.JSONArray;
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.digital.domain.DigitalSkills;
-import com.nxin.chatbot.digital.domain.MetabaseSkillsParam;
-import com.nxin.chatbot.digital.domain.SkillDetailParam;
-import com.nxin.chatbot.digital.service.DigitalHumanSkillsService;
-import com.nxin.chatbot.digital.service.SkillDetailService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.digital.domain.DigitalSkills;
+import com.fip.chatbot.digital.domain.MetabaseSkillsParam;
+import com.fip.chatbot.digital.domain.SkillDetailParam;
+import com.fip.chatbot.digital.service.DigitalHumanSkillsService;
+import com.fip.chatbot.digital.service.SkillDetailService;
+import com.fip.common.entity.SysResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.*;

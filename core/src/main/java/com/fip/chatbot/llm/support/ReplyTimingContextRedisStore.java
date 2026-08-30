@@ -1,8 +1,8 @@
-package com.nxin.chatbot.llm.support;
+package com.fip.chatbot.llm.support;
 
-import com.nxin.chatbot.common.constants.RedisConstants;
-import com.nxin.chatbot.common.redis.RedisCache;
-import com.nxin.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.redis.RedisCache;
+import com.fip.chatbot.common.utils.StringUtils;
 import jakarta.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Collections;

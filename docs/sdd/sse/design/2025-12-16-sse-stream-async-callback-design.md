@@ -630,7 +630,7 @@ curl -X POST "http://localhost:8080/api/portal/action/v1/data-processing/start" 
 
 ##### 7.8 技术实现
 
-- **Controller**: `com.nxin.chatbot.action.controller.AsyncActionController`
+- **Controller**: `com.fip.chatbot.action.controller.AsyncActionController`
 - **请求映射**: `/api/portal/action/v1/`
 - **异步执行**: 使用 `@Async("asyncServiceExecutor")` 实现异步任务执行
 - **回调发送**: 使用 `OkHttpClientManager.postRequest()` 发送HTTP回调

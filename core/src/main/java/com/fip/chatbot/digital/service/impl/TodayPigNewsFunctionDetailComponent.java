@@ -1,15 +1,15 @@
-package com.nxin.chatbot.digital.service.impl;
+package com.fip.chatbot.digital.service.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.action.service.DsjService;
-import com.nxin.chatbot.common.utils.DPUtils;
-import com.nxin.chatbot.common.utils.MD5;
-import com.nxin.chatbot.common.utils.business.FunctionUtils;
-import com.nxin.chatbot.digital.domain.function.FunctionDetail;
-import com.nxin.chatbot.digital.enums.FunctionCategoryEnum;
-import com.nxin.common.utils.DateUtils;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.chatbot.action.service.DsjService;
+import com.fip.chatbot.common.utils.DPUtils;
+import com.fip.chatbot.common.utils.MD5;
+import com.fip.chatbot.common.utils.business.FunctionUtils;
+import com.fip.chatbot.digital.domain.function.FunctionDetail;
+import com.fip.chatbot.digital.enums.FunctionCategoryEnum;
+import com.fip.common.utils.DateUtils;
+import com.fip.common.utils.HttpClientService;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;

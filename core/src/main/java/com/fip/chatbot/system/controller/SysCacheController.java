@@ -1,13 +1,13 @@
-package com.nxin.chatbot.system.controller;
+package com.fip.chatbot.system.controller;
 
 import com.alibaba.fastjson2.JSON;
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.common.constants.RedisConstants;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.system.domain.SysCache;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.system.domain.SysCache;
+import com.fip.common.entity.SysResult;
 
-import com.nxin.common.enums.CacheType;
+import com.fip.common.enums.CacheType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.redis.core.RedisCallback;
@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import java.util.*;
 
-import static com.nxin.chatbot.common.constants.RedisConstants.PLAT_PREFIX;
+import static com.fip.chatbot.common.constants.RedisConstants.PLAT_PREFIX;
 
 /**
  * 缓存监控

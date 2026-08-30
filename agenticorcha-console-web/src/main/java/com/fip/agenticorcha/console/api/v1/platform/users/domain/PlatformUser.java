@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.api.v1.platform.users.domain;
+package com.fip.agenticorcha.console.api.v1.platform.users.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

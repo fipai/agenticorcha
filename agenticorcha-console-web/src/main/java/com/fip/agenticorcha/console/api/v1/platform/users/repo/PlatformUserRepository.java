@@ -1,6 +1,6 @@
-package com.nxin.agenticorcha.console.api.v1.platform.users.repo;
+package com.fip.agenticorcha.console.api.v1.platform.users.repo;
 
-import com.nxin.agenticorcha.console.api.v1.platform.users.domain.PlatformUser;
+import com.fip.agenticorcha.console.api.v1.platform.users.domain.PlatformUser;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

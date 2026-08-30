@@ -1,8 +1,8 @@
-package com.nxin.chatbot.usagequota.domain.vo;
+package com.fip.chatbot.usagequota.domain.vo;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.usagequota.domain.OrgProductActivation;
-import com.nxin.chatbot.usagequota.domain.OrgUsageQuotaConfig;
+import com.fip.chatbot.usagequota.domain.OrgProductActivation;
+import com.fip.chatbot.usagequota.domain.OrgUsageQuotaConfig;
 import lombok.Data;
 
 import java.util.ArrayList;

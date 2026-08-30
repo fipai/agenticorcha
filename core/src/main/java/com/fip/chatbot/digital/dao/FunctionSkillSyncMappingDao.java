@@ -1,6 +1,6 @@
-package com.nxin.chatbot.digital.dao;
+package com.fip.chatbot.digital.dao;
 
-import com.nxin.chatbot.digital.domain.function.FunctionSkillSyncMapping;
+import com.fip.chatbot.digital.domain.function.FunctionSkillSyncMapping;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.stereotype.Repository;
 

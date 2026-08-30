@@ -1,9 +1,9 @@
-package com.nxin.chatbot.digital.domain;
+package com.fip.chatbot.digital.domain;
 
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;
-import com.nxin.common.entity.PageInfo;
+import com.fip.common.entity.PageInfo;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;

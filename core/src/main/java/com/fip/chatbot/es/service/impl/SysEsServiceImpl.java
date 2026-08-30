@@ -1,9 +1,9 @@
-package com.nxin.chatbot.es.service.impl;
+package com.fip.chatbot.es.service.impl;
 
-import static com.nxin.common.constants.Constants.ES_LABEL_HITS;
-import static com.nxin.common.constants.Constants.ES_LABEL_SCORE;
-import static com.nxin.common.constants.Constants.ES_LABEL_SOURCE;
-import static com.nxin.chatbot.common.constants.ConstantConfig.THRESHOLD_VALUE;
+import static com.fip.common.constants.Constants.ES_LABEL_HITS;
+import static com.fip.common.constants.Constants.ES_LABEL_SCORE;
+import static com.fip.common.constants.Constants.ES_LABEL_SOURCE;
+import static com.fip.chatbot.common.constants.ConstantConfig.THRESHOLD_VALUE;
 
 import cn.afterturn.easypoi.excel.ExcelImportUtil;
 import cn.afterturn.easypoi.excel.entity.ImportParams;
@@ -12,12 +12,12 @@ import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import com.alibaba.fastjson2.JSONArray;
 import com.google.common.collect.Lists;
-import com.nxin.common.entity.SysResult;
-import com.nxin.chatbot.common.elasticsearch.ElasticSearchUtil;
-import com.nxin.chatbot.es.service.SysEsService;
-import com.nxin.chatbot.es.vo.DocInfo;
-import com.nxin.chatbot.es.vo.ImportDocVo;
-import com.nxin.chatbot.es.vo.SearchResultVo;
+import com.fip.common.entity.SysResult;
+import com.fip.chatbot.common.elasticsearch.ElasticSearchUtil;
+import com.fip.chatbot.es.service.SysEsService;
+import com.fip.chatbot.es.vo.DocInfo;
+import com.fip.chatbot.es.vo.ImportDocVo;
+import com.fip.chatbot.es.vo.SearchResultVo;
 import java.io.InputStream;
 import java.util.List;
 import jakarta.annotation.Resource;

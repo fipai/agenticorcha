@@ -1,7 +1,7 @@
-package com.nxin.chatbot.conversation.domain;
+package com.fip.chatbot.conversation.domain;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.nxin.common.entity.PageInfo;
+import com.fip.common.entity.PageInfo;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 

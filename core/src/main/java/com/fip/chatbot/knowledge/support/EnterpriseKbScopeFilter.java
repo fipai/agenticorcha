@@ -1,13 +1,13 @@
-package com.nxin.chatbot.knowledge.support;
+package com.fip.chatbot.knowledge.support;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.digital.dao.KnowledgeBaseDao;
-import com.nxin.chatbot.digital.dao.KnowledgeBaseEnterpriseDao;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.digital.domain.KnowledgeBase;
-import com.nxin.chatbot.digital.domain.KnowledgeBaseEnterprise;
-import com.nxin.chatbot.knowledge.zsk.ZskKnowledgeConstants;
+import com.fip.chatbot.digital.dao.KnowledgeBaseDao;
+import com.fip.chatbot.digital.dao.KnowledgeBaseEnterpriseDao;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.domain.KnowledgeBase;
+import com.fip.chatbot.digital.domain.KnowledgeBaseEnterprise;
+import com.fip.chatbot.knowledge.zsk.ZskKnowledgeConstants;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

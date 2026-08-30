@@ -1,7 +1,7 @@
-package com.nxin.chatbot.digital.dao;
+package com.fip.chatbot.digital.dao;
 
-import com.nxin.chatbot.digital.domain.FdrnAlgorithm;
-import com.nxin.chatbot.digital.domain.FdrnAlgorithmQuery;
+import com.fip.chatbot.digital.domain.FdrnAlgorithm;
+import com.fip.chatbot.digital.domain.FdrnAlgorithmQuery;
 import java.util.List;
 
 public interface FdrnAlgorithmMapper {

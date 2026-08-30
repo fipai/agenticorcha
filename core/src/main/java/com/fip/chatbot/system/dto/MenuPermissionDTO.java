@@ -1,4 +1,4 @@
-package com.nxin.chatbot.system.dto;
+package com.fip.chatbot.system.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

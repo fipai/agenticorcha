@@ -1,14 +1,14 @@
-package com.nxin.chatbot.channel.znt.service.impl;
+package com.fip.chatbot.channel.znt.service.impl;
 
-import com.nxin.chatbot.channel.znt.service.ZntPushConversationService;
-import com.nxin.chatbot.common.redis.RedisCache;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.common.utils.uuid.IdUtils;
-import com.nxin.chatbot.conversation.dao.ChatMessageConversationDao;
-import com.nxin.chatbot.conversation.domain.ChatMessageConversation;
-import com.nxin.chatbot.conversation.enums.ConversationType;
-import com.nxin.chatbot.conversation.service.ChatMessageService;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.channel.znt.service.ZntPushConversationService;
+import com.fip.chatbot.common.redis.RedisCache;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.common.utils.uuid.IdUtils;
+import com.fip.chatbot.conversation.dao.ChatMessageConversationDao;
+import com.fip.chatbot.conversation.domain.ChatMessageConversation;
+import com.fip.chatbot.conversation.enums.ConversationType;
+import com.fip.chatbot.conversation.service.ChatMessageService;
+import com.fip.chatbot.digital.domain.DigitalHuman;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

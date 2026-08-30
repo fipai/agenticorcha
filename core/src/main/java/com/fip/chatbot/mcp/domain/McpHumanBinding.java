@@ -1,4 +1,4 @@
-package com.nxin.chatbot.mcp.domain;
+package com.fip.chatbot.mcp.domain;
 
 import lombok.Data;
 

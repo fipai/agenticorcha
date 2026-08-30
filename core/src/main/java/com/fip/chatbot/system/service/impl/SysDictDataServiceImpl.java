@@ -1,13 +1,13 @@
-package com.nxin.chatbot.system.service.impl;
+package com.fip.chatbot.system.service.impl;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.constants.RedisConstants;
-import com.nxin.chatbot.common.redis.RedisCache;
-import com.nxin.chatbot.system.dao.SysDictDataDao;
-import com.nxin.chatbot.system.domain.SysDictData;
-import com.nxin.chatbot.system.service.SysDictDataService;
-import com.nxin.chatbot.system.service.SysDictTypeService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.redis.RedisCache;
+import com.fip.chatbot.system.dao.SysDictDataDao;
+import com.fip.chatbot.system.domain.SysDictData;
+import com.fip.chatbot.system.service.SysDictDataService;
+import com.fip.chatbot.system.service.SysDictTypeService;
+import com.fip.common.entity.SysResult;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;

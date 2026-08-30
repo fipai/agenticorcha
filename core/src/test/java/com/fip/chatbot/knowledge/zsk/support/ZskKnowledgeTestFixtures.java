@@ -1,4 +1,4 @@
-package com.nxin.chatbot.knowledge.zsk.support;
+package com.fip.chatbot.knowledge.zsk.support;
 
 /**
  * ZSK 知识库联调/测试固定数据。

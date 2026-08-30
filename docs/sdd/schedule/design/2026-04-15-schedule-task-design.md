@@ -446,20 +446,20 @@ return tasks
 
 在 `core` 模块新增如下包（实施清单）：
 
-- `com.nxin.chatbot.schedule.controller`
+- `com.fip.chatbot.schedule.controller`
   - `ScheduleTaskController`（创建/启停/查询）
-- `com.nxin.chatbot.schedule.service`
+- `com.fip.chatbot.schedule.service`
   - `ScheduleTaskService`（任务定义管理，含执行人/技能/推送方式校验）
   - `ScheduleDispatchService`（扫描摘取）
   - `ScheduleExecuteService`（执行与重试；编排技能调用与投递）
   - `SchedulePushService`（MAY 拆分：按 `push_type` 调用**聊天消息**与**邮件**网关，便于单测与切换供应商）
-- `com.nxin.chatbot.schedule.job`
+- `com.fip.chatbot.schedule.job`
   - `DelayedScanJob`（短周期扫描）
   - `RunningRecoverJob`（超时恢复）
-- `com.nxin.chatbot.schedule.dao`
+- `com.fip.chatbot.schedule.dao`
   - `ScheduleTaskDefDao`
   - `ScheduleTaskInstanceDao`
-- `com.nxin.chatbot.schedule.domain`
+- `com.fip.chatbot.schedule.domain`
   - `ScheduleTaskDef` / `ScheduleTaskInstance` / `ScheduleEnums`（含 `PushType`：CHAT=1、EMAIL=2）
 
 实现规范：

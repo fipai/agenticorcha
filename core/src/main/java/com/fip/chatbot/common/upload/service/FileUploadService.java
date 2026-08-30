@@ -1,8 +1,8 @@
-package com.nxin.chatbot.common.upload.service;
+package com.fip.chatbot.common.upload.service;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.file.domain.UploadFileInfoParam;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.file.domain.UploadFileInfoParam;
+import com.fip.common.entity.SysResult;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.multipart.MultipartFile;
 

@@ -1,10 +1,10 @@
-package com.nxin.chatbot.common.utils;
+package com.fip.chatbot.common.utils;
 
 import com.alibaba.fastjson2.JSONObject;
 import com.ctrip.framework.apollo.ConfigService;
 import com.google.common.collect.Lists;
-import com.nxin.common.utils.HttpClientService;
-import com.nxin.common.utils.OkHttpClientManager;
+import com.fip.common.utils.HttpClientService;
+import com.fip.common.utils.OkHttpClientManager;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.MediaType;
 import okhttp3.MultipartBody;

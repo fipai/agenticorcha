@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.digital.dao.ActivationRecordDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.function.ActivationRecord">
+<mapper namespace="com.fip.chatbot.digital.dao.ActivationRecordDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.function.ActivationRecord">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="function_id" jdbcType="BIGINT" property="functionId" />
     <result column="enterprise_id" jdbcType="BIGINT" property="enterpriseId" />
@@ -29,7 +29,7 @@
     delete from activation_record
     where id = #{id,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.function.ActivationRecord" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.function.ActivationRecord" useGeneratedKeys="true">
     insert into activation_record (function_id, enterprise_id, human_id, 
       activation_user_id, activation_user_name, order_id, 
       `status`, create_by, update_by, 
@@ -39,7 +39,7 @@
       #{status,jdbcType=BOOLEAN}, #{createBy,jdbcType=BIGINT}, #{updateBy,jdbcType=BIGINT}, 
       #{createTime,jdbcType=TIMESTAMP}, #{updateTime,jdbcType=TIMESTAMP})
   </insert>
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.function.ActivationRecord" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.function.ActivationRecord" useGeneratedKeys="true">
     insert into activation_record
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="functionId != null">
@@ -112,7 +112,7 @@
       </if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.function.ActivationRecord">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.function.ActivationRecord">
     update activation_record
     <set>
       <if test="functionId != null">
@@ -151,7 +151,7 @@
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.function.ActivationRecord">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.function.ActivationRecord">
     update activation_record
     set function_id = #{functionId,jdbcType=BIGINT},
       enterprise_id = #{enterpriseId,jdbcType=BIGINT},

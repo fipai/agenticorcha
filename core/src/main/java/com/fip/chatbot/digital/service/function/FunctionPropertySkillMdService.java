@@ -1,7 +1,7 @@
-package com.nxin.chatbot.digital.service.function;
+package com.fip.chatbot.digital.service.function;
 
-import com.nxin.chatbot.digital.domain.param.SkillMdDescriptionBackfillParam;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.domain.param.SkillMdDescriptionBackfillParam;
+import com.fip.common.entity.SysResult;
 
 /**
  * {@code function_property.skill_md_description} 解析与回填。

@@ -1,6 +1,6 @@
-package com.nxin.chatbot.common.config;
+package com.fip.chatbot.common.config;
 
-import com.nxin.chatbot.conversation.support.WebhookTraceSupport;
+import com.fip.chatbot.conversation.support.WebhookTraceSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationContext;

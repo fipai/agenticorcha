@@ -1,14 +1,14 @@
-package com.nxin.chatbot.system.controller;
+package com.fip.chatbot.system.controller;
 
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.common.constants.ConstantConfig;
-import com.nxin.chatbot.common.redis.RedisService;
-import com.nxin.chatbot.system.service.QlwApiService;
-import com.nxin.chatbot.system.service.SysMenuService;
-import com.nxin.common.constants.RuntimeIdentity;
-import com.nxin.common.entity.SysResult;
-import com.nxin.common.entity.UserVo;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.common.constants.ConstantConfig;
+import com.fip.chatbot.common.redis.RedisService;
+import com.fip.chatbot.system.service.QlwApiService;
+import com.fip.chatbot.system.service.SysMenuService;
+import com.fip.common.constants.RuntimeIdentity;
+import com.fip.common.entity.SysResult;
+import com.fip.common.entity.UserVo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.ObjectUtils;

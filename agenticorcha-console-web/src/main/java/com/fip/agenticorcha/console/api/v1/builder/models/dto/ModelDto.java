@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.api.v1.builder.models.dto;
+package com.fip.agenticorcha.console.api.v1.builder.models.dto;
 
 /**
  * Wire contract for {@code /api/v1/models*} — see PHASE3-PLAN §3.4.

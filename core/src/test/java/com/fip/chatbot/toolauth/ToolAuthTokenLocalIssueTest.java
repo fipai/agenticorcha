@@ -1,9 +1,9 @@
-package com.nxin.chatbot.toolauth;
+package com.fip.chatbot.toolauth;
 
-import com.nxin.chatbot.ChatServiceApplication;
-import com.nxin.chatbot.toolauth.domain.ToolAuthSession;
-import com.nxin.chatbot.toolauth.service.ToolAuthTokenService;
-import com.nxin.chatbot.toolproxy.config.ToolGatewayProperties;
+import com.fip.chatbot.ChatServiceApplication;
+import com.fip.chatbot.toolauth.domain.ToolAuthSession;
+import com.fip.chatbot.toolauth.service.ToolAuthTokenService;
+import com.fip.chatbot.toolproxy.config.ToolGatewayProperties;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Assertions;

@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.api.v1.builder.workflows.domain;
+package com.fip.agenticorcha.console.api.v1.builder.workflows.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -38,11 +38,11 @@ public class ConsoleWorkflow {
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
-    /** JSON-serialized array of {@link com.nxin.agenticorcha.console.api.v1.builder.workflows.dto.NodeDto}. */
+    /** JSON-serialized array of {@link com.fip.agenticorcha.console.api.v1.builder.workflows.dto.NodeDto}. */
     @Column(name = "nodes", nullable = false, columnDefinition = "TEXT")
     private String nodes;
 
-    /** JSON-serialized array of {@link com.nxin.agenticorcha.console.api.v1.builder.workflows.dto.EdgeDto}. */
+    /** JSON-serialized array of {@link com.fip.agenticorcha.console.api.v1.builder.workflows.dto.EdgeDto}. */
     @Column(name = "edges", nullable = false, columnDefinition = "TEXT")
     private String edges;
 

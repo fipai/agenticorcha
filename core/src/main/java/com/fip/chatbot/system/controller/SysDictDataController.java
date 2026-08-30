@@ -1,12 +1,12 @@
-package com.nxin.chatbot.system.controller;
+package com.fip.chatbot.system.controller;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.common.utils.ExcelUtils;
-import com.nxin.chatbot.system.domain.SysDictData;
-import com.nxin.chatbot.system.service.SysDictDataService;
-import com.nxin.chatbot.system.service.SysDictTypeService;
-import com.nxin.chatbot.system.vo.DictTypeParams;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.common.utils.ExcelUtils;
+import com.fip.chatbot.system.domain.SysDictData;
+import com.fip.chatbot.system.service.SysDictDataService;
+import com.fip.chatbot.system.service.SysDictTypeService;
+import com.fip.chatbot.system.vo.DictTypeParams;
+import com.fip.common.entity.SysResult;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
   "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
-<mapper namespace="com.nxin.chatbot.digital.dao.FdrnAlgorithmResultMapper">
-    <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.FdrnAlgorithmResult">
+<mapper namespace="com.fip.chatbot.digital.dao.FdrnAlgorithmResultMapper">
+    <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.FdrnAlgorithmResult">
         <result column="fdrn_algorithm_id" property="fdrnAlgorithmId"/>
         <result column="fdrn_algorithm_versions" property="fdrnAlgorithmVersions"/>
         <result column="result" property="result"/>
@@ -20,7 +20,7 @@
         where fdrn_algorithm_id = #{fdrnAlgorithmId}
     </select>
     <select id="selectLatestByFdrnAlgorithmId"
-            resultType="com.nxin.chatbot.digital.domain.FdrnAlgorithmResult">
+            resultType="com.fip.chatbot.digital.domain.FdrnAlgorithmResult">
         select <include refid="Base_Column_List"/>
         from fdrn_algorithm_result
         where fdrn_algorithm_id = #{fdrnAlgorithmId}
@@ -28,7 +28,7 @@
         limit 1
     </select>
 
-    <insert id="insert" parameterType="com.nxin.chatbot.digital.domain.FdrnAlgorithmResult">
+    <insert id="insert" parameterType="com.fip.chatbot.digital.domain.FdrnAlgorithmResult">
         insert into fdrn_algorithm_result (fdrn_algorithm_id, fdrn_algorithm_versions,
                                            result)
         values (#{fdrnAlgorithmId,jdbcType=BIGINT}, #{fdrnAlgorithmVersions,jdbcType=VARCHAR},
@@ -36,7 +36,7 @@
     </insert>
 
     <insert id="insertSelective"
-      parameterType="com.nxin.chatbot.digital.domain.FdrnAlgorithmResult">
+      parameterType="com.fip.chatbot.digital.domain.FdrnAlgorithmResult">
         insert into fdrn_algorithm_result
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="fdrnAlgorithmId != null">
@@ -63,7 +63,7 @@
     </insert>
 
     <update id="updateByPrimaryKeySelective"
-      parameterType="com.nxin.chatbot.digital.domain.FdrnAlgorithmResult">
+      parameterType="com.fip.chatbot.digital.domain.FdrnAlgorithmResult">
         update fdrn_algorithm_result
         <set>
             <if test="fdrnAlgorithmVersions!= null">
@@ -77,7 +77,7 @@
     </update>
 
     <update id="updateByIdAndVersions"
-      parameterType="com.nxin.chatbot.digital.domain.FdrnAlgorithmResult">
+      parameterType="com.fip.chatbot.digital.domain.FdrnAlgorithmResult">
         update fdrn_algorithm_result
         <set>
             <if test="result!= null">

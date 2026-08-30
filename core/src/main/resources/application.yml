@@ -83,7 +83,7 @@ logging:
   config: classpath:log4j2.xml
   ## 打印sql
 #  level:
-#    com.nxin.chatbot.digital.dao.*: debug
+#    com.fip.chatbot.digital.dao.*: debug
 
 # 会话标题模型生成（异步回填；botChannelId 复用 skill.english.name.generate.channel.id，可由 Apollo 覆盖）
 # skill.english.name.generate.channel.id 一般在 Apollo 配置，本地未配则跳过生成并保留临时标题

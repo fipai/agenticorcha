@@ -1,4 +1,4 @@
-package com.nxin.chatbot.digital.service;
+package com.fip.chatbot.digital.service;
 
 public interface CacheManageService {
     /**
@@ -30,11 +30,11 @@ public interface CacheManageService {
 
     /**
      * 删除门户 AI 大脑「按技能分类编码全量技能列表」Redis 缓存（前缀
-     * {@link com.nxin.chatbot.common.constants.RedisConstants#PORTAL_AI_BRAIN_SKILL_BRIEF_BY_FUNCTION_CATEGORY}），
+     * {@link com.fip.chatbot.common.constants.RedisConstants#PORTAL_AI_BRAIN_SKILL_BRIEF_BY_FUNCTION_CATEGORY}），
      * 并删除按分类编码缓存的 function 精简列表（前缀
-     * {@link com.nxin.chatbot.common.constants.RedisConstants#FUNCTION_BY_CATEGORY_CODE_ID_CODE_NAME}）、
-     * 业务类型树（前缀 {@link com.nxin.chatbot.common.constants.RedisConstants#FUNCTION_BY_CATEGORY_CODE_BUSINESS_TYPE_TREE}）、
-     * 用户自建「我的」段（前缀 {@link com.nxin.chatbot.common.constants.RedisConstants#PORTAL_MY_CREATED_OPTIONS_TREE}）。
+     * {@link com.fip.chatbot.common.constants.RedisConstants#FUNCTION_BY_CATEGORY_CODE_ID_CODE_NAME}）、
+     * 业务类型树（前缀 {@link com.fip.chatbot.common.constants.RedisConstants#FUNCTION_BY_CATEGORY_CODE_BUSINESS_TYPE_TREE}）、
+     * 用户自建「我的」段（前缀 {@link com.fip.chatbot.common.constants.RedisConstants#PORTAL_MY_CREATED_OPTIONS_TREE}）。
      * 在技能分类、首页分类、function_detail、权限绑定、数字人绑技能等影响列表的写操作成功后调用。
      */
     void deletePortalAIBrainSkillBriefByFunctionCategoryCache();

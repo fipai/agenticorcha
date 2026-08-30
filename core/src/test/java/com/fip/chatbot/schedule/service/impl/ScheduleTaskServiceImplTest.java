@@ -1,22 +1,22 @@
-package com.nxin.chatbot.schedule.service.impl;
+package com.fip.chatbot.schedule.service.impl;
 
-import com.nxin.chatbot.digital.service.function.FunctionDetailService;
-import com.nxin.chatbot.schedule.config.ScheduleProperties;
-import com.nxin.chatbot.schedule.dao.ScheduleTaskDefDao;
-import com.nxin.chatbot.schedule.dao.ScheduleTaskInstanceDao;
-import com.nxin.chatbot.schedule.domain.ScheduleTaskDef;
-import com.nxin.chatbot.schedule.domain.ScheduleTaskInstance;
-import com.nxin.chatbot.schedule.domain.TaskExecutionResult;
-import com.nxin.chatbot.schedule.dto.SchedulePageRequest;
-import com.nxin.chatbot.schedule.dto.ScheduleTaskCreateRequest;
-import com.nxin.chatbot.schedule.dto.ScheduleTaskOperateRequest;
-import com.nxin.chatbot.schedule.dto.ScheduleTaskUpdateRequest;
-import com.nxin.chatbot.schedule.exception.NonRetryableScheduleException;
-import com.nxin.chatbot.schedule.service.CompanyTaskSyncService;
-import com.nxin.chatbot.schedule.service.ExecutionChannelService;
-import com.nxin.chatbot.schedule.support.ScheduleRedisSupport;
-import com.nxin.chatbot.schedule.support.ScheduleTaskSseNotifier;
-import com.nxin.chatbot.schedule.service.ScheduleExecutorService;
+import com.fip.chatbot.digital.service.function.FunctionDetailService;
+import com.fip.chatbot.schedule.config.ScheduleProperties;
+import com.fip.chatbot.schedule.dao.ScheduleTaskDefDao;
+import com.fip.chatbot.schedule.dao.ScheduleTaskInstanceDao;
+import com.fip.chatbot.schedule.domain.ScheduleTaskDef;
+import com.fip.chatbot.schedule.domain.ScheduleTaskInstance;
+import com.fip.chatbot.schedule.domain.TaskExecutionResult;
+import com.fip.chatbot.schedule.dto.SchedulePageRequest;
+import com.fip.chatbot.schedule.dto.ScheduleTaskCreateRequest;
+import com.fip.chatbot.schedule.dto.ScheduleTaskOperateRequest;
+import com.fip.chatbot.schedule.dto.ScheduleTaskUpdateRequest;
+import com.fip.chatbot.schedule.exception.NonRetryableScheduleException;
+import com.fip.chatbot.schedule.service.CompanyTaskSyncService;
+import com.fip.chatbot.schedule.service.ExecutionChannelService;
+import com.fip.chatbot.schedule.support.ScheduleRedisSupport;
+import com.fip.chatbot.schedule.support.ScheduleTaskSseNotifier;
+import com.fip.chatbot.schedule.service.ScheduleExecutorService;
 import com.alibaba.fastjson2.JSONObject;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -63,7 +63,7 @@ class ScheduleTaskServiceImplTest {
     @SuppressWarnings("unchecked")
     private void stubExecutorService(Long userId) {
         when(scheduleExecutorService.listActiveUserIds(anyLong())).thenReturn(List.of(userId));
-        when(scheduleExecutorService.resolveStrategy(any())).thenReturn(com.nxin.chatbot.schedule.enums.ExecutorRouteStrategyEnum.ALL);
+        when(scheduleExecutorService.resolveStrategy(any())).thenReturn(com.fip.chatbot.schedule.enums.ExecutorRouteStrategyEnum.ALL);
         ValueOperations<String, String> ops = mock(ValueOperations.class);
         when(stringRedisTemplate.opsForValue()).thenReturn(ops);
         when(ops.setIfAbsent(anyString(), anyString(), anyLong(), any())).thenReturn(true);
@@ -384,7 +384,7 @@ class ScheduleTaskServiceImplTest {
         when(scheduleExecutorService.listActiveUserIds(44L)).thenReturn(
                 List.of(1668129L, 1673225L, 1815976L, 2427808L, 2834897L));
         when(scheduleExecutorService.resolveStrategy(any())).thenReturn(
-                com.nxin.chatbot.schedule.enums.ExecutorRouteStrategyEnum.ALL);
+                com.fip.chatbot.schedule.enums.ExecutorRouteStrategyEnum.ALL);
         when(scheduleTaskDefDao.selectByPrimaryKey(44L)).thenReturn(def);
         when(scheduleTaskInstanceDao.listPendingByTaskDefId(44L)).thenReturn(List.of(peerPending));
 

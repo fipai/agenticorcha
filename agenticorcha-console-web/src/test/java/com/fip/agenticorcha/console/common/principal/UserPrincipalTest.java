@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.common.principal;
+package com.fip.agenticorcha.console.common.principal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

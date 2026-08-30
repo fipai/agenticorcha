@@ -1,8 +1,8 @@
-package com.nxin.chatbot.common.redis.impl;
+package com.fip.chatbot.common.redis.impl;
 
 
-import com.nxin.chatbot.common.redis.RedisLock;
-import com.nxin.chatbot.common.redis.RedisService;
+import com.fip.chatbot.common.redis.RedisLock;
+import com.fip.chatbot.common.redis.RedisService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.redis.core.*;

@@ -1,7 +1,7 @@
-package com.nxin.chatbot.action.service;
+package com.fip.chatbot.action.service;
 
-import com.nxin.chatbot.llm.domain.AlarmMessageParams;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.llm.domain.AlarmMessageParams;
+import com.fip.common.entity.SysResult;
 
 public interface PigFarmAlarmMsgService {
 

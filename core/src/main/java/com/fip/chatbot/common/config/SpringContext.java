@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.config;
+package com.fip.chatbot.common.config;
 
 import cn.dbn.userCenter.client.UserCenterClient;
 import org.springframework.beans.factory.annotation.Autowired;

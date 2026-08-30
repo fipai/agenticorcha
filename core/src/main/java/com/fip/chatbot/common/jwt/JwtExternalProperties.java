@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.jwt;
+package com.fip.chatbot.common.jwt;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;

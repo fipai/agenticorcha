@@ -1,6 +1,6 @@
-package com.nxin.chatbot.digital.service;
+package com.fip.chatbot.digital.service;
 
-import com.nxin.chatbot.digital.domain.voice.VoiceConfig;
+import com.fip.chatbot.digital.domain.voice.VoiceConfig;
 
 import java.util.List;
 

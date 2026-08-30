@@ -1,33 +1,33 @@
-package com.nxin.chatbot.schedule.service.impl;
+package com.fip.chatbot.schedule.service.impl;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.digital.domain.function.FunctionDetail;
-import com.nxin.chatbot.digital.service.function.FunctionDetailService;
-import com.nxin.chatbot.schedule.config.ScheduleProperties;
-import com.nxin.chatbot.schedule.dao.ScheduleTaskDefDao;
-import com.nxin.chatbot.schedule.dao.ScheduleTaskInstanceDao;
-import com.nxin.chatbot.schedule.domain.*;
-import com.nxin.chatbot.schedule.dto.ScheduleTaskCreateRequest;
-import com.nxin.chatbot.schedule.dto.SchedulePageRequest;
-import com.nxin.chatbot.schedule.dto.ScheduleTaskOperateRequest;
-import com.nxin.chatbot.schedule.dto.ScheduleTaskUpdateRequest;
-import com.nxin.chatbot.schedule.enums.ExecuteModeEnum;
-import com.nxin.chatbot.schedule.enums.PushTypeEnum;
-import com.nxin.chatbot.schedule.enums.TaskSourceEnum;
-import com.nxin.chatbot.schedule.enums.TaskStatusEnum;
-import com.nxin.chatbot.schedule.exception.NonRetryableScheduleException;
-import com.nxin.chatbot.schedule.exception.RetryableScheduleException;
-import com.nxin.chatbot.schedule.service.CompanyTaskSyncService;
-import com.nxin.chatbot.schedule.service.ExecutionChannelService;
-import com.nxin.chatbot.schedule.service.ScheduleTaskService;
-import com.nxin.chatbot.schedule.enums.ExecutorRouteStrategyEnum;
-import com.nxin.chatbot.schedule.service.ScheduleExecutorService;
-import com.nxin.chatbot.schedule.support.ScheduleExecutorUserIdsResolver;
-import com.nxin.chatbot.schedule.support.ScheduleExecutorUserNamesResolver;
-import com.nxin.chatbot.schedule.support.ScheduleStaggerPlanner;
-import com.nxin.chatbot.schedule.support.ScheduleTaskFailureMessages;
-import com.nxin.chatbot.schedule.support.ScheduleTaskSseNotifier;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.digital.domain.function.FunctionDetail;
+import com.fip.chatbot.digital.service.function.FunctionDetailService;
+import com.fip.chatbot.schedule.config.ScheduleProperties;
+import com.fip.chatbot.schedule.dao.ScheduleTaskDefDao;
+import com.fip.chatbot.schedule.dao.ScheduleTaskInstanceDao;
+import com.fip.chatbot.schedule.domain.*;
+import com.fip.chatbot.schedule.dto.ScheduleTaskCreateRequest;
+import com.fip.chatbot.schedule.dto.SchedulePageRequest;
+import com.fip.chatbot.schedule.dto.ScheduleTaskOperateRequest;
+import com.fip.chatbot.schedule.dto.ScheduleTaskUpdateRequest;
+import com.fip.chatbot.schedule.enums.ExecuteModeEnum;
+import com.fip.chatbot.schedule.enums.PushTypeEnum;
+import com.fip.chatbot.schedule.enums.TaskSourceEnum;
+import com.fip.chatbot.schedule.enums.TaskStatusEnum;
+import com.fip.chatbot.schedule.exception.NonRetryableScheduleException;
+import com.fip.chatbot.schedule.exception.RetryableScheduleException;
+import com.fip.chatbot.schedule.service.CompanyTaskSyncService;
+import com.fip.chatbot.schedule.service.ExecutionChannelService;
+import com.fip.chatbot.schedule.service.ScheduleTaskService;
+import com.fip.chatbot.schedule.enums.ExecutorRouteStrategyEnum;
+import com.fip.chatbot.schedule.service.ScheduleExecutorService;
+import com.fip.chatbot.schedule.support.ScheduleExecutorUserIdsResolver;
+import com.fip.chatbot.schedule.support.ScheduleExecutorUserNamesResolver;
+import com.fip.chatbot.schedule.support.ScheduleStaggerPlanner;
+import com.fip.chatbot.schedule.support.ScheduleTaskFailureMessages;
+import com.fip.chatbot.schedule.support.ScheduleTaskSseNotifier;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -40,8 +40,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import com.nxin.chatbot.schedule.support.ScheduleCronPlanner;
-import com.nxin.chatbot.schedule.support.ScheduleRedisSupport;
+import com.fip.chatbot.schedule.support.ScheduleCronPlanner;
+import com.fip.chatbot.schedule.support.ScheduleRedisSupport;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 
@@ -49,7 +49,7 @@ import java.util.concurrent.TimeUnit;
  * 方案 <b>阶段 A（注册）</b> 与 <b>阶段 D（Cron 续约）</b> 落点。
  * <p>
  * <b>写序 MUST</b>（与 §2.2.2 一致）：先在同一事务内提交 {@code schedule_task_def} 与首条 {@code schedule_task_instance}（INIT、快照），
- * 事务成功后再 {@link com.nxin.chatbot.schedule.support.ScheduleRedisSupport#zaddDelayed}。若 ZADD 失败，库内已有实例但可能永不入队，须依赖日志/监控与补偿（见 {@code ScheduleConfig} 模块说明）。
+ * 事务成功后再 {@link com.fip.chatbot.schedule.support.ScheduleRedisSupport#zaddDelayed}。若 ZADD 失败，库内已有实例但可能永不入队，须依赖日志/监控与补偿（见 {@code ScheduleConfig} 模块说明）。
  * </p>
  * <p>
  * <b>快照</b>：{@link #newInstanceFromDef} 从定义拷贝执行相关字段，已生成实例不受后续改定义影响（与 §4.2 说明一致）。

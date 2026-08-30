@@ -1,4 +1,4 @@
-package com.nxin.chatbot.digital.support;
+package com.fip.chatbot.digital.support;
 
 import org.apache.commons.compress.archivers.ArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;

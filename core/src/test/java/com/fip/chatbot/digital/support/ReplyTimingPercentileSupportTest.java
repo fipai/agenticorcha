@@ -1,9 +1,9 @@
-package com.nxin.chatbot.digital.support;
+package com.fip.chatbot.digital.support;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-import com.nxin.chatbot.digital.vo.ReplyTimingMetricSampleVo;
+import com.fip.chatbot.digital.vo.ReplyTimingMetricSampleVo;
 import java.sql.Date;
 import java.util.List;
 import java.util.Map;

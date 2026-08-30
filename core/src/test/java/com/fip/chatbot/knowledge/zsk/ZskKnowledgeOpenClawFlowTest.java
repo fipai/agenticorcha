@@ -1,16 +1,16 @@
-package com.nxin.chatbot.knowledge.zsk;
+package com.fip.chatbot.knowledge.zsk;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.digital.domain.KnowledgeBase;
-import com.nxin.chatbot.knowledge.zsk.model.ZskRetrieveChunk;
-import com.nxin.chatbot.knowledge.zsk.model.ZskRetrieveParams;
-import com.nxin.chatbot.knowledge.zsk.support.ZskKnowledgeChunkDeduplicator;
-import com.nxin.chatbot.knowledge.zsk.support.ZskKnowledgeContextFormatter;
-import com.nxin.chatbot.knowledge.zsk.support.ZskKnowledgeTestFixtures;
-import com.nxin.chatbot.knowledge.zsk.support.ZskMsgInputSupport;
-import com.nxin.chatbot.llm.openclaw.support.OpenClawBusinessContextBuilder;
-import com.nxin.chatbot.rasa.vo.Messages;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.digital.domain.KnowledgeBase;
+import com.fip.chatbot.knowledge.zsk.model.ZskRetrieveChunk;
+import com.fip.chatbot.knowledge.zsk.model.ZskRetrieveParams;
+import com.fip.chatbot.knowledge.zsk.support.ZskKnowledgeChunkDeduplicator;
+import com.fip.chatbot.knowledge.zsk.support.ZskKnowledgeContextFormatter;
+import com.fip.chatbot.knowledge.zsk.support.ZskKnowledgeTestFixtures;
+import com.fip.chatbot.knowledge.zsk.support.ZskMsgInputSupport;
+import com.fip.chatbot.llm.openclaw.support.OpenClawBusinessContextBuilder;
+import com.fip.chatbot.rasa.vo.Messages;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

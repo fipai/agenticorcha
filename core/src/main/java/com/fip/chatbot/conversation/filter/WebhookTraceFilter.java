@@ -1,7 +1,7 @@
-package com.nxin.chatbot.conversation.filter;
+package com.fip.chatbot.conversation.filter;
 
-import com.nxin.chatbot.common.utils.IpUtils;
-import com.nxin.chatbot.conversation.support.WebhookTraceSupport;
+import com.fip.chatbot.common.utils.IpUtils;
+import com.fip.chatbot.conversation.support.WebhookTraceSupport;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

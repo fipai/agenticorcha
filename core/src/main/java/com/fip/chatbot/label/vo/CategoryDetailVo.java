@@ -1,6 +1,6 @@
-package com.nxin.chatbot.label.vo;
+package com.fip.chatbot.label.vo;
 
-import com.nxin.chatbot.label.domain.LabelCategory;
+import com.fip.chatbot.label.domain.LabelCategory;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;

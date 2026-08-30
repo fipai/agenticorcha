@@ -1,7 +1,7 @@
-package com.nxin.chatbot.llm.dto;
+package com.fip.chatbot.llm.dto;
 
-import com.nxin.chatbot.bot.domain.BotChannel;
-import com.nxin.chatbot.llm.enums.ChannelRouteReason;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.llm.enums.ChannelRouteReason;
 
 /**
  * 技能场景通道解析结果。

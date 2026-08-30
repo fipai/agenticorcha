@@ -1,7 +1,7 @@
-package com.nxin.chatbot.digital.support;
+package com.fip.chatbot.digital.support;
 
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.digital.domain.param.ReplyTimingStatisticParam;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.digital.domain.param.ReplyTimingStatisticParam;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Set;

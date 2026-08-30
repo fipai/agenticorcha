@@ -1,8 +1,8 @@
-package com.nxin.agenticorcha.console.api.v1.runtime.overview.service;
+package com.fip.agenticorcha.console.api.v1.runtime.overview.service;
 
-import com.nxin.agenticorcha.console.api.v1.runtime.overview.dto.HealthCheckDto;
-import com.nxin.agenticorcha.console.api.v1.runtime.overview.dto.RuntimeOverviewDto;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.api.v1.runtime.overview.dto.HealthCheckDto;
+import com.fip.agenticorcha.console.api.v1.runtime.overview.dto.RuntimeOverviewDto;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

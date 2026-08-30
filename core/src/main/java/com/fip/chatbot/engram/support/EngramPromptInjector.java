@@ -1,7 +1,7 @@
-package com.nxin.chatbot.engram.support;
+package com.fip.chatbot.engram.support;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.common.utils.StringUtils;
 import org.springframework.stereotype.Component;
 
 /**

@@ -1,7 +1,7 @@
-package com.nxin.chatbot.conversation.service;
+package com.fip.chatbot.conversation.service;
 
-import com.nxin.chatbot.rasa.vo.WebhookVo;
-import com.nxin.common.entity.UserVo;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.common.entity.UserVo;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 public interface ConversationChatChannelService {

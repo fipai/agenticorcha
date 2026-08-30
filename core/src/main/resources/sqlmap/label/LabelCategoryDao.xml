@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.label.dao.LabelCategoryDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.label.domain.LabelCategory">
+<mapper namespace="com.fip.chatbot.label.dao.LabelCategoryDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.label.domain.LabelCategory">
     <id column="category_id" jdbcType="BIGINT" property="categoryId" />
     <result column="parent_id" jdbcType="BIGINT" property="parentId" />
     <result column="system_id" jdbcType="VARCHAR" property="systemId" />
@@ -13,7 +13,7 @@
     <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
   </resultMap>
 
-  <resultMap id="DetailVoMap" extends="BaseResultMap" type="com.nxin.chatbot.label.vo.CategoryDetailVo">
+  <resultMap id="DetailVoMap" extends="BaseResultMap" type="com.fip.chatbot.label.vo.CategoryDetailVo">
 
   </resultMap>
   <sql id="Base_Column_List">
@@ -30,7 +30,7 @@
     delete from label_category
     where category_id = #{categoryId,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" keyColumn="category_id" keyProperty="categoryId" parameterType="com.nxin.chatbot.label.domain.LabelCategory" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="category_id" keyProperty="categoryId" parameterType="com.fip.chatbot.label.domain.LabelCategory" useGeneratedKeys="true">
     insert into label_category (parent_id, system_id, `name`, 
       `status`, create_by, update_by, 
       create_time, update_time)
@@ -38,7 +38,7 @@
       #{status,jdbcType=BOOLEAN}, #{createBy,jdbcType=BIGINT}, #{updateBy,jdbcType=BIGINT}, 
       #{createTime,jdbcType=TIMESTAMP}, #{updateTime,jdbcType=TIMESTAMP})
   </insert>
-  <insert id="insertSelective" keyColumn="category_id" keyProperty="categoryId" parameterType="com.nxin.chatbot.label.domain.LabelCategory" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="category_id" keyProperty="categoryId" parameterType="com.fip.chatbot.label.domain.LabelCategory" useGeneratedKeys="true">
     insert into label_category
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="parentId != null">
@@ -93,7 +93,7 @@
       </if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.label.domain.LabelCategory">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.label.domain.LabelCategory">
     update label_category
     <set>
       <if test="parentId != null">
@@ -123,7 +123,7 @@
     </set>
     where category_id = #{categoryId,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.label.domain.LabelCategory">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.label.domain.LabelCategory">
     update label_category
     set parent_id = #{parentId,jdbcType=BIGINT},
       system_id = #{systemId,jdbcType=VARCHAR},
@@ -174,7 +174,7 @@
   </update>
 
 
-  <insert id="insertOrUpdate" parameterType="com.nxin.chatbot.label.vo.CategoryDetailVo">
+  <insert id="insertOrUpdate" parameterType="com.fip.chatbot.label.vo.CategoryDetailVo">
     insert into label_category
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="categoryId != null">

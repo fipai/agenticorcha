@@ -1,8 +1,8 @@
-package com.nxin.chatbot.mapStruct;
+package com.fip.chatbot.mapStruct;
 
-import com.nxin.chatbot.digital.domain.SkillDetail;
-import com.nxin.chatbot.digital.domain.SkillDetailParam;
-import com.nxin.chatbot.digital.domain.SkillDetailVo;
+import com.fip.chatbot.digital.domain.SkillDetail;
+import com.fip.chatbot.digital.domain.SkillDetailParam;
+import com.fip.chatbot.digital.domain.SkillDetailVo;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;

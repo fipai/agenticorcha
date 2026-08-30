@@ -1,4 +1,4 @@
-package com.nxin.chatbot.conversation.openim;
+package com.fip.chatbot.conversation.openim;
 
 import lombok.Data;
 

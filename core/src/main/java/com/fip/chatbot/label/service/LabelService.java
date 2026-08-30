@@ -1,11 +1,11 @@
-package com.nxin.chatbot.label.service;
+package com.fip.chatbot.label.service;
 
-import com.nxin.chatbot.label.domain.LabelFeedback;
-import com.nxin.chatbot.label.domain.UserFeedback;
-import com.nxin.chatbot.label.vo.CategoryParamDetailVo;
-import com.nxin.chatbot.label.vo.FeedbackParamDetailVo;
-import com.nxin.chatbot.label.vo.LabelDetailVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.label.domain.LabelFeedback;
+import com.fip.chatbot.label.domain.UserFeedback;
+import com.fip.chatbot.label.vo.CategoryParamDetailVo;
+import com.fip.chatbot.label.vo.FeedbackParamDetailVo;
+import com.fip.chatbot.label.vo.LabelDetailVo;
+import com.fip.common.entity.SysResult;
 
 public interface LabelService {
 

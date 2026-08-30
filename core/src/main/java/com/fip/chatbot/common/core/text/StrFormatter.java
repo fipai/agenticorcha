@@ -1,7 +1,7 @@
-package com.nxin.chatbot.common.core.text;
+package com.fip.chatbot.common.core.text;
 
 
-import com.nxin.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.common.utils.StringUtils;
 
 /**
  * 字符串格式化

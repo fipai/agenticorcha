@@ -1,12 +1,12 @@
-package com.nxin.agenticorcha.console.config;
+package com.fip.agenticorcha.console.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.nxin.agenticorcha.console.common.auth.AuthMode;
-import com.nxin.agenticorcha.console.common.auth.AuthModeResolver;
-import com.nxin.agenticorcha.console.common.error.ErrorCode;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.common.auth.AuthMode;
+import com.fip.agenticorcha.console.common.auth.AuthModeResolver;
+import com.fip.agenticorcha.console.common.error.ErrorCode;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import jakarta.servlet.FilterChain;
 import java.time.Instant;
 import java.util.List;

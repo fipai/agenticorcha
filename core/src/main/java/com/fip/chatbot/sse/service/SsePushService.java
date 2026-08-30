@@ -1,7 +1,7 @@
-package com.nxin.chatbot.sse.service;
+package com.fip.chatbot.sse.service;
 
-import com.nxin.chatbot.sse.entity.ChatChannelEvent;
-import com.nxin.chatbot.sse.enums.SSEChannel;
+import com.fip.chatbot.sse.entity.ChatChannelEvent;
+import com.fip.chatbot.sse.enums.SSEChannel;
 
 /**
  * SSE 统一推送出口

@@ -1,13 +1,13 @@
-package com.nxin.chatbot.channel.znt;
+package com.fip.chatbot.channel.znt;
 
-import com.nxin.chatbot.channel.znt.support.ZntTaskSessionCallbackSupport;
-import com.nxin.chatbot.common.properties.ZntServiceProperties;
-import com.nxin.chatbot.conversation.enums.ConversationType;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.llm.domain.ReplyData;
-import com.nxin.chatbot.llm.enums.CallbackType;
-import com.nxin.chatbot.rasa.vo.Messages;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.channel.znt.support.ZntTaskSessionCallbackSupport;
+import com.fip.chatbot.common.properties.ZntServiceProperties;
+import com.fip.chatbot.conversation.enums.ConversationType;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.llm.domain.ReplyData;
+import com.fip.chatbot.llm.enums.CallbackType;
+import com.fip.chatbot.rasa.vo.Messages;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;

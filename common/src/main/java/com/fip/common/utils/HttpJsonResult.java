@@ -1,4 +1,4 @@
-package com.nxin.common.utils;
+package com.fip.common.utils;
 
 /**
  * {@link HttpClientService} JSON POST 结果：HTTP 状态、响应体、传输层异常信息。

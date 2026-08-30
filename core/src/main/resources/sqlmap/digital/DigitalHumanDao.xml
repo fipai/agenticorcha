@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.digital.dao.DigitalHumanDao">
-    <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.DigitalHuman">
+<mapper namespace="com.fip.chatbot.digital.dao.DigitalHumanDao">
+    <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.DigitalHuman">
         <id column="id" jdbcType="BIGINT" property="id"/>
         <result column="code" jdbcType="VARCHAR" property="code"/>
         <result column="enterprise_id" jdbcType="BIGINT" property="enterpriseId"/>
@@ -54,19 +54,19 @@
         <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
     </resultMap>
 
-    <resultMap id="ManageListBaseResultMap" extends="BaseResultMap" type="com.nxin.chatbot.digital.domain.DigitalHuman">
+    <resultMap id="ManageListBaseResultMap" extends="BaseResultMap" type="com.fip.chatbot.digital.domain.DigitalHuman">
         <result column="chat_num" jdbcType="BIGINT" property="chatNum"/>
         <result column="specification_name" jdbcType="VARCHAR" property="specificationName"/>
         <result column="specification_icon_url" jdbcType="VARCHAR" property="specificationIconUrl"/>
         <collection property="commandGroupList"
-                    ofType="com.nxin.chatbot.digital.domain.DigitalHumanCommandGroup"
+                    ofType="com.fip.chatbot.digital.domain.DigitalHumanCommandGroup"
                     javaType="java.util.ArrayList"
-                    select="com.nxin.chatbot.digital.dao.DigitalHumanCommandGroupDao.selectCommandGroupListByDigitalHumanId"
+                    select="com.fip.chatbot.digital.dao.DigitalHumanCommandGroupDao.selectCommandGroupListByDigitalHumanId"
                     column="{id=id}"/>
         <collection property="functionList"
-                    ofType="com.nxin.chatbot.digital.vo.FunctionSimpleDetailVo"
+                    ofType="com.fip.chatbot.digital.vo.FunctionSimpleDetailVo"
                     javaType="java.util.ArrayList"
-                    select="com.nxin.chatbot.digital.dao.DigitalFunctionDao.getDefaultFunctionSimpleListByHumanId"
+                    select="com.fip.chatbot.digital.dao.DigitalFunctionDao.getDefaultFunctionSimpleListByHumanId"
                     column="{humanId=id}"/>
     </resultMap>
 
@@ -219,13 +219,13 @@
         and id = #{id,jdbcType=BIGINT}
     </select>
     <select id="getDigitalHumanListCountTotal" resultType="java.lang.Integer"
-            parameterType="com.nxin.chatbot.digital.domain.DigitalHuman">
+            parameterType="com.fip.chatbot.digital.domain.DigitalHuman">
         select count(*) from digital_human
         where status = 1
         <include refid="Manage_List"/>
     </select>
     <select id="getDigitalHumanList" resultMap="ManageListBaseResultMap"
-            parameterType="com.nxin.chatbot.digital.domain.DigitalHuman">
+            parameterType="com.fip.chatbot.digital.domain.DigitalHuman">
         select
         <include refid="Base_Column_List"/>
         from digital_human
@@ -237,7 +237,7 @@
 
     <!-- 管理端列表：与 getDigitalHumanList 分页结果组装；binding_type=2 业务上每人一行，ROW_NUMBER 仅防御历史重复 -->
     <select id="selectManageListUniSphereExternalIdByHumanIds"
-            resultType="com.nxin.chatbot.digital.vo.HumanUniSphereExternalRow">
+            resultType="com.fip.chatbot.digital.vo.HumanUniSphereExternalRow">
         SELECT ranked.human_id AS humanId, ranked.external_id AS uniSphereExternalId
         FROM (
             SELECT heb.human_id,
@@ -255,13 +255,13 @@
     </select>
 
     <select id="getDigitalHumanListBySystemIdCountTotal" resultType="java.lang.Integer"
-            parameterType="com.nxin.chatbot.digital.domain.DigitalHuman">
+            parameterType="com.fip.chatbot.digital.domain.DigitalHuman">
         select count(*) from digital_human
         where status = 1
         <include refid="Manage_List"/>
     </select>
     <select id="getDigitalHumanListBySystemId" resultMap="ManageListBaseResultMap"
-            parameterType="com.nxin.chatbot.digital.domain.DigitalHuman">
+            parameterType="com.fip.chatbot.digital.domain.DigitalHuman">
         select
         <include refid="Base_Column_List"/>
         from digital_human
@@ -272,7 +272,7 @@
     </select>
 
     <select id="getPortalDigitalHumanListCountTotal" resultType="java.lang.Integer"
-            parameterType="com.nxin.chatbot.digital.domain.DigitalHuman">
+            parameterType="com.fip.chatbot.digital.domain.DigitalHuman">
         select count(*) from digital_human
         where status = 1 and account_id != 0 and list_show = true
         <include refid="Manage_List"/>
@@ -402,7 +402,7 @@
         where id = #{id,jdbcType=BIGINT}
     </delete>
     <insert id="insert" keyColumn="id" keyProperty="id"
-            parameterType="com.nxin.chatbot.digital.domain.DigitalHuman"
+            parameterType="com.fip.chatbot.digital.domain.DigitalHuman"
             useGeneratedKeys="true">
         insert into digital_human (code, enterprise_id, `name`,
                                    `type`, role_type, bot_id,
@@ -439,7 +439,7 @@
                 #{createTime,jdbcType=TIMESTAMP}, #{updateTime,jdbcType=TIMESTAMP})
     </insert>
     <insert id="insertSelective" keyColumn="id" keyProperty="id"
-            parameterType="com.nxin.chatbot.digital.domain.DigitalHuman" useGeneratedKeys="true">
+            parameterType="com.fip.chatbot.digital.domain.DigitalHuman" useGeneratedKeys="true">
         insert into digital_human
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="code != null">
@@ -728,7 +728,7 @@
             </if>
         </trim>
     </insert>
-    <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.DigitalHuman">
+    <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.DigitalHuman">
         update digital_human
         <set>
             <if test="code != null">
@@ -872,7 +872,7 @@
         </set>
         where id = #{id,jdbcType=BIGINT}
     </update>
-    <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.DigitalHuman">
+    <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.DigitalHuman">
         update digital_human
         set code                = #{code,jdbcType=VARCHAR},
             enterprise_id       = #{enterpriseId,jdbcType=BIGINT},
@@ -985,14 +985,14 @@
     </select>
 
     <select id="getDigitalHumanAffiliateListByHumanCodeCountTotal" resultType="java.lang.Integer"
-            parameterType="com.nxin.chatbot.digital.domain.DigitalHuman">
+            parameterType="com.fip.chatbot.digital.domain.DigitalHuman">
         select count(*)
         from digital_human h LEFT JOIN digital_human_affiliate ha ON h.code = ha.affiliate_code
         where h.status = 1
         <include refid="Relevancy_List"/>
     </select>
     <select id="getDigitalHumanAffiliateListByHumanCode" resultMap="ManageListBaseResultMap"
-            parameterType="com.nxin.chatbot.digital.domain.DigitalHuman">
+            parameterType="com.fip.chatbot.digital.domain.DigitalHuman">
         select
         <include refid="Relevancy_Simple_Base_Column_List"/>,ha.human_code,ha.sort
         from digital_human h LEFT JOIN digital_human_affiliate ha ON h.code = ha.affiliate_code
@@ -1003,7 +1003,7 @@
     </select>
 
     <select id="getDigitalHumanAffiliateListByHumanCodeAll" resultMap="ManageListBaseResultMap"
-            parameterType="com.nxin.chatbot.digital.domain.DigitalHuman">
+            parameterType="com.fip.chatbot.digital.domain.DigitalHuman">
         select
         <include refid="Relevancy_Simple_Base_Column_List"/>,ha.human_code,ha.sort
         from digital_human h LEFT JOIN digital_human_affiliate ha ON h.code = ha.affiliate_code
@@ -1074,7 +1074,7 @@
         </foreach>
     </select>
     <select id="getDigitalHumanAll" resultMap="ManageListBaseResultMap"
-            parameterType="com.nxin.chatbot.digital.domain.DigitalHuman">
+            parameterType="com.fip.chatbot.digital.domain.DigitalHuman">
         select
         <include refid="Simple_Column_List"/>
         from digital_human

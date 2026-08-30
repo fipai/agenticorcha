@@ -1,7 +1,7 @@
-package com.nxin.chatbot.sse.controller;
+package com.fip.chatbot.sse.controller;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

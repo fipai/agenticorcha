@@ -1,10 +1,10 @@
-package com.nxin.chatbot.enterprise.support;
+package com.fip.chatbot.enterprise.support;
 
-import com.nxin.chatbot.common.constants.ConstantConfig;
-import com.nxin.chatbot.system.dao.SysMenuDao;
-import com.nxin.chatbot.system.domain.SysMenu;
-import com.nxin.chatbot.system.service.QlwApiService;
-import com.nxin.chatbot.system.vo.QlwPermissionCheckResultVo;
+import com.fip.chatbot.common.constants.ConstantConfig;
+import com.fip.chatbot.system.dao.SysMenuDao;
+import com.fip.chatbot.system.domain.SysMenu;
+import com.fip.chatbot.system.service.QlwApiService;
+import com.fip.chatbot.system.vo.QlwPermissionCheckResultVo;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;

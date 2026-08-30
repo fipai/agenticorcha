@@ -1,10 +1,10 @@
-package com.nxin.chatbot.digital.service.impl;
+package com.fip.chatbot.digital.service.impl;
 
-import com.nxin.chatbot.digital.dao.SkillClassifyAttributeDao;
-import com.nxin.chatbot.digital.domain.SkillDetailDTO;
-import com.nxin.chatbot.digital.domain.SkillClassifyAttribute;
-import com.nxin.chatbot.digital.domain.SkillDetail;
-import com.nxin.chatbot.digital.service.SkillClassifyService;
+import com.fip.chatbot.digital.dao.SkillClassifyAttributeDao;
+import com.fip.chatbot.digital.domain.SkillDetailDTO;
+import com.fip.chatbot.digital.domain.SkillClassifyAttribute;
+import com.fip.chatbot.digital.domain.SkillDetail;
+import com.fip.chatbot.digital.service.SkillClassifyService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;

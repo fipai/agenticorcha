@@ -1,4 +1,4 @@
-package com.nxin.chatbot.digital.domain.arithmetic;
+package com.fip.chatbot.digital.domain.arithmetic;
 
 import lombok.Data;
 

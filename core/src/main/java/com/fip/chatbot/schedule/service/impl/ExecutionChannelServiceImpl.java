@@ -1,13 +1,13 @@
-package com.nxin.chatbot.schedule.service.impl;
+package com.fip.chatbot.schedule.service.impl;
 
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.schedule.domain.*;
-import com.nxin.chatbot.schedule.enums.ExecuteModeEnum;
-import com.nxin.chatbot.schedule.enums.ExecutionChannelEnum;
-import com.nxin.chatbot.schedule.exception.NonRetryableScheduleException;
-import com.nxin.chatbot.schedule.service.ExecutionChannelService;
-import com.nxin.chatbot.schedule.service.handler.AgentTaskHandler;
-import com.nxin.chatbot.schedule.service.handler.BizApiTaskHandler;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.schedule.domain.*;
+import com.fip.chatbot.schedule.enums.ExecuteModeEnum;
+import com.fip.chatbot.schedule.enums.ExecutionChannelEnum;
+import com.fip.chatbot.schedule.exception.NonRetryableScheduleException;
+import com.fip.chatbot.schedule.service.ExecutionChannelService;
+import com.fip.chatbot.schedule.service.handler.AgentTaskHandler;
+import com.fip.chatbot.schedule.service.handler.BizApiTaskHandler;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -15,9 +15,9 @@ import org.springframework.stereotype.Service;
 /**
  * 通道路由仅读实例快照（§2.1 禁止歧义、§12.1.1）：<b>不得</b>以 {@code task_type} 选通道。  
  * {@link #resolveChannel} 决定 {@link ExecutionChannelEnum}；
- * 当前 Agent 链路统一收敛为 {@code AGENT_CHANNEL}，并在 {@link com.nxin.chatbot.schedule.service.handler.AgentTaskHandler}
+ * 当前 Agent 链路统一收敛为 {@code AGENT_CHANNEL}，并在 {@link com.fip.chatbot.schedule.service.handler.AgentTaskHandler}
  * 内部按 {@code skill_id} 细分“技能执行/数字人执行”。  
- * {@code BIZ_API} 走 {@link com.nxin.chatbot.schedule.service.handler.BizApiTaskHandler} 预留实现。
+ * {@code BIZ_API} 走 {@link com.fip.chatbot.schedule.service.handler.BizApiTaskHandler} 预留实现。
  */
 @Slf4j
 @Service

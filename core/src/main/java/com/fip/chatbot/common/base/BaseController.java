@@ -1,9 +1,9 @@
-package com.nxin.chatbot.common.base;
+package com.fip.chatbot.common.base;
 
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.common.constants.Constants;
-import com.nxin.common.entity.UserVo;
+import com.fip.common.constants.Constants;
+import com.fip.common.entity.UserVo;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;

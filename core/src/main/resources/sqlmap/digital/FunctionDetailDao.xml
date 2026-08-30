@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.digital.dao.FunctionDetailDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.function.FunctionDetail">
+<mapper namespace="com.fip.chatbot.digital.dao.FunctionDetailDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.function.FunctionDetail">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="enterprise_id" jdbcType="BIGINT" property="enterpriseId" />
     <result column="group_org_id" jdbcType="BIGINT" property="groupOrgId" />
@@ -35,13 +35,13 @@
     <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
   </resultMap>
 
-  <resultMap id="VoResultMap" type="com.nxin.chatbot.digital.vo.FunctionDetailVo" extends="BaseResultMap">
+  <resultMap id="VoResultMap" type="com.fip.chatbot.digital.vo.FunctionDetailVo" extends="BaseResultMap">
     <result column="business_type_code" jdbcType="VARCHAR" property="businessTypeCode" />
     <result column="business_type_name" jdbcType="VARCHAR" property="businessTypeName" />
     <result column="type" jdbcType="INTEGER" property="type" />
     <result column="free_use" jdbcType="TINYINT" property="freeUse" />
     <!-- 配置嵌套对象 Contact：使用 association 标签 -->
-    <association property="functionPropertyParam" javaType="com.nxin.chatbot.digital.domain.param.FunctionPropertyParam">
+    <association property="functionPropertyParam" javaType="com.fip.chatbot.digital.domain.param.FunctionPropertyParam">
       <!-- 嵌套对象的属性与数据库字段的映射 -->
       <result column="free_use" property="freeUse"/>
       <result column="frequent_questions" property="frequentQuestions"/>
@@ -58,7 +58,7 @@
     </association>
   </resultMap>
 
-  <resultMap id="SimpleVoResultMap" type="com.nxin.chatbot.digital.vo.FunctionSimpleDetailVo">
+  <resultMap id="SimpleVoResultMap" type="com.fip.chatbot.digital.vo.FunctionSimpleDetailVo">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="code" jdbcType="VARCHAR" property="functionCode" />
     <result column="english_name" jdbcType="VARCHAR" property="englishName" />
@@ -178,7 +178,7 @@
     delete from function_detail
     where id = #{id,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.function.FunctionDetail" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.function.FunctionDetail" useGeneratedKeys="true">
     insert into function_detail (enterprise_id, group_org_id, code, english_name, `name`, version_type, channel_id, 
       description, prompt, role_definition, instruction, category_simple_description,  color, handle_name, human_id, data_url, icon, is_farm_function,  `state`, create_state, create_mode, `order`, resource_bind_type, dataset_fetch_mode, owner_type, owner_id,
       create_bo_id, update_bo_id, create_time, 
@@ -192,7 +192,7 @@
       #{createBoId,jdbcType=BIGINT}, #{updateBoId,jdbcType=BIGINT}, #{createTime,jdbcType=TIMESTAMP}, 
       #{updateTime,jdbcType=TIMESTAMP})
   </insert>
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.function.FunctionDetail" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.function.FunctionDetail" useGeneratedKeys="true">
     insert into function_detail
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="enterpriseId != null">
@@ -379,7 +379,7 @@
       </if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.function.FunctionDetail">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.function.FunctionDetail">
     update function_detail
     <set>
       <if test="enterpriseId != null">
@@ -475,7 +475,7 @@
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.function.FunctionDetail">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.function.FunctionDetail">
     update function_detail
     set code = #{code,jdbcType=VARCHAR},
       `name` = #{name,jdbcType=VARCHAR},
@@ -511,7 +511,7 @@
     FROM function_detail
   </select>
 
-  <select id="selectTotalAmount" parameterType="com.nxin.chatbot.digital.domain.param.FunctionDetailParam" resultType="int">
+  <select id="selectTotalAmount" parameterType="com.fip.chatbot.digital.domain.param.FunctionDetailParam" resultType="int">
     select
     count(*)
     from function_detail det
@@ -531,7 +531,7 @@
   </select>
 
 
-  <select id="selectTotalAmountByCategory" parameterType="com.nxin.chatbot.digital.domain.param.FunctionDetailParam"
+  <select id="selectTotalAmountByCategory" parameterType="com.fip.chatbot.digital.domain.param.FunctionDetailParam"
           resultType="int">
     select
     count(*)
@@ -550,7 +550,7 @@
   </select>
 
 
-  <select id="selectPageList" parameterType="com.nxin.chatbot.digital.domain.param.FunctionDetailParam" resultMap="BaseResultMap">
+  <select id="selectPageList" parameterType="com.fip.chatbot.digital.domain.param.FunctionDetailParam" resultMap="BaseResultMap">
     select
     det.id,
     det.`code`,
@@ -620,7 +620,7 @@
   </select>
 
 
-  <select id="selectPageListByCategory" parameterType="com.nxin.chatbot.digital.domain.param.FunctionDetailParam" resultMap="BaseResultMap">
+  <select id="selectPageListByCategory" parameterType="com.fip.chatbot.digital.domain.param.FunctionDetailParam" resultMap="BaseResultMap">
     select
     fd.*
     from digital_function df
@@ -883,14 +883,14 @@
   </sql>
 
   <select id="selectVoCountByCategoryAndHomepage"
-          parameterType="com.nxin.chatbot.digital.dto.FunctionDetailRecord"
+          parameterType="com.fip.chatbot.digital.dto.FunctionDetailRecord"
           resultType="java.lang.Integer">
     SELECT COUNT(DISTINCT fd.id)
     <include refid="VoListByCategoryAndHomepage_Base"/>
   </select>
 
   <select id="selectVoPageListByCategoryAndHomepage"
-          parameterType="com.nxin.chatbot.digital.dto.FunctionDetailRecord"
+          parameterType="com.fip.chatbot.digital.dto.FunctionDetailRecord"
           resultMap="VoResultMap">
     SELECT fd.*,
     fp.free_use,
@@ -906,7 +906,7 @@
     LIMIT #{startIndex},#{pageSize}
   </select>
 
-  <select id="selectIdCodeNameByCategoryCode" resultType="com.nxin.chatbot.digital.vo.FunctionIdBriefInfoVo">
+  <select id="selectIdCodeNameByCategoryCode" resultType="com.fip.chatbot.digital.vo.FunctionIdBriefInfoVo">
     SELECT fd.id, fd.`code`, fd.`name`
     FROM function_detail fd
     INNER JOIN function_category fc ON (fd.id = fc.function_id AND fc.status = 1)
@@ -1036,7 +1036,7 @@
   </select>
 
   <select id="selectStandardSkillDescRowsByFunctionIds"
-          resultType="com.nxin.chatbot.digital.vo.FunctionStandardSkillDescRowVo">
+          resultType="com.fip.chatbot.digital.vo.FunctionStandardSkillDescRowVo">
     SELECT
       fd.id AS functionId,
       fd.english_name AS englishName,

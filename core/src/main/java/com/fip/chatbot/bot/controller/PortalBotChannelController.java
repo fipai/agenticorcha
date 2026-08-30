@@ -1,10 +1,10 @@
-package com.nxin.chatbot.bot.controller;
+package com.fip.chatbot.bot.controller;
 
-import com.nxin.chatbot.bot.domain.BotChannel;
-import com.nxin.chatbot.bot.service.BotChannelService;
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.common.entity.SysResult;
-import com.nxin.common.entity.UserVo;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.bot.service.BotChannelService;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.common.entity.SysResult;
+import com.fip.common.entity.UserVo;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;

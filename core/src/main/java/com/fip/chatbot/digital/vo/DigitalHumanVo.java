@@ -1,10 +1,10 @@
-package com.nxin.chatbot.digital.vo;
+package com.fip.chatbot.digital.vo;
 
-import com.nxin.chatbot.digital.domain.DigitalHumanCommandGroup;
-import com.nxin.chatbot.digital.domain.DigitalSkills;
-import com.nxin.chatbot.digital.domain.HumanAppearance;
-import com.nxin.chatbot.digital.domain.voice.AppConfig;
-import com.nxin.common.entity.PageInfo;
+import com.fip.chatbot.digital.domain.DigitalHumanCommandGroup;
+import com.fip.chatbot.digital.domain.DigitalSkills;
+import com.fip.chatbot.digital.domain.HumanAppearance;
+import com.fip.chatbot.digital.domain.voice.AppConfig;
+import com.fip.common.entity.PageInfo;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;

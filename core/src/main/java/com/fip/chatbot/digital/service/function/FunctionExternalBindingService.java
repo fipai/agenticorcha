@@ -1,9 +1,9 @@
-package com.nxin.chatbot.digital.service.function;
+package com.fip.chatbot.digital.service.function;
 
-import com.nxin.chatbot.digital.domain.function.FunctionExternalBinding;
-import com.nxin.chatbot.digital.domain.function.FunctionExternalBindingParam;
-import com.nxin.chatbot.digital.vo.FunctionExternalBindingActiveVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.domain.function.FunctionExternalBinding;
+import com.fip.chatbot.digital.domain.function.FunctionExternalBindingParam;
+import com.fip.chatbot.digital.vo.FunctionExternalBindingActiveVo;
+import com.fip.common.entity.SysResult;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -47,7 +47,7 @@ public interface FunctionExternalBindingService {
     /**
      * 按外部 id 批量解析有效绑定：优先 Redis 单 externalId 短缓存（值为 {@link FunctionExternalBindingActiveVo} JSON），
      * 未命中则联查 {@code function_detail} 合并查库并回写；返回 Map 的 key 为 {@code function_id}，
-     * 与 {@link com.nxin.chatbot.digital.dao.FunctionExternalBindingDao#selectActiveMapByExternal} 合并} 合并规则一致。
+     * 与 {@link com.fip.chatbot.digital.dao.FunctionExternalBindingDao#selectActiveMapByExternal} 合并} 合并规则一致。
      *
      * 用来查询技能是否注册到了权限中心（bindType 为 2）
      *

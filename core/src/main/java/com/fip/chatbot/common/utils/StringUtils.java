@@ -1,8 +1,8 @@
-package com.nxin.chatbot.common.utils;
+package com.fip.chatbot.common.utils;
 
 
-import com.nxin.chatbot.common.core.text.StrFormatter;
-import com.nxin.common.constants.Constants;
+import com.fip.chatbot.common.core.text.StrFormatter;
+import com.fip.common.constants.Constants;
 import org.springframework.util.AntPathMatcher;
 
 import java.util.*;

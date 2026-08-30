@@ -1,8 +1,8 @@
-package com.nxin.chatbot.usagequota.support;
+package com.fip.chatbot.usagequota.support;
 
-import com.nxin.chatbot.usagequota.UsageQuotaConstants;
-import com.nxin.chatbot.usagequota.domain.OrgUsageQuotaConfig;
-import com.nxin.chatbot.usagequota.domain.param.QuotaConfigItemParam;
+import com.fip.chatbot.usagequota.UsageQuotaConstants;
+import com.fip.chatbot.usagequota.domain.OrgUsageQuotaConfig;
+import com.fip.chatbot.usagequota.domain.param.QuotaConfigItemParam;
 
 import java.util.ArrayList;
 import java.util.Date;

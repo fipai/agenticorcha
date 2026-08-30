@@ -1,10 +1,10 @@
-package com.nxin.chatbot.fastchannel.support;
+package com.fip.chatbot.fastchannel.support;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.bot.domain.BotChannel;
-import com.nxin.chatbot.llm.fastchannel.support.FastChannelSupport;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.llm.fastchannel.support.FastChannelSupport;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 
 /**
  * 快速通道测试日志：统一打印入参/出参，token 脱敏。

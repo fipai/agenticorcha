@@ -1,4 +1,4 @@
-package com.nxin.chatbot.label.vo;
+package com.fip.chatbot.label.vo;
 
 import lombok.Data;
 

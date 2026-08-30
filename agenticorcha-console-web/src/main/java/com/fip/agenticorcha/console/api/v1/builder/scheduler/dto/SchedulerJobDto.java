@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.api.v1.builder.scheduler.dto;
+package com.fip.agenticorcha.console.api.v1.builder.scheduler.dto;
 
 import java.time.Instant;
 

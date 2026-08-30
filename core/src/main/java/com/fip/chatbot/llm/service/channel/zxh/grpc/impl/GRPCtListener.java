@@ -1,4 +1,4 @@
-package com.nxin.chatbot.llm.service.channel.zxh.grpc.impl;
+package com.fip.chatbot.llm.service.channel.zxh.grpc.impl;
 
 import io.grpc.ServerBuilder;
 import jakarta.annotation.Resource;

@@ -1,17 +1,17 @@
-package com.nxin.chatbot.action.service.impl;
+package com.fip.chatbot.action.service.impl;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.ctrip.framework.apollo.ConfigService;
-import com.nxin.chatbot.action.enums.ChatReply;
-import com.nxin.chatbot.action.service.SearchService;
-import com.nxin.chatbot.action.vo.SearchParams;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.digital.service.DigitalHumanService;
-import com.nxin.common.constants.Constants;
-import com.nxin.common.entity.SysResult;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.chatbot.action.enums.ChatReply;
+import com.fip.chatbot.action.service.SearchService;
+import com.fip.chatbot.action.vo.SearchParams;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.service.DigitalHumanService;
+import com.fip.common.constants.Constants;
+import com.fip.common.entity.SysResult;
+import com.fip.common.utils.HttpClientService;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

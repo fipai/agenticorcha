@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.jwt;
+package com.fip.chatbot.common.jwt;
 
 import com.alibaba.fastjson2.JSONObject;
 import lombok.extern.slf4j.Slf4j;

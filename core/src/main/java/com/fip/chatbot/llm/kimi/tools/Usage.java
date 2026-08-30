@@ -1,4 +1,4 @@
-package com.nxin.chatbot.llm.kimi.tools;
+package com.fip.chatbot.llm.kimi.tools;
 
 import com.google.gson.annotations.SerializedName;
 import lombok.Data;

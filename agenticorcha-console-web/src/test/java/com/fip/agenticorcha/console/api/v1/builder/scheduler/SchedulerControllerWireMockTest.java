@@ -1,11 +1,11 @@
-package com.nxin.agenticorcha.console.api.v1.builder.scheduler;
+package com.fip.agenticorcha.console.api.v1.builder.scheduler;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.nxin.agenticorcha.console.api.v1.ApiV1ControllerTestApp;
-import com.nxin.agenticorcha.console.api.v1.builder.scheduler.dto.SchedulerJobDto;
-import com.nxin.agenticorcha.console.api.v1.builder.scheduler.service.SchedulerJobGateway;
-import com.nxin.agenticorcha.console.common.auth.AuthModeResolver;
+import com.fip.agenticorcha.console.api.v1.ApiV1ControllerTestApp;
+import com.fip.agenticorcha.console.api.v1.builder.scheduler.dto.SchedulerJobDto;
+import com.fip.agenticorcha.console.api.v1.builder.scheduler.service.SchedulerJobGateway;
+import com.fip.agenticorcha.console.common.auth.AuthModeResolver;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +20,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-import com.nxin.agenticorcha.console.api.v1.builder.Phase4BuilderTestSupport;
+import com.fip.agenticorcha.console.api.v1.builder.Phase4BuilderTestSupport;
 
 import java.time.Instant;
 import java.util.List;

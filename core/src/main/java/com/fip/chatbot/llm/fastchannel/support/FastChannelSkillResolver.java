@@ -1,11 +1,11 @@
-package com.nxin.chatbot.llm.fastchannel.support;
+package com.fip.chatbot.llm.fastchannel.support;
 
-import com.nxin.chatbot.common.constants.ConstantsSystem;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.digital.dao.FunctionDetailDao;
-import com.nxin.chatbot.digital.dao.FunctionExternalBindingDao;
-import com.nxin.chatbot.digital.domain.function.FunctionDetail;
-import com.nxin.chatbot.digital.domain.function.FunctionExternalBinding;
+import com.fip.chatbot.common.constants.ConstantsSystem;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.digital.dao.FunctionDetailDao;
+import com.fip.chatbot.digital.dao.FunctionExternalBindingDao;
+import com.fip.chatbot.digital.domain.function.FunctionDetail;
+import com.fip.chatbot.digital.domain.function.FunctionExternalBinding;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

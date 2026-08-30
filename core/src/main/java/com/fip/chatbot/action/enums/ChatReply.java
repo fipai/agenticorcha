@@ -1,4 +1,4 @@
-package com.nxin.chatbot.action.enums;
+package com.fip.chatbot.action.enums;
 
 public enum ChatReply {
     SEARCH_NOT_FOUND("抱歉,未查到您想要的内容！您可以尝试搜索其它内容。"),

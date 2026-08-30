@@ -1,11 +1,11 @@
-package com.nxin.chatbot.fastchannel.support;
+package com.fip.chatbot.fastchannel.support;
 
-import com.nxin.chatbot.common.constants.ConstantsSystem;
-import com.nxin.chatbot.digital.dao.FunctionDetailDao;
-import com.nxin.chatbot.digital.dao.FunctionExternalBindingDao;
-import com.nxin.chatbot.digital.domain.function.FunctionDetail;
-import com.nxin.chatbot.digital.domain.function.FunctionExternalBinding;
-import com.nxin.chatbot.llm.fastchannel.support.FastChannelSkillResolver;
+import com.fip.chatbot.common.constants.ConstantsSystem;
+import com.fip.chatbot.digital.dao.FunctionDetailDao;
+import com.fip.chatbot.digital.dao.FunctionExternalBindingDao;
+import com.fip.chatbot.digital.domain.function.FunctionDetail;
+import com.fip.chatbot.digital.domain.function.FunctionExternalBinding;
+import com.fip.chatbot.llm.fastchannel.support.FastChannelSkillResolver;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

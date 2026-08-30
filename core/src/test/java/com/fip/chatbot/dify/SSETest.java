@@ -1,8 +1,8 @@
-package com.nxin.chatbot.dify;
+package com.fip.chatbot.dify;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.dify.vo.MessageDify;
+import com.fip.chatbot.dify.vo.MessageDify;
 import io.reactivex.rxjava3.annotations.Nullable;
 import okhttp3.*;
 import okhttp3.sse.EventSource;

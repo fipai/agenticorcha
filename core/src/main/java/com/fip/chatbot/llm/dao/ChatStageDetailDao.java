@@ -1,7 +1,7 @@
-package com.nxin.chatbot.llm.dao;
+package com.fip.chatbot.llm.dao;
 
-import com.nxin.chatbot.conversation.dto.ChatMessageTokenDto;
-import com.nxin.chatbot.llm.domain.ChatStageDetail;
+import com.fip.chatbot.conversation.dto.ChatMessageTokenDto;
+import com.fip.chatbot.llm.domain.ChatStageDetail;
 import org.apache.ibatis.annotations.MapKey;
 import org.apache.ibatis.annotations.Param;
 

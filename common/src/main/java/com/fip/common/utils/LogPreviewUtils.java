@@ -1,4 +1,4 @@
-package com.nxin.common.utils;
+package com.fip.common.utils;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;

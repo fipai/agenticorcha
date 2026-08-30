@@ -1,6 +1,6 @@
-package com.nxin.chatbot.llm.openclaw.util;
+package com.fip.chatbot.llm.openclaw.util;
 
-import com.nxin.chatbot.common.constants.ConstantConfig;
+import com.fip.chatbot.common.constants.ConstantConfig;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.stereotype.Component;

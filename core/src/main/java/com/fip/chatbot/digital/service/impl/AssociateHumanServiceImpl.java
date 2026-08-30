@@ -1,10 +1,10 @@
-package com.nxin.chatbot.digital.service.impl;
+package com.fip.chatbot.digital.service.impl;
 
-import com.nxin.chatbot.digital.dao.AssociateHumanDao;
-import com.nxin.chatbot.digital.dao.DigitalHumanDao;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.digital.domain.function.AssociateHuman;
-import com.nxin.chatbot.digital.service.AssociateHumanService;
+import com.fip.chatbot.digital.dao.AssociateHumanDao;
+import com.fip.chatbot.digital.dao.DigitalHumanDao;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.domain.function.AssociateHuman;
+import com.fip.chatbot.digital.service.AssociateHumanService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class AssociateHumanServiceImpl implements AssociateHumanService {
 
-    /** {@link com.nxin.chatbot.digital.domain.function.AssociateHuman#getBusinessType()}：功能 */
+    /** {@link com.fip.chatbot.digital.domain.function.AssociateHuman#getBusinessType()}：功能 */
     private static final int ASSOCIATE_HUMAN_BUSINESS_TYPE_FUNCTION = 1;
 
     @Resource

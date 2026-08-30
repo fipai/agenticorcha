@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.api.v1.builder.channels.dto;
+package com.fip.agenticorcha.console.api.v1.builder.channels.dto;
 
 import jakarta.validation.constraints.NotBlank;
 

@@ -1,10 +1,10 @@
-package com.nxin.chatbot.llm.kimi.controller;
+package com.fip.chatbot.llm.kimi.controller;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.llm.kimi.service.KimiService;
-import com.nxin.chatbot.llm.kimi.tools.ChatCompletionRequest;
-import com.nxin.common.entity.SysResult;
-import com.nxin.common.entity.UserVo;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.llm.kimi.service.KimiService;
+import com.fip.chatbot.llm.kimi.tools.ChatCompletionRequest;
+import com.fip.common.entity.SysResult;
+import com.fip.common.entity.UserVo;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;

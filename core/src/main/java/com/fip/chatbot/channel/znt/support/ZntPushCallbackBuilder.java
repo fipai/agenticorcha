@@ -1,12 +1,12 @@
-package com.nxin.chatbot.channel.znt.support;
+package com.fip.chatbot.channel.znt.support;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.llm.domain.ReplyData;
-import com.nxin.chatbot.llm.enums.CallbackType;
-import com.nxin.chatbot.llm.enums.ContentType;
-import com.nxin.chatbot.sse.enums.SSEChannel;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.llm.domain.ReplyData;
+import com.fip.chatbot.llm.enums.CallbackType;
+import com.fip.chatbot.llm.enums.ContentType;
+import com.fip.chatbot.sse.enums.SSEChannel;
 
 /**
  * 组装 OpenClaw 主动推送 callbackV2 请求体（{@link ReplyData}）。

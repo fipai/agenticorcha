@@ -1,6 +1,6 @@
-package com.nxin.chatbot.digital.vo;
+package com.fip.chatbot.digital.vo;
 
-import com.nxin.chatbot.digital.domain.function.DigitalFunction;
+import com.fip.chatbot.digital.domain.function.DigitalFunction;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 

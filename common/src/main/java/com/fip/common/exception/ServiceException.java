@@ -1,4 +1,4 @@
-package com.nxin.common.exception;
+package com.fip.common.exception;
 
 public class ServiceException extends Exception {
 

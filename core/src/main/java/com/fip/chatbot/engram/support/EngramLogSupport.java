@@ -1,7 +1,7 @@
-package com.nxin.chatbot.engram.support;
+package com.fip.chatbot.engram.support;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.common.utils.StringUtils;
 
 /**
  * Engram 日志脱敏与预览（不落完整 JWT / 超长正文）。

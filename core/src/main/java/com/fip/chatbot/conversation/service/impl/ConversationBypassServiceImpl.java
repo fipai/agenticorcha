@@ -1,13 +1,13 @@
-package com.nxin.chatbot.conversation.service.impl;
+package com.fip.chatbot.conversation.service.impl;
 
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.conversation.enums.ConversationType;
-import com.nxin.chatbot.conversation.service.ConversationBypassService;
-import com.nxin.chatbot.conversation.support.WebhookTraceSupport;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
-import com.nxin.chatbot.llm.support.ReplyTimingIngressSupport;
-import com.nxin.chatbot.sse.controller.SseEmitterServer;
-import com.nxin.common.entity.UserVo;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.conversation.enums.ConversationType;
+import com.fip.chatbot.conversation.service.ConversationBypassService;
+import com.fip.chatbot.conversation.support.WebhookTraceSupport;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.llm.support.ReplyTimingIngressSupport;
+import com.fip.chatbot.sse.controller.SseEmitterServer;
+import com.fip.common.entity.UserVo;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

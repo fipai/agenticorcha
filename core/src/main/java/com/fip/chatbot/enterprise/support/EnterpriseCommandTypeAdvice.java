@@ -1,10 +1,10 @@
-package com.nxin.chatbot.enterprise.support;
+package com.fip.chatbot.enterprise.support;
 
-import com.nxin.chatbot.digital.dao.CommandGroupDao;
-import com.nxin.chatbot.digital.domain.Command;
-import com.nxin.chatbot.digital.domain.CommandGroup;
-import com.nxin.chatbot.digital.enums.DigitalCommandTypeEnum;
-import com.nxin.chatbot.enterprise.controller.EnterpriseCommandController;
+import com.fip.chatbot.digital.dao.CommandGroupDao;
+import com.fip.chatbot.digital.domain.Command;
+import com.fip.chatbot.digital.domain.CommandGroup;
+import com.fip.chatbot.digital.enums.DigitalCommandTypeEnum;
+import com.fip.chatbot.enterprise.controller.EnterpriseCommandController;
 import jakarta.annotation.Resource;
 import org.springframework.core.MethodParameter;
 import org.springframework.http.HttpInputMessage;

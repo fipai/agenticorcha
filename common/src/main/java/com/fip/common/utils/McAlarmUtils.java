@@ -1,8 +1,8 @@
-package com.nxin.common.utils;
+package com.fip.common.utils;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.utils.MD5;
-import com.nxin.common.constants.Constants;
+import com.fip.chatbot.common.utils.MD5;
+import com.fip.common.constants.Constants;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 

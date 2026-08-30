@@ -1,8 +1,8 @@
-package com.nxin.chatbot.sse.support;
+package com.fip.chatbot.sse.support;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.llm.enums.CallbackType;
-import com.nxin.chatbot.sse.entity.ChatChannelEvent;
+import com.fip.chatbot.llm.enums.CallbackType;
+import com.fip.chatbot.sse.entity.ChatChannelEvent;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;

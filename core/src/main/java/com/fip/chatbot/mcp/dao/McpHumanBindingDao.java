@@ -1,6 +1,6 @@
-package com.nxin.chatbot.mcp.dao;
+package com.fip.chatbot.mcp.dao;
 
-import com.nxin.chatbot.mcp.domain.McpHumanBinding;
+import com.fip.chatbot.mcp.domain.McpHumanBinding;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;

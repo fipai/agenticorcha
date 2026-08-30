@@ -1,11 +1,11 @@
-package com.nxin.agenticorcha.console.api.v1.builder.triggers;
+package com.fip.agenticorcha.console.api.v1.builder.triggers;
 
-import com.nxin.agenticorcha.console.api.v1.builder.triggers.dto.CreateTriggerRequest;
-import com.nxin.agenticorcha.console.api.v1.builder.triggers.dto.TriggerDto;
-import com.nxin.agenticorcha.console.api.v1.builder.triggers.service.TriggerService;
-import com.nxin.agenticorcha.console.common.page.PageRequest;
-import com.nxin.agenticorcha.console.common.page.PageResponse;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.api.v1.builder.triggers.dto.CreateTriggerRequest;
+import com.fip.agenticorcha.console.api.v1.builder.triggers.dto.TriggerDto;
+import com.fip.agenticorcha.console.api.v1.builder.triggers.service.TriggerService;
+import com.fip.agenticorcha.console.common.page.PageRequest;
+import com.fip.agenticorcha.console.common.page.PageResponse;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

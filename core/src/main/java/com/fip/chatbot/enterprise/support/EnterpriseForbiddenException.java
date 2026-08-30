@@ -1,4 +1,4 @@
-package com.nxin.chatbot.enterprise.support;
+package com.fip.chatbot.enterprise.support;
 
 /**
  * 企业端越权（跨企业访问、禁新增等）。

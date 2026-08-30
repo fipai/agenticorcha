@@ -1,6 +1,6 @@
-package com.nxin.chatbot.schedule.support;
+package com.fip.chatbot.schedule.support;
 
-import com.nxin.chatbot.schedule.exception.NonRetryableScheduleException;
+import com.fip.chatbot.schedule.exception.NonRetryableScheduleException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

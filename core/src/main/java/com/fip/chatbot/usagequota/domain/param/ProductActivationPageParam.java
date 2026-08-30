@@ -1,6 +1,6 @@
-package com.nxin.chatbot.usagequota.domain.param;
+package com.fip.chatbot.usagequota.domain.param;
 
-import com.nxin.common.entity.PageInfo;
+import com.fip.common.entity.PageInfo;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;

@@ -1,4 +1,4 @@
-package com.nxin.chatbot.channel.znt.config;
+package com.fip.chatbot.channel.znt.config;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;

@@ -1,4 +1,4 @@
-package com.nxin.chatbot.engram.domain;
+package com.fip.chatbot.engram.domain;
 
 /**
  * Redis / agent_data 记忆 JSON 格式版本。

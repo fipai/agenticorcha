@@ -1,10 +1,10 @@
-package com.nxin.chatbot.file.controller;
+package com.fip.chatbot.file.controller;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.common.upload.service.FileUploadService;
-import com.nxin.chatbot.file.domain.UploadFileInfoParam;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.common.upload.service.FileUploadService;
+import com.fip.chatbot.file.domain.UploadFileInfoParam;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -83,7 +83,7 @@ public class UploadFileInfoController extends BaseController {
     /**
      * 管理：根据 businessType 分页查询文件信息
      *
-     * 说明：分页字段沿用 {@link com.nxin.common.entity.PageInfo}（pageNum/pageSize）语义，pageNum 为页码（从 1 开始）。
+     * 说明：分页字段沿用 {@link com.fip.common.entity.PageInfo}（pageNum/pageSize）语义，pageNum 为页码（从 1 开始）。
      */
     @PostMapping("pageInfo")
     public SysResult<?> getFilePageInfo(@RequestBody UploadFileInfoParam param) {

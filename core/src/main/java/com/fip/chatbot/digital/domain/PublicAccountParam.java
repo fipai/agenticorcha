@@ -1,4 +1,4 @@
-package com.nxin.chatbot.digital.domain;
+package com.fip.chatbot.digital.domain;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.digital.dao.DigitalFunctionDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.function.DigitalFunction">
+<mapper namespace="com.fip.chatbot.digital.dao.DigitalFunctionDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.function.DigitalFunction">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="human_id" jdbcType="BIGINT" property="humanId" />
     <result column="function_code" jdbcType="VARCHAR" property="functionCode" />
@@ -13,7 +13,7 @@
     <result column="status" jdbcType="BOOLEAN" property="status" />
   </resultMap>
 
-  <resultMap id="VoMap" extends="BaseResultMap" type="com.nxin.chatbot.digital.vo.DigitalFunctionVo">
+  <resultMap id="VoMap" extends="BaseResultMap" type="com.fip.chatbot.digital.vo.DigitalFunctionVo">
     <result column="function_code" jdbcType="VARCHAR" property="functionCode" />
     <result column="function_id" jdbcType="BIGINT" property="functionId" />
     <result column="function_name" jdbcType="VARCHAR" property="functionName" />
@@ -21,7 +21,7 @@
     <result column="function_category_name" jdbcType="VARCHAR" property="functionCategoryName" />
   </resultMap>
 
-  <resultMap id="SimpleVoMap" type="com.nxin.chatbot.digital.vo.FunctionSimpleDetailVo">
+  <resultMap id="SimpleVoMap" type="com.fip.chatbot.digital.vo.FunctionSimpleDetailVo">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="function_code" jdbcType="VARCHAR" property="functionCode" />
     <result column="function_name" jdbcType="VARCHAR" property="functionName" />
@@ -49,7 +49,7 @@
     delete from digital_function
     where id = #{id,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.function.DigitalFunction" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.function.DigitalFunction" useGeneratedKeys="true">
     insert into digital_function (human_id, function_code, remark, 
       create_by, create_time, update_by, 
       update_time, `status`)
@@ -57,7 +57,7 @@
       #{createBy,jdbcType=BIGINT}, #{createTime,jdbcType=TIMESTAMP}, #{updateBy,jdbcType=BIGINT}, 
       #{updateTime,jdbcType=TIMESTAMP}, #{status,jdbcType=BOOLEAN})
   </insert>
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.function.DigitalFunction" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.function.DigitalFunction" useGeneratedKeys="true">
     insert into digital_function
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="humanId != null">
@@ -112,7 +112,7 @@
       </if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.function.DigitalFunction">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.function.DigitalFunction">
     update digital_function
     <set>
       <if test="humanId != null">
@@ -142,7 +142,7 @@
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.function.DigitalFunction">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.function.DigitalFunction">
     update digital_function
     set human_id = #{humanId,jdbcType=BIGINT},
       function_code = #{functionCode,jdbcType=VARCHAR},

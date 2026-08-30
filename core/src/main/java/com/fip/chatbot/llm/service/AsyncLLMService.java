@@ -1,7 +1,7 @@
-package com.nxin.chatbot.llm.service;
+package com.fip.chatbot.llm.service;
 
-import com.nxin.chatbot.llm.domain.LLMCallback;
-import com.nxin.chatbot.llm.domain.ReplyData;
+import com.fip.chatbot.llm.domain.LLMCallback;
+import com.fip.chatbot.llm.domain.ReplyData;
 
 public interface AsyncLLMService {
     /**

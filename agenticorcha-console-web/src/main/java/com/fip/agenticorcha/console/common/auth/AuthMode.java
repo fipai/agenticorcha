@@ -1,11 +1,11 @@
-package com.nxin.agenticorcha.console.common.auth;
+package com.fip.agenticorcha.console.common.auth;
 
 /**
  * Authentication mode for the running profile.
  *
  * <ul>
  *   <li>{@link #JWT} — production: validate Bearer tokens via {@code JwtAuthFilter}.</li>
- *   <li>{@link #MOCK} — dev only: synthesize a {@link com.nxin.agenticorcha.console.common.principal.UserPrincipal}
+ *   <li>{@link #MOCK} — dev only: synthesize a {@link com.fip.agenticorcha.console.common.principal.UserPrincipal}
  *       from {@code X-Mock-User} headers (no token validation).</li>
  *   <li>{@link #CAS} — legacy upstream CAS gateway; trusted headers populate the principal.</li>
  * </ul>

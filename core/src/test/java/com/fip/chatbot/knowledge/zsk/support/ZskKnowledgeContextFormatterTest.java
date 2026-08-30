@@ -1,6 +1,6 @@
-package com.nxin.chatbot.knowledge.zsk.support;
+package com.fip.chatbot.knowledge.zsk.support;
 
-import com.nxin.chatbot.knowledge.zsk.model.ZskRetrieveChunk;
+import com.fip.chatbot.knowledge.zsk.model.ZskRetrieveChunk;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

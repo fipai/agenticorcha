@@ -1,8 +1,8 @@
-package com.nxin.agenticorcha.console.api.v1.runtime.overview;
+package com.fip.agenticorcha.console.api.v1.runtime.overview;
 
-import com.nxin.agenticorcha.console.api.v1.runtime.overview.dto.RuntimeOverviewDto;
-import com.nxin.agenticorcha.console.api.v1.runtime.overview.service.RuntimeOverviewService;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.api.v1.runtime.overview.dto.RuntimeOverviewDto;
+import com.fip.agenticorcha.console.api.v1.runtime.overview.service.RuntimeOverviewService;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;

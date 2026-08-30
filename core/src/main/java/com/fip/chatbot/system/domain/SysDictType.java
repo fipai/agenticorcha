@@ -1,7 +1,7 @@
-package com.nxin.chatbot.system.domain;
+package com.fip.chatbot.system.domain;
 
 import cn.afterturn.easypoi.excel.annotation.Excel;
-import com.nxin.common.entity.PageInfo;
+import com.fip.common.entity.PageInfo;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

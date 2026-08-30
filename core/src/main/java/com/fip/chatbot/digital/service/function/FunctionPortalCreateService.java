@@ -1,10 +1,10 @@
-package com.nxin.chatbot.digital.service.function;
+package com.fip.chatbot.digital.service.function;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.digital.domain.function.FunctionDetail;
-import com.nxin.chatbot.digital.domain.function.SkillSaveRequest;
-import com.nxin.chatbot.digital.vo.FunctionSimpleDetailVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.domain.function.FunctionDetail;
+import com.fip.chatbot.digital.domain.function.SkillSaveRequest;
+import com.fip.chatbot.digital.vo.FunctionSimpleDetailVo;
+import com.fip.common.entity.SysResult;
 
 import java.util.List;
 

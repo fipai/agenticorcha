@@ -1,4 +1,4 @@
- package com.nxin.chatbot.digital.domain.function;
+ package com.fip.chatbot.digital.domain.function;
 
 import java.io.Serial;
 import java.io.Serializable;

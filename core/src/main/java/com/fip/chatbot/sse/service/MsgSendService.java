@@ -1,8 +1,8 @@
-package com.nxin.chatbot.sse.service;
+package com.fip.chatbot.sse.service;
 
 
-import com.nxin.chatbot.sse.entity.PublishDTO;
-import com.nxin.chatbot.sse.enums.SSEChannel;
+import com.fip.chatbot.sse.entity.PublishDTO;
+import com.fip.chatbot.sse.enums.SSEChannel;
 
 /**
  * 消息推送

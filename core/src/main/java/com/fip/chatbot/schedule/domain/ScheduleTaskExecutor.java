@@ -1,4 +1,4 @@
-package com.nxin.chatbot.schedule.domain;
+package com.fip.chatbot.schedule.domain;
 
 import lombok.Data;
 

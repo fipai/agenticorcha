@@ -1,11 +1,11 @@
-package com.nxin.chatbot.fastchannel.support;
+package com.fip.chatbot.fastchannel.support;
 
 import com.alibaba.fastjson2.JSON;
-import com.nxin.chatbot.bot.domain.BotChannel;
-import com.nxin.chatbot.llm.fastchannel.support.FastChannelRequestBuilder;
-import com.nxin.chatbot.llm.fastchannel.support.FastChannelSkillResolver;
-import com.nxin.chatbot.llm.fastchannel.support.FastChannelSupport;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.llm.fastchannel.support.FastChannelRequestBuilder;
+import com.fip.chatbot.llm.fastchannel.support.FastChannelSkillResolver;
+import com.fip.chatbot.llm.fastchannel.support.FastChannelSupport;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;

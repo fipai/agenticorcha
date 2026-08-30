@@ -1,16 +1,16 @@
-package com.nxin.chatbot.bot.service.impl;
+package com.fip.chatbot.bot.service.impl;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.bot.dao.BotChannelDao;
-import com.nxin.chatbot.bot.domain.BotChannel;
-import com.nxin.chatbot.bot.service.BotChannelService;
-import com.nxin.chatbot.digital.dao.DigitalHumanChannelDao;
-import com.nxin.chatbot.digital.service.impl.DigitalHumanChannelServiceImpl;
-import com.nxin.chatbot.common.constants.RedisConstants;
-import com.nxin.chatbot.common.elasticsearch.ElasticSearchUtil;
-import com.nxin.chatbot.common.redis.RedisCache;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.bot.dao.BotChannelDao;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.bot.service.BotChannelService;
+import com.fip.chatbot.digital.dao.DigitalHumanChannelDao;
+import com.fip.chatbot.digital.service.impl.DigitalHumanChannelServiceImpl;
+import com.fip.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.elasticsearch.ElasticSearchUtil;
+import com.fip.chatbot.common.redis.RedisCache;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.common.entity.SysResult;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

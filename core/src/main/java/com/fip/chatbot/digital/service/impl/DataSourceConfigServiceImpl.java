@@ -1,10 +1,10 @@
-package com.nxin.chatbot.digital.service.impl;
+package com.fip.chatbot.digital.service.impl;
 
-import com.nxin.chatbot.common.utils.dataSource.DataSourceConfigClient;
-import com.nxin.chatbot.digital.domain.arithmetic.DataSourceConfig;
-import com.nxin.chatbot.digital.domain.arithmetic.DataSourceConfigParam;
-import com.nxin.chatbot.digital.service.DataSourceConfigService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.utils.dataSource.DataSourceConfigClient;
+import com.fip.chatbot.digital.domain.arithmetic.DataSourceConfig;
+import com.fip.chatbot.digital.domain.arithmetic.DataSourceConfigParam;
+import com.fip.chatbot.digital.service.DataSourceConfigService;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

@@ -1,12 +1,12 @@
-package com.nxin.chatbot.openclaw.service;
+package com.fip.chatbot.openclaw.service;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.llm.openclaw.service.OpenClawPendingQueueService;
-import com.nxin.chatbot.llm.openclaw.service.OpenClawService;
-import com.nxin.chatbot.llm.openclaw.service.UserOpenClawBindingService;
-import com.nxin.chatbot.llm.service.channel.OpenClawChannel;
-import com.nxin.chatbot.llm.openclaw.service.impl.OpenClawCallbackServiceImpl;
-import com.nxin.chatbot.llm.openclaw.vo.OpenClawPendingItem;
+import com.fip.chatbot.llm.openclaw.service.OpenClawPendingQueueService;
+import com.fip.chatbot.llm.openclaw.service.OpenClawService;
+import com.fip.chatbot.llm.openclaw.service.UserOpenClawBindingService;
+import com.fip.chatbot.llm.service.channel.OpenClawChannel;
+import com.fip.chatbot.llm.openclaw.service.impl.OpenClawCallbackServiceImpl;
+import com.fip.chatbot.llm.openclaw.vo.OpenClawPendingItem;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

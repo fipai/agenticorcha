@@ -1,9 +1,9 @@
-package com.nxin.chatbot.schedule.job;
+package com.fip.chatbot.schedule.job;
 
-import com.nxin.chatbot.schedule.config.ScheduleProperties;
-import com.nxin.chatbot.schedule.service.ScheduleExecuteService;
-import com.nxin.chatbot.schedule.support.ScheduleRedisSupport;
-import com.nxin.chatbot.schedule.support.ScheduleStreamSupport;
+import com.fip.chatbot.schedule.config.ScheduleProperties;
+import com.fip.chatbot.schedule.service.ScheduleExecuteService;
+import com.fip.chatbot.schedule.support.ScheduleRedisSupport;
+import com.fip.chatbot.schedule.support.ScheduleStreamSupport;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.connection.stream.MapRecord;

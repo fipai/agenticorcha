@@ -1,9 +1,9 @@
-package com.nxin.chatbot.enterprise.support;
+package com.fip.chatbot.enterprise.support;
 
-import com.nxin.chatbot.common.constants.ConstantsSystem;
-import com.nxin.chatbot.digital.domain.function.FunctionDetail;
-import com.nxin.chatbot.digital.enums.FunctionDetailStateEnum;
-import com.nxin.chatbot.enterprise.param.EnterpriseBindSkillParam;
+import com.fip.chatbot.common.constants.ConstantsSystem;
+import com.fip.chatbot.digital.domain.function.FunctionDetail;
+import com.fip.chatbot.digital.enums.FunctionDetailStateEnum;
+import com.fip.chatbot.enterprise.param.EnterpriseBindSkillParam;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

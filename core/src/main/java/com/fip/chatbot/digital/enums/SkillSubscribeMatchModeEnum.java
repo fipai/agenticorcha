@@ -1,10 +1,10 @@
-package com.nxin.chatbot.digital.enums;
+package com.fip.chatbot.digital.enums;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
- * 技能订阅「是否已订」的匹配策略（Apollo {@link com.nxin.chatbot.common.constants.ConstantsSystem#FUNCTION_SUBSCRIBE_MATCH_MODE_APOLLO_KEY}）。
+ * 技能订阅「是否已订」的匹配策略（Apollo {@link com.fip.chatbot.common.constants.ConstantsSystem#FUNCTION_SUBSCRIBE_MATCH_MODE_APOLLO_KEY}）。
  */
 @Getter
 @RequiredArgsConstructor

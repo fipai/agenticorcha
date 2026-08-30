@@ -1,7 +1,7 @@
-package com.nxin.chatbot.common.utils;
+package com.fip.chatbot.common.utils;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.knowledge.zsk.client.ZskKnowledgeApiClient;
+import com.fip.chatbot.knowledge.zsk.client.ZskKnowledgeApiClient;
 import lombok.extern.slf4j.Slf4j;
 
 /**

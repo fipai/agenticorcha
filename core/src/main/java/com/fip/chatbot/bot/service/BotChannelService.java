@@ -1,7 +1,7 @@
-package com.nxin.chatbot.bot.service;
+package com.fip.chatbot.bot.service;
 
-import com.nxin.chatbot.bot.domain.BotChannel;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.common.entity.SysResult;
 
 import java.util.List;
 

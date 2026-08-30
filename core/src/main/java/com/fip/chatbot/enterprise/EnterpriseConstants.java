@@ -1,6 +1,6 @@
-package com.nxin.chatbot.enterprise;
+package com.fip.chatbot.enterprise;
 
-import com.nxin.chatbot.enterprise.bizenv.BizEnvTokenService;
+import com.fip.chatbot.enterprise.bizenv.BizEnvTokenService;
 
 /**
  * 企业端（爱思编排台）约定常量。

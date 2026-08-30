@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.digital.dao.DigitalHumanAffiliateDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.DigitalHumanAffiliate">
+<mapper namespace="com.fip.chatbot.digital.dao.DigitalHumanAffiliateDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.DigitalHumanAffiliate">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="human_code" jdbcType="VARCHAR" property="humanCode" />
     <result column="affiliate_code" jdbcType="VARCHAR" property="affiliateCode" />
@@ -51,7 +51,7 @@
       #{id,jdbcType=BIGINT}
     </foreach>
   </delete>
-  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.DigitalHumanAffiliate" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.DigitalHumanAffiliate" useGeneratedKeys="true">
     insert into digital_human_affiliate (human_code, affiliate_code, sort, 
       create_by, create_name, create_time
       )
@@ -59,7 +59,7 @@
       #{createBy,jdbcType=BIGINT}, #{createName,jdbcType=VARCHAR}, #{createTime,jdbcType=TIMESTAMP}
       )
   </insert>
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.DigitalHumanAffiliate" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.DigitalHumanAffiliate" useGeneratedKeys="true">
     insert into digital_human_affiliate
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="humanCode != null">
@@ -102,7 +102,7 @@
       </if>
     </trim>
   </insert>
-  <insert id="insertBatchSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.DigitalHumanAffiliate" useGeneratedKeys="true">
+  <insert id="insertBatchSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.DigitalHumanAffiliate" useGeneratedKeys="true">
     insert into digital_human_affiliate (human_code, affiliate_code, sort,
                                          create_by, create_name
     )
@@ -113,7 +113,7 @@
       )
     </foreach>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.DigitalHumanAffiliate">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.DigitalHumanAffiliate">
     update digital_human_affiliate
     <set>
       <if test="humanCode != null">
@@ -137,7 +137,7 @@
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.DigitalHumanAffiliate">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.DigitalHumanAffiliate">
     update digital_human_affiliate
     set human_code = #{humanCode,jdbcType=VARCHAR},
       affiliate_code = #{affiliateCode,jdbcType=VARCHAR},

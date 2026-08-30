@@ -1,4 +1,4 @@
-package com.nxin.chatbot.knowledge.zsk.model;
+package com.fip.chatbot.knowledge.zsk.model;
 
 import com.alibaba.fastjson2.JSONArray;
 import lombok.Builder;

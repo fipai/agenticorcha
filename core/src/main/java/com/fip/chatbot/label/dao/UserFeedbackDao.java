@@ -1,8 +1,8 @@
-package com.nxin.chatbot.label.dao;
+package com.fip.chatbot.label.dao;
 
 
-import com.nxin.chatbot.label.domain.UserFeedback;
-import com.nxin.chatbot.label.dto.UserFeedbackDto;
+import com.fip.chatbot.label.domain.UserFeedback;
+import com.fip.chatbot.label.dto.UserFeedbackDto;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;

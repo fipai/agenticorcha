@@ -1,15 +1,15 @@
-package com.nxin.agenticorcha.console.api.v1.builder;
+package com.fip.agenticorcha.console.api.v1.builder;
 
-import com.nxin.agenticorcha.console.api.v1.builder.components.repo.ConsoleComponentRepository;
-import com.nxin.agenticorcha.console.api.v1.builder.scheduler.service.SchedulerJobGateway;
-import com.nxin.agenticorcha.console.api.v1.builder.workflows.repo.ConsoleWorkflowRepository;
-import com.nxin.agenticorcha.console.api.v1.platform.audit.repo.AuditLogRepository;
-import com.nxin.agenticorcha.console.api.v1.platform.permissions.repo.PlatformRoleRepository;
-import com.nxin.agenticorcha.console.api.v1.platform.tenants.repo.PlatformTenantRepository;
-import com.nxin.agenticorcha.console.api.v1.platform.users.repo.PlatformUserRepository;
-import com.nxin.agenticorcha.console.api.v1.runtime.gateway.service.GatewayChannelProvider;
-import com.nxin.agenticorcha.console.api.v1.runtime.logs.repo.RuntimeLogRepository;
-import com.nxin.agenticorcha.console.api.v1.runtime.versions.repo.RuntimeVersionRepository;
+import com.fip.agenticorcha.console.api.v1.builder.components.repo.ConsoleComponentRepository;
+import com.fip.agenticorcha.console.api.v1.builder.scheduler.service.SchedulerJobGateway;
+import com.fip.agenticorcha.console.api.v1.builder.workflows.repo.ConsoleWorkflowRepository;
+import com.fip.agenticorcha.console.api.v1.platform.audit.repo.AuditLogRepository;
+import com.fip.agenticorcha.console.api.v1.platform.permissions.repo.PlatformRoleRepository;
+import com.fip.agenticorcha.console.api.v1.platform.tenants.repo.PlatformTenantRepository;
+import com.fip.agenticorcha.console.api.v1.platform.users.repo.PlatformUserRepository;
+import com.fip.agenticorcha.console.api.v1.runtime.gateway.service.GatewayChannelProvider;
+import com.fip.agenticorcha.console.api.v1.runtime.logs.repo.RuntimeLogRepository;
+import com.fip.agenticorcha.console.api.v1.runtime.versions.repo.RuntimeVersionRepository;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.jdbc.core.JdbcTemplate;

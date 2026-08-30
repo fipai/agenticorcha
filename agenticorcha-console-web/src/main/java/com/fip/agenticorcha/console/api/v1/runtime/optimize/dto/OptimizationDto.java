@@ -1,6 +1,6 @@
-package com.nxin.agenticorcha.console.api.v1.runtime.optimize.dto;
+package com.fip.agenticorcha.console.api.v1.runtime.optimize.dto;
 
-import com.nxin.agenticorcha.console.api.v1.dashboard.dto.TimeBucket;
+import com.fip.agenticorcha.console.api.v1.dashboard.dto.TimeBucket;
 
 import java.util.List;
 import java.util.Map;

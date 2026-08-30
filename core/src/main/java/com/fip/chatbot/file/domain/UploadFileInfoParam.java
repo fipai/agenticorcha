@@ -1,4 +1,4 @@
-package com.nxin.chatbot.file.domain;
+package com.fip.chatbot.file.domain;
 
 import lombok.Data;
 import lombok.EqualsAndHashCode;

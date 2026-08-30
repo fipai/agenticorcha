@@ -1,9 +1,9 @@
-package com.nxin.chatbot.digital.controller.arithmetic;
+package com.fip.chatbot.digital.controller.arithmetic;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.digital.domain.arithmetic.DataSourceConfigParam;
-import com.nxin.chatbot.digital.service.DataSourceConfigService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.digital.domain.arithmetic.DataSourceConfigParam;
+import com.fip.chatbot.digital.service.DataSourceConfigService;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.RequestBody;

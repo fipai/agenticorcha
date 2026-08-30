@@ -1,8 +1,8 @@
-package com.nxin.chatbot.mcp.service;
+package com.fip.chatbot.mcp.service;
 
 import com.alibaba.fastjson2.JSONArray;
-import com.nxin.chatbot.mcp.domain.param.McpHumanBindingParam;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.mcp.domain.param.McpHumanBindingParam;
+import com.fip.common.entity.SysResult;
 
 public interface McpHumanBindingService {
 

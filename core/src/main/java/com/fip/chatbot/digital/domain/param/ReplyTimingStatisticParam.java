@@ -1,6 +1,6 @@
-package com.nxin.chatbot.digital.domain.param;
+package com.fip.chatbot.digital.domain.param;
 
-import com.nxin.common.entity.PageInfo;
+import com.fip.common.entity.PageInfo;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;

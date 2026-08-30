@@ -1,8 +1,8 @@
-package com.nxin.chatbot.common.client;
+package com.fip.chatbot.common.client;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.constants.ConstantsSystem;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.chatbot.common.constants.ConstantsSystem;
+import com.fip.common.utils.HttpClientService;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

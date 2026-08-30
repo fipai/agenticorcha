@@ -1,6 +1,6 @@
-package com.nxin.agenticorcha.console.api.v1.runtime.versions.repo;
+package com.fip.agenticorcha.console.api.v1.runtime.versions.repo;
 
-import com.nxin.agenticorcha.console.api.v1.runtime.versions.domain.RuntimeVersion;
+import com.fip.agenticorcha.console.api.v1.runtime.versions.domain.RuntimeVersion;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

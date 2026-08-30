@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.utils.moderation;
+package com.fip.chatbot.common.utils.moderation;
 
 import java.util.ArrayList;
 import java.util.Collection;

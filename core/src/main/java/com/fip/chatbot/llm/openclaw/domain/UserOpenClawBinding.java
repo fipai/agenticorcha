@@ -1,4 +1,4 @@
-package com.nxin.chatbot.llm.openclaw.domain;
+package com.fip.chatbot.llm.openclaw.domain;
 
 import lombok.Data;
 

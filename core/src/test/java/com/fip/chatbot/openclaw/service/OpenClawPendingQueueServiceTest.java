@@ -1,12 +1,12 @@
-package com.nxin.chatbot.openclaw.service;
+package com.fip.chatbot.openclaw.service;
 
 import com.alibaba.fastjson2.JSON;
 import com.ctrip.framework.apollo.Config;
 import com.ctrip.framework.apollo.ConfigService;
-import com.nxin.chatbot.common.constants.RedisConstants;
-import com.nxin.chatbot.common.redis.RedisCache;
-import com.nxin.chatbot.llm.openclaw.service.impl.OpenClawPendingQueueServiceImpl;
-import com.nxin.chatbot.llm.openclaw.vo.OpenClawPendingItem;
+import com.fip.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.redis.RedisCache;
+import com.fip.chatbot.llm.openclaw.service.impl.OpenClawPendingQueueServiceImpl;
+import com.fip.chatbot.llm.openclaw.vo.OpenClawPendingItem;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

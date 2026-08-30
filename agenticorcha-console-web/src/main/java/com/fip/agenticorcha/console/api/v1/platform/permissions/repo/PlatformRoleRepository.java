@@ -1,6 +1,6 @@
-package com.nxin.agenticorcha.console.api.v1.platform.permissions.repo;
+package com.fip.agenticorcha.console.api.v1.platform.permissions.repo;
 
-import com.nxin.agenticorcha.console.api.v1.platform.permissions.domain.PlatformRole;
+import com.fip.agenticorcha.console.api.v1.platform.permissions.domain.PlatformRole;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

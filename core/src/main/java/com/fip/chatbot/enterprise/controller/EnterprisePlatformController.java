@@ -1,12 +1,12 @@
-package com.nxin.chatbot.enterprise.controller;
+package com.fip.chatbot.enterprise.controller;
 
 import cn.dbn.userCenter.domain.UserArchive;
-import com.nxin.chatbot.common.user.UserService;
-import com.nxin.chatbot.enterprise.service.EnterprisePlatformAuditService;
-import com.nxin.chatbot.enterprise.support.EnterpriseOrgContext;
-import com.nxin.chatbot.enterprise.support.EnterpriseMenuPermissionSupport;
-import com.nxin.chatbot.system.service.QlwApiService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.user.UserService;
+import com.fip.chatbot.enterprise.service.EnterprisePlatformAuditService;
+import com.fip.chatbot.enterprise.support.EnterpriseOrgContext;
+import com.fip.chatbot.enterprise.support.EnterpriseMenuPermissionSupport;
+import com.fip.chatbot.system.service.QlwApiService;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.PostMapping;

@@ -1,4 +1,4 @@
-package com.nxin.chatbot.llm.domain;
+package com.fip.chatbot.llm.domain;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -7,7 +7,7 @@ import java.util.List;
 
 import cn.afterturn.easypoi.excel.annotation.Excel;
 import cn.afterturn.easypoi.excel.annotation.ExcelTarget;
-import com.nxin.chatbot.label.domain.UserFeedback;
+import com.fip.chatbot.label.domain.UserFeedback;
 import lombok.Data;
 import lombok.experimental.Accessors;
 

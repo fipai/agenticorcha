@@ -1,7 +1,7 @@
-package com.nxin.chatbot.digital.support;
+package com.fip.chatbot.digital.support;
 
-import com.nxin.chatbot.common.constants.ConstantsSystem;
-import com.nxin.chatbot.digital.domain.function.FunctionSkillMetaInfo;
+import com.fip.chatbot.common.constants.ConstantsSystem;
+import com.fip.chatbot.digital.domain.function.FunctionSkillMetaInfo;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;

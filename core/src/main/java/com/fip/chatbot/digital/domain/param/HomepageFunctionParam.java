@@ -1,6 +1,6 @@
-package com.nxin.chatbot.digital.domain.param;
+package com.fip.chatbot.digital.domain.param;
 
-import com.nxin.chatbot.digital.domain.function.HomepageFunction;
+import com.fip.chatbot.digital.domain.function.HomepageFunction;
 import java.io.Serial;
 import java.util.List;
 import lombok.Data;

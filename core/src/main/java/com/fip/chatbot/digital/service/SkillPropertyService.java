@@ -1,6 +1,6 @@
-package com.nxin.chatbot.digital.service;
+package com.fip.chatbot.digital.service;
 
-import com.nxin.chatbot.digital.domain.SkillProperty;
+import com.fip.chatbot.digital.domain.SkillProperty;
 
 public interface SkillPropertyService {
 

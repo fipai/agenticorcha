@@ -1,11 +1,11 @@
-package com.nxin.chatbot.llm.service.impl;
+package com.fip.chatbot.llm.service.impl;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.constants.RedisConstants;
-import com.nxin.chatbot.common.elasticsearch.ElasticSearchUtil;
-import com.nxin.chatbot.common.redis.RedisCache;
-import com.nxin.chatbot.common.utils.CmsUtils;
-import com.nxin.chatbot.llm.service.ModelDataService;
+import com.fip.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.elasticsearch.ElasticSearchUtil;
+import com.fip.chatbot.common.redis.RedisCache;
+import com.fip.chatbot.common.utils.CmsUtils;
+import com.fip.chatbot.llm.service.ModelDataService;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

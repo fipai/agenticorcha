@@ -1,9 +1,9 @@
-package com.nxin.chatbot.digital.controller.mindset;
+package com.fip.chatbot.digital.controller.mindset;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.digital.domain.ExpertMindsetTypeParam;
-import com.nxin.chatbot.digital.service.ExpertMindsetTypeService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.digital.domain.ExpertMindsetTypeParam;
+import com.fip.chatbot.digital.service.ExpertMindsetTypeService;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Phase 1 frontend type generation: regenerate openapi.json, then run openapi-typescript.
 # Spec: AGENTICORCHA-CONSOLE-PHASE1-PLAN.md §8.1
-# Run from chatbot-service-develop/. Assumes sibling directory ../nxin-manage-back-ui-develop.
+# Run from chatbot-service-develop/. Assumes sibling directory ../fip-manage-back-ui-develop.
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
-FRONTEND_DIR="${PROJECT_ROOT}/../nxin-manage-back-ui-develop"
+FRONTEND_DIR="${PROJECT_ROOT}/../fip-manage-back-ui-develop"
 TYPES_OUTPUT="${FRONTEND_DIR}/src/api/types/index.d.ts"
 
 echo "[gen-api-types] Regenerating OpenAPI artifact via Gradle..."

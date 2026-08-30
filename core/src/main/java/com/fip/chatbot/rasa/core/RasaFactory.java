@@ -1,4 +1,4 @@
-package com.nxin.chatbot.rasa.core;
+package com.fip.chatbot.rasa.core;
 
 /**
  * Rasa 工厂

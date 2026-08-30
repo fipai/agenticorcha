@@ -1,15 +1,15 @@
-package com.nxin.chatbot.conversation.service.impl;
+package com.fip.chatbot.conversation.service.impl;
 
-import com.nxin.chatbot.conversation.dao.ChatMessageHistoryDao;
-import com.nxin.chatbot.conversation.dao.ChatMessageReplyTimingDao;
-import com.nxin.chatbot.conversation.dao.ChatMessageTokenDao;
-import com.nxin.chatbot.conversation.domain.ChatMessageHistory;
-import com.nxin.chatbot.conversation.domain.ChatMessageToken;
-import com.nxin.chatbot.llm.support.ReplyTimingContext;
-import com.nxin.chatbot.conversation.domain.ChatMessageReplyTiming;
-import com.nxin.chatbot.llm.support.ReplyTimingEntryPoint;
-import com.nxin.chatbot.llm.support.ReplyTimingStatus;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.conversation.dao.ChatMessageHistoryDao;
+import com.fip.chatbot.conversation.dao.ChatMessageReplyTimingDao;
+import com.fip.chatbot.conversation.dao.ChatMessageTokenDao;
+import com.fip.chatbot.conversation.domain.ChatMessageHistory;
+import com.fip.chatbot.conversation.domain.ChatMessageToken;
+import com.fip.chatbot.llm.support.ReplyTimingContext;
+import com.fip.chatbot.conversation.domain.ChatMessageReplyTiming;
+import com.fip.chatbot.llm.support.ReplyTimingEntryPoint;
+import com.fip.chatbot.llm.support.ReplyTimingStatus;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

@@ -7,7 +7,7 @@ Every push to `main` / `develop` and every PR that touches `agenticorcha-console
 1. **Gradle build + tests** — `./gradlew :agenticorcha-console-web:build` against Testcontainers Postgres + WireMock `fip` mock.
 2. **OpenAPI generation** — `./gradlew :agenticorcha-console-web:openapi3` produces `agenticorcha-console-web/build/openapi.json`.
 3. **Contract gate** — `node scripts/check-api-contract-gate.mjs` confirms the artifact has `openapi`, `info.title`, `paths`. `node scripts/oasdiff-gate.mjs` runs `oasdiff diffbreaking` against `contracts/openapi-baseline.json`; any breaking change fails the build.
-4. **Frontend type regen + typecheck** — `scripts/gen-api-types.sh` runs `openapi-typescript` against the freshly produced `openapi.json`, emitting `nxin-manage-back-ui-develop/src/api/types/index.d.ts`, then `tsc --noEmit` must pass.
+4. **Frontend type regen + typecheck** — `scripts/gen-api-types.sh` runs `openapi-typescript` against the freshly produced `openapi.json`, emitting `fip-manage-back-ui-develop/src/api/types/index.d.ts`, then `tsc --noEmit` must pass.
 
 ## Adding a new endpoint
 

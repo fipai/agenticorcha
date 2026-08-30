@@ -1,7 +1,7 @@
-package com.nxin.chatbot.digital.service;
+package com.fip.chatbot.digital.service;
 
 
-import com.nxin.chatbot.digital.domain.HumanExternalBinding;
+import com.fip.chatbot.digital.domain.HumanExternalBinding;
 import java.util.List;
 import java.util.Map;
 
@@ -17,7 +17,7 @@ public interface HumanExternalBindingService {
      * 批量查询多个数字人下某绑定类型的有效行（{@code status=1}），按 human_id、sort、id 升序。
      *
      * @param humanIds    数字人主键集合；{@code null} 或空时返回空列表，不访问库
-     * @param bindingType 绑定种类；UniSphere 为 {@link com.nxin.chatbot.common.constants.ConstantsSystem#FUNCTION_EXTERNAL_BINDING_TYPE_UNISPHERE}（业务上每人仅一行）
+     * @param bindingType 绑定种类；UniSphere 为 {@link com.fip.chatbot.common.constants.ConstantsSystem#FUNCTION_EXTERNAL_BINDING_TYPE_UNISPHERE}（业务上每人仅一行）
      */
 
     List<HumanExternalBinding> listActiveByHumanIdsAndBindingType(List<Long> humanIds, Byte bindingType);

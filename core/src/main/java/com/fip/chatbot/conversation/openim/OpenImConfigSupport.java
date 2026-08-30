@@ -1,4 +1,4 @@
-package com.nxin.chatbot.conversation.openim;
+package com.fip.chatbot.conversation.openim;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;

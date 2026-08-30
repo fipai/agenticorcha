@@ -1,7 +1,7 @@
-package com.nxin.chatbot.enterprise.support;
+package com.fip.chatbot.enterprise.support;
 
-import com.nxin.chatbot.enterprise.bizenv.BizEnvSession;
-import com.nxin.chatbot.enterprise.bizenv.BizEnvTokenService;
+import com.fip.chatbot.enterprise.bizenv.BizEnvSession;
+import com.fip.chatbot.enterprise.bizenv.BizEnvTokenService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;

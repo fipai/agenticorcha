@@ -1,9 +1,9 @@
-package com.nxin.chatbot.common.utils.uuid;
+package com.fip.chatbot.common.utils.uuid;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.constants.ConstantConfig;
-import com.nxin.chatbot.common.constants.ConstantsSystem;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.chatbot.common.constants.ConstantConfig;
+import com.fip.chatbot.common.constants.ConstantsSystem;
+import com.fip.common.utils.HttpClientService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 

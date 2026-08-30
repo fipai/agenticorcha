@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.upload.domain;
+package com.fip.chatbot.common.upload.domain;
 
 import lombok.Data;
 

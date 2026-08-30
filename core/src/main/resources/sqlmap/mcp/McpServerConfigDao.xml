@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.mcp.dao.McpServerConfigDao">
+<mapper namespace="com.fip.chatbot.mcp.dao.McpServerConfigDao">
 
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.mcp.domain.McpServerConfig">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.mcp.domain.McpServerConfig">
     <id column="id" jdbcType="BIGINT" property="id"/>
     <result column="enterprise_id" jdbcType="BIGINT" property="enterpriseId"/>
     <result column="name" jdbcType="VARCHAR" property="name"/>
@@ -29,7 +29,7 @@
   </sql>
 
   <insert id="insertSelective" keyColumn="id" keyProperty="id"
-          parameterType="com.nxin.chatbot.mcp.domain.McpServerConfig" useGeneratedKeys="true">
+          parameterType="com.fip.chatbot.mcp.domain.McpServerConfig" useGeneratedKeys="true">
     insert into mcp_server_config
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="enterpriseId != null">enterprise_id,</if>
@@ -69,7 +69,7 @@
     </trim>
   </insert>
 
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.mcp.domain.McpServerConfig">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.mcp.domain.McpServerConfig">
     update mcp_server_config
     <set>
       <if test="enterpriseId != null">enterprise_id = #{enterpriseId,jdbcType=BIGINT},</if>

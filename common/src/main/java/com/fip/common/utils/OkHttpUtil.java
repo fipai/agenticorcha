@@ -1,4 +1,4 @@
-package com.nxin.common.utils;
+package com.fip.common.utils;
 import okhttp3.*;
 
 import java.net.Proxy;

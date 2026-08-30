@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.api.v1.builder.triggers.dto;
+package com.fip.agenticorcha.console.api.v1.builder.triggers.dto;
 
 import jakarta.validation.constraints.NotBlank;
 

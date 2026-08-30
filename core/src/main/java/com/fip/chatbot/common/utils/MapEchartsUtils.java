@@ -1,8 +1,8 @@
-package com.nxin.chatbot.common.utils;
+package com.fip.chatbot.common.utils;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.action.enums.EchartsTypeEnum;
+import com.fip.chatbot.action.enums.EchartsTypeEnum;
 import lombok.extern.slf4j.Slf4j;
 
 
@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
-import static com.nxin.chatbot.echarts.service.impl.EchartsOptionBuilds.TEMPLATE_ECHARTS;
+import static com.fip.chatbot.echarts.service.impl.EchartsOptionBuilds.TEMPLATE_ECHARTS;
 
 /**
  * @Description:

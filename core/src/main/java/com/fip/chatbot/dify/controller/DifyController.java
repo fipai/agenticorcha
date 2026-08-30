@@ -1,8 +1,8 @@
-package com.nxin.chatbot.dify.controller;
+package com.fip.chatbot.dify.controller;
 
-import com.nxin.chatbot.dify.service.DifyService;
-import com.nxin.chatbot.dify.vo.MessageDify;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.dify.service.DifyService;
+import com.fip.chatbot.dify.vo.MessageDify;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.*;

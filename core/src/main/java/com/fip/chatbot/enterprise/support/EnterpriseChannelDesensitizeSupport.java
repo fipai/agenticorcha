@@ -1,7 +1,7 @@
-package com.nxin.chatbot.enterprise.support;
+package com.fip.chatbot.enterprise.support;
 
-import com.nxin.chatbot.bot.domain.BotChannel;
-import com.nxin.common.utils.DesensitizedUtils;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.common.utils.DesensitizedUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 

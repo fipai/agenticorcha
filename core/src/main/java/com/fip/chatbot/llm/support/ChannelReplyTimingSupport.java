@@ -1,12 +1,12 @@
-package com.nxin.chatbot.llm.support;
+package com.fip.chatbot.llm.support;
 
-import com.nxin.chatbot.bot.domain.BotChannel;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.conversation.service.ReplyTimingRecorder;
-import com.nxin.chatbot.llm.enums.CallbackType;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
-import com.nxin.chatbot.sse.entity.ChatChannelEvent;
-import com.nxin.chatbot.sse.enums.SSEChannel;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.conversation.service.ReplyTimingRecorder;
+import com.fip.chatbot.llm.enums.CallbackType;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.sse.entity.ChatChannelEvent;
+import com.fip.chatbot.sse.enums.SSEChannel;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

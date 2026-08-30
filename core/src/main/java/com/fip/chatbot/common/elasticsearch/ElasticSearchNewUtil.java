@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.elasticsearch;
+package com.fip.chatbot.common.elasticsearch;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;

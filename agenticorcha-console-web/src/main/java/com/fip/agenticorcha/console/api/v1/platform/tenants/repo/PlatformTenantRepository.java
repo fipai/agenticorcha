@@ -1,6 +1,6 @@
-package com.nxin.agenticorcha.console.api.v1.platform.tenants.repo;
+package com.fip.agenticorcha.console.api.v1.platform.tenants.repo;
 
-import com.nxin.agenticorcha.console.api.v1.platform.tenants.domain.PlatformTenant;
+import com.fip.agenticorcha.console.api.v1.platform.tenants.domain.PlatformTenant;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

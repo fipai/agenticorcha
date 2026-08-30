@@ -1,11 +1,11 @@
-package com.nxin.agenticorcha.console.api.v1.platform.tenants;
+package com.fip.agenticorcha.console.api.v1.platform.tenants;
 
-import com.nxin.agenticorcha.console.api.v1.platform.tenants.dto.CreateTenantRequest;
-import com.nxin.agenticorcha.console.api.v1.platform.tenants.dto.TenantDto;
-import com.nxin.agenticorcha.console.api.v1.platform.tenants.service.TenantService;
-import com.nxin.agenticorcha.console.common.page.PageRequest;
-import com.nxin.agenticorcha.console.common.page.PageResponse;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.api.v1.platform.tenants.dto.CreateTenantRequest;
+import com.fip.agenticorcha.console.api.v1.platform.tenants.dto.TenantDto;
+import com.fip.agenticorcha.console.api.v1.platform.tenants.service.TenantService;
+import com.fip.agenticorcha.console.common.page.PageRequest;
+import com.fip.agenticorcha.console.common.page.PageResponse;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

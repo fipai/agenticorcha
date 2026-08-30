@@ -1,12 +1,12 @@
-package com.nxin.chatbot.digital.controller.function;
+package com.fip.chatbot.digital.controller.function;
 
 import com.alibaba.fastjson2.JSONArray;
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.digital.domain.function.DigitalFunction;
-import com.nxin.chatbot.digital.domain.param.FunctionDetailParam;
-import com.nxin.chatbot.digital.service.DigitalFunctionService;
-import com.nxin.chatbot.digital.service.function.FunctionDetailService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.digital.domain.function.DigitalFunction;
+import com.fip.chatbot.digital.domain.param.FunctionDetailParam;
+import com.fip.chatbot.digital.service.DigitalFunctionService;
+import com.fip.chatbot.digital.service.function.FunctionDetailService;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;

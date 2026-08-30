@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.digital.dao.CommandDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.Command">
+<mapper namespace="com.fip.chatbot.digital.dao.CommandDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.Command">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="enterprise_id" jdbcType="BIGINT" property="enterpriseId" />
     <result column="group_org_id" jdbcType="BIGINT" property="groupOrgId" />
@@ -19,7 +19,7 @@
     <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
     <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
   </resultMap>
-  <resultMap id="VoResultMap" type="com.nxin.chatbot.digital.vo.CommandVo" extends="BaseResultMap">
+  <resultMap id="VoResultMap" type="com.fip.chatbot.digital.vo.CommandVo" extends="BaseResultMap">
     <result column="group_name" jdbcType="VARCHAR" property="groupName" />
     <result column="business_id" jdbcType="VARCHAR" property="businessId" />
     <result column="object_id" jdbcType="VARCHAR" property="objectId" />
@@ -31,7 +31,7 @@
     <result column="group_sort" jdbcType="INTEGER" property="groupSort" />
   </resultMap>
 
-  <resultMap id="CommandGroupDtoMap" type="com.nxin.chatbot.digital.dto.CommandGroupDto">
+  <resultMap id="CommandGroupDtoMap" type="com.fip.chatbot.digital.dto.CommandGroupDto">
     <result column="group_id" jdbcType="BIGINT" property="groupId" />
     <result column="command_amount" jdbcType="INTEGER" property="commandAmount" />
   </resultMap>
@@ -73,7 +73,7 @@
     delete from command
     where id = #{id,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.Command" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.Command" useGeneratedKeys="true">
     insert into command (enterprise_id, group_org_id, group_id, `name`, summary, 
       icon_url, command_type,  use_num, `status`, create_by,
       create_name, update_by, update_name, 
@@ -83,7 +83,7 @@
       #{createName,jdbcType=VARCHAR}, #{updateBy,jdbcType=BIGINT}, #{updateName,jdbcType=VARCHAR}, 
       #{createTime,jdbcType=TIMESTAMP}, #{updateTime,jdbcType=TIMESTAMP})
   </insert>
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.Command" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.Command" useGeneratedKeys="true">
     insert into command
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="enterpriseId != null">
@@ -180,7 +180,7 @@
       </if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.Command">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.Command">
     update command
     <set>
       <if test="enterpriseId != null">
@@ -231,7 +231,7 @@
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.Command">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.Command">
     update command
     set group_id = #{groupId,jdbcType=BIGINT},
       `name` = #{name,jdbcType=VARCHAR},
@@ -255,7 +255,7 @@
     where id = #{id,jdbcType=BIGINT}
   </update>
 
-  <select id="selectAmount" parameterType="com.nxin.chatbot.digital.vo.ManageCommandParam" resultType="int">
+  <select id="selectAmount" parameterType="com.fip.chatbot.digital.vo.ManageCommandParam" resultType="int">
     select
     count(*)
     from command com
@@ -264,7 +264,7 @@
     <include refid="Page_Condition_Sql" />
   </select>
 
-  <select id="selectPageList" parameterType="com.nxin.chatbot.digital.vo.ManageCommandParam" resultMap="VoResultMap">
+  <select id="selectPageList" parameterType="com.fip.chatbot.digital.vo.ManageCommandParam" resultMap="VoResultMap">
     select
     com.id,
     com.group_id,
@@ -292,7 +292,7 @@
     LIMIT #{pageNum,jdbcType=INTEGER},#{pageSize,jdbcType=INTEGER}
   </select>
 
-  <select id="selectCommonCommandMatchList" parameterType="com.nxin.chatbot.digital.domain.Command" resultMap="BaseResultMap">
+  <select id="selectCommonCommandMatchList" parameterType="com.fip.chatbot.digital.domain.Command" resultMap="BaseResultMap">
     select
     com.id,
     com.group_id,
@@ -350,7 +350,7 @@
     where id  =  #{commandId,jdbcType=BIGINT}
   </update>
 
-  <select id="selectHumanCommandList" parameterType="com.nxin.chatbot.digital.domain.Command" resultMap="BaseResultMap">
+  <select id="selectHumanCommandList" parameterType="com.fip.chatbot.digital.domain.Command" resultMap="BaseResultMap">
     SELECT c.id,
            c.group_id,
            c.`name`,
@@ -437,7 +437,7 @@
     </if>
   </sql>
 
-  <select id="selectObjectCommandPageList" parameterType="com.nxin.chatbot.business.domain.param.ObjectCommandParam" resultMap="VoResultMap">
+  <select id="selectObjectCommandPageList" parameterType="com.fip.chatbot.business.domain.param.ObjectCommandParam" resultMap="VoResultMap">
     select
     oc.id,
     com.group_id,
@@ -465,7 +465,7 @@
   </select>
 
 
-  <select id="selectObjectCommandCount" parameterType="com.nxin.chatbot.business.domain.param.ObjectCommandParam" resultType="java.lang.Integer">
+  <select id="selectObjectCommandCount" parameterType="com.fip.chatbot.business.domain.param.ObjectCommandParam" resultType="java.lang.Integer">
     select
     count(*)
     from command com

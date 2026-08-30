@@ -1,9 +1,9 @@
-package com.nxin.chatbot.llm;
+package com.fip.chatbot.llm;
 
-import com.nxin.chatbot.bot.domain.BotChannel;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.digital.domain.function.FunctionSkillMetaInfo;
-import com.nxin.chatbot.llm.service.LLMChannel;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.domain.function.FunctionSkillMetaInfo;
+import com.fip.chatbot.llm.service.LLMChannel;
 import lombok.Data;
 
 import java.io.Serial;

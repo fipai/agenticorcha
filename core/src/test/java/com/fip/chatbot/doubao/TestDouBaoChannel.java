@@ -1,4 +1,4 @@
-package com.nxin.chatbot.doubao;
+package com.fip.chatbot.doubao;
 
 import com.volcengine.ark.runtime.model.files.FileMeta;
 import com.volcengine.ark.runtime.model.files.UploadFileRequest;

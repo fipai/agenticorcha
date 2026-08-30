@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.file.dao.UploadFileInfoDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.file.domain.UploadFileInfo">
+<mapper namespace="com.fip.chatbot.file.dao.UploadFileInfoDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.file.domain.UploadFileInfo">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="file_name" jdbcType="VARCHAR" property="fileName" />
     <result column="file_size" jdbcType="VARCHAR" property="fileSize" />
@@ -31,7 +31,7 @@
     delete from upload_file_info
     where id = #{id,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.file.domain.UploadFileInfo" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.file.domain.UploadFileInfo" useGeneratedKeys="true">
     insert into upload_file_info (file_name, file_size, bo_id, 
       `type`, business_type, encryption_type, file_url, preview_url,
       width, height, `status`, 
@@ -42,7 +42,7 @@
       #{width,jdbcType=INTEGER}, #{height,jdbcType=INTEGER}, #{status,jdbcType=BOOLEAN}, 
       #{createTime,jdbcType=TIMESTAMP}, #{updateTime,jdbcType=TIMESTAMP})
   </insert>
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.file.domain.UploadFileInfo" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.file.domain.UploadFileInfo" useGeneratedKeys="true">
     insert into upload_file_info
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="fileName != null">
@@ -127,7 +127,7 @@
       </if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.file.domain.UploadFileInfo">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.file.domain.UploadFileInfo">
     update upload_file_info
     <set>
       <if test="fileName != null">
@@ -172,7 +172,7 @@
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.file.domain.UploadFileInfo">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.file.domain.UploadFileInfo">
     update upload_file_info
     set file_name = #{fileName,jdbcType=VARCHAR},
       file_size = #{fileSize,jdbcType=VARCHAR},
@@ -199,7 +199,7 @@
     </if>
   </sql>
 
-  <select id="selectPageCountByBusinessType" parameterType="com.nxin.chatbot.file.domain.UploadFileInfoParam" resultType="java.lang.Integer">
+  <select id="selectPageCountByBusinessType" parameterType="com.fip.chatbot.file.domain.UploadFileInfoParam" resultType="java.lang.Integer">
     select
     count(*)
     from upload_file_info
@@ -207,7 +207,7 @@
     <include refid="Page_Condition_Sql"/>
   </select>
 
-  <select id="selectPageListByBusinessType" parameterType="com.nxin.chatbot.file.domain.UploadFileInfoParam" resultMap="BaseResultMap">
+  <select id="selectPageListByBusinessType" parameterType="com.fip.chatbot.file.domain.UploadFileInfoParam" resultMap="BaseResultMap">
     select
     <include refid="Base_Column_List" />
     from upload_file_info

@@ -1,10 +1,10 @@
-package com.nxin.chatbot.enterprise.support;
+package com.fip.chatbot.enterprise.support;
 
-import com.nxin.chatbot.digital.dao.DigitalHumanDao;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.digital.service.DigitalHumanService;
-import com.nxin.chatbot.enterprise.service.impl.EnterpriseHumanServiceImpl;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.dao.DigitalHumanDao;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.service.DigitalHumanService;
+import com.fip.chatbot.enterprise.service.impl.EnterpriseHumanServiceImpl;
+import com.fip.common.entity.SysResult;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

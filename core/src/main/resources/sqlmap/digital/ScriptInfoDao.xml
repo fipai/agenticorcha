@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.digital.dao.ScriptInfoDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.arithmetic.ScriptInfo">
+<mapper namespace="com.fip.chatbot.digital.dao.ScriptInfoDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.arithmetic.ScriptInfo">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="type" jdbcType="INTEGER" property="type" />
     <result column="script_id" jdbcType="VARCHAR" property="scriptId" />
@@ -38,7 +38,7 @@
     delete from script_info
     where id = #{id,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.arithmetic.ScriptInfo" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.arithmetic.ScriptInfo" useGeneratedKeys="true">
     insert into script_info (`type`, script_id, ds_id, 
       `name`, description, dependency, 
       content, readme_id, execution_type, 
@@ -54,7 +54,7 @@
       #{createTime,jdbcType=TIMESTAMP}, #{updateBy,jdbcType=BIGINT}, #{updateTime,jdbcType=TIMESTAMP}, 
       #{status,jdbcType=BOOLEAN})
   </insert>
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.arithmetic.ScriptInfo" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.arithmetic.ScriptInfo" useGeneratedKeys="true">
     insert into script_info
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="type != null">
@@ -175,7 +175,7 @@
       </if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.arithmetic.ScriptInfo">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.arithmetic.ScriptInfo">
     update script_info
     <set>
       <if test="type != null">
@@ -238,7 +238,7 @@
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.arithmetic.ScriptInfo">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.arithmetic.ScriptInfo">
     update script_info
     set `type` = #{type,jdbcType=INTEGER},
       script_id = #{scriptId,jdbcType=VARCHAR},

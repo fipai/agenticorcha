@@ -1,6 +1,6 @@
-package com.nxin.chatbot.toolproxy.config;
+package com.fip.chatbot.toolproxy.config;
 
-import com.nxin.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.constants.RedisConstants;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.ConfigurationProperties;

@@ -1,10 +1,10 @@
-package com.nxin.chatbot.llm.service.channel.zxh;
+package com.fip.chatbot.llm.service.channel.zxh;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.bot.domain.BotChannel;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
-import com.nxin.chatbot.sse.enums.SSEChannel;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.sse.enums.SSEChannel;
 
 public interface ZXH2Service {
 

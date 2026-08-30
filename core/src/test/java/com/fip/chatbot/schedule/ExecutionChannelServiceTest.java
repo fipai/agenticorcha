@@ -1,10 +1,10 @@
-package com.nxin.chatbot.schedule;
+package com.fip.chatbot.schedule;
 
-import com.nxin.chatbot.schedule.domain.*;
-import com.nxin.chatbot.schedule.enums.ExecuteModeEnum;
-import com.nxin.chatbot.schedule.enums.ExecutionChannelEnum;
-import com.nxin.chatbot.schedule.enums.TaskSourceEnum;
-import com.nxin.chatbot.schedule.service.impl.ExecutionChannelServiceImpl;
+import com.fip.chatbot.schedule.domain.*;
+import com.fip.chatbot.schedule.enums.ExecuteModeEnum;
+import com.fip.chatbot.schedule.enums.ExecutionChannelEnum;
+import com.fip.chatbot.schedule.enums.TaskSourceEnum;
+import com.fip.chatbot.schedule.service.impl.ExecutionChannelServiceImpl;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

@@ -1,7 +1,7 @@
-package com.nxin.agenticorcha.console.api.v1.dashboard.analytics.service;
+package com.fip.agenticorcha.console.api.v1.dashboard.analytics.service;
 
-import com.nxin.agenticorcha.console.api.v1.dashboard.dto.TimeBucket;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.api.v1.dashboard.dto.TimeBucket;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 
 import java.util.List;
 
@@ -26,7 +26,7 @@ public interface FipAnalyticsClient {
     /**
      * Plain snapshot holder. Using a record keeps the interface free of
      * DTO dependencies — the {@link AnalyticsService} translates this
-     * to {@link com.nxin.agenticorcha.console.api.v1.dashboard.dto.AnalyticsDto}.
+     * to {@link com.fip.agenticorcha.console.api.v1.dashboard.dto.AnalyticsDto}.
      */
     record AnalyticsSnapshot(
             long dau,

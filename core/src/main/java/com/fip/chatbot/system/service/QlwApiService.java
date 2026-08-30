@@ -1,9 +1,9 @@
-package com.nxin.chatbot.system.service;
+package com.fip.chatbot.system.service;
 
-import com.nxin.chatbot.system.dto.MenuPermissionDTO;
-import com.nxin.chatbot.system.vo.QlwPermissionCheckResultVo;
-import com.nxin.chatbot.system.vo.QlwPermissionMenuListVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.system.dto.MenuPermissionDTO;
+import com.fip.chatbot.system.vo.QlwPermissionCheckResultVo;
+import com.fip.chatbot.system.vo.QlwPermissionMenuListVo;
+import com.fip.common.entity.SysResult;
 
 import java.util.List;
 import java.util.Map;

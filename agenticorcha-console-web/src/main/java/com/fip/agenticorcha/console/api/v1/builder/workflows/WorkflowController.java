@@ -1,10 +1,10 @@
-package com.nxin.agenticorcha.console.api.v1.builder.workflows;
+package com.fip.agenticorcha.console.api.v1.builder.workflows;
 
-import com.nxin.agenticorcha.console.api.v1.builder.workflows.dto.WorkflowDto;
-import com.nxin.agenticorcha.console.api.v1.builder.workflows.service.WorkflowService;
-import com.nxin.agenticorcha.console.common.page.PageRequest;
-import com.nxin.agenticorcha.console.common.page.PageResponse;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.api.v1.builder.workflows.dto.WorkflowDto;
+import com.fip.agenticorcha.console.api.v1.builder.workflows.service.WorkflowService;
+import com.fip.agenticorcha.console.common.page.PageRequest;
+import com.fip.agenticorcha.console.common.page.PageResponse;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

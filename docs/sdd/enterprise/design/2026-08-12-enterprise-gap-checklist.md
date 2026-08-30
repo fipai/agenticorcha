@@ -6,7 +6,7 @@
 | **用途** | 对照企业级设定，逐项拍板：做 / 降级 / 不做 / 延后 |
 | **依据** | [归档 v17.9](../../../私有化方案/2026-08-04-大客户私有化方案-归档v17.9.md) §0.2 / §5.2 / §11；[爱思 API](../../../私有化方案/2026-08-06-企业端爱思API接口文档-提炼自§11.md)；[BizEnv](./2026-08-06-biz-env-token-design.md)；前端 [S4/S5 实施](../../../../../nxin-app/nxin-manage-back-ui/docs/aisi/2026-08-06-S4-S5-企业端页面接入实施.md) |
 | **复查结论** | **方案 A 壳已立，企业级编排台未达标**；试用最小演示（P0 五菜单 + 数据分析）也未闭环 |
-| **代码范围** | 后端 `com.nxin.chatbot.enterprise` · `/api/ent/v1/**`；前端 `nxin-manage-back-ui` `views/aisi/**` + `api/aisi/**` |
+| **代码范围** | 后端 `com.fip.chatbot.enterprise` · `/api/ent/v1/**`；前端 `nxin-manage-back-ui` `views/aisi/**` + `api/aisi/**` |
 | **拍板状态** | **已拍板** → [2026-08-12-enterprise-gap-decisions.md](./2026-08-12-enterprise-gap-decisions.md)；实施计划 → [2026-08-12-enterprise-self-maintain-implementation-plan.md](./2026-08-12-enterprise-self-maintain-implementation-plan.md) |
 | **大方向** | 平台开通初始化 → **企业自维护**编排数字人 |
 

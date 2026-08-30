@@ -1,9 +1,9 @@
-package com.nxin.chatbot.digital.dao;
+package com.fip.chatbot.digital.dao;
 
 
-import com.nxin.chatbot.digital.domain.ExpertMindsetDetail;
-import com.nxin.chatbot.digital.domain.ExpertMindsetDetailParam;
-import com.nxin.chatbot.digital.vo.ExpertMindsetDetailVo;
+import com.fip.chatbot.digital.domain.ExpertMindsetDetail;
+import com.fip.chatbot.digital.domain.ExpertMindsetDetailParam;
+import com.fip.chatbot.digital.vo.ExpertMindsetDetailVo;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;

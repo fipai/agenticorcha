@@ -1,10 +1,10 @@
-package com.nxin.chatbot.digital.service;
+package com.fip.chatbot.digital.service;
 
-import com.nxin.chatbot.bot.domain.BotChannel;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.digital.domain.param.DigitalHumanChannelSaveParam;
-import com.nxin.chatbot.digital.vo.DigitalHumanChannelVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.domain.param.DigitalHumanChannelSaveParam;
+import com.fip.chatbot.digital.vo.DigitalHumanChannelVo;
+import com.fip.common.entity.SysResult;
 import java.util.List;
 
 public interface DigitalHumanChannelService {

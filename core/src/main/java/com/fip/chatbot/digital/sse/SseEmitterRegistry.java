@@ -1,6 +1,6 @@
-package com.nxin.chatbot.digital.sse;
+package com.fip.chatbot.digital.sse;
 
-import com.nxin.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.constants.RedisConstants;
 import jakarta.annotation.Resource;
 import org.redisson.api.RTopic;
 import org.redisson.api.RedissonClient;
@@ -13,7 +13,7 @@ import java.io.IOException;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * SSE 连接注册中心：本机 Map + Redis Pub/Sub 跨实例推送（对齐 {@link com.nxin.chatbot.sse.service.impl.SsePushServiceImpl}）。
+ * SSE 连接注册中心：本机 Map + Redis Pub/Sub 跨实例推送（对齐 {@link com.fip.chatbot.sse.service.impl.SsePushServiceImpl}）。
  */
 @Component
 public class SseEmitterRegistry {

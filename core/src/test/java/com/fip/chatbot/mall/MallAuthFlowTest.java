@@ -1,9 +1,9 @@
-package com.nxin.chatbot.mall;
+package com.fip.chatbot.mall;
 
 import com.alibaba.fastjson2.JSON;
-import com.nxin.chatbot.mall.client.NewxMemberApiClient;
-import com.nxin.chatbot.rasa.vo.Messages;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.mall.client.NewxMemberApiClient;
+import com.fip.chatbot.rasa.vo.Messages;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

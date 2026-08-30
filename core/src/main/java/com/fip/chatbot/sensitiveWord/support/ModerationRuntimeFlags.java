@@ -1,11 +1,11 @@
-package com.nxin.chatbot.sensitiveWord.support;
+package com.fip.chatbot.sensitiveWord.support;
 
 /**
  * 单次审核请求解析后的开关组合，由 {@link ModerationConfigResolver} 根据 boId、数字人 code 与
  * {@code moderation.config} 合成，对应 <b>severe</b>（名单或无法识别上下文）或 <b>default</b> 档位。
  */
 public record ModerationRuntimeFlags(
-    /** 是否走本地 AI 规则（{@link com.nxin.chatbot.common.utils.moderation.UserContentModerationUtil}） */
+    /** 是否走本地 AI 规则（{@link com.fip.chatbot.common.utils.moderation.UserContentModerationUtil}） */
     boolean localRuleEnabled,
     /** 问题文本是否走远程敏感词 */
     boolean questionTextRemoteEnabled,

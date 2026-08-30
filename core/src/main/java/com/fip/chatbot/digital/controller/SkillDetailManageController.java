@@ -1,12 +1,12 @@
-package com.nxin.chatbot.digital.controller;
+package com.fip.chatbot.digital.controller;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.digital.domain.SkillDetail;
-import com.nxin.chatbot.digital.domain.SkillDetailParam;
-import com.nxin.chatbot.digital.service.SkillDetailService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.digital.domain.SkillDetail;
+import com.fip.chatbot.digital.domain.SkillDetailParam;
+import com.fip.chatbot.digital.service.SkillDetailService;
+import com.fip.common.entity.SysResult;
 import org.apache.commons.compress.archivers.ArchiveEntry;
 import org.apache.commons.compress.archivers.zip.ZipArchiveInputStream;
 import org.slf4j.Logger;

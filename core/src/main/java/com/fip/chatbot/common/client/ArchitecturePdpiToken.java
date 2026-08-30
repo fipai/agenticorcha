@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.client;
+package com.fip.chatbot.common.client;
 
 import org.apache.commons.lang3.StringUtils;
 

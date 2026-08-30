@@ -1,11 +1,11 @@
-package com.nxin.chatbot.digital.domain;
+package com.fip.chatbot.digital.domain;
 
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;
 import java.util.Map;
 
-import com.nxin.chatbot.digital.vo.DigitalHumanVo;
+import com.fip.chatbot.digital.vo.DigitalHumanVo;
 import jakarta.validation.constraints.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;

@@ -1,9 +1,9 @@
-package com.nxin.chatbot.action.controller;
+package com.fip.chatbot.action.controller;
 
-import com.nxin.chatbot.action.service.echarts.EchartsService;
-import com.nxin.chatbot.action.vo.EchartsParams;
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.action.service.echarts.EchartsService;
+import com.fip.chatbot.action.vo.EchartsParams;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;

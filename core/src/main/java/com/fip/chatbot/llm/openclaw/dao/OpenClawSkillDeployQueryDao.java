@@ -1,6 +1,6 @@
-package com.nxin.chatbot.llm.openclaw.dao;
+package com.fip.chatbot.llm.openclaw.dao;
 
-import com.nxin.chatbot.llm.openclaw.vo.OpenClawSkillDeployCandidateRow;
+import com.fip.chatbot.llm.openclaw.vo.OpenClawSkillDeployCandidateRow;
 import java.util.List;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.stereotype.Repository;

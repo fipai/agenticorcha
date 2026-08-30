@@ -1,8 +1,8 @@
-package com.nxin.chatbot.usagequota.support;
+package com.fip.chatbot.usagequota.support;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.usagequota.UsageQuotaConstants;
+import com.fip.chatbot.usagequota.UsageQuotaConstants;
 import org.apache.commons.lang3.StringUtils;
 
 /**

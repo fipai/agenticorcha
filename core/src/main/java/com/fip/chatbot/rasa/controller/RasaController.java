@@ -1,8 +1,8 @@
-package com.nxin.chatbot.rasa.controller;
+package com.fip.chatbot.rasa.controller;
 
-import com.nxin.chatbot.rasa.service.RasaService;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.rasa.service.RasaService;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.common.entity.SysResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.RequestBody;

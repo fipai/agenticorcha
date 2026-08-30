@@ -1,4 +1,4 @@
-package com.nxin.chatbot.digital.domain.param;
+package com.fip.chatbot.digital.domain.param;
 
 import com.alibaba.fastjson2.JSONObject;
 import java.io.Serial;

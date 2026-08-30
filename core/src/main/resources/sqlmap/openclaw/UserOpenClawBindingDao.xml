@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.llm.openclaw.dao.UserOpenClawBindingDao">
+<mapper namespace="com.fip.chatbot.llm.openclaw.dao.UserOpenClawBindingDao">
 
-    <resultMap id="BaseResultMap" type="com.nxin.chatbot.llm.openclaw.domain.UserOpenClawBinding">
+    <resultMap id="BaseResultMap" type="com.fip.chatbot.llm.openclaw.domain.UserOpenClawBinding">
         <id column="id" jdbcType="BIGINT" property="id"/>
         <result column="system_id" jdbcType="INTEGER" property="systemId"/>
         <result column="user_id" jdbcType="BIGINT" property="userId"/>
@@ -16,7 +16,7 @@
         <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
     </resultMap>
 
-    <insert id="insertSelective" parameterType="com.nxin.chatbot.llm.openclaw.domain.UserOpenClawBinding" useGeneratedKeys="true" keyColumn="id" keyProperty="id">
+    <insert id="insertSelective" parameterType="com.fip.chatbot.llm.openclaw.domain.UserOpenClawBinding" useGeneratedKeys="true" keyColumn="id" keyProperty="id">
         insert into user_openclaw_binding
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="systemId != null">system_id,</if>
@@ -44,7 +44,7 @@
         </trim>
     </insert>
 
-    <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.llm.openclaw.domain.UserOpenClawBinding">
+    <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.llm.openclaw.domain.UserOpenClawBinding">
         update user_openclaw_binding
         <set>
             <if test="systemId != null">system_id = #{systemId,jdbcType=INTEGER},</if>

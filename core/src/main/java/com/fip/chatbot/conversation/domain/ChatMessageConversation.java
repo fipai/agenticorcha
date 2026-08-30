@@ -1,4 +1,4 @@
-package com.nxin.chatbot.conversation.domain;
+package com.fip.chatbot.conversation.domain;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -7,11 +7,11 @@ import java.util.List;
 
 import com.alibaba.fastjson2.JSONObject;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.llm.support.ResolvedChannelSupport;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
-import com.nxin.common.entity.PageInfo;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.llm.support.ResolvedChannelSupport;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.common.entity.PageInfo;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 

@@ -1,7 +1,7 @@
-package com.nxin.chatbot.sse.controller;
+package com.fip.chatbot.sse.controller;
 
-import com.nxin.chatbot.rasa.vo.WebhookVo;
-import com.nxin.chatbot.sse.listener.LLMMessageListener;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.sse.listener.LLMMessageListener;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RedissonClient;

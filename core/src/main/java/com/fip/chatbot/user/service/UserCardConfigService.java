@@ -1,11 +1,11 @@
-package com.nxin.chatbot.user.service;
+package com.fip.chatbot.user.service;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.user.domain.UserCardConfig;
-import com.nxin.chatbot.user.domain.param.UserCardConfigParam;
-import com.nxin.chatbot.user.domain.param.UserCardConfigVoParam;
-import com.nxin.chatbot.user.vo.UserCardConfigVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.user.domain.UserCardConfig;
+import com.fip.chatbot.user.domain.param.UserCardConfigParam;
+import com.fip.chatbot.user.domain.param.UserCardConfigVoParam;
+import com.fip.chatbot.user.vo.UserCardConfigVo;
+import com.fip.common.entity.SysResult;
 
 import java.util.List;
 

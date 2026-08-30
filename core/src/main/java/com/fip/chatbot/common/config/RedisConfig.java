@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.config;
+package com.fip.chatbot.common.config;
 
 import org.springframework.cache.annotation.CachingConfigurerSupport;
 import org.springframework.cache.annotation.EnableCaching;

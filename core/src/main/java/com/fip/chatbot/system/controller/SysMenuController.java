@@ -1,10 +1,10 @@
-package com.nxin.chatbot.system.controller;
+package com.fip.chatbot.system.controller;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.common.constants.ConstantConfig;
-import com.nxin.chatbot.system.domain.SysMenu;
-import com.nxin.chatbot.system.service.SysMenuService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.common.constants.ConstantConfig;
+import com.fip.chatbot.system.domain.SysMenu;
+import com.fip.chatbot.system.service.SysMenuService;
+import com.fip.common.entity.SysResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.*;

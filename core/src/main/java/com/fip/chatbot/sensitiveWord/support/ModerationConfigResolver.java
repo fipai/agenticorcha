@@ -1,11 +1,11 @@
-package com.nxin.chatbot.sensitiveWord.support;
+package com.fip.chatbot.sensitiveWord.support;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.constants.ConstantsSystem;
-import com.nxin.chatbot.conversation.domain.ChatMessageConversation;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.common.constants.ConstantsSystem;
+import com.fip.chatbot.conversation.domain.ChatMessageConversation;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

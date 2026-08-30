@@ -1,8 +1,8 @@
-package com.nxin.chatbot.enterprise.service;
+package com.fip.chatbot.enterprise.service;
 
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.enterprise.support.EnterpriseOrgContext;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.enterprise.support.EnterpriseOrgContext;
+import com.fip.common.entity.SysResult;
 
 /**
  * 企业端数字人：强制企业过滤、禁新增、开通初始化。

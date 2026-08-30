@@ -1,15 +1,15 @@
-package com.nxin.chatbot.action.service.impl;
+package com.fip.chatbot.action.service.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.action.service.GatewayService;
-import com.nxin.chatbot.action.vo.GatewayQueryParam;
-import com.nxin.chatbot.action.vo.UserQueryParamRecord;
-import com.nxin.chatbot.action.vo.WorkTaskParamRecord;
-import com.nxin.chatbot.common.utils.MD5;
-import com.nxin.common.constants.Constants;
-import com.nxin.common.entity.SysResult;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.chatbot.action.service.GatewayService;
+import com.fip.chatbot.action.vo.GatewayQueryParam;
+import com.fip.chatbot.action.vo.UserQueryParamRecord;
+import com.fip.chatbot.action.vo.WorkTaskParamRecord;
+import com.fip.chatbot.common.utils.MD5;
+import com.fip.common.constants.Constants;
+import com.fip.common.entity.SysResult;
+import com.fip.common.utils.HttpClientService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.hc.core5.net.URIBuilder;

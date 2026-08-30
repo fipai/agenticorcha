@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.web;
+package com.fip.agenticorcha.console.web;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

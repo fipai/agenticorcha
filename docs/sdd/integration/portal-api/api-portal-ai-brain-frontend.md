@@ -9,7 +9,7 @@
 
 ## `msgInput` 组装逻辑（猪小慧 2.0：`Zxh2Channel`）
 
-下发对话 / Webhook 时，若走 **猪小慧 2.0**（`RoleType.ZXH2`），后端用 `WebhookVo.msgInput` 承载 **一段 JSON 字符串**。整体行为分三块：**并入本轮用户消息**、**拼模型侧 AI 大脑参数**、**其它通道字段**。其中 **AI 大脑专用补参** 在 `com.nxin.chatbot.llm.service.channel.Zxh2Channel#assembleAiBrainParams`。
+下发对话 / Webhook 时，若走 **猪小慧 2.0**（`RoleType.ZXH2`），后端用 `WebhookVo.msgInput` 承载 **一段 JSON 字符串**。整体行为分三块：**并入本轮用户消息**、**拼模型侧 AI 大脑参数**、**其它通道字段**。其中 **AI 大脑专用补参** 在 `com.fip.chatbot.llm.service.channel.Zxh2Channel#assembleAiBrainParams`。
 
 ### 1）`msgInput` 是什么
 

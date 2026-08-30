@@ -1,7 +1,7 @@
-package com.nxin.chatbot.mcp.support;
+package com.fip.chatbot.mcp.support;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.mcp.domain.McpServerConfig;
+import com.fip.chatbot.mcp.domain.McpServerConfig;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

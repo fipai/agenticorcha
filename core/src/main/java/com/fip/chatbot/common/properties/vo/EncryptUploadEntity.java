@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.properties.vo;
+package com.fip.chatbot.common.properties.vo;
 
 import java.io.Serial;
 import java.io.Serializable;

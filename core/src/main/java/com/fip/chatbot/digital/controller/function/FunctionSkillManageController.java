@@ -1,11 +1,11 @@
-package com.nxin.chatbot.digital.controller.function;
+package com.fip.chatbot.digital.controller.function;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.digital.domain.function.FunctionSkill;
-import com.nxin.chatbot.digital.domain.function.FunctionSkillParam;
-import com.nxin.chatbot.digital.service.function.FunctionSkillService;
-import com.nxin.chatbot.digital.vo.FunctionSkillsVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.digital.domain.function.FunctionSkill;
+import com.fip.chatbot.digital.domain.function.FunctionSkillParam;
+import com.fip.chatbot.digital.service.function.FunctionSkillService;
+import com.fip.chatbot.digital.vo.FunctionSkillsVo;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;

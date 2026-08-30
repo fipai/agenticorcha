@@ -1,9 +1,9 @@
-package com.nxin.chatbot.schedule.dto;
+package com.fip.chatbot.schedule.dto;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.nxin.chatbot.schedule.support.FlexibleLongListDeserializer;
+import com.fip.chatbot.schedule.support.FlexibleLongListDeserializer;
 import lombok.Data;
 
 import java.util.Date;

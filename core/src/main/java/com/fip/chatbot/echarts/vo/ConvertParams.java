@@ -1,7 +1,7 @@
-package com.nxin.chatbot.echarts.vo;
+package com.fip.chatbot.echarts.vo;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.common.utils.DateUtils;
+import com.fip.common.utils.DateUtils;
 import lombok.Data;
 
 import java.io.Serial;

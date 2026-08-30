@@ -1,8 +1,8 @@
-package com.nxin.chatbot.action;
+package com.fip.chatbot.action;
 
-import com.nxin.chatbot.action.service.AttendanceService;
-import com.nxin.chatbot.action.vo.AttendanceParams;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.action.service.AttendanceService;
+import com.fip.chatbot.action.vo.AttendanceParams;
+import com.fip.common.entity.SysResult;
 import org.junit.jupiter.api.Test;
 import org.junit.runner.RunWith;
 import org.springframework.boot.test.context.SpringBootTest;

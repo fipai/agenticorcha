@@ -1,15 +1,15 @@
-package com.nxin.chatbot.toolproxy.adapter;
+package com.fip.chatbot.toolproxy.adapter;
 
 import com.alibaba.fastjson2.JSON;
-import com.nxin.chatbot.common.utils.EnvironmentUtil;
-import com.nxin.chatbot.digital.dao.SkillDetailDao;
-import com.nxin.chatbot.digital.domain.SkillDetail;
-import com.nxin.chatbot.toolproxy.config.ToolGatewayProperties;
-import com.nxin.chatbot.toolproxy.domain.ToolRegistration;
-import com.nxin.chatbot.toolproxy.support.ToolProxySupport;
-import com.nxin.common.entity.SysResult;
-import com.nxin.common.utils.HttpClientService;
-import com.nxin.common.utils.HttpJsonResult;
+import com.fip.chatbot.common.utils.EnvironmentUtil;
+import com.fip.chatbot.digital.dao.SkillDetailDao;
+import com.fip.chatbot.digital.domain.SkillDetail;
+import com.fip.chatbot.toolproxy.config.ToolGatewayProperties;
+import com.fip.chatbot.toolproxy.domain.ToolRegistration;
+import com.fip.chatbot.toolproxy.support.ToolProxySupport;
+import com.fip.common.entity.SysResult;
+import com.fip.common.utils.HttpClientService;
+import com.fip.common.utils.HttpJsonResult;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;

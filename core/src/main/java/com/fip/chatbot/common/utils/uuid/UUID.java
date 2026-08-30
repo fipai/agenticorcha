@@ -1,6 +1,6 @@
-package com.nxin.chatbot.common.utils.uuid;
+package com.fip.chatbot.common.utils.uuid;
 
-import com.nxin.chatbot.common.exception.UtilException;
+import com.fip.chatbot.common.exception.UtilException;
 
 import java.io.Serial;
 import java.security.MessageDigest;

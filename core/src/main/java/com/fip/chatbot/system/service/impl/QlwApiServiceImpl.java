@@ -1,17 +1,17 @@
-package com.nxin.chatbot.system.service.impl;
+package com.fip.chatbot.system.service.impl;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.constants.ConstantConfig;
-import com.nxin.chatbot.common.constants.QlwConstants;
-import com.nxin.chatbot.system.dto.MenuPermissionDTO;
-import com.nxin.chatbot.system.service.QlwApiService;
-import com.nxin.chatbot.system.vo.QlwPermissionCheckResultVo;
-import com.nxin.chatbot.system.vo.QlwPermissionMenuListVo;
-import com.nxin.common.entity.SysResult;
-import com.nxin.common.utils.HttpClientService;
-import com.nxin.common.utils.OkHttpClientManager;
+import com.fip.chatbot.common.constants.ConstantConfig;
+import com.fip.chatbot.common.constants.QlwConstants;
+import com.fip.chatbot.system.dto.MenuPermissionDTO;
+import com.fip.chatbot.system.service.QlwApiService;
+import com.fip.chatbot.system.vo.QlwPermissionCheckResultVo;
+import com.fip.chatbot.system.vo.QlwPermissionMenuListVo;
+import com.fip.common.entity.SysResult;
+import com.fip.common.utils.HttpClientService;
+import com.fip.common.utils.OkHttpClientManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -22,7 +22,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static com.nxin.common.constants.Constants.*;
+import static com.fip.common.constants.Constants.*;
 
 /**
  * request qlw api service impl

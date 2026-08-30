@@ -1,10 +1,10 @@
-package com.nxin.chatbot.common.client;
+package com.fip.chatbot.common.client;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.constants.ConstantsSystem;
-import com.nxin.common.constants.Constants;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.chatbot.common.constants.ConstantsSystem;
+import com.fip.common.constants.Constants;
+import com.fip.common.utils.HttpClientService;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;

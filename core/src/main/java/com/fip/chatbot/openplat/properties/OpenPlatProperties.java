@@ -1,9 +1,9 @@
-package com.nxin.chatbot.openplat.properties;
+package com.fip.chatbot.openplat.properties;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.openplat.vo.OpenPlatResult;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.chatbot.openplat.vo.OpenPlatResult;
+import com.fip.common.utils.HttpClientService;
 import lombok.Data;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -1,7 +1,7 @@
-package com.nxin.agenticorcha.console.api.v1.dashboard.analytics.service;
+package com.fip.agenticorcha.console.api.v1.dashboard.analytics.service;
 
-import com.nxin.agenticorcha.console.api.v1.dashboard.dto.TimeBucket;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.api.v1.dashboard.dto.TimeBucket;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -23,7 +23,7 @@ import java.util.List;
  * {@code StubGatewayChannelProvider}).
  *
  * <p>When fip exposes the analytics endpoint, the
- * {@link com.nxin.agenticorcha.console.integration.fip.FipUnifiedRestTemplate}-backed
+ * {@link com.fip.agenticorcha.console.integration.fip.FipUnifiedRestTemplate}-backed
  * client should replace this stub; the {@link AnalyticsService}
  * abstraction already depends on this via constructor injection.
  */

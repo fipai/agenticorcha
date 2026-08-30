@@ -1,8 +1,8 @@
-package com.nxin.chatbot.toolproxy.support;
+package com.fip.chatbot.toolproxy.support;
 
 import com.alibaba.fastjson2.JSONArray;
-import com.nxin.chatbot.toolauth.domain.ToolAuthSession;
-import com.nxin.chatbot.toolproxy.domain.ToolRegistration;
+import com.fip.chatbot.toolauth.domain.ToolAuthSession;
+import com.fip.chatbot.toolproxy.domain.ToolRegistration;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;

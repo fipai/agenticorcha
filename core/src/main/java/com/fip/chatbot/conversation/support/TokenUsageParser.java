@@ -1,8 +1,8 @@
-package com.nxin.chatbot.conversation.support;
+package com.fip.chatbot.conversation.support;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.conversation.dto.TokenUsageDetail;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.conversation.dto.TokenUsageDetail;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,12 +1,12 @@
-package com.nxin.chatbot.action.service.impl;
+package com.fip.chatbot.action.service.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.action.domain.ZxzParams;
-import com.nxin.chatbot.action.service.DsjService;
-import com.nxin.chatbot.action.service.ZxzService;
-import com.nxin.chatbot.common.utils.ZxzUtils;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.action.domain.ZxzParams;
+import com.fip.chatbot.action.service.DsjService;
+import com.fip.chatbot.action.service.ZxzService;
+import com.fip.chatbot.common.utils.ZxzUtils;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;

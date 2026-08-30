@@ -1,6 +1,6 @@
-package com.nxin.chatbot.digital.domain.function;
+package com.fip.chatbot.digital.domain.function;
 
-import com.nxin.common.entity.PageInfo;
+import com.fip.common.entity.PageInfo;
 
 import java.io.Serial;
 import java.util.Date;

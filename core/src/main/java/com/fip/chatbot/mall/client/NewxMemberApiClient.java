@@ -1,9 +1,9 @@
-package com.nxin.chatbot.mall.client;
+package com.fip.chatbot.mall.client;
 
 import com.alibaba.fastjson2.JSONObject;
 import com.ctrip.framework.apollo.ConfigService;
-import com.nxin.common.constants.Constants;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.common.constants.Constants;
+import com.fip.common.utils.HttpClientService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
@@ -26,7 +26,7 @@ import java.util.Map;
  * <p>已传 {@code X-System-Host} 时，其值须与各根地址解析出的 host 严格对应（白名单外即非法）。</p>
  *
  * @author agenticorcha-console-service
- * @see com.nxin.chatbot.mall.filter.MallAuthFilter
+ * @see com.fip.chatbot.mall.filter.MallAuthFilter
  */
 @Slf4j
 @Component

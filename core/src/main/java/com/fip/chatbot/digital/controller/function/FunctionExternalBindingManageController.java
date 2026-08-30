@@ -1,14 +1,14 @@
-package com.nxin.chatbot.digital.controller.function;
+package com.fip.chatbot.digital.controller.function;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.common.config.ArchitecturePrivilegesConfigAccessor;
-import com.nxin.chatbot.digital.domain.function.FunctionExternalBinding;
-import com.nxin.chatbot.digital.domain.function.FunctionExternalBindingParam;
-import com.nxin.chatbot.digital.service.architecture.ArchitecturePrivilegesService;
-import com.nxin.chatbot.digital.service.function.FunctionExternalBindingService;
-import com.nxin.chatbot.digital.vo.ExternalDatasetMockOptionVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.common.config.ArchitecturePrivilegesConfigAccessor;
+import com.fip.chatbot.digital.domain.function.FunctionExternalBinding;
+import com.fip.chatbot.digital.domain.function.FunctionExternalBindingParam;
+import com.fip.chatbot.digital.service.architecture.ArchitecturePrivilegesService;
+import com.fip.chatbot.digital.service.function.FunctionExternalBindingService;
+import com.fip.chatbot.digital.vo.ExternalDatasetMockOptionVo;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -86,7 +86,7 @@ public class FunctionExternalBindingManageController extends BaseController {
 
     /**
      * 管理端数据集绑定：当前登录用户在架构权限中的「数据集」子树（与门户
-     * {@link com.nxin.chatbot.digital.service.architecture.ArchitecturePrivilegesService#treeUserDataset} 同源）。
+     * {@link com.fip.chatbot.digital.service.architecture.ArchitecturePrivilegesService#treeUserDataset} 同源）。
      * <p>集团 id 取自 Apollo {@code ai.brain.architecture.privileges.config} → {@code skillConfig.defaultGroupId}，
      * 前端无需传参。仅 {@code node_type=privilege} 的节点可作为绑定目标：external_id 对应 {@code privilege_code}，
      * 名称对应 {@code full_name}。</p>

@@ -1,6 +1,6 @@
-package com.nxin.chatbot.sensitiveWord.service;
+package com.fip.chatbot.sensitiveWord.service;
 
-import com.nxin.chatbot.digital.domain.SensitiveWordCheckResult;
+import com.fip.chatbot.digital.domain.SensitiveWordCheckResult;
 
 import java.util.List;
 

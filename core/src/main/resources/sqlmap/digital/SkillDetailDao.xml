@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.digital.dao.SkillDetailDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.SkillDetail">
+<mapper namespace="com.fip.chatbot.digital.dao.SkillDetailDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.SkillDetail">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="enterprise_id" jdbcType="BIGINT" property="enterpriseId" />
     <result column="group_org_id" jdbcType="BIGINT" property="groupOrgId" />
@@ -32,7 +32,7 @@
     <result column="update_by" jdbcType="BIGINT" property="updateBy" />
     <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
   </resultMap>
-  <resultMap id="ExtensionResultMap" type="com.nxin.chatbot.digital.domain.SkillDetailDTO" extends="BaseResultMap">
+  <resultMap id="ExtensionResultMap" type="com.fip.chatbot.digital.domain.SkillDetailDTO" extends="BaseResultMap">
     <result column="script_id" jdbcType="VARCHAR" property="scriptId" />
     <result column="execution_type" jdbcType="INTEGER" property="executionType" />
     <result column="sql_content" jdbcType="VARCHAR" property="sqlContent" />
@@ -168,7 +168,7 @@
     delete from skill_detail
     where id = #{id,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.SkillDetail" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.SkillDetail" useGeneratedKeys="true">
     insert into skill_detail (`type`, `name`, `code`, skill_type, summary, strategy_id,
       strategy_content, `description`, `caption`, `domain`,
       url, url_test, `method`, 
@@ -183,7 +183,7 @@
             #{status,jdbcType=BOOLEAN}, #{createBy,jdbcType=BIGINT}, #{createTime,jdbcType=TIMESTAMP}, #{updateBy,jdbcType=BIGINT},
       #{updateTime,jdbcType=TIMESTAMP})
   </insert>
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.SkillDetail" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.SkillDetail" useGeneratedKeys="true">
     insert into skill_detail
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="enterpriseId != null">
@@ -358,7 +358,7 @@
       </if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.SkillDetail">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.SkillDetail">
     update skill_detail
     <set>
       <if test="enterpriseId != null">
@@ -448,7 +448,7 @@
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.SkillDetail">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.SkillDetail">
     update skill_detail
     set `type` = #{type,jdbcType=INTEGER},
       `name` = #{name,jdbcType=VARCHAR},
@@ -480,7 +480,7 @@
   </update>
 
 
-  <select id="selectTotalAmount" parameterType="com.nxin.chatbot.digital.domain.SkillDetailParam" resultType="int">
+  <select id="selectTotalAmount" parameterType="com.fip.chatbot.digital.domain.SkillDetailParam" resultType="int">
     select
      count(*)
     from skill_detail sd
@@ -488,7 +488,7 @@
     <include refid="Page_Condition_Sql"/>
   </select>
 
-  <select id="selectPageList" parameterType="com.nxin.chatbot.digital.domain.SkillDetailParam" resultMap="ExtensionResultMap">
+  <select id="selectPageList" parameterType="com.fip.chatbot.digital.domain.SkillDetailParam" resultMap="ExtensionResultMap">
     select
     <include refid="Base_Column_List" />
     from skill_detail sd

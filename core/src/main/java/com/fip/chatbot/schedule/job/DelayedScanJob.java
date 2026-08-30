@@ -1,15 +1,15 @@
-package com.nxin.chatbot.schedule.job;
+package com.fip.chatbot.schedule.job;
 
-import com.nxin.chatbot.schedule.config.ScheduleProperties;
-import com.nxin.chatbot.schedule.service.ScheduleDispatchService;
+import com.fip.chatbot.schedule.config.ScheduleProperties;
+import com.fip.chatbot.schedule.service.ScheduleDispatchService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * 阶段 B 触发器：按固定间隔调用 {@link com.nxin.chatbot.schedule.service.ScheduleDispatchService#dispatchDueTasks}。  
- * 与 {@code chatbot.schedule.enabled} 联动；批大小见 {@link com.nxin.chatbot.schedule.config.ScheduleProperties#getDispatchBatchSize}。
+ * 阶段 B 触发器：按固定间隔调用 {@link com.fip.chatbot.schedule.service.ScheduleDispatchService#dispatchDueTasks}。  
+ * 与 {@code chatbot.schedule.enabled} 联动；批大小见 {@link com.fip.chatbot.schedule.config.ScheduleProperties#getDispatchBatchSize}。
  */
 @Slf4j
 @Component

@@ -1,16 +1,16 @@
-package com.nxin.chatbot.schedule.support;
+package com.fip.chatbot.schedule.support;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.conversation.enums.ConversationType;
-import com.nxin.chatbot.conversation.enums.MessageChannel;
-import com.nxin.chatbot.rasa.vo.Messages;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
-import com.nxin.chatbot.common.utils.uuid.UUID;
-import com.nxin.chatbot.schedule.domain.ScheduleTaskDef;
-import com.nxin.chatbot.schedule.domain.ScheduleTaskInstance;
-import com.nxin.common.constants.Constants;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.conversation.enums.ConversationType;
+import com.fip.chatbot.conversation.enums.MessageChannel;
+import com.fip.chatbot.rasa.vo.Messages;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.common.utils.uuid.UUID;
+import com.fip.chatbot.schedule.domain.ScheduleTaskDef;
+import com.fip.chatbot.schedule.domain.ScheduleTaskInstance;
+import com.fip.common.constants.Constants;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -103,7 +103,7 @@ public final class ScheduleWebhookAssembler {
     }
 
     /**
-     * 按 {@link com.nxin.chatbot.rasa.vo.WebhookVo#getFactoryKey()} 根据 {@code systems}+{@code factoryId} 整理厂级字段名，
+     * 按 {@link com.fip.chatbot.rasa.vo.WebhookVo#getFactoryKey()} 根据 {@code systems}+{@code factoryId} 整理厂级字段名，
      * 将「厂级 key → factoryId」写入根级 payload（{@code o}）并合并进 {@code msgInput}，便于通道侧与技能侧同读一套结构。
      */
     private static void applyFactoryKeyToPayload(JSONObject o, WebhookVo vo) {

@@ -1,9 +1,9 @@
-package com.nxin.chatbot.file.domain;
+package com.fip.chatbot.file.domain;
 
 import java.io.Serial;
 import java.util.Date;
 
-import com.nxin.common.entity.PageInfo;
+import com.fip.common.entity.PageInfo;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 

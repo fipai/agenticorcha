@@ -1,10 +1,10 @@
-package com.nxin.agenticorcha.console.api.v1.builder.agents;
+package com.fip.agenticorcha.console.api.v1.builder.agents;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.WireMockServer;
-import com.nxin.agenticorcha.console.api.v1.ApiV1ControllerTestApp;
-import com.nxin.agenticorcha.console.common.auth.AuthModeResolver;
+import com.fip.agenticorcha.console.api.v1.ApiV1ControllerTestApp;
+import com.fip.agenticorcha.console.common.auth.AuthModeResolver;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,7 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * <p>Strategy:
  * <ul>
  *   <li>Disable JwtAuthFilter by mocking the {@link JwtDecoder} bean and short-circuiting
- *       {@link com.nxin.agenticorcha.console.config.JwtAuthFilter} via AuthModeResolver=MOCK
+ *       {@link com.fip.agenticorcha.console.config.JwtAuthFilter} via AuthModeResolver=MOCK
  *       (the loopback check is satisfied because MockMvc requests come from 127.0.0.1).</li>
  *   <li>Stub fip endpoints with WireMock and assert the controller JSON shapes
  *       (DTOs + PageResponse wrapper + ErrorResponse on 404).</li>

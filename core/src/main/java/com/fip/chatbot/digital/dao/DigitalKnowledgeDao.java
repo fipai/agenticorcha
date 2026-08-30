@@ -1,7 +1,7 @@
-package com.nxin.chatbot.digital.dao;
+package com.fip.chatbot.digital.dao;
 
 
-import com.nxin.chatbot.digital.domain.DigitalKnowledge;
+import com.fip.chatbot.digital.domain.DigitalKnowledge;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;

@@ -1,4 +1,4 @@
-package com.nxin.common.enums;
+package com.fip.common.enums;
 
 
 import java.util.HashMap;

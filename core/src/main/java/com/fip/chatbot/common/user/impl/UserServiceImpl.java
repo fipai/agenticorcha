@@ -1,11 +1,11 @@
-package com.nxin.chatbot.common.user.impl;
+package com.fip.chatbot.common.user.impl;
 
 import cn.dbn.userCenter.client.UserCenterClient;
 import cn.dbn.userCenter.domain.ActionResult;
 import cn.dbn.userCenter.domain.UserArchive;
 import com.ctrip.framework.apollo.ConfigService;
-import com.nxin.chatbot.common.user.UserService;
-import com.nxin.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.common.user.UserService;
+import com.fip.chatbot.common.utils.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 

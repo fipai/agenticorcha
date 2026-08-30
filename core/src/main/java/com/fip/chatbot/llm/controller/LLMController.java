@@ -1,11 +1,11 @@
-package com.nxin.chatbot.llm.controller;
+package com.fip.chatbot.llm.controller;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.llm.domain.LLMCallback;
-import com.nxin.chatbot.llm.service.AsyncLLMService;
-import com.nxin.chatbot.llm.service.ModelDataService;
-import com.nxin.chatbot.sse.service.MsgSendService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.llm.domain.LLMCallback;
+import com.fip.chatbot.llm.service.AsyncLLMService;
+import com.fip.chatbot.llm.service.ModelDataService;
+import com.fip.chatbot.sse.service.MsgSendService;
+import com.fip.common.entity.SysResult;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 

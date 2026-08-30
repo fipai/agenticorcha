@@ -1,9 +1,9 @@
-package com.nxin.chatbot.channel.znt;
+package com.fip.chatbot.channel.znt;
 
-import com.nxin.chatbot.channel.znt.support.ZntPushCallbackBuilder;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.llm.domain.ReplyData;
-import com.nxin.chatbot.llm.enums.ContentType;
+import com.fip.chatbot.channel.znt.support.ZntPushCallbackBuilder;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.llm.domain.ReplyData;
+import com.fip.chatbot.llm.enums.ContentType;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

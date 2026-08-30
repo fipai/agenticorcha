@@ -1,14 +1,14 @@
-package com.nxin.chatbot.enterprise.support;
+package com.fip.chatbot.enterprise.support;
 
-import com.nxin.common.constants.HttpStatus;
-import com.nxin.common.entity.SysResult;
+import com.fip.common.constants.HttpStatus;
+import com.fip.common.entity.SysResult;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
  * 企业端包内异常统一响应。
  */
-@RestControllerAdvice(basePackages = "com.nxin.chatbot.enterprise")
+@RestControllerAdvice(basePackages = "com.fip.chatbot.enterprise")
 public class EnterpriseExceptionHandler {
 
     @ExceptionHandler(EnterpriseContextMissingException.class)

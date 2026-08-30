@@ -1,6 +1,6 @@
-package com.nxin.chatbot.llm.kimi.service;
+package com.fip.chatbot.llm.kimi.service;
 
-import com.nxin.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.domain.DigitalHuman;
 
 public interface AsyncKimiService {
 

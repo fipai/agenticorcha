@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.user.dao.UserCardConfigDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.user.domain.UserCardConfig">
+<mapper namespace="com.fip.chatbot.user.dao.UserCardConfigDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.user.domain.UserCardConfig">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="user_id" jdbcType="BIGINT" property="userId" />
     <result column="business_id" jdbcType="BIGINT" property="businessId" />
@@ -27,7 +27,7 @@
     delete from user_card_config
     where id = #{id,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.user.domain.UserCardConfig" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.user.domain.UserCardConfig" useGeneratedKeys="true">
     insert into user_card_config (user_id, business_id,
       human_id, human_code, user_selected, 
       sort, create_time, update_time, 
@@ -37,7 +37,7 @@
       #{sort,jdbcType=INTEGER}, #{createTime,jdbcType=TIMESTAMP}, #{updateTime,jdbcType=TIMESTAMP}, 
       #{status,jdbcType=BOOLEAN})
   </insert>
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.user.domain.UserCardConfig" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.user.domain.UserCardConfig" useGeneratedKeys="true">
     insert into user_card_config
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="userId != null">
@@ -98,7 +98,7 @@
       </if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.user.domain.UserCardConfig">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.user.domain.UserCardConfig">
     update user_card_config
     <set>
       <if test="userId != null">
@@ -131,7 +131,7 @@
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.user.domain.UserCardConfig">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.user.domain.UserCardConfig">
     update user_card_config
     set user_id = #{userId,jdbcType=BIGINT},
       business_id = #{businessId,jdbcType=BIGINT},
@@ -165,7 +165,7 @@
   </delete>
 
   <insert id="insertBatchSelective" keyColumn="id" keyProperty="id"
-          parameterType="com.nxin.chatbot.user.domain.UserCardConfig" useGeneratedKeys="true">
+          parameterType="com.fip.chatbot.user.domain.UserCardConfig" useGeneratedKeys="true">
     insert into user_card_config (user_id, business_id,
     human_id, human_code, user_selected,
     sort )
@@ -178,7 +178,7 @@
     </foreach>
   </insert>
 
-  <select id="selectUserConfig" parameterType="com.nxin.chatbot.user.domain.UserCardConfig" resultMap="BaseResultMap">
+  <select id="selectUserConfig" parameterType="com.fip.chatbot.user.domain.UserCardConfig" resultMap="BaseResultMap">
     select
     <include refid="Base_Column_List"/>
     from user_card_config

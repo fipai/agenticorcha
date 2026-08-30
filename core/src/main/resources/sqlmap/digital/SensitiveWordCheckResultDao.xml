@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.digital.dao.SensitiveWordCheckResultDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.SensitiveWordCheckResult">
+<mapper namespace="com.fip.chatbot.digital.dao.SensitiveWordCheckResultDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.SensitiveWordCheckResult">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="question_id" jdbcType="VARCHAR" property="questionId" />
     <result column="conversation_id" jdbcType="VARCHAR" property="conversationId" />
@@ -18,14 +18,14 @@
     <result column="ip_address" jdbcType="VARCHAR" property="ipAddress" />
     <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
   </resultMap>
-  <resultMap id="StatisticMap" type="com.nxin.chatbot.sensitiveWord.vo.SensitiveWordStatisticVo">
+  <resultMap id="StatisticMap" type="com.fip.chatbot.sensitiveWord.vo.SensitiveWordStatisticVo">
     <result column="date" jdbcType="DATE" property="date" />
     <result column="pass_count" jdbcType="INTEGER" property="passCount" />
     <result column="suspect_count" jdbcType="INTEGER" property="suspectCount" />
     <result column="reject_count" jdbcType="INTEGER" property="rejectCount" />
   </resultMap>
 
-  <resultMap id="TotalStatisticMap" type="com.nxin.chatbot.sensitiveWord.vo.SensitiveWordTotalStatisticVo">
+  <resultMap id="TotalStatisticMap" type="com.fip.chatbot.sensitiveWord.vo.SensitiveWordTotalStatisticVo">
     <result column="pass_count" jdbcType="INTEGER" property="passCount" />
     <result column="suspect_count" jdbcType="INTEGER" property="suspectCount" />
     <result column="reject_count" jdbcType="INTEGER" property="rejectCount" />
@@ -45,7 +45,7 @@
     delete from sensitive_word_check_result
     where id = #{id,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.SensitiveWordCheckResult" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.SensitiveWordCheckResult" useGeneratedKeys="true">
     insert into sensitive_word_check_result (question_id, conversation_id, user_id, 
       enterprise_id, digital_human_code, question_content, req_url,
       check_result, content_check_type, hit_source, matched_words, matched_count, 
@@ -70,7 +70,7 @@
       #{item.ipAddress,jdbcType=VARCHAR})
     </foreach>
   </insert>
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.SensitiveWordCheckResult" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.SensitiveWordCheckResult" useGeneratedKeys="true">
     insert into sensitive_word_check_result
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="questionId != null">
@@ -161,7 +161,7 @@
       </if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.SensitiveWordCheckResult">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.SensitiveWordCheckResult">
     update sensitive_word_check_result
     <set>
       <if test="questionId != null">
@@ -209,7 +209,7 @@
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.SensitiveWordCheckResult">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.SensitiveWordCheckResult">
     update sensitive_word_check_result
     set question_id = #{questionId,jdbcType=VARCHAR},
       conversation_id = #{conversationId,jdbcType=VARCHAR},
@@ -264,7 +264,7 @@
   </sql>
 
   <!-- 按一次问答去重：同 question_id 合并为 1 次，结果取 MAX(check_result)；question_id 为空按行(id)计 -->
-  <select id="selectStatisticByDay" parameterType="com.nxin.chatbot.sensitiveWord.domain.param.SensitiveWordStatisticParam" resultMap="StatisticMap">
+  <select id="selectStatisticByDay" parameterType="com.fip.chatbot.sensitiveWord.domain.param.SensitiveWordStatisticParam" resultMap="StatisticMap">
     SELECT
       stat_date AS date,
       SUM(CASE WHEN agg_check_result = 1 THEN 1 ELSE 0 END) AS pass_count,

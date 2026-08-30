@@ -1,11 +1,11 @@
-package com.nxin.chatbot.digital.service.impl;
+package com.fip.chatbot.digital.service.impl;
 
-import com.nxin.chatbot.common.constants.RedisConstants;
-import com.nxin.chatbot.common.redis.RedisService;
-import com.nxin.chatbot.digital.cache.CommandCacheService;
-import com.nxin.chatbot.digital.dao.CommandDao;
-import com.nxin.chatbot.digital.domain.Command;
-import com.nxin.chatbot.digital.service.AsyncCommandService;
+import com.fip.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.redis.RedisService;
+import com.fip.chatbot.digital.cache.CommandCacheService;
+import com.fip.chatbot.digital.dao.CommandDao;
+import com.fip.chatbot.digital.domain.Command;
+import com.fip.chatbot.digital.service.AsyncCommandService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.scheduling.annotation.Async;

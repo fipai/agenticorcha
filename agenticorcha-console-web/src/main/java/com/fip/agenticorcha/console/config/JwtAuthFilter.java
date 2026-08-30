@@ -1,10 +1,10 @@
-package com.nxin.agenticorcha.console.config;
+package com.fip.agenticorcha.console.config;
 
-import com.nxin.agenticorcha.console.common.auth.AuthModeResolver;
-import com.nxin.agenticorcha.console.common.error.BizException;
-import com.nxin.agenticorcha.console.common.error.ErrorCode;
-import com.nxin.agenticorcha.console.common.error.ErrorResponse;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.common.auth.AuthModeResolver;
+import com.fip.agenticorcha.console.common.error.BizException;
+import com.fip.agenticorcha.console.common.error.ErrorCode;
+import com.fip.agenticorcha.console.common.error.ErrorResponse;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -38,7 +38,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
  *   <li>{@code platform_roles} whitelist (Phase 1: {@code platform_admin} only).</li>
  * </ol>
  *
- * <p>If {@link com.nxin.agenticorcha.console.common.auth.AuthMode} is
+ * <p>If {@link com.fip.agenticorcha.console.common.auth.AuthMode} is
  * {@code MOCK}, this filter is a no-op — {@code AuthModeResolveFilter} handles it.
  */
 @Component
@@ -67,7 +67,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         }
         // In MOCK mode AuthModeResolveFilter handles principals; JwtAuthFilter must
         // not try to decode fake tokens.
-        if (authModeResolver.currentMode() == com.nxin.agenticorcha.console.common.auth.AuthMode.MOCK) {
+        if (authModeResolver.currentMode() == com.fip.agenticorcha.console.common.auth.AuthMode.MOCK) {
             chain.doFilter(request, response);
             return;
         }

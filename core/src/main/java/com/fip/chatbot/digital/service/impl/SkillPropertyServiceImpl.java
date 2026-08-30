@@ -1,8 +1,8 @@
-package com.nxin.chatbot.digital.service.impl;
+package com.fip.chatbot.digital.service.impl;
 
-import com.nxin.chatbot.digital.dao.SkillPropertyDao;
-import com.nxin.chatbot.digital.domain.SkillProperty;
-import com.nxin.chatbot.digital.service.SkillPropertyService;
+import com.fip.chatbot.digital.dao.SkillPropertyDao;
+import com.fip.chatbot.digital.domain.SkillProperty;
+import com.fip.chatbot.digital.service.SkillPropertyService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

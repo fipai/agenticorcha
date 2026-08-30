@@ -1,9 +1,9 @@
-package com.nxin.chatbot.digital.service.impl;
+package com.fip.chatbot.digital.service.impl;
 
-import com.nxin.chatbot.common.constants.ConstantsSystem;
-import com.nxin.chatbot.digital.dao.ToolExternalBindingDao;
-import com.nxin.chatbot.digital.domain.ToolExternalBinding;
-import com.nxin.chatbot.digital.service.ToolExternalBindingService;
+import com.fip.chatbot.common.constants.ConstantsSystem;
+import com.fip.chatbot.digital.dao.ToolExternalBindingDao;
+import com.fip.chatbot.digital.domain.ToolExternalBinding;
+import com.fip.chatbot.digital.service.ToolExternalBindingService;
 import jakarta.annotation.Resource;
 import java.util.Collection;
 import java.util.Collections;

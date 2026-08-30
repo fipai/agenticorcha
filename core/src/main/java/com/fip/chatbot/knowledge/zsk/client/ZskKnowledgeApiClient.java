@@ -1,12 +1,12 @@
-package com.nxin.chatbot.knowledge.zsk.client;
+package com.fip.chatbot.knowledge.zsk.client;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.ctrip.framework.apollo.ConfigService;
-import com.nxin.chatbot.knowledge.zsk.ZskKnowledgeConstants;
-import com.nxin.chatbot.knowledge.zsk.model.ZskRetrieveChunk;
-import com.nxin.chatbot.knowledge.zsk.model.ZskRetrieveParams;
-import com.nxin.common.utils.HttpClientService;
+import com.fip.chatbot.knowledge.zsk.ZskKnowledgeConstants;
+import com.fip.chatbot.knowledge.zsk.model.ZskRetrieveChunk;
+import com.fip.chatbot.knowledge.zsk.model.ZskRetrieveParams;
+import com.fip.common.utils.HttpClientService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;

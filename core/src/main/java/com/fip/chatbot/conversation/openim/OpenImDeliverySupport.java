@@ -1,8 +1,8 @@
-package com.nxin.chatbot.conversation.openim;
+package com.fip.chatbot.conversation.openim;
 
-import com.nxin.chatbot.common.properties.IMHookProperties;
-import com.nxin.chatbot.llm.enums.ContentType;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.common.properties.IMHookProperties;
+import com.fip.chatbot.llm.enums.ContentType;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;

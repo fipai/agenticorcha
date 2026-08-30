@@ -1,4 +1,4 @@
-package com.nxin.chatbot.schedule.enums;
+package com.fip.chatbot.schedule.enums;
 
 public final class TaskSourceEnum {
     public static final String AGENT_CREATED = "AGENT_CREATED";

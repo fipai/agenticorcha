@@ -1,7 +1,7 @@
-package com.nxin.chatbot.schedule.support;
+package com.fip.chatbot.schedule.support;
 
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.schedule.domain.ScheduleTaskDef;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.schedule.domain.ScheduleTaskDef;
 import org.springframework.scheduling.support.CronExpression;
 
 import java.time.ZoneId;

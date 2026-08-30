@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.schedule.dao.ScheduleTaskInstanceDao">
+<mapper namespace="com.fip.chatbot.schedule.dao.ScheduleTaskInstanceDao">
 
-    <resultMap id="BaseResultMap" type="com.nxin.chatbot.schedule.domain.ScheduleTaskInstance">
+    <resultMap id="BaseResultMap" type="com.fip.chatbot.schedule.domain.ScheduleTaskInstance">
         <id column="id" jdbcType="BIGINT" property="id"/>
         <result column="task_def_id" property="taskDefId"/>
         <result column="plan_trigger_time" property="planTriggerTime"/>
@@ -33,7 +33,7 @@
         <result column="updated_time" property="updatedTime"/>
     </resultMap>
 
-    <insert id="insertSelective" parameterType="com.nxin.chatbot.schedule.domain.ScheduleTaskInstance" useGeneratedKeys="true" keyProperty="id">
+    <insert id="insertSelective" parameterType="com.fip.chatbot.schedule.domain.ScheduleTaskInstance" useGeneratedKeys="true" keyProperty="id">
         insert into schedule_task_instance
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="taskDefId != null">task_def_id,</if>
@@ -161,7 +161,7 @@
         order by id asc
     </select>
 
-    <select id="listByExecutorUserId" resultMap="BaseResultMap" parameterType="com.nxin.chatbot.schedule.dto.SchedulePageRequest">
+    <select id="listByExecutorUserId" resultMap="BaseResultMap" parameterType="com.fip.chatbot.schedule.dto.SchedulePageRequest">
         select * from schedule_task_instance
         where executor_user_id = #{userId}
           and result_conversation_id is not null
@@ -175,19 +175,19 @@
         limit #{pageNum,jdbcType=INTEGER},#{pageSize,jdbcType=INTEGER}
     </select>
 
-    <select id="listAllByExecutorUserId" resultMap="BaseResultMap" parameterType="com.nxin.chatbot.schedule.dto.SchedulePageRequest">
+    <select id="listAllByExecutorUserId" resultMap="BaseResultMap" parameterType="com.fip.chatbot.schedule.dto.SchedulePageRequest">
         select * from schedule_task_instance
         where executor_user_id = #{userId}
         order by id desc
         limit #{pageNum,jdbcType=INTEGER},#{pageSize,jdbcType=INTEGER}
     </select>
 
-    <select id="countAllByExecutorUserId" resultType="int" parameterType="com.nxin.chatbot.schedule.dto.SchedulePageRequest">
+    <select id="countAllByExecutorUserId" resultType="int" parameterType="com.fip.chatbot.schedule.dto.SchedulePageRequest">
         select count(1) from schedule_task_instance
         where executor_user_id = #{userId}
     </select>
 
-    <select id="countByExecutorUserIdWithConversation" resultType="int" parameterType="com.nxin.chatbot.schedule.dto.SchedulePageRequest">
+    <select id="countByExecutorUserIdWithConversation" resultType="int" parameterType="com.fip.chatbot.schedule.dto.SchedulePageRequest">
         select count(1) from schedule_task_instance
         where executor_user_id = #{userId}
           and result_conversation_id is not null
@@ -206,19 +206,19 @@
         order by id asc
     </select>
 
-    <select id="listByTaskDefId" resultMap="BaseResultMap" parameterType="com.nxin.chatbot.schedule.dto.SchedulePageRequest">
+    <select id="listByTaskDefId" resultMap="BaseResultMap" parameterType="com.fip.chatbot.schedule.dto.SchedulePageRequest">
         select * from schedule_task_instance
         where task_def_id = #{taskDefId}
         order by id desc
         limit #{pageNum,jdbcType=INTEGER},#{pageSize,jdbcType=INTEGER}
     </select>
 
-    <select id="countByTaskDefId" resultType="int" parameterType="com.nxin.chatbot.schedule.dto.SchedulePageRequest">
+    <select id="countByTaskDefId" resultType="int" parameterType="com.fip.chatbot.schedule.dto.SchedulePageRequest">
         select count(1) from schedule_task_instance
         where task_def_id = #{taskDefId}
     </select>
 
-    <select id="listByTaskDefIdAndExecutor" resultMap="BaseResultMap" parameterType="com.nxin.chatbot.schedule.dto.SchedulePageRequest">
+    <select id="listByTaskDefIdAndExecutor" resultMap="BaseResultMap" parameterType="com.fip.chatbot.schedule.dto.SchedulePageRequest">
         select * from schedule_task_instance
         where task_def_id = #{taskDefId}
           and executor_user_id = #{userId}
@@ -226,7 +226,7 @@
         limit #{pageNum,jdbcType=INTEGER},#{pageSize,jdbcType=INTEGER}
     </select>
 
-    <select id="countByTaskDefIdAndExecutor" resultType="int" parameterType="com.nxin.chatbot.schedule.dto.SchedulePageRequest">
+    <select id="countByTaskDefIdAndExecutor" resultType="int" parameterType="com.fip.chatbot.schedule.dto.SchedulePageRequest">
         select count(1) from schedule_task_instance
         where task_def_id = #{taskDefId}
           and executor_user_id = #{userId}

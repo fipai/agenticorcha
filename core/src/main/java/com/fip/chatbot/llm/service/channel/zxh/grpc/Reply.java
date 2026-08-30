@@ -3,7 +3,7 @@
 // source: agenticorcha-console.proto
 // Protobuf Java Version: 4.29.2
 
-package com.nxin.chatbot.llm.service.channel.zxh.grpc;
+package com.fip.chatbot.llm.service.channel.zxh.grpc;
 
 /**
  * Protobuf type {@code Reply}
@@ -308,7 +308,7 @@ private static final long serialVersionUID = 0L;
               Reply.class, Builder.class);
     }
 
-    // Construct using com.nxin.chatbot.llm.grpc.Reply.newBuilder()
+    // Construct using com.fip.chatbot.llm.grpc.Reply.newBuilder()
     private Builder() {
 
     }

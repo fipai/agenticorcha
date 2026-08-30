@@ -1,8 +1,8 @@
-package com.nxin.agenticorcha.console.api.v1.runtime.optimize;
+package com.fip.agenticorcha.console.api.v1.runtime.optimize;
 
-import com.nxin.agenticorcha.console.api.v1.runtime.optimize.dto.OptimizationDto;
-import com.nxin.agenticorcha.console.api.v1.runtime.optimize.service.OptimizationService;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.api.v1.runtime.optimize.dto.OptimizationDto;
+import com.fip.agenticorcha.console.api.v1.runtime.optimize.service.OptimizationService;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;

@@ -50,9 +50,9 @@
 - [ ] **Step 1: 写失败单测（解析规则）**
 
 ```java
-package com.nxin.chatbot.digital.function;
+package com.fip.chatbot.digital.function;
 
-import com.nxin.chatbot.common.config.ArchitecturePrivilegesConfigAccessor;
+import com.fip.chatbot.common.config.ArchitecturePrivilegesConfigAccessor;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -102,7 +102,7 @@ class ManageSystemSkillCreatorBoIdsTest {
 
 - [ ] **Step 2: 运行确认失败**
 
-Run: `./gradlew :core:test --tests com.nxin.chatbot.digital.function.ManageSystemSkillCreatorBoIdsTest`
+Run: `./gradlew :core:test --tests com.fip.chatbot.digital.function.ManageSystemSkillCreatorBoIdsTest`
 
 Expected: FAIL（方法不存在）
 

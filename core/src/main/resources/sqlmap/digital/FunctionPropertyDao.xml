@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.digital.dao.FunctionPropertyDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.function.FunctionProperty">
+<mapper namespace="com.fip.chatbot.digital.dao.FunctionPropertyDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.function.FunctionProperty">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="function_id" jdbcType="BIGINT" property="functionId" />
     <result column="free_use" jdbcType="BOOLEAN" property="freeUse" />
@@ -35,7 +35,7 @@
     delete from function_property
     where id = #{id,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.function.FunctionProperty" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.function.FunctionProperty" useGeneratedKeys="true">
     insert into function_property (function_id, free_use, frequent_questions, 
       introduce, process_desc, skill_md_description, business_type_code, showcase_badge_text, is_recommended, recommend_update_time,
       virtual_num, greeting, skill_execute_type, ex,
@@ -46,7 +46,7 @@
       #{virtualNum,jdbcType=INTEGER}, #{greeting,jdbcType=VARCHAR}, #{skillExecuteType,jdbcType=INTEGER}, #{ex,jdbcType=VARCHAR},
       #{updateBy,jdbcType=BIGINT}, #{updateTime,jdbcType=TIMESTAMP})
   </insert>
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.function.FunctionProperty" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.function.FunctionProperty" useGeneratedKeys="true">
     insert into function_property
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="functionId != null">
@@ -149,7 +149,7 @@
       </if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.function.FunctionProperty">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.function.FunctionProperty">
     update function_property
     <set>
       <if test="functionId != null">
@@ -203,7 +203,7 @@
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.function.FunctionProperty">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.function.FunctionProperty">
     update function_property
     set function_id = #{functionId,jdbcType=BIGINT},
       free_use = #{freeUse,jdbcType=BOOLEAN},
@@ -249,7 +249,7 @@
   </delete>
 
   <select id="selectSkillMdDescriptionBackfillCandidates"
-          resultType="com.nxin.chatbot.digital.vo.SkillMdDescriptionBackfillCandidateVo">
+          resultType="com.fip.chatbot.digital.vo.SkillMdDescriptionBackfillCandidateVo">
     SELECT
       fd.id AS functionId,
       fd.code AS code,

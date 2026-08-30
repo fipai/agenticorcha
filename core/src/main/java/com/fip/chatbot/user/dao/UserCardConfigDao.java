@@ -1,6 +1,6 @@
-package com.nxin.chatbot.user.dao;
+package com.fip.chatbot.user.dao;
 
-import com.nxin.chatbot.user.domain.UserCardConfig;
+import com.fip.chatbot.user.domain.UserCardConfig;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.stereotype.Repository;
 

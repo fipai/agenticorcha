@@ -1,7 +1,7 @@
-package com.nxin.chatbot.digital.dao;
+package com.fip.chatbot.digital.dao;
 
-import com.nxin.chatbot.digital.domain.function.FunctionProperty;
-import com.nxin.chatbot.digital.vo.SkillMdDescriptionBackfillCandidateVo;
+import com.fip.chatbot.digital.domain.function.FunctionProperty;
+import com.fip.chatbot.digital.vo.SkillMdDescriptionBackfillCandidateVo;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.stereotype.Repository;
 

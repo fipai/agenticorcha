@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.common.error;
+package com.fip.agenticorcha.console.common.error;
 
 import java.util.Set;
 

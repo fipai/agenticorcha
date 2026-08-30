@@ -1,11 +1,11 @@
-package com.nxin.chatbot.schedule.e2e;
+package com.fip.chatbot.schedule.e2e;
 
-import com.nxin.chatbot.schedule.dao.ScheduleOutboxDao;
-import com.nxin.chatbot.schedule.dao.ScheduleTaskDefDao;
-import com.nxin.chatbot.schedule.dao.ScheduleTaskInstanceDao;
-import com.nxin.chatbot.schedule.domain.ScheduleCompanySyncOutbox;
-import com.nxin.chatbot.schedule.domain.ScheduleTaskDef;
-import com.nxin.chatbot.schedule.domain.ScheduleTaskInstance;
+import com.fip.chatbot.schedule.dao.ScheduleOutboxDao;
+import com.fip.chatbot.schedule.dao.ScheduleTaskDefDao;
+import com.fip.chatbot.schedule.dao.ScheduleTaskInstanceDao;
+import com.fip.chatbot.schedule.domain.ScheduleCompanySyncOutbox;
+import com.fip.chatbot.schedule.domain.ScheduleTaskDef;
+import com.fip.chatbot.schedule.domain.ScheduleTaskInstance;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -51,8 +51,8 @@ class ScheduleMySqlE2ETest {
 
     @SpringBootConfiguration
     @EnableAutoConfiguration
-    @MapperScan("com.nxin.chatbot.schedule.dao")
-    @ComponentScan("com.nxin.chatbot.schedule")
+    @MapperScan("com.fip.chatbot.schedule.dao")
+    @ComponentScan("com.fip.chatbot.schedule")
     static class TestApp {
     }
 

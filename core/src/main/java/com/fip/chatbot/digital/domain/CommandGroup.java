@@ -1,4 +1,4 @@
-package com.nxin.chatbot.digital.domain;
+package com.fip.chatbot.digital.domain;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -37,7 +37,7 @@ public class CommandGroup implements Serializable {
     private String summary;
 
     /**
-     * 类型：1 常用指令，2 ai首页，3 报表，4 AI大脑（与 {@link com.nxin.chatbot.digital.enums.DigitalCommandTypeEnum} 一致）
+     * 类型：1 常用指令，2 ai首页，3 报表，4 AI大脑（与 {@link com.fip.chatbot.digital.enums.DigitalCommandTypeEnum} 一致）
      */
     private Integer commandType;
 

@@ -1,4 +1,4 @@
-package com.nxin.common.constants;
+package com.fip.common.constants;
 
 /**
  * 返回状态码

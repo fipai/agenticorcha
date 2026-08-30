@@ -1,13 +1,13 @@
-package com.nxin.agenticorcha.console.api.v1.builder.skills.service;
+package com.fip.agenticorcha.console.api.v1.builder.skills.service;
 
-import com.nxin.agenticorcha.console.api.v1.builder.skills.dto.CreateSkillRequest;
-import com.nxin.agenticorcha.console.api.v1.builder.skills.dto.SkillDto;
-import com.nxin.agenticorcha.console.common.error.BizException;
-import com.nxin.agenticorcha.console.common.error.ErrorCode;
-import com.nxin.agenticorcha.console.common.page.PageRequest;
-import com.nxin.agenticorcha.console.common.page.PageResponse;
-import com.nxin.agenticorcha.console.common.principal.UserPrincipal;
-import com.nxin.agenticorcha.console.integration.fip.FipSkillClient;
+import com.fip.agenticorcha.console.api.v1.builder.skills.dto.CreateSkillRequest;
+import com.fip.agenticorcha.console.api.v1.builder.skills.dto.SkillDto;
+import com.fip.agenticorcha.console.common.error.BizException;
+import com.fip.agenticorcha.console.common.error.ErrorCode;
+import com.fip.agenticorcha.console.common.page.PageRequest;
+import com.fip.agenticorcha.console.common.page.PageResponse;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.integration.fip.FipSkillClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

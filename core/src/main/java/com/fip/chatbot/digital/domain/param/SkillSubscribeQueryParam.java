@@ -1,4 +1,4 @@
-package com.nxin.chatbot.digital.domain.param;
+package com.fip.chatbot.digital.domain.param;
 
 import java.util.List;
 import lombok.Data;

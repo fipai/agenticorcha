@@ -1,4 +1,4 @@
-package com.nxin.chatbot.llm.openclaw.vo;
+package com.fip.chatbot.llm.openclaw.vo;
 
 import lombok.Data;
 

@@ -1,6 +1,6 @@
-package com.nxin.chatbot.llm.openclaw.support;
+package com.fip.chatbot.llm.openclaw.support;
 
-import com.nxin.chatbot.common.utils.Sha256Utils;
+import com.fip.chatbot.common.utils.Sha256Utils;
 import java.time.Instant;
 import java.util.Date;
 import org.apache.commons.lang3.StringUtils;

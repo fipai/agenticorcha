@@ -1,13 +1,13 @@
-package com.nxin.chatbot.conversation.service.impl;
+package com.fip.chatbot.conversation.service.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.conversation.dao.ChatMessageHistoryDao;
-import com.nxin.chatbot.conversation.domain.ChatMessageHistory;
-import com.nxin.chatbot.conversation.service.ConversationSessionContextService;
-import com.nxin.chatbot.rasa.support.WebhookMsgInputSupport;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.conversation.dao.ChatMessageHistoryDao;
+import com.fip.chatbot.conversation.domain.ChatMessageHistory;
+import com.fip.chatbot.conversation.service.ConversationSessionContextService;
+import com.fip.chatbot.rasa.support.WebhookMsgInputSupport;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

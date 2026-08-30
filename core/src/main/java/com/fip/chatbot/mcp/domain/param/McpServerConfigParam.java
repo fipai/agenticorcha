@@ -1,6 +1,6 @@
-package com.nxin.chatbot.mcp.domain.param;
+package com.fip.chatbot.mcp.domain.param;
 
-import com.nxin.common.entity.PageInfo;
+import com.fip.common.entity.PageInfo;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 

@@ -1,7 +1,7 @@
-package com.nxin.chatbot.llm.openclaw.support;
+package com.fip.chatbot.llm.openclaw.support;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 
 /**
  * OpenClaw / ClawAgent 共用的业务环境参数（与 instructions 中「业务环境参数」、runtime/json payload 同源）。

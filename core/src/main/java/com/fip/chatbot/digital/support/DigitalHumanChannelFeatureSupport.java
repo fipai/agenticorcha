@@ -1,7 +1,7 @@
-package com.nxin.chatbot.digital.support;
+package com.fip.chatbot.digital.support;
 
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.digital.enums.DigitalHumanChannelFeatureEnum;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.digital.enums.DigitalHumanChannelFeatureEnum;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;

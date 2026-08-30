@@ -1,4 +1,4 @@
-package com.nxin.chatbot.llm.support;
+package com.fip.chatbot.llm.support;
 
 public final class ReplyTimingStatus {
 

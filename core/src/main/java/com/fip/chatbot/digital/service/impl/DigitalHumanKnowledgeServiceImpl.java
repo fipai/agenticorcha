@@ -1,28 +1,28 @@
-package com.nxin.chatbot.digital.service.impl;
+package com.fip.chatbot.digital.service.impl;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.constants.RedisConstants;
-import com.nxin.chatbot.common.redis.RedisCache;
-import com.nxin.chatbot.common.utils.KnowledgeBaseUtils;
-import com.nxin.chatbot.knowledge.support.EnterpriseKbScopeFilter;
-import com.nxin.chatbot.knowledge.zsk.client.ZskKnowledgeApiClient;
-import com.nxin.chatbot.knowledge.zsk.support.ZskMsgInputSupport;
-import com.nxin.chatbot.digital.dao.DigitalHumanDao;
-import com.nxin.chatbot.digital.dao.DigitalKnowledgeDao;
-import com.nxin.chatbot.digital.dao.KnowledgeBaseDao;
-import com.nxin.chatbot.digital.dao.KnowledgeBaseEnterpriseDao;
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.digital.domain.DigitalKnowledge;
-import com.nxin.chatbot.digital.domain.KnowledgeBase;
-import com.nxin.chatbot.digital.domain.KnowledgeBaseDTO;
-import com.nxin.chatbot.digital.enums.KnowledgeBaseFormType;
-import com.nxin.chatbot.digital.param.ZskKnowledgeImportParam;
-import com.nxin.chatbot.digital.service.DigitalHumanKnowledgeService;
-import com.nxin.chatbot.digital.vo.KnowledgeBaseVo;
-import com.nxin.chatbot.digital.vo.ZskKnowledgeCandidateVo;
-import com.nxin.chatbot.digital.vo.ZskKnowledgeImportResultVo;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.redis.RedisCache;
+import com.fip.chatbot.common.utils.KnowledgeBaseUtils;
+import com.fip.chatbot.knowledge.support.EnterpriseKbScopeFilter;
+import com.fip.chatbot.knowledge.zsk.client.ZskKnowledgeApiClient;
+import com.fip.chatbot.knowledge.zsk.support.ZskMsgInputSupport;
+import com.fip.chatbot.digital.dao.DigitalHumanDao;
+import com.fip.chatbot.digital.dao.DigitalKnowledgeDao;
+import com.fip.chatbot.digital.dao.KnowledgeBaseDao;
+import com.fip.chatbot.digital.dao.KnowledgeBaseEnterpriseDao;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.domain.DigitalKnowledge;
+import com.fip.chatbot.digital.domain.KnowledgeBase;
+import com.fip.chatbot.digital.domain.KnowledgeBaseDTO;
+import com.fip.chatbot.digital.enums.KnowledgeBaseFormType;
+import com.fip.chatbot.digital.param.ZskKnowledgeImportParam;
+import com.fip.chatbot.digital.service.DigitalHumanKnowledgeService;
+import com.fip.chatbot.digital.vo.KnowledgeBaseVo;
+import com.fip.chatbot.digital.vo.ZskKnowledgeCandidateVo;
+import com.fip.chatbot.digital.vo.ZskKnowledgeImportResultVo;
+import com.fip.common.entity.SysResult;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -684,12 +684,12 @@ public class DigitalHumanKnowledgeServiceImpl implements DigitalHumanKnowledgeSe
         if (knowledgeIds.isEmpty()) {
             return;
         }
-        List<com.nxin.chatbot.digital.domain.KnowledgeBaseEnterprise> rows =
+        List<com.fip.chatbot.digital.domain.KnowledgeBaseEnterprise> rows =
                 knowledgeBaseEnterpriseDao.selectByKnowledgeIds(knowledgeIds);
         Map<Long, List<Long>> idMap = new HashMap<>();
         Map<Long, List<String>> nameMap = new HashMap<>();
         if (!CollectionUtils.isEmpty(rows)) {
-            for (com.nxin.chatbot.digital.domain.KnowledgeBaseEnterprise row : rows) {
+            for (com.fip.chatbot.digital.domain.KnowledgeBaseEnterprise row : rows) {
                 if (row == null || row.getKnowledgeId() == null) {
                     continue;
                 }

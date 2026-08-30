@@ -1,4 +1,4 @@
-package com.nxin.chatbot.common.constants;
+package com.fip.chatbot.common.constants;
 
 public class ConstantDify {
 

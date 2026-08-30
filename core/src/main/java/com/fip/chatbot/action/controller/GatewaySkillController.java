@@ -1,8 +1,8 @@
-package com.nxin.chatbot.action.controller;
+package com.fip.chatbot.action.controller;
 
-import com.nxin.chatbot.action.service.GatewayService;
-import com.nxin.chatbot.action.vo.GatewayQueryParam;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.action.service.GatewayService;
+import com.fip.chatbot.action.vo.GatewayQueryParam;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;

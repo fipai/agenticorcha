@@ -1,13 +1,13 @@
-package com.nxin.chatbot.digital.service.impl.function;
+package com.fip.chatbot.digital.service.impl.function;
 
-import com.nxin.chatbot.digital.dao.FunctionPropertyDao;
-import com.nxin.chatbot.digital.domain.function.FunctionProperty;
-import com.nxin.chatbot.digital.domain.param.FunctionPropertyParam;
-import com.nxin.chatbot.digital.event.FunctionChangedEventPublisher;
-import com.nxin.chatbot.digital.dao.FunctionDetailDao;
-import com.nxin.chatbot.digital.domain.function.FunctionDetail;
-import com.nxin.chatbot.digital.service.function.FunctionPropertyService;
-import com.nxin.chatbot.digital.service.function.FunctionPropertySkillMdService;
+import com.fip.chatbot.digital.dao.FunctionPropertyDao;
+import com.fip.chatbot.digital.domain.function.FunctionProperty;
+import com.fip.chatbot.digital.domain.param.FunctionPropertyParam;
+import com.fip.chatbot.digital.event.FunctionChangedEventPublisher;
+import com.fip.chatbot.digital.dao.FunctionDetailDao;
+import com.fip.chatbot.digital.domain.function.FunctionDetail;
+import com.fip.chatbot.digital.service.function.FunctionPropertyService;
+import com.fip.chatbot.digital.service.function.FunctionPropertySkillMdService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;

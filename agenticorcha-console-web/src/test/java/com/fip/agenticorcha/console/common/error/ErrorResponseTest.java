@@ -1,4 +1,4 @@
-package com.nxin.agenticorcha.console.common.error;
+package com.fip.agenticorcha.console.common.error;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;

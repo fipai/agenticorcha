@@ -3,7 +3,7 @@
 **日期**：2026-07-06  
 **状态**：📋 **代码已落地**（`backend` 默认 `engram`；生产切换 `ai-brain` 待 Apollo 灰度）  
 **范围**：`agenticorcha-console-service` 在 **ZXH2（`Zxh2Channel`）** 与 **OpenClaw（`OpenClawChannel`）** 将 Soul / 长期记忆后端，从 **Engram REST** 迁移至 **AI Brain 外部模型记忆接口**（`ace.nxin.com` `/brain/external/*`）  
-**源码包**：`com.nxin.chatbot.engram`（迁移期保留包名，避免大面积重命名）  
+**源码包**：`com.fip.chatbot.engram`（迁移期保留包名，避免大面积重命名）  
 
 **参考文档**：
 

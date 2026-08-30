@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.digital.dao.HumanAppearanceDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.digital.domain.HumanAppearance">
+<mapper namespace="com.fip.chatbot.digital.dao.HumanAppearanceDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.HumanAppearance">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="human_id" jdbcType="BIGINT" property="humanId" />
     <result column="question_fonts_color" jdbcType="VARCHAR" property="questionFontsColor" />
@@ -34,7 +34,7 @@
     delete from human_appearance
     where id = #{id,jdbcType=BIGINT}
   </delete>
-  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.HumanAppearance" useGeneratedKeys="true">
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.HumanAppearance" useGeneratedKeys="true">
     insert into human_appearance (human_id, question_fonts_color, question_background_color, 
       reply_fonts_color, reply_background_color,  theme, common_question_background, common_question_border,
       image_type, client_type, `status`, 
@@ -47,7 +47,7 @@
       #{createBy,jdbcType=BIGINT}, #{updateBy,jdbcType=BIGINT}, #{createTime,jdbcType=TIMESTAMP}, 
       #{updateTime,jdbcType=TIMESTAMP})
   </insert>
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.digital.domain.HumanAppearance" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.HumanAppearance" useGeneratedKeys="true">
     insert into human_appearance
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="humanId != null">
@@ -144,7 +144,7 @@
       </if>
     </trim>
   </insert>
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.digital.domain.HumanAppearance">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.HumanAppearance">
     update human_appearance
     <set>
       <if test="humanId != null">
@@ -195,7 +195,7 @@
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
-  <update id="updateByPrimaryKey" parameterType="com.nxin.chatbot.digital.domain.HumanAppearance">
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.HumanAppearance">
     update human_appearance
     set human_id = #{humanId,jdbcType=BIGINT},
       question_fonts_color = #{questionFontsColor,jdbcType=VARCHAR},

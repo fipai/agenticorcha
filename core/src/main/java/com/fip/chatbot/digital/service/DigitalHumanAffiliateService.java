@@ -1,10 +1,10 @@
-package com.nxin.chatbot.digital.service;
+package com.fip.chatbot.digital.service;
 
-import com.nxin.chatbot.digital.domain.DigitalHuman;
-import com.nxin.chatbot.digital.domain.DigitalHumanAffiliate;
-import com.nxin.chatbot.digital.vo.DigitalHumanAffiliateVo;
-import com.nxin.common.entity.SysResult;
-import com.nxin.common.entity.UserVo;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.digital.domain.DigitalHumanAffiliate;
+import com.fip.chatbot.digital.vo.DigitalHumanAffiliateVo;
+import com.fip.common.entity.SysResult;
+import com.fip.common.entity.UserVo;
 
 import java.util.List;
 

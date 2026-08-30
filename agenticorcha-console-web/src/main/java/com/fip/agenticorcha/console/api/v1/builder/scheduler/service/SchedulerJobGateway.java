@@ -1,6 +1,6 @@
-package com.nxin.agenticorcha.console.api.v1.builder.scheduler.service;
+package com.fip.agenticorcha.console.api.v1.builder.scheduler.service;
 
-import com.nxin.agenticorcha.console.api.v1.builder.scheduler.dto.SchedulerJobDto;
+import com.fip.agenticorcha.console.api.v1.builder.scheduler.dto.SchedulerJobDto;
 
 import java.util.List;
 import java.util.Optional;
@@ -20,7 +20,7 @@ import java.util.Optional;
  *
  * <p>Why: chat-service scheduler uses Long ids and an executor-user model
  * that's unrelated to our tenant-scoped {@link
- * com.nxin.agenticorcha.console.common.principal.UserPrincipal}. Keeping the
+ * com.fip.agenticorcha.console.common.principal.UserPrincipal}. Keeping the
  * translation in a dedicated gateway means the {@link SchedulerService} does
  * not leak chat-service types into our /api/v1 surface.
  */

@@ -1,4 +1,4 @@
-package com.nxin.chatbot.echarts.vo;
+package com.fip.chatbot.echarts.vo;
 
 import lombok.Data;
 

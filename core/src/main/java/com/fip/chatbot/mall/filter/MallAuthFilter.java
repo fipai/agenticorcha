@@ -1,13 +1,13 @@
-package com.nxin.chatbot.mall.filter;
+package com.fip.chatbot.mall.filter;
 
 import com.alibaba.fastjson2.JSON;
 import com.ctrip.framework.apollo.ConfigService;
-import com.nxin.chatbot.common.redis.RedisService;
-import com.nxin.chatbot.mall.client.InvalidNewxSystemHostException;
-import com.nxin.chatbot.mall.client.NewxMemberApiClient;
-import com.nxin.chatbot.mall.converter.NewxMemberToUserVoConverter;
-import com.nxin.common.constants.Constants;
-import com.nxin.common.entity.UserVo;
+import com.fip.chatbot.common.redis.RedisService;
+import com.fip.chatbot.mall.client.InvalidNewxSystemHostException;
+import com.fip.chatbot.mall.client.NewxMemberApiClient;
+import com.fip.chatbot.mall.converter.NewxMemberToUserVoConverter;
+import com.fip.common.constants.Constants;
+import com.fip.common.entity.UserVo;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

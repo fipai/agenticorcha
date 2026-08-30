@@ -1,6 +1,6 @@
-package com.nxin.chatbot.digital.vo;
+package com.fip.chatbot.digital.vo;
 
-import com.nxin.chatbot.digital.domain.CommandGroup;
+import com.fip.chatbot.digital.domain.CommandGroup;
 import lombok.Data;
 import lombok.ToString;
 

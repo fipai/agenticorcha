@@ -1,10 +1,10 @@
-package com.nxin.chatbot.engram.service;
+package com.fip.chatbot.engram.service;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.common.constants.RedisConstants;
-import com.nxin.chatbot.common.redis.RedisCache;
-import com.nxin.chatbot.common.utils.StringUtils;
-import com.nxin.chatbot.engram.config.EngramProperties;
+import com.fip.chatbot.common.constants.RedisConstants;
+import com.fip.chatbot.common.redis.RedisCache;
+import com.fip.chatbot.common.utils.StringUtils;
+import com.fip.chatbot.engram.config.EngramProperties;
 import org.springframework.stereotype.Service;
 
 import java.util.concurrent.TimeUnit;

@@ -1,4 +1,4 @@
-package com.nxin.chatbot.digital.dto;
+package com.fip.chatbot.digital.dto;
 
 import lombok.Data;
 import lombok.ToString;

@@ -1,12 +1,12 @@
-package com.nxin.chatbot.schedule.service.impl;
+package com.fip.chatbot.schedule.service.impl;
 
-import com.nxin.chatbot.schedule.config.ScheduleConstants;
-import com.nxin.chatbot.schedule.dao.ScheduleTaskExecutorDao;
-import com.nxin.chatbot.schedule.domain.ScheduleTaskDef;
-import com.nxin.chatbot.schedule.domain.ScheduleTaskExecutor;
-import com.nxin.chatbot.schedule.enums.ExecutorRouteStrategyEnum;
-import com.nxin.chatbot.schedule.exception.NonRetryableScheduleException;
-import com.nxin.chatbot.schedule.service.ScheduleExecutorService;
+import com.fip.chatbot.schedule.config.ScheduleConstants;
+import com.fip.chatbot.schedule.dao.ScheduleTaskExecutorDao;
+import com.fip.chatbot.schedule.domain.ScheduleTaskDef;
+import com.fip.chatbot.schedule.domain.ScheduleTaskExecutor;
+import com.fip.chatbot.schedule.enums.ExecutorRouteStrategyEnum;
+import com.fip.chatbot.schedule.exception.NonRetryableScheduleException;
+import com.fip.chatbot.schedule.service.ScheduleExecutorService;
 import jakarta.annotation.Resource;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;

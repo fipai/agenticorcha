@@ -1,8 +1,8 @@
-package com.nxin.chatbot.openclaw.support;
+package com.fip.chatbot.openclaw.support;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.nxin.chatbot.llm.openclaw.support.OpenClawBusinessContextBuilder;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.llm.openclaw.support.OpenClawBusinessContextBuilder;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

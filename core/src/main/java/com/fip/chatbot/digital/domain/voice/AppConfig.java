@@ -1,4 +1,4 @@
-package com.nxin.chatbot.digital.domain.voice;
+package com.fip.chatbot.digital.domain.voice;
 
 import lombok.Data;
 

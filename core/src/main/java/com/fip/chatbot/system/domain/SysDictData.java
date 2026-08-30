@@ -1,9 +1,9 @@
-package com.nxin.chatbot.system.domain;
+package com.fip.chatbot.system.domain;
 
 import cn.afterturn.easypoi.excel.annotation.Excel;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.nxin.common.constants.Constants;
-import com.nxin.common.entity.PageInfo;
+import com.fip.common.constants.Constants;
+import com.fip.common.entity.PageInfo;
 import jakarta.validation.constraints.Size;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;

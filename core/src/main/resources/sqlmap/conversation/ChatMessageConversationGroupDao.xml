@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.nxin.chatbot.conversation.dao.ChatMessageConversationGroupDao">
-  <resultMap id="BaseResultMap" type="com.nxin.chatbot.conversation.domain.ChatMessageConversationGroup">
+<mapper namespace="com.fip.chatbot.conversation.dao.ChatMessageConversationGroupDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.conversation.domain.ChatMessageConversationGroup">
     <id column="id" jdbcType="BIGINT" property="id" />
     <result column="user_id" jdbcType="BIGINT" property="userId" />
     <result column="system_id" jdbcType="INTEGER" property="systemId" />
@@ -63,7 +63,7 @@
     limit #{pageNum,jdbcType=INTEGER}, #{pageSize,jdbcType=INTEGER}
   </select>
 
-  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.nxin.chatbot.conversation.domain.ChatMessageConversationGroup" useGeneratedKeys="true">
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.conversation.domain.ChatMessageConversationGroup" useGeneratedKeys="true">
     insert into chat_message_conversation_group
     <trim prefix="(" suffix=")" suffixOverrides=",">
       <if test="userId != null">user_id,</if>
@@ -87,7 +87,7 @@
     </trim>
   </insert>
 
-  <update id="updateByPrimaryKeySelective" parameterType="com.nxin.chatbot.conversation.domain.ChatMessageConversationGroup">
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.conversation.domain.ChatMessageConversationGroup">
     update chat_message_conversation_group
     <set>
       <if test="userId != null">user_id = #{userId,jdbcType=BIGINT},</if>

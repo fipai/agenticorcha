@@ -1,7 +1,7 @@
-package com.nxin.chatbot.schedule.support;
+package com.fip.chatbot.schedule.support;
 
-import com.nxin.chatbot.schedule.config.ScheduleConstants;
-import com.nxin.chatbot.schedule.config.ScheduleProperties;
+import com.fip.chatbot.schedule.config.ScheduleConstants;
+import com.fip.chatbot.schedule.config.ScheduleProperties;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -25,11 +25,11 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * 方案 {@code chatbot:schedule:ready:stream} + 消费组 {@link com.nxin.chatbot.schedule.config.ScheduleConstants#CONSUMER_GROUP}。
+ * 方案 {@code chatbot:schedule:ready:stream} + 消费组 {@link com.fip.chatbot.schedule.config.ScheduleConstants#CONSUMER_GROUP}。
  * <p>
  * <b>启动</b>：{@code XGROUP CREATE ... MKSTREAM}（由 Spring 封装）确保组存在。  
  * <b>读</b>：{@code XREADGROUP} 阻塞拉取，消费者名为进程级唯一。  
- * <b>确认</b>：仅在业务与 DB 终态可闭环后 {@code XACK}，语义见 {@link com.nxin.chatbot.schedule.service.impl.ScheduleExecuteServiceImpl}。
+ * <b>确认</b>：仅在业务与 DB 终态可闭环后 {@code XACK}，语义见 {@link com.fip.chatbot.schedule.service.impl.ScheduleExecuteServiceImpl}。
  * </p>
  */
 @Slf4j

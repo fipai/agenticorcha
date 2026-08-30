@@ -1,8 +1,8 @@
-package com.nxin.chatbot.digital.controller.api;
+package com.fip.chatbot.digital.controller.api;
 
-import com.nxin.chatbot.common.base.BaseController;
-import com.nxin.chatbot.digital.service.DigitalHumanService;
-import com.nxin.common.entity.SysResult;
+import com.fip.chatbot.common.base.BaseController;
+import com.fip.chatbot.digital.service.DigitalHumanService;
+import com.fip.common.entity.SysResult;
 import jakarta.annotation.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

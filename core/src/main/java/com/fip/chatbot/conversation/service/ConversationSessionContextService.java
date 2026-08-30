@@ -1,7 +1,7 @@
-package com.nxin.chatbot.conversation.service;
+package com.fip.chatbot.conversation.service;
 
 import com.alibaba.fastjson2.JSONArray;
-import com.nxin.chatbot.rasa.vo.WebhookVo;
+import com.fip.chatbot.rasa.vo.WebhookVo;
 
 /**
  * 按 {@code msgInput.appendSessionContentType=1} 从 {@code chat_message_history} 拼装会话上下文（当前仅 ZXH2 通道使用）。

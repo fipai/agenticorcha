@@ -1,4 +1,4 @@
-package com.nxin.chatbot.digital.domain.arithmetic;
+package com.fip.chatbot.digital.domain.arithmetic;
 
 import java.io.Serializable;
 import java.util.Date;
