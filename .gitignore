@@ -39,3 +39,7 @@ out/
 /gradle/
 
 node_modules
+
+# Local runtime logs (Spring Boot writes app.log + phase*.log here)
+logs/
+*.log
