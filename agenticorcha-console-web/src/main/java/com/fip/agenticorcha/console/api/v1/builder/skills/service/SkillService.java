@@ -8,6 +8,7 @@ import com.fip.agenticorcha.console.common.page.PageRequest;
 import com.fip.agenticorcha.console.common.page.PageResponse;
 import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import com.fip.agenticorcha.console.integration.fip.FipSkillClient;
+import com.fip.agenticorcha.console.integration.fip.FipSkillWriteClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -35,6 +36,7 @@ import java.util.Map;
 public class SkillService {
 
     private final FipSkillClient fipSkillClient;
+    private final FipSkillWriteClient fipSkillWriteClient;
 
     public PageResponse<SkillDto> list(UserPrincipal principal, PageRequest pageReq) {
         log.debug("listSkills tenant={} page={} pageSize={}",
@@ -74,50 +76,32 @@ public class SkillService {
         if (principal == null) {
             throw new BizException(ErrorCode.AUTH_FORBIDDEN, "principal missing");
         }
-        // TODO Phase 4: forward to fip POST /api/v1/skills
-        log.info("createSkill (stub) tenant={} name={}", principal.tenantId(), req.name());
-        Instant now = Instant.now();
-        return new SkillDto(
-                "skill-" + System.currentTimeMillis(),
-                req.name(),
-                req.type(),
-                req.displayName(),
-                req.description() == null ? "" : req.description(),
-                req.version(),
-                req.author(),
-                0,
-                now,
-                now
-        );
+        if (req == null || req.name() == null || req.name().isBlank()) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "skill name is required");
+        }
+        log.info("createSkill tenant={} name={}", principal.tenantId(), req.name());
+        Map<String, Object> raw = fipSkillWriteClient.createSkill(req.toMap());
+        return toSkillDto(raw);
     }
 
     public SkillDto update(UserPrincipal principal, String id, CreateSkillRequest req) {
         if (id == null || id.isBlank()) {
             throw new BizException(ErrorCode.VALIDATION_ERROR, "skill id is required");
         }
-        // TODO Phase 4: forward to fip PUT /api/v1/skills/{id}
-        log.info("updateSkill (stub) tenant={} id={}", principal.tenantId(), id);
-        Instant now = Instant.now();
-        return new SkillDto(
-                id,
-                req.name(),
-                req.type(),
-                req.displayName(),
-                req.description() == null ? "" : req.description(),
-                req.version(),
-                req.author(),
-                0,
-                now,
-                now
-        );
+        if (req == null) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "skill body is required");
+        }
+        log.info("updateSkill tenant={} id={}", principal.tenantId(), id);
+        Map<String, Object> raw = fipSkillWriteClient.updateSkill(id, req.toMap());
+        return toSkillDto(raw);
     }
 
     public void delete(UserPrincipal principal, String id) {
         if (id == null || id.isBlank()) {
             throw new BizException(ErrorCode.VALIDATION_ERROR, "skill id is required");
         }
-        // TODO Phase 4: forward to fip DELETE /api/v1/skills/{id}
-        log.info("deleteSkill (stub) tenant={} id={}", principal.tenantId(), id);
+        log.info("deleteSkill tenant={} id={}", principal.tenantId(), id);
+        fipSkillWriteClient.deleteSkill(id);
     }
 
     // --- normalization ---

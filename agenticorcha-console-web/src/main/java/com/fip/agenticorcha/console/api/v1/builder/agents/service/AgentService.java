@@ -3,6 +3,7 @@ package com.fip.agenticorcha.console.api.v1.builder.agents.service;
 import com.fip.agenticorcha.console.api.v1.builder.agents.dto.AgentDetailDto;
 import com.fip.agenticorcha.console.api.v1.builder.agents.dto.AgentDto;
 import com.fip.agenticorcha.console.api.v1.builder.agents.dto.AgentStatus;
+import com.fip.agenticorcha.console.api.v1.builder.agents.dto.CreateAgentRequest;
 import com.fip.agenticorcha.console.api.v1.builder.agents.dto.OwnerType;
 import com.fip.agenticorcha.console.api.v1.builder.agents.dto.SkillRefDto;
 import com.fip.agenticorcha.console.common.error.BizException;
@@ -11,7 +12,7 @@ import com.fip.agenticorcha.console.common.page.PageRequest;
 import com.fip.agenticorcha.console.common.page.PageResponse;
 import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import com.fip.agenticorcha.console.integration.fip.FipAgentClient;
-import com.fip.agenticorcha.console.integration.fip.FipAgentRawClient;
+import com.fip.agenticorcha.console.integration.fip.FipAgentWriteClient;
 import com.fip.agenticorcha.console.integration.fip.FipSkillClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -46,7 +47,7 @@ public class AgentService {
     private static final int DEFAULT_VERSION_TYPE = 2;
 
     private final FipAgentClient fipAgentClient;
-    private final FipAgentRawClient fipAgentRawClient;
+    private final FipAgentWriteClient fipAgentWriteClient;
     private final FipSkillClient fipSkillClient;
 
     /**
@@ -84,10 +85,9 @@ public class AgentService {
         }
         Map<String, Object> raw;
         try {
-            // Phase 3 §4 fix: route single-agent fetches through the raw client
-            // (no Resilience4j breaker) so HTTP 404 reaches this catch block
-            // and surfaces as 404 RESOURCE_NOT_FOUND instead of 502 FIP_UNREACHABLE.
-            raw = fipAgentRawClient.getAgent(id);
+            raw = fipAgentClient.getAgent(id);
+        } catch (BizException e) {
+            throw e;
         } catch (HttpClientErrorException.NotFound nf) {
             throw new BizException(ErrorCode.RESOURCE_NOT_FOUND, "agent not found: " + id);
         }
@@ -117,6 +117,57 @@ public class AgentService {
 
         // TODO: Phase 3 — pull version history from fip once the endpoint is exposed.
         return new AgentDetailDto(agent, skills, Collections.emptyList());
+    }
+
+    /**
+     * Create a new agent. Forwards the {@link CreateAgentRequest} payload
+     * (via {@link CreateAgentRequest#toMap()}) to fip's
+     * {@code POST /api/v1/agents} and normalizes the response through
+     * {@link #toAgentDto}. 4xx responses from fip (e.g., 400 validation,
+     * 409 conflict) propagate as {@code HttpClientErrorException} and are
+     * translated to the appropriate {@link ErrorCode} by the global
+     * exception advice.
+     */
+    public AgentDto createAgent(UserPrincipal principal, CreateAgentRequest req) {
+        if (principal == null) {
+            throw new BizException(ErrorCode.AUTH_FORBIDDEN, "principal missing");
+        }
+        if (req == null || req.name() == null || req.name().isBlank()) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "agent name is required");
+        }
+        log.info("createAgent tenant={} name={}", principal.tenantId(), req.name());
+        Map<String, Object> raw = fipAgentWriteClient.createAgent(req.toMap());
+        return toAgentDto(raw);
+    }
+
+    /**
+     * Update an existing agent. Same forwarding pattern as
+     * {@link #createAgent}; {@code ownerType}/{@code identity}/{@code ownerId}
+     * in the request are dropped by {@link CreateAgentRequest#toMap()} since
+     * the underlying ORM does not persist them.
+     */
+    public AgentDto updateAgent(UserPrincipal principal, String id, CreateAgentRequest req) {
+        if (id == null || id.isBlank()) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "agent id is required");
+        }
+        if (req == null) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "agent body is required");
+        }
+        log.info("updateAgent tenant={} id={}", principal.tenantId(), id);
+        Map<String, Object> raw = fipAgentWriteClient.updateAgent(id, req.toMap());
+        return toAgentDto(raw);
+    }
+
+    /**
+     * Delete an agent by id. 204 No Content on success; 404 surfaces as
+     * {@link ErrorCode#RESOURCE_NOT_FOUND}.
+     */
+    public void deleteAgent(UserPrincipal principal, String id) {
+        if (id == null || id.isBlank()) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "agent id is required");
+        }
+        log.info("deleteAgent tenant={} id={}", principal.tenantId(), id);
+        fipAgentWriteClient.deleteAgent(id);
     }
 
     // --- normalization ---

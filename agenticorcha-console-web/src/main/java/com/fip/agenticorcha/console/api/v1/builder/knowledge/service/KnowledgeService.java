@@ -9,6 +9,7 @@ import com.fip.agenticorcha.console.common.page.PageRequest;
 import com.fip.agenticorcha.console.common.page.PageResponse;
 import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import com.fip.agenticorcha.console.integration.fip.FipKnowledgeClient;
+import com.fip.agenticorcha.console.integration.fip.FipKnowledgeWriteClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -33,6 +34,7 @@ import java.util.Map;
 public class KnowledgeService {
 
     private final FipKnowledgeClient fipKnowledgeClient;
+    private final FipKnowledgeWriteClient fipKnowledgeWriteClient;
 
     public PageResponse<KnowledgeDto> list(UserPrincipal principal, PageRequest pageReq) {
         log.debug("listKnowledge tenant={} page={} pageSize={}",
@@ -74,20 +76,22 @@ public class KnowledgeService {
         if (name == null || name.isBlank()) {
             throw new BizException(ErrorCode.VALIDATION_ERROR, "knowledge name is required");
         }
-        log.info("createKnowledge (stub) tenant={} name={}", principal.tenantId(), name);
-        Instant now = Instant.now();
-        return new KnowledgeDto(
-                "kb-" + System.currentTimeMillis(),
-                name,
-                description == null ? "" : description,
-                datasetIds == null ? Collections.emptyList() : datasetIds,
-                new IndexConfigDto("dense", 512, 50, "text-embedding-3-small"),
-                new RetrievalConfigDto("vector", 5, 0.7),
-                now,
-                now
-        );
+        log.info("createKnowledge tenant={} name={}", principal.tenantId(), name);
+        Map<String, Object> body = new java.util.LinkedHashMap<>();
+        body.put("title", name);
+        body.put("meta", description == null ? "" : description);
+        Map<String, Object> raw = fipKnowledgeWriteClient.createKnowledge(body);
+        return toKnowledgeDto(raw);
     }
 
+    /**
+     * Update the index configuration for a knowledge base.
+     *
+     * <p>Forwards to fip's dedicated {@code PUT /api/v1/knowledge/{id}/index-config}
+     * so the typed cfg survives the round-trip. fip persists it into the
+     * {@code meta} column as a {@code [index]{json}} marker line until the
+     * ORM gains a real column.
+     */
     public KnowledgeDto updateIndexConfig(UserPrincipal principal, String id, IndexConfigDto cfg) {
         if (id == null || id.isBlank()) {
             throw new BizException(ErrorCode.VALIDATION_ERROR, "knowledge id is required");
@@ -95,25 +99,17 @@ public class KnowledgeService {
         if (cfg == null) {
             throw new BizException(ErrorCode.VALIDATION_ERROR, "index config is required");
         }
-        log.info("updateIndexConfig (stub) tenant={} id={}", principal.tenantId(), id);
-        // TODO Phase 5: forward to fip PUT /api/v1/knowledge/{id}/index-config
-        return new KnowledgeDto(
-                id,
-                "(stub)",
-                "",
-                Collections.emptyList(),
-                cfg,
-                new RetrievalConfigDto("vector", 5, 0.7),
-                Instant.now(),
-                Instant.now()
-        );
+        log.info("updateIndexConfig tenant={} id={}", principal.tenantId(), id);
+        Map<String, Object> raw = fipKnowledgeWriteClient.updateIndexConfig(id, cfg.toMap());
+        return toKnowledgeDto(raw);
     }
 
     public void delete(UserPrincipal principal, String id) {
         if (id == null || id.isBlank()) {
             throw new BizException(ErrorCode.VALIDATION_ERROR, "knowledge id is required");
         }
-        log.info("deleteKnowledge (stub) tenant={} id={}", principal.tenantId(), id);
+        log.info("deleteKnowledge tenant={} id={}", principal.tenantId(), id);
+        fipKnowledgeWriteClient.deleteKnowledge(id);
     }
 
     // --- normalization ---

@@ -7,6 +7,7 @@ import com.fip.agenticorcha.console.common.page.PageRequest;
 import com.fip.agenticorcha.console.common.page.PageResponse;
 import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import com.fip.agenticorcha.console.integration.fip.FipTriggerClient;
+import com.fip.agenticorcha.console.integration.fip.FipTriggerWriteClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -31,6 +32,7 @@ import java.util.Map;
 public class TriggerService {
 
     private final FipTriggerClient fipTriggerClient;
+    private final FipTriggerWriteClient fipTriggerWriteClient;
 
     public PageResponse<TriggerDto> list(UserPrincipal principal, PageRequest pageReq) {
         log.debug("listTriggers tenant={} page={} pageSize={}",
@@ -72,25 +74,45 @@ public class TriggerService {
         if (name == null || name.isBlank()) {
             throw new BizException(ErrorCode.VALIDATION_ERROR, "trigger name is required");
         }
-        log.info("createTrigger (stub) tenant={} name={} type={}", principal.tenantId(), name, type);
-        Instant now = Instant.now();
-        return new TriggerDto(
-                "tr-" + System.currentTimeMillis(),
-                name,
-                type == null ? "cron" : type,
-                schedule,
-                agentId,
-                true,
-                now,
-                now
-        );
+        log.info("createTrigger tenant={} name={} type={}", principal.tenantId(), name, type);
+        Map<String, Object> raw = fipTriggerWriteClient.createTrigger(
+                new com.fip.agenticorcha.console.api.v1.builder.triggers.dto.CreateTriggerRequest(
+                        name, type, schedule, agentId).toMap());
+        return toTriggerDto(raw);
+    }
+
+    public TriggerDto update(UserPrincipal principal, String id, String name, String type,
+                             String schedule, String agentId, Boolean enabled) {
+        if (id == null || id.isBlank()) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "trigger id is required");
+        }
+        Map<String, Object> body = new java.util.LinkedHashMap<>();
+        if (name != null && !name.isBlank()) body.put("title", name);
+        StringBuilder desc = new StringBuilder();
+        if (type != null && !type.isBlank()) {
+            desc.append("type=").append(type);
+        }
+        if (schedule != null && !schedule.isBlank()) {
+            if (desc.length() > 0) desc.append(" · ");
+            desc.append("schedule=").append(schedule);
+        }
+        if (agentId != null && !agentId.isBlank()) {
+            if (desc.length() > 0) desc.append(" · ");
+            desc.append("agent=").append(agentId);
+        }
+        if (desc.length() > 0) body.put("description", desc.toString());
+        if (enabled != null) body.put("enabled", enabled);
+        log.info("updateTrigger tenant={} id={}", principal.tenantId(), id);
+        Map<String, Object> raw = fipTriggerWriteClient.updateTrigger(id, body);
+        return toTriggerDto(raw);
     }
 
     public void delete(UserPrincipal principal, String id) {
         if (id == null || id.isBlank()) {
             throw new BizException(ErrorCode.VALIDATION_ERROR, "trigger id is required");
         }
-        log.info("deleteTrigger (stub) tenant={} id={}", principal.tenantId(), id);
+        log.info("deleteTrigger tenant={} id={}", principal.tenantId(), id);
+        fipTriggerWriteClient.deleteTrigger(id);
     }
 
     // --- normalization ---

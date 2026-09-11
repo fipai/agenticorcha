@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -59,5 +60,15 @@ public class TriggerController {
             @PathVariable("id") String id) {
         triggerService.delete(principal, id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('admin','owner')")
+    public TriggerDto update(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable("id") String id,
+            @Valid @RequestBody CreateTriggerRequest req) {
+        return triggerService.update(principal, id, req.name(), req.type(),
+                req.schedule(), req.agentId(), null);
     }
 }

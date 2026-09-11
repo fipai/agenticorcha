@@ -7,6 +7,7 @@ import com.fip.agenticorcha.console.common.page.PageRequest;
 import com.fip.agenticorcha.console.common.page.PageResponse;
 import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import com.fip.agenticorcha.console.integration.fip.FipDatasetClient;
+import com.fip.agenticorcha.console.integration.fip.FipDatasetWriteClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -34,6 +35,7 @@ import java.util.Map;
 public class DatasetService {
 
     private final FipDatasetClient fipDatasetClient;
+    private final FipDatasetWriteClient fipDatasetWriteClient;
 
     public PageResponse<DatasetDto> list(UserPrincipal principal, PageRequest pageReq) {
         log.debug("listDatasets tenant={} page={} pageSize={}",
@@ -74,27 +76,38 @@ public class DatasetService {
         if (name == null || name.isBlank()) {
             throw new BizException(ErrorCode.VALIDATION_ERROR, "dataset name is required");
         }
-        // TODO Phase 5: forward to fip POST /api/v1/datasets
-        log.info("createDataset (stub) tenant={} name={} format={}", principal.tenantId(), name, format);
-        Instant now = Instant.now();
-        return new DatasetDto(
-                "ds-" + System.currentTimeMillis(),
-                name,
-                format == null ? "jsonl" : format,
-                version == null ? "0.1.0" : version,
-                0L,
-                "ready",
-                now,
-                now
-        );
+        log.info("createDataset tenant={} name={} format={}", principal.tenantId(), name, format);
+        Map<String, Object> body = new java.util.LinkedHashMap<>();
+        String fmt = format == null ? "" : format;
+        String ver = version == null ? "" : version;
+        body.put("title", name);
+        body.put("meta", (fmt.isBlank() ? "" : fmt) + (ver.isBlank() ? "" : " · " + ver));
+        Map<String, Object> raw = fipDatasetWriteClient.createDataset(body);
+        return toDatasetDto(raw);
+    }
+
+    public DatasetDto update(UserPrincipal principal, String id, String name, String format, String version) {
+        if (id == null || id.isBlank()) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "dataset id is required");
+        }
+        Map<String, Object> body = new java.util.LinkedHashMap<>();
+        if (name != null && !name.isBlank()) body.put("title", name);
+        if (format != null || version != null) {
+            String fmt = format == null ? "" : format;
+            String ver = version == null ? "" : version;
+            body.put("meta", (fmt.isBlank() ? "" : fmt) + (ver.isBlank() ? "" : " · " + ver));
+        }
+        log.info("updateDataset tenant={} id={}", principal.tenantId(), id);
+        Map<String, Object> raw = fipDatasetWriteClient.updateDataset(id, body);
+        return toDatasetDto(raw);
     }
 
     public void delete(UserPrincipal principal, String id) {
         if (id == null || id.isBlank()) {
             throw new BizException(ErrorCode.VALIDATION_ERROR, "dataset id is required");
         }
-        // TODO Phase 5: forward to fip DELETE /api/v1/datasets/{id}
-        log.info("deleteDataset (stub) tenant={} id={}", principal.tenantId(), id);
+        log.info("deleteDataset tenant={} id={}", principal.tenantId(), id);
+        fipDatasetWriteClient.deleteDataset(id);
     }
 
     // --- normalization ---

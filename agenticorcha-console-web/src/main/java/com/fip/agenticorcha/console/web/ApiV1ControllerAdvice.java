@@ -14,6 +14,9 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpStatusCodeException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
  * Unified error handling for the {@code /api/v1} surface.
@@ -63,6 +66,46 @@ public class ApiV1ControllerAdvice {
         return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
                 .body(ErrorResponse.of(req, ErrorCode.RESOURCE_NOT_FOUND,
                         "method " + e.getMethod() + " not allowed for " + req.getRequestURI()));
+    }
+
+    /**
+     * Spring 6 static-resource handler raises this for paths the dispatcher
+     * can't resolve. Map to 404 RESOURCE_NOT_FOUND instead of letting it
+     * fall through to the generic 500 handler.
+     */
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNoResource(NoResourceFoundException e,
+                                                           HttpServletRequest req) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ErrorResponse.of(req, ErrorCode.RESOURCE_NOT_FOUND,
+                        "no resource at " + req.getRequestURI()));
+    }
+
+    /**
+     * 4xx surfaced from fip's write endpoints (after Resilience4j
+     * {@code ignore-exceptions} keeps them out of the breaker fallback).
+     * Maps to the matching {@link ErrorCode} so the wire contract stays
+     * consistent with read-side errors.
+     */
+    @ExceptionHandler({HttpClientErrorException.class, HttpStatusCodeException.class})
+    public ResponseEntity<ErrorResponse> handleFipClientError(HttpStatusCodeException e,
+                                                              HttpServletRequest req) {
+        ErrorCode code;
+        if (e instanceof HttpClientErrorException.NotFound) {
+            code = ErrorCode.RESOURCE_NOT_FOUND;
+        } else if (e instanceof HttpClientErrorException.Conflict) {
+            code = ErrorCode.RESOURCE_CONFLICT;
+        } else if (e instanceof HttpClientErrorException.Unauthorized
+                || e instanceof HttpClientErrorException.Forbidden) {
+            code = ErrorCode.AUTH_FORBIDDEN;
+        } else if (e instanceof HttpClientErrorException.BadRequest) {
+            code = ErrorCode.VALIDATION_ERROR;
+        } else {
+            code = ErrorCode.INTERNAL_ERROR;
+        }
+        log.warn("fip write returned {}: {}", e.getStatusCode(), e.getStatusText());
+        return ResponseEntity.status(code.getHttpStatus())
+                .body(ErrorResponse.of(req, code, e.getStatusText()));
     }
 
     @ExceptionHandler(Exception.class)

@@ -50,7 +50,12 @@ public class SecurityConfig {
             "/actuator/health",
             "/actuator/health/**",
             "/actuator/info",
-            "/actuator/prometheus"
+            "/actuator/prometheus",
+            // LegacyCompatController — dev-only stubs for the ruoyi-style
+            // permission boot path. See LegacyCompatController javadoc.
+            "/login",
+            "/getRouters",
+            "/api/admin/v1/permission/list/check"
     };
 
     private final TraceIdFilter traceIdFilter;
