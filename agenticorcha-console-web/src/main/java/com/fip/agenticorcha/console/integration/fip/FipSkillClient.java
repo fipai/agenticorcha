@@ -1,11 +1,7 @@
 package com.fip.agenticorcha.console.integration.fip;
 
-import com.fip.agenticorcha.console.common.error.BizException;
-import com.fip.agenticorcha.console.common.error.ErrorCode;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.retry.annotation.Retry;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
@@ -16,8 +12,6 @@ import java.util.Map;
 
 @Component
 public class FipSkillClient {
-
-    private static final Logger log = LoggerFactory.getLogger(FipSkillClient.class);
 
     private final RestTemplate rest;
 
@@ -35,7 +29,6 @@ public class FipSkillClient {
 
     @SuppressWarnings("unused")
     private List<Map<String, Object>> listSkillsFallback(Throwable t) {
-        log.warn("fip_unified_gateway unreachable via listSkills: {}", t.toString());
-        throw new BizException(ErrorCode.FIP_UNREACHABLE, t.getMessage(), t);
+        throw FipFallbacks.translate("listSkills", t);
     }
 }

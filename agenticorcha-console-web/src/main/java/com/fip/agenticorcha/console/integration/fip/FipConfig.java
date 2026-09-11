@@ -63,18 +63,30 @@ public class FipConfig {
     @Bean
     public CircuitBreakerConfigCustomizer fipAgentBreakerCustomizer() {
         return CircuitBreakerConfigCustomizer.of("fip-agent", builder ->
-                builder.slidingWindowSize(10).failureRateThreshold(50));
+                builder.slidingWindowSize(10)
+                        .failureRateThreshold(50)
+                        .ignoreExceptions(
+                                org.springframework.web.client.HttpClientErrorException.class,
+                                org.springframework.web.client.HttpStatusCodeException.class));
     }
 
     @Bean
     public CircuitBreakerConfigCustomizer fipUnifiedBreakerCustomizer() {
         return CircuitBreakerConfigCustomizer.of("fip-unified", builder ->
-                builder.slidingWindowSize(10).failureRateThreshold(50));
+                builder.slidingWindowSize(10)
+                        .failureRateThreshold(50)
+                        .ignoreExceptions(
+                                org.springframework.web.client.HttpClientErrorException.class,
+                                org.springframework.web.client.HttpStatusCodeException.class));
     }
 
     @Bean
     public CircuitBreakerConfigCustomizer fipDirectLlmBreakerCustomizer() {
         return CircuitBreakerConfigCustomizer.of("fip-directllm", builder ->
-                builder.slidingWindowSize(10).failureRateThreshold(50));
+                builder.slidingWindowSize(10)
+                        .failureRateThreshold(50)
+                        .ignoreExceptions(
+                                org.springframework.web.client.HttpClientErrorException.class,
+                                org.springframework.web.client.HttpStatusCodeException.class));
     }
 }

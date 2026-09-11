@@ -21,14 +21,17 @@ spring:
       write-dates-as-timestamps: false
 
 server:
-  port: 8081
+  # 与 AgenticOrcha agent gateway (:8081) 区分，Console 改 :8088
+  # 历史原因：A3 端口冲突修复（2026-08-30）
+  port: ${SERVER_PORT:8088}
   error:
     include-message: never
     include-binding-errors: never
 
 agenticorcha:
   auth:
-    mode: ${AGENTICORCHA_AUTH_MODE:CAS}
+    # CAS 已裁剪（2026-09-01）：开发默认走 MOCK，后续接 fip account 验证时显式覆盖。
+    mode: ${AGENTICORCHA_AUTH_MODE:MOCK}
     jwt:
       required-issuer: ${AGENTICORCHA_JWT_ISSUER:https://account.fipai.cn}
       required-audience: ${AGENTICORCHA_JWT_AUDIENCE:fip-api}
@@ -37,10 +40,15 @@ agenticorcha:
       required-token-type: ${AGENTICORCHA_JWT_TOKEN_TYPE:access}
       clock-skew-seconds: ${AGENTICORCHA_JWT_CLOCK_SKEW:60}
     mock:
-      enabled: ${AGENTICORCHA_AUTH_MOCK_ENABLED:false}
+      # 默认开启 mock auth，配合 mode=MOCK 默认值；生产接 fip auth 时同时关掉。
+      enabled: ${AGENTICORCHA_AUTH_MOCK_ENABLED:true}
       default-user: ${AGENTICORCHA_AUTH_MOCK_USER:dev_admin}
   fip:
-    agent-base-url: ${FIP_AGENT_BASE_URL:http://localhost:8081}
+    # 默认指向 unified gateway (:9998)：单 unified 架构。
+    # FipAgentClient 的 GET /api/agents、/api/sessions 都由 unified 提供
+    # （详见 docs/architecture.md §5.1 别名路由 /api/agents、/api/sessions/detail）。
+    # 若需走真实 agent gateway（对话链路场景），通过 FIP_AGENT_BASE_URL 显式覆盖。
+    agent-base-url: ${FIP_AGENT_BASE_URL:http://localhost:9998}
     unified-base-url: ${FIP_UNIFIED_BASE_URL:http://localhost:9998}
     directllm-base-url: ${FIP_DIRECTLLM_BASE_URL:http://localhost:7998}
     connect-timeout-ms: 3000
@@ -58,6 +66,20 @@ springdoc:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
+
+# Resilience4j: 写接口 (Fip*WriteClient) 的 4xx 视为业务反馈，让 service 层捕获并
+# 翻译成 RESOURCE_NOT_FOUND / RESOURCE_CONFLICT 等；只有 IO 错误 / 5xx 计入熔断失败。
+resilience4j:
+  circuitbreaker:
+    instances:
+      fip-agent:
+        ignore-exceptions:
+          - org.springframework.web.client.HttpClientErrorException
+          - org.springframework.web.client.HttpStatusCodeException
+      fip-unified:
+        ignore-exceptions:
+          - org.springframework.web.client.HttpClientErrorException
+          - org.springframework.web.client.HttpStatusCodeException
 
 management:
   endpoints:
