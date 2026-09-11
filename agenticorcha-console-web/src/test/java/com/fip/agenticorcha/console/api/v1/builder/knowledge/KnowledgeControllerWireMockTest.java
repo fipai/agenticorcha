@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.context.annotation.Import;
@@ -68,7 +68,7 @@ class KnowledgeControllerWireMockTest {
     @Autowired
     private AuthModeResolver authModeResolver;
 
-    @MockBean
+    @MockitoBean
     private JwtDecoder jwtDecoder;
 
     @DynamicPropertySource
@@ -144,6 +144,22 @@ class KnowledgeControllerWireMockTest {
 
     @Test
     void createReturnsEchoesRequest() throws Exception {
+        // The console forwards POST /api/v1/knowledge to fip via
+        // fipUnifiedRestTemplate. fip's _serialize_resource returns
+        // knowledge_id, dataset_ids (empty placeholder), and the
+        // reconstructed index_config/retrieval objects.
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.post(urlEqualTo("/api/v1/knowledge"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"id\":\"k1\",\"knowledge_id\":\"k1\",\"name\":\"new-kb\","
+                                + "\"description\":\"test\",\"dataset_ids\":[\"d1\"],"
+                                + "\"index_config\":{\"type\":\"dense\",\"chunk_size\":512,"
+                                + "\"overlap\":50,\"embedding_model\":null},"
+                                + "\"retrieval\":{\"strategy\":\"vector\",\"top_k\":5,\"min_score\":0.7},"
+                                + "\"created_at\":\"2026-01-01T00:00:00Z\","
+                                + "\"updated_at\":\"2026-01-01T00:00:00Z\"}")));
+
         String body = "{\"name\":\"new-kb\",\"description\":\"test\",\"datasetIds\":[\"d1\"]}";
         MvcResult result = mvc.perform(post("/api/v1/knowledge")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -153,12 +169,31 @@ class KnowledgeControllerWireMockTest {
 
         JsonNode resp = mapper.readTree(result.getResponse().getContentAsString());
         assertThat(resp.get("name").asText()).isEqualTo("new-kb");
+        // toKnowledgeDto maps dataset_ids -> datasetIds (camelCase).
         assertThat(resp.get("datasetIds")).hasSize(1);
-        assertThat(resp.get("id").asText()).isNotEmpty();
+        assertThat(resp.get("datasetIds").get(0).asText()).isEqualTo("d1");
+        assertThat(resp.get("id").asText()).isEqualTo("k1");
     }
 
     @Test
     void updateIndexConfigReturnsEchoesRequest() throws Exception {
+        // The console forwards to fip's PUT /api/v1/knowledge/{id}/index-config
+        // (FipKnowledgeWriteClient.updateIndexConfig). fip persists the cfg
+        // as a [index]{json} marker line in meta and reconstructs it on read.
+        // The stub returns a fip-shaped body with the updated cfg so
+        // toKnowledgeDto.normalizes it back to indexConfig (camelCase).
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.put(urlEqualTo("/api/v1/knowledge/k1/index-config"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"id\":\"k1\",\"knowledge_id\":\"k1\",\"name\":\"new-kb\","
+                                + "\"description\":\"\",\"dataset_ids\":[],"
+                                + "\"index_config\":{\"type\":\"sparse\",\"chunk_size\":256,"
+                                + "\"overlap\":32,\"embedding_model\":\"bm25\"},"
+                                + "\"retrieval\":{\"strategy\":\"vector\",\"top_k\":5,\"min_score\":0.7},"
+                                + "\"created_at\":\"2026-01-01T00:00:00Z\","
+                                + "\"updated_at\":\"2026-01-01T00:00:00Z\"}")));
+
         String body = "{\"type\":\"sparse\",\"chunkSize\":256,\"overlap\":32,\"embeddingModel\":\"bm25\"}";
         MvcResult result = mvc.perform(put("/api/v1/knowledge/k1/index-config")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -174,6 +209,10 @@ class KnowledgeControllerWireMockTest {
 
     @Test
     void deleteReturns204() throws Exception {
+        // Stub fip-side DELETE; fip returns 204 No Content on success.
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.delete(urlEqualTo("/api/v1/knowledge/k1"))
+                .willReturn(aResponse().withStatus(204)));
+
         mvc.perform(delete("/api/v1/knowledge/k1"))
                 .andExpect(status().isNoContent());
     }

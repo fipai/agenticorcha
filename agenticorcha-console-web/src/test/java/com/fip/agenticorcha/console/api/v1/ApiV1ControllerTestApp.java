@@ -7,11 +7,12 @@ import org.springframework.context.annotation.ComponentScan;
 /**
  * Test bootstrap for {@code /api/v1/} controller tests.
  *
- * <p>Scans the full console package so {@code @RestController} /
- * {@code @Service} / {@code @Component} classes under {@code api.v1.builder},
- * {@code api.v1.dashboard}, {@code integration.fip}, and {@code common} are
- * available — but limits explicit controller discovery to the
- * builder-agents + dashboard surfaces to keep tests focused.
+ * <p>Scans the full console package tree so any new {@code @RestController} /
+ * {@code @Service} / {@code @Component} is picked up automatically. New
+ * controllers added under {@code api.v1.*} are immediately available in
+ * MockMvc tests; add {@code @Import(Phase4BuilderTestSupport.class)} on
+ * any test that needs the JPA-backed controllers (ComponentController,
+ * WorkflowController, etc.) to have their repositories mocked.
  *
  * <p>Production-only configuration classes (security filters, JWKS-backed
  * JwtDecoder) are loaded but their dependencies are overridden in each test
@@ -19,15 +20,6 @@ import org.springframework.context.annotation.ComponentScan;
  */
 @SpringBootConfiguration
 @EnableAutoConfiguration
-@ComponentScan(basePackages = {
-        "com.fip.agenticorcha.console.api.v1.builder",
-        "com.fip.agenticorcha.console.api.v1.dashboard",
-        "com.fip.agenticorcha.console.api.v1.platform",
-        "com.fip.agenticorcha.console.api.v1.runtime",
-        "com.fip.agenticorcha.console.common",
-        "com.fip.agenticorcha.console.config",
-        "com.fip.agenticorcha.console.integration.fip",
-        "com.fip.agenticorcha.console.web"
-})
+@ComponentScan(basePackages = "com.fip.agenticorcha.console")
 public class ApiV1ControllerTestApp {
 }

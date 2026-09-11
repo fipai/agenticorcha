@@ -3,6 +3,7 @@ package com.fip.agenticorcha.console.api.v1.builder.agents.service;
 import com.fip.agenticorcha.console.api.v1.builder.agents.dto.AgentDetailDto;
 import com.fip.agenticorcha.console.api.v1.builder.agents.dto.AgentDto;
 import com.fip.agenticorcha.console.api.v1.builder.agents.dto.AgentStatus;
+import com.fip.agenticorcha.console.api.v1.builder.agents.dto.CreateAgentRequest;
 import com.fip.agenticorcha.console.api.v1.builder.agents.dto.OwnerType;
 import com.fip.agenticorcha.console.api.v1.builder.agents.dto.SkillRefDto;
 import com.fip.agenticorcha.console.common.error.BizException;
@@ -11,7 +12,7 @@ import com.fip.agenticorcha.console.common.page.PageRequest;
 import com.fip.agenticorcha.console.common.page.PageResponse;
 import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import com.fip.agenticorcha.console.integration.fip.FipAgentClient;
-import com.fip.agenticorcha.console.integration.fip.FipAgentRawClient;
+import com.fip.agenticorcha.console.integration.fip.FipAgentWriteClient;
 import com.fip.agenticorcha.console.integration.fip.FipSkillClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,6 +24,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -34,7 +36,7 @@ import static org.mockito.Mockito.when;
 class AgentServiceTest {
 
     private FipAgentClient fipAgentClient;
-    private FipAgentRawClient fipAgentRawClient;
+    private FipAgentWriteClient fipAgentWriteClient;
     private FipSkillClient fipSkillClient;
     private AgentService service;
     private UserPrincipal principal;
@@ -42,9 +44,9 @@ class AgentServiceTest {
     @BeforeEach
     void setUp() {
         fipAgentClient = mock(FipAgentClient.class);
-        fipAgentRawClient = mock(FipAgentRawClient.class);
+        fipAgentWriteClient = mock(FipAgentWriteClient.class);
         fipSkillClient = mock(FipSkillClient.class);
-        service = new AgentService(fipAgentClient, fipAgentRawClient, fipSkillClient);
+        service = new AgentService(fipAgentClient, fipAgentWriteClient, fipSkillClient);
         principal = new UserPrincipal(
                 "u-1", "alice", "tenant-1",
                 java.util.Set.of("admin"), java.util.Set.of("platform_admin"),
@@ -145,7 +147,7 @@ class AgentServiceTest {
 
     @Test
     void getAgentReturnsNormalizedDto() {
-        when(fipAgentRawClient.getAgent("a1")).thenReturn(agentMap("a1"));
+        when(fipAgentClient.getAgent("a1")).thenReturn(agentMap("a1"));
 
         AgentDto dto = service.getAgent(principal, "a1");
 
@@ -156,7 +158,7 @@ class AgentServiceTest {
 
     @Test
     void getAgentThrowsResourceNotFoundOnEmptyBody() {
-        when(fipAgentRawClient.getAgent("missing")).thenReturn(Map.of());
+        when(fipAgentClient.getAgent("missing")).thenReturn(Map.of());
 
         assertThatThrownBy(() -> service.getAgent(principal, "missing"))
                 .isInstanceOf(BizException.class)
@@ -172,7 +174,7 @@ class AgentServiceTest {
 
     @Test
     void getAgentDetailJoinsSkillsByAgentId() {
-        when(fipAgentRawClient.getAgent("a1")).thenReturn(agentMap("a1"));
+        when(fipAgentClient.getAgent("a1")).thenReturn(agentMap("a1"));
 
         Map<String, Object> s1 = new HashMap<>();
         s1.put("name", "skill-a");
@@ -199,7 +201,7 @@ class AgentServiceTest {
 
     @Test
     void getAgentDetailReturnsEmptySkillsWhenFipSkillDown() {
-        when(fipAgentRawClient.getAgent("a1")).thenReturn(agentMap("a1"));
+        when(fipAgentClient.getAgent("a1")).thenReturn(agentMap("a1"));
         when(fipSkillClient.listSkills())
                 .thenThrow(new BizException(ErrorCode.FIP_UNREACHABLE, "down", new RuntimeException()));
 
@@ -224,6 +226,97 @@ class AgentServiceTest {
         assertThat(dto.name()).isEqualTo("n");
         assertThat(dto.displayName()).isEqualTo("DN");
         assertThat(dto.version()).isEqualTo("1.0.0");
+    }
+
+    @Test
+    void createAgentNormalizesFipResponse() {
+        // fip returns the dual-field map; verify the service normalizes it via
+        // toAgentDto (owner_type=2 → PLATFORM, identity defaults, status RUNNING).
+        when(fipAgentWriteClient.createAgent(any())).thenReturn(Map.of(
+                "agent_id", "9",
+                "name", "客服助手",
+                "description", "处理客户问题",
+                "owner_type", 2,
+                "owner_id", "tenant-1",
+                "version_type", 2,
+                "AGENT_IDENTITY_NAME", "AgenticOrcha",
+                "status", "RUNNING",
+                "updated_at", 1756483200L));
+
+        AgentDto created = service.createAgent(principal,
+                new CreateAgentRequest("客服助手", "处理客户问题",
+                        OwnerType.PLATFORM, "AgenticOrcha", "tenant-1"));
+
+        assertThat(created.id()).isEqualTo("9");
+        assertThat(created.name()).isEqualTo("客服助手");
+        assertThat(created.description()).isEqualTo("处理客户问题");
+        assertThat(created.ownerType()).isEqualTo(OwnerType.PLATFORM);
+        assertThat(created.ownerId()).isEqualTo("tenant-1");
+        assertThat(created.identity()).isEqualTo("AgenticOrcha");
+        assertThat(created.status()).isEqualTo(AgentStatus.RUNNING);
+        assertThat(created.updatedAt()).isNotNull();
+        // Verify the body forwarded to fip is the toMap() shape, not the request record
+        org.mockito.ArgumentCaptor<Map<String, Object>> captor =
+                org.mockito.ArgumentCaptor.forClass(Map.class);
+        org.mockito.Mockito.verify(fipAgentWriteClient).createAgent(captor.capture());
+        assertThat(captor.getValue()).containsKeys("name");
+        assertThat(captor.getValue()).doesNotContainKey("owner_type"); // dropped per toMap() contract
+    }
+
+    @Test
+    void createAgentDefaultsIdentityWhenMissingInResponse() {
+        // HashMap (not Map.of) so we can model missing fip fields as null —
+        // toAgentDto must default identity to "AgenticOrcha" in that case.
+        java.util.HashMap<String, Object> fipResp = new java.util.HashMap<>();
+        fipResp.put("agent_id", "10");
+        fipResp.put("name", "agent-x");
+        fipResp.put("description", "desc");
+        fipResp.put("owner_type", 1);              // PERSONAL
+        fipResp.put("owner_id", null);
+        fipResp.put("version_type", 2);
+        fipResp.put("AGENT_IDENTITY_NAME", null);   // missing → defaulted
+        fipResp.put("status", "RUNNING");
+        fipResp.put("updated_at", 1756483200L);
+        when(fipAgentWriteClient.createAgent(any())).thenReturn(fipResp);
+
+        AgentDto created = service.createAgent(principal,
+                new CreateAgentRequest("agent-x", "desc", OwnerType.PERSONAL, "  ", null));
+
+        assertThat(created.identity()).isEqualTo("AgenticOrcha");
+        assertThat(created.ownerType()).isEqualTo(OwnerType.PERSONAL);
+    }
+
+    @Test
+    void createAgentPropagates4xxFromFip() {
+        // Service must NOT swallow HttpClientErrorException — let ApiV1ControllerAdvice
+        // map it to RESOURCE_CONFLICT / RESOURCE_NOT_FOUND / etc.
+        org.springframework.web.client.HttpClientErrorException conflict =
+                new org.springframework.web.client.HttpClientErrorException(
+                        org.springframework.http.HttpStatus.CONFLICT, "Conflict",
+                        org.springframework.http.HttpHeaders.EMPTY,
+                        "{\"detail\":\"agent name exists\"}".getBytes(),
+                        java.nio.charset.StandardCharsets.UTF_8);
+        when(fipAgentWriteClient.createAgent(any())).thenThrow(conflict);
+
+        assertThatThrownBy(() -> service.createAgent(principal,
+                new CreateAgentRequest("agent-y", "desc", null, null, null)))
+                .isSameAs(conflict);
+    }
+
+    @Test
+    void createAgentThrowsValidationOnBlankName() {
+        assertThatThrownBy(() -> service.createAgent(principal,
+                new CreateAgentRequest("  ", "desc", OwnerType.PLATFORM, null, null)))
+                .isInstanceOf(BizException.class)
+                .extracting("code").isEqualTo(ErrorCode.VALIDATION_ERROR);
+    }
+
+    @Test
+    void createAgentThrowsForbiddenOnNullPrincipal() {
+        assertThatThrownBy(() -> service.createAgent(null,
+                new CreateAgentRequest("agent-z", "desc", OwnerType.PLATFORM, null, null)))
+                .isInstanceOf(BizException.class)
+                .extracting("code").isEqualTo(ErrorCode.AUTH_FORBIDDEN);
     }
 
     // --- helpers ---

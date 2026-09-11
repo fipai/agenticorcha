@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.context.annotation.Import;
@@ -67,7 +67,7 @@ class TriggerControllerWireMockTest {
     @Autowired
     private AuthModeResolver authModeResolver;
 
-    @MockBean
+    @MockitoBean
     private JwtDecoder jwtDecoder;
 
     @DynamicPropertySource
@@ -140,6 +140,21 @@ class TriggerControllerWireMockTest {
 
     @Test
     void createReturnsEchoesRequest() throws Exception {
+        // The console forwards POST /api/v1/triggers to fip via
+        // fipUnifiedRestTemplate. fip's _serialize_trigger populates
+        // name (from title), type, and a placeholder schedule/agent_id.
+        // toTriggerDto maps trigger_id -> id and keeps enabled. The
+        // notification-backed store encodes enabled=true as read=false.
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.post(urlEqualTo("/api/v1/triggers"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"id\":\"t1\",\"trigger_id\":\"t1\",\"name\":\"new-trigger\","
+                                + "\"schedule\":\"\",\"agent_id\":\"\","
+                                + "\"type\":\"webhook\",\"enabled\":true,"
+                                + "\"created_at\":\"2026-01-01T00:00:00Z\","
+                                + "\"updated_at\":\"2026-01-01T00:00:00Z\"}")));
+
         String body = "{\"name\":\"new-trigger\",\"type\":\"webhook\",\"schedule\":\"/hooks/x\",\"agentId\":\"a1\"}";
         MvcResult result = mvc.perform(post("/api/v1/triggers")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -150,12 +165,21 @@ class TriggerControllerWireMockTest {
         JsonNode resp = mapper.readTree(result.getResponse().getContentAsString());
         assertThat(resp.get("name").asText()).isEqualTo("new-trigger");
         assertThat(resp.get("type").asText()).isEqualTo("webhook");
-        assertThat(resp.get("schedule").asText()).isEqualTo("/hooks/x");
+        // fip's notification-backed store uses placeholder schedule/agent_id
+        // until a real trigger table is wired. The Console's toTriggerDto
+        // normalizes empty strings via stringOrNull → null in the DTO, which
+        // serializes as JSON null.
+        assertThat(resp.get("schedule").isNull()).isTrue();
+        assertThat(resp.get("agentId").isNull()).isTrue();
         assertThat(resp.get("enabled").asBoolean()).isTrue();
     }
 
     @Test
     void deleteReturns204() throws Exception {
+        // Stub fip-side DELETE; fip returns 204 No Content on success.
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.delete(urlEqualTo("/api/v1/triggers/t1"))
+                .willReturn(aResponse().withStatus(204)));
+
         mvc.perform(delete("/api/v1/triggers/t1"))
                 .andExpect(status().isNoContent());
     }

@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -45,6 +46,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
                 "resilience4j.retry.instances.fip-agent.maxAttempts=1",
                 "resilience4j.retry.instances.fip-agent.waitDuration=10ms"
         })
+@Import(com.fip.agenticorcha.console.api.v1.builder.Phase4BuilderTestSupport.class)
 @AutoConfigureMockMvc
 class DashboardControllerWireMockTest {
 
@@ -59,7 +61,7 @@ class DashboardControllerWireMockTest {
     @Autowired
     private AuthModeResolver authModeResolver;
 
-    @org.springframework.boot.test.mock.mockito.MockBean
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
     private JwtDecoder jwtDecoder;
 
     @DynamicPropertySource
@@ -79,7 +81,7 @@ class DashboardControllerWireMockTest {
 
     @Test
     void overviewReturnsCardsAndRecentAgents() throws Exception {
-        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlEqualTo("/api/agents"))
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlEqualTo("/api/v1/agents"))
                 .willReturn(aResponse()
                 .withStatus(200)
                 .withHeader("Content-Type", "application/json")
@@ -107,7 +109,7 @@ class DashboardControllerWireMockTest {
 
     @Test
     void overviewReturnsZeroAgentsWhenFipReturnsEmpty() throws Exception {
-        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlEqualTo("/api/agents"))
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlEqualTo("/api/v1/agents"))
                 .willReturn(aResponse()
                 .withStatus(200)
                 .withHeader("Content-Type", "application/json")

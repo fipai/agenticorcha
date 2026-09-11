@@ -10,7 +10,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -22,6 +24,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlMatching;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -61,6 +64,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
                 "resilience4j.retry.instances.fip-unified.maxAttempts=1",
                 "resilience4j.retry.instances.fip-unified.waitDuration=10ms"
         })
+@Import(com.fip.agenticorcha.console.api.v1.builder.Phase4BuilderTestSupport.class)
 @AutoConfigureMockMvc
 class AgentControllerWireMockTest {
 
@@ -80,7 +84,7 @@ class AgentControllerWireMockTest {
      * The mock here only matters for any path that accidentally invokes it
      * (none in these scenarios, but Spring still needs the bean to wire up).
      */
-    @MockBean
+    @MockitoBean
     private JwtDecoder jwtDecoder;
 
     @DynamicPropertySource
@@ -103,7 +107,7 @@ class AgentControllerWireMockTest {
 
     @Test
     void listReturnsOneItemWhenFipReturnsSingleAgent() throws Exception {
-        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlEqualTo("/api/agents"))
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlEqualTo("/api/v1/agents"))
                 .willReturn(aResponse()
                 .withStatus(200)
                 .withHeader("Content-Type", "application/json")
@@ -130,7 +134,7 @@ class AgentControllerWireMockTest {
                     .append(i).append("\",\"owner_type\":1}");
         }
         body.append("]");
-        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlEqualTo("/api/agents"))
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlEqualTo("/api/v1/agents"))
                 .willReturn(aResponse()
                 .withStatus(200)
                 .withHeader("Content-Type", "application/json")
@@ -152,7 +156,7 @@ class AgentControllerWireMockTest {
 
     @Test
     void getByIdReturnsAgent() throws Exception {
-        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlMatching("/api/agents/a1"))
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlMatching("/api/v1/agents/a1"))
                 .willReturn(aResponse()
                 .withStatus(200)
                 .withHeader("Content-Type", "application/json")
@@ -170,7 +174,7 @@ class AgentControllerWireMockTest {
 
     @Test
     void getByIdReturns404WhenFipReturnsEmptyBody() throws Exception {
-        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlMatching("/api/agents/missing"))
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlMatching("/api/v1/agents/missing"))
                 .willReturn(aResponse()
                 .withStatus(200)
                 .withHeader("Content-Type", "application/json")
@@ -186,7 +190,7 @@ class AgentControllerWireMockTest {
 
     @Test
     void detailJoinsSkillsAndStubsVersionHistory() throws Exception {
-        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlMatching("/api/agents/a1"))
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlMatching("/api/v1/agents/a1"))
                 .willReturn(aResponse()
                 .withStatus(200)
                 .withHeader("Content-Type", "application/json")
@@ -218,7 +222,7 @@ class AgentControllerWireMockTest {
      */
     @Test
     void mockPrincipalPassesPreAuthorize() throws Exception {
-        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlEqualTo("/api/agents"))
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlEqualTo("/api/v1/agents"))
                 .willReturn(aResponse()
                 .withStatus(200)
                 .withHeader("Content-Type", "application/json")
@@ -233,11 +237,10 @@ class AgentControllerWireMockTest {
 
     @Test
     void getByIdReturns404WhenFipReturns404() throws Exception {
-        // Phase 3 §4 fix (regression for Phase 2 deviation §5.1): with the
-        // single-agent fetch routed through FipAgentRawClient (no circuit
-        // breaker), fip's HTTP 404 now reaches the service-layer catch and
-        // surfaces as 404 RESOURCE_NOT_FOUND — not 502 FIP_UNREACHABLE.
-        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlMatching("/api/agents/ghost"))
+        // Phase 3 §4 fix: fip's HTTP 404 now reaches the service-layer catch
+        // (FipFallbacks rethrows 4xx without converting to FIP_UNREACHABLE),
+        // surfacing as 404 RESOURCE_NOT_FOUND — not 502 FIP_UNREACHABLE.
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlMatching("/api/v1/agents/ghost"))
                 .willReturn(aResponse()
                 .withStatus(404)
                 .withHeader("Content-Type", "application/json")
@@ -249,5 +252,79 @@ class AgentControllerWireMockTest {
 
         JsonNode body = mapper.readTree(result.getResponse().getContentAsString());
         assertThat(body.get("errorCode").asText()).isEqualTo("RESOURCE_NOT_FOUND");
+    }
+
+    @Test
+    void createReturnsAgentAndEchoesRequest() throws Exception {
+        // Stub fip-side endpoint that the console now forwards to via
+        // fipAgentRestTemplate (agent-base-url). fip's _serialize_agent
+        // returns a fip-shaped body which AgentService.toAgentDto
+        // normalizes into the camelCase DTO the controller serializes.
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.post(urlEqualTo("/api/v1/agents"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"agent_id\":\"9\",\"name\":\"new-agent\","
+                                + "\"description\":\"d\",\"owner_type\":2,\"owner_id\":\"t-1\","
+                                + "\"version_type\":2,\"AGENT_IDENTITY_NAME\":\"AgenticOrcha\","
+                                + "\"updated_at\":\"2026-01-01T00:00:00Z\"}")));
+
+        String body = "{\"name\":\"new-agent\",\"description\":\"d\","
+                + "\"ownerType\":\"PLATFORM\",\"identity\":\"AgenticOrcha\",\"ownerId\":\"t-1\"}";
+        MvcResult result = mvc.perform(post("/api/v1/agents")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        JsonNode resp = mapper.readTree(result.getResponse().getContentAsString());
+        assertThat(resp.get("name").asText()).isEqualTo("new-agent");
+        assertThat(resp.get("ownerType").asText()).isEqualTo("PLATFORM");
+        assertThat(resp.get("ownerId").asText()).isEqualTo("t-1");
+        assertThat(resp.get("status").asText()).isEqualTo("RUNNING");
+        // fip assigns the numeric id; toAgentDto maps agent_id -> id as a String.
+        assertThat(resp.get("id").asText()).isEqualTo("9");
+        assertThat(resp.get("identity").asText()).isEqualTo("AgenticOrcha");
+    }
+
+    @Test
+    void createRejectsBlankNameWith400() throws Exception {
+        String body = "{\"name\":\"   \",\"description\":\"d\"}";
+        MvcResult result = mvc.perform(post("/api/v1/agents")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest())
+                .andReturn();
+
+        JsonNode resp = mapper.readTree(result.getResponse().getContentAsString());
+        assertThat(resp.get("errorCode").asText()).isEqualTo("VALIDATION_ERROR");
+    }
+
+    @Test
+    void createAppliesDefaultsWhenOptionalFieldsMissing() throws Exception {
+        // fip supplies owner_type=PLATFORM (constant in _serialize_agent)
+        // and AGENT_IDENTITY_NAME="AgenticOrcha" so the DTO has the
+        // defaults even when the request omits them.
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.post(urlEqualTo("/api/v1/agents"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"agent_id\":\"9\",\"name\":\"minimal-agent\","
+                                + "\"description\":\"\",\"owner_type\":2,\"owner_id\":\"0\","
+                                + "\"version_type\":2,\"AGENT_IDENTITY_NAME\":\"AgenticOrcha\","
+                                + "\"updated_at\":\"2026-01-01T00:00:00Z\"}")));
+
+        String body = "{\"name\":\"minimal-agent\"}";
+        MvcResult result = mvc.perform(post("/api/v1/agents")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        JsonNode resp = mapper.readTree(result.getResponse().getContentAsString());
+        assertThat(resp.get("name").asText()).isEqualTo("minimal-agent");
+        assertThat(resp.get("ownerType").asText()).isEqualTo("PLATFORM");
+        assertThat(resp.get("identity").asText()).isEqualTo("AgenticOrcha");
+        assertThat(resp.get("status").asText()).isEqualTo("RUNNING");
     }
 }

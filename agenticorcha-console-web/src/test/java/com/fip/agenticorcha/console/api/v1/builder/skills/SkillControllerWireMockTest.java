@@ -10,7 +10,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -53,6 +54,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
                 "resilience4j.retry.instances.fip-unified.maxAttempts=1",
                 "resilience4j.retry.instances.fip-unified.waitDuration=10ms"
         })
+@Import(com.fip.agenticorcha.console.api.v1.builder.Phase4BuilderTestSupport.class)
 @AutoConfigureMockMvc
 class SkillControllerWireMockTest {
 
@@ -67,7 +69,7 @@ class SkillControllerWireMockTest {
     @Autowired
     private AuthModeResolver authModeResolver;
 
-    @MockBean
+    @MockitoBean
     private JwtDecoder jwtDecoder;
 
     @DynamicPropertySource
@@ -158,6 +160,22 @@ class SkillControllerWireMockTest {
 
     @Test
     void createReturns201AndEchoesRequest() throws Exception {
+        // The console forwards POST /api/v1/skills to fip via
+        // fipUnifiedRestTemplate. fip's _serialize_skill populates
+        // skill_id, display_name (from name_cn), and a placeholder
+        // type/category. toSkillDto normalizes them into the camelCase
+        // SkillDto the controller serializes.
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.post(urlEqualTo("/api/v1/skills"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"id\":\"s2\",\"skill_id\":\"s2\",\"name\":\"new-skill\","
+                                + "\"name_cn\":\"New\",\"display_name\":\"New\","
+                                + "\"description\":\"x\",\"type\":\"tool\",\"category\":\"tool\","
+                                + "\"version\":\"\",\"author\":\"system\",\"binding_count\":0,"
+                                + "\"created_at\":\"2026-01-01T00:00:00Z\","
+                                + "\"updated_at\":\"2026-01-01T00:00:00Z\"}")));
+
         String body = "{\"name\":\"new-skill\",\"type\":\"tool\",\"displayName\":\"New\","
                 + "\"description\":\"x\",\"version\":\"0.1\",\"author\":\"bob\"}";
         MvcResult result = mvc.perform(post("/api/v1/skills")
@@ -170,11 +188,24 @@ class SkillControllerWireMockTest {
         assertThat(resp.get("name").asText()).isEqualTo("new-skill");
         assertThat(resp.get("type").asText()).isEqualTo("tool");
         assertThat(resp.get("displayName").asText()).isEqualTo("New");
-        assertThat(resp.get("id").asText()).isNotEmpty();
+        assertThat(resp.get("id").asText()).isEqualTo("s2");
     }
 
     @Test
     void updateReturnsUpdatedSkill() throws Exception {
+        // Stub fip-side PUT /api/v1/skills/s1. fip returns the updated
+        // resource via _serialize_skill; toSkillDto maps skill_id -> id.
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.put(urlEqualTo("/api/v1/skills/s1"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"id\":\"s1\",\"skill_id\":\"s1\",\"name\":\"updated\","
+                                + "\"name_cn\":\"U\",\"display_name\":\"U\","
+                                + "\"description\":\"\",\"type\":\"llm\",\"category\":\"llm\","
+                                + "\"version\":\"\",\"author\":\"system\",\"binding_count\":0,"
+                                + "\"created_at\":\"2026-01-01T00:00:00Z\","
+                                + "\"updated_at\":\"2026-01-01T00:00:00Z\"}")));
+
         String body = "{\"name\":\"updated\",\"type\":\"llm\",\"displayName\":\"U\"}";
         MvcResult result = mvc.perform(put("/api/v1/skills/s1")
                         .contentType(MediaType.APPLICATION_JSON)

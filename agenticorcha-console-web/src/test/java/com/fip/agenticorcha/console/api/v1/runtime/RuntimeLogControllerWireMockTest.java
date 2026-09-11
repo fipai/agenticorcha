@@ -13,7 +13,7 @@ import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -72,7 +72,7 @@ class RuntimeLogControllerWireMockTest {
     @Autowired
     private AuthModeResolver authModeResolver;
 
-    @MockBean
+    @MockitoBean
     private JwtDecoder jwtDecoder;
 
     @org.springframework.beans.factory.annotation.Autowired

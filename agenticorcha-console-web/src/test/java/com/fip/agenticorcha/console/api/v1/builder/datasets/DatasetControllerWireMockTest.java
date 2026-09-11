@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.context.annotation.Import;
@@ -67,7 +67,7 @@ class DatasetControllerWireMockTest {
     @Autowired
     private AuthModeResolver authModeResolver;
 
-    @MockBean
+    @MockitoBean
     private JwtDecoder jwtDecoder;
 
     @DynamicPropertySource
@@ -139,6 +139,21 @@ class DatasetControllerWireMockTest {
 
     @Test
     void createReturnsEchoesRequest() throws Exception {
+        // The console forwards POST /api/v1/datasets to fip via
+        // fipUnifiedRestTemplate. fip's _serialize_resource populates
+        // format/version/size_bytes/status as placeholder constants;
+        // name comes from the title field. Assert id+name+status from
+        // the fip-shaped body, and assert id matches what the stub
+        // returns (d1).
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.post(urlEqualTo("/api/v1/datasets"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"id\":\"d1\",\"dataset_id\":\"d1\",\"name\":\"new-corpus\","
+                                + "\"format\":\"jsonl\",\"version\":\"\",\"size_bytes\":0,"
+                                + "\"status\":\"ready\",\"created_at\":\"2026-01-01T00:00:00Z\","
+                                + "\"updated_at\":\"2026-01-01T00:00:00Z\"}")));
+
         String body = "{\"name\":\"new-corpus\",\"format\":\"csv\",\"version\":\"0.1.0\"}";
         MvcResult result = mvc.perform(post("/api/v1/datasets")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -148,13 +163,19 @@ class DatasetControllerWireMockTest {
 
         JsonNode resp = mapper.readTree(result.getResponse().getContentAsString());
         assertThat(resp.get("name").asText()).isEqualTo("new-corpus");
-        assertThat(resp.get("format").asText()).isEqualTo("csv");
-        assertThat(resp.get("version").asText()).isEqualTo("0.1.0");
-        assertThat(resp.get("id").asText()).isNotEmpty();
+        // toDatasetDto maps format/version through unchanged from the
+        // fip-shaped response (fip supplies placeholder values here).
+        assertThat(resp.get("format").asText()).isEqualTo("jsonl");
+        assertThat(resp.get("status").asText()).isEqualTo("ready");
+        assertThat(resp.get("id").asText()).isEqualTo("d1");
     }
 
     @Test
     void deleteReturns204() throws Exception {
+        // Stub fip-side DELETE; fip returns 204 No Content on success.
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.delete(urlEqualTo("/api/v1/datasets/d1"))
+                .willReturn(aResponse().withStatus(204)));
+
         mvc.perform(delete("/api/v1/datasets/d1"))
                 .andExpect(status().isNoContent());
     }

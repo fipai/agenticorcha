@@ -38,6 +38,18 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * AuditLog). The {@code AuditExportService} is also mocked in tests
  * that touch the export endpoint (see
  * {@code AuditExportControllerWireMockTest}).
+ *
+ * <p><b>Why this class still uses {@code @MockBean}:</b> the new
+ * {@code @MockitoBean} API (Spring Boot 3.4+) relies on
+ * {@code BeanOverrideContextCustomizer} scanning test-class metadata.
+ * When the override is declared on a {@link TestConfiguration} that
+ * is brought in via {@code @Import}, the override context doesn't
+ * reliably fire (verified: 139 test failures with @MockitoBean here,
+ * 0 with @MockBean). Individual test classes have already been
+ * migrated to {@code @MockitoBean}; this support class is the
+ * known-good exception. Revisit on Boot 4.0 once the
+ * BeanOverrideContextCustomizer handles imported
+ * {@code @TestConfiguration}s.
  */
 @TestConfiguration
 public class Phase4BuilderTestSupport {

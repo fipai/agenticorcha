@@ -71,7 +71,7 @@ class FipAgentClientWireMockTest {
 
     @Test
     void listAgentsReturnsParsedListWhenUp() {
-        wireMock.stubFor(get(urlEqualTo("/api/agents"))
+        wireMock.stubFor(get(urlEqualTo("/api/v1/agents"))
                 .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader("Content-Type", "application/json")
@@ -86,7 +86,7 @@ class FipAgentClientWireMockTest {
 
     @Test
     void listAgentsThrowsFipUnreachableWhenFipDown() {
-        wireMock.stubFor(get(urlEqualTo("/api/agents"))
+        wireMock.stubFor(get(urlEqualTo("/api/v1/agents"))
                 .willReturn(aResponse().withStatus(502)));
 
         assertThatThrownBy(() -> client.listAgents())
@@ -96,7 +96,7 @@ class FipAgentClientWireMockTest {
 
     @Test
     void circuitBreakerOpensAfterRepeatedFailures() {
-        wireMock.stubFor(get(urlEqualTo("/api/agents"))
+        wireMock.stubFor(get(urlEqualTo("/api/v1/agents"))
                 .willReturn(aResponse().withStatus(500)));
 
         // Trip the circuit: minimumNumberOfCalls=2 + failureRateThreshold=50
