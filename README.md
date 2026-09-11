@@ -3,6 +3,10 @@
 > 数字人管理系统：数字人管理配置、技能功能、知识库等模块集成  
 > ES搜索、权限校验、各业务线业务对接
 
+> **位置**：本项目主路径为 `/Users/admin/Documents/Developer/AI_Dev/fip_platform/02AgentOrchaConsole`（2026-08-30 从 `/Users/admin/nxdata/chatbot-service/chatbot-service-develop` 迁移并完成 nxin→fip 重命名）。原路径保留作为历史备份，新迭代请在主路径进行。
+>
+> **包命名**：`com.fip.chatbot.*` (core/common) + `com.fip.agenticorcha.console.*` (agenticorcha-console-web) + group `com.fip`。第三方 `com.nxin.framework:job-center-*` 与外部服务 URL（`*.nxin.com`）保持原命名空间。
+
 ---
 
 ## 📋 目录

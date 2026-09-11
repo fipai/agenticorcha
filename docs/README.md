@@ -12,6 +12,7 @@
 |------|------|
 | [sdd/architecture/sdd-spec.md](./sdd/architecture/sdd-spec.md) | **SDD 文档规范**（命名、模板、工作流） |
 | [项目设计文档](./项目设计文档.md) | 项目总览、技术栈、部署 |
+| [INTEGRATION_WITH_FIP.md](./INTEGRATION_WITH_FIP.md) | Console ↔ AgenticOrcha(fip)集成契约:接口、对接方式、数据结构与存储 |
 | [sdd/README.md](./sdd/README.md) | **30 个源码包**模块索引 |
 | [module-implementation.md](./sdd/architecture/module-implementation.md) | 职责、核心类、API、调用链 |
 | [doc-audit.md](./sdd/architecture/doc-audit.md) | 文档审计（缺口/冗余） |
