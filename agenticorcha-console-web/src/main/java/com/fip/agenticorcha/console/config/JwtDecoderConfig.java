@@ -59,10 +59,8 @@ public class JwtDecoderConfig {
         OAuth2TokenValidator<Jwt> chain = new DelegatingOAuth2TokenValidator<>(
                 new JwtTimestampValidator(Duration.ofSeconds(clockSkewSeconds)),
                 new JwtIssuerValidator(requiredIssuer),
-                new JwtClaimValidator<String>(JwtClaimNames.AUD,
-                        aud -> aud != null && List.of(aud.split(",")).stream()
-                                .map(String::trim)
-                                .anyMatch(requiredAudience::equals)),
+                new JwtClaimValidator<List<String>>(JwtClaimNames.AUD,
+                        aud -> aud != null && aud.contains(requiredAudience)),
                 new ProductScopesPresenceValidator());
         decoder.setJwtValidator(chain);
         return decoder;
