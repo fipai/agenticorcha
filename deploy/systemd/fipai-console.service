@@ -31,6 +31,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 PrivateDevices=true
 ProtectSystem=strict
+ReadWritePaths=/opt/console /opt/console/logs /var/log
 ProtectHome=true
 ProtectClock=true
 ProtectHostname=true

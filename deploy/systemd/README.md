@@ -40,8 +40,8 @@
 ## 部署(在 ECS 上)
 
 ```bash
-# 1. 上传 unit 文件
-scp deploy/systemd/*.service ecs:/tmp/
+# 1. 上传 unit 文件 + launch 脚本
+scp deploy/systemd/*.service deploy/systemd/launch-*.sh ecs:/tmp/
 
 # 2. 安装 (替换已有的)
 ssh ecs bash <<'REMOTE'
@@ -52,6 +52,10 @@ for u in orcha-gateway orcha-direct-llm fipai-console; do
   fi
   cp /tmp/$u.service /etc/systemd/system/$u.service
 done
+# launch-orcha.sh / launch-direct-llm.sh — Python unit 调它们 exec uvicorn
+cp /tmp/launch-orcha.sh /opt/orcha/launch-orcha.sh
+cp /tmp/launch-direct-llm.sh /opt/orcha/launch-direct-llm.sh
+chmod +x /opt/orcha/launch-orcha.sh /opt/orcha/launch-direct-llm.sh
 systemctl daemon-reload
 
 # 3. ⚠️ 一次性 chown (M6 新 unit 用 wangsheng 跑,但 /opt/orcha 原是 root:root)
@@ -88,6 +92,7 @@ REMOTE
 
 - orcha-direct-llm 当前不在 ECS 上跑 `InternalTokenInterceptor` 鉴权(它直接接受流量),M4 不动。
 - 老 `fipai-gateway.service` / `fipai-runtime.service` / `fipai-middleware.service` 是上一代遗留,M5 重构阶段逐步退役。
-- **ProtectSystem=strict + ReadWritePaths**(orcha-gateway/direct-llm): M4 hardening 把整个文件系统变只读,Python 写 `unified_runtime.log` 会失败 → 必须显式列 `/opt/orcha /opt/orcha/logs /var/log` 为可写。
-- **chown /opt/orcha**: 新 unit 用 `User=wangsheng`,但 `/opt/orcha` 历史是 root:root,首装时需要 `chown -R wangsheng:wangsheng /opt/orcha/`。否则 Python 启动会报 `Unable to configure handler 'file'`。
-- **EnvironmentFile 格式**: `/opt/orcha/runtime.env` 用的是 `export X=Y` 格式,systemd 不识别(`Ignoring invalid environment assignment`),但 `launch-orcha.sh` 内部也做了 export,所以关键 env 仍在。如果改用 systemd 的 EnvironmentFile,要把 `export ` 前缀去掉。
+- **ProtectSystem=strict + ReadWritePaths**(3 个 unit): hardening 把整个文件系统变只读,Python 写 `unified_runtime.log` 和 Java 写 `/opt/console/logs` 会失败 → 必须显式列 `/opt/{orcha,console} /opt/{orcha,console}/logs /var/log` 为可写。**fipai-console.service 容易漏**(Java 默认 stdout 给 journald 收,看起来不需要,但加文件日志/导出/审计时会立刻爆)。
+- **chown /opt/{orcha,console}**: 新 unit 用 `User=wangsheng`,但 `/opt/orcha` 历史是 root:root,首装时需要 `chown -R wangsheng:wangsheng /opt/{orcha,console}/`。否则 Python 启动会报 `Unable to configure handler 'file'`,Java 启动会拒绝写 `logs/`。
+- **EnvironmentFile 格式**: `/opt/orcha/runtime.env` 用的是 `export X=Y` 格式,systemd 不识别(`Ignoring invalid environment assignment`)。但 `launch-orcha.sh` / `launch-direct-llm.sh` 内部 `source runtime.env`(`set -a` 模式,兼容 `export X=Y` 和 `X=Y`),所以关键 env 仍在。fipai-console.service 的 EnvironmentFile 是 `/opt/console/runtime.env`,这里直接用 `X=Y` 格式(由 ops 同学维护)。
+- **launch 脚本**: Python 两个 unit 都用 `deploy/systemd/launch-*.sh` exec uvicorn;不要直接把 `ExecStart` 写成 uvicorn 命令,因为 PYTHONPATH 跨多个 dir + `set -a` source env 需要一层 shell 抽象。
