@@ -25,6 +25,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 PrivateDevices=true
 ProtectSystem=strict
+ReadWritePaths=/opt/orcha /opt/orcha/logs /var/log
 ProtectHome=true
 ProtectClock=true
 ProtectHostname=true
