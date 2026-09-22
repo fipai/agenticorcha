@@ -1,0 +1,48 @@
+[Unit]
+Description=AgenticOrcha Console (Java Spring Boot :8088)
+Documentation=https://github.com/fipai/agenticorcha
+# M4: Console 通过 InternalTokenInterceptor 调用 gateway; 也通过 /api/v1/me
+# 共享 fip_access_token cookie. gateway 起来了 console 才能正常写操作,
+# 但 /api/v1/me 不依赖 gateway (直接 JWT 解码).
+# Wants (软依赖): gateway 起来就行, gateway 挂掉 console 也能读 /api/v1/me
+# 不强制 After=orcha-gateway.service: console 启动应该跟 gateway 并行, 不阻塞.
+Wants=network-online.target orcha-gateway.service
+After=network-online.target
+
+[Service]
+Type=simple
+User=wangsheng
+Group=wangsheng
+WorkingDirectory=/opt/console
+EnvironmentFile=/opt/console/runtime.env
+Environment=PYTHONUNBUFFERED=1
+Environment=JAVA_HOME=/usr/lib/jvm/java-21-openjdk
+ExecStart=/usr/lib/jvm/java-21-openjdk/bin/java -Xms256m -Xmx512m -Dspring.profiles.active=prod -Dserver.port=8088 -jar /opt/console/agenticorcha-console-web.jar
+ExecStop=/bin/kill -QUIT $MAINPID
+Restart=on-failure
+RestartSec=5s
+TimeoutStartSec=120s
+TimeoutStopSec=30s
+KillSignal=SIGQUIT
+UMask=0027
+LimitNOFILE=65536
+
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectClock=true
+ProtectHostname=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=true
+RestrictRealtime=true
+SystemCallArchitectures=native
+LockPersonality=true
+MemoryDenyWriteExecute=false
+
+[Install]
+WantedBy=multi-user.target

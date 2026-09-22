@@ -1,0 +1,46 @@
+[Unit]
+Description=AgenticOrcha Unified Gateway (Starlette/Python :9998)
+Documentation=https://github.com/fipai/agenticorcha
+# M4: 是 Console 后端的下游(Console InternalTokenInterceptor 调 /api/v1/* 转发),
+# 所以 network 起来就行; 不强依赖 console.
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=wangsheng
+Group=wangsheng
+WorkingDirectory=/opt/orcha
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=/opt/orcha/runtime.env
+ExecStart=/opt/orcha/launch-orcha.sh
+ExecReload=/bin/kill -HUP $MAINPID
+ExecStop=/bin/kill -QUIT $MAINPID
+Restart=on-failure
+RestartSec=5s
+TimeoutStartSec=120s
+TimeoutStopSec=30s
+KillSignal=SIGQUIT
+
+# 安全 hardening (与 console 对齐)
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectClock=true
+ProtectHostname=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=true
+RestrictRealtime=true
+SystemCallArchitectures=native
+LockPersonality=true
+MemoryDenyWriteExecute=false
+UMask=0027
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
