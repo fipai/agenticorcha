@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 技能订阅明细 skill_subscribe -->
+<mapper namespace="com.fip.chatbot.digital.dao.SkillSubscribeDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.function.SkillSubscribe">
+    <id column="id" jdbcType="BIGINT" property="id"/>
+    <result column="skill_id" jdbcType="BIGINT" property="skillId"/>
+    <result column="user_id" jdbcType="BIGINT" property="userId"/>
+    <result column="enterprise_id" jdbcType="BIGINT" property="enterpriseId"/>
+    <result column="group_id" jdbcType="BIGINT" property="groupId"/>
+    <result column="status" jdbcType="TINYINT" property="status"/>
+    <result column="create_by" jdbcType="BIGINT" property="createBy"/>
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+    <result column="update_by" jdbcType="BIGINT" property="updateBy"/>
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, skill_id, user_id, enterprise_id, group_id, status, create_by, create_time, update_by, update_time
+  </sql>
+
+  <select id="selectByUniqueKey" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List"/>
+    from skill_subscribe
+    where skill_id = #{skillId,jdbcType=BIGINT}
+      and user_id = #{userId,jdbcType=BIGINT}
+      and enterprise_id = #{enterpriseId,jdbcType=BIGINT}
+      and group_id = #{groupId,jdbcType=BIGINT}
+    limit 1
+  </select>
+
+  <select id="countActiveBySkillIdAndUserId" resultType="int">
+    select count(1)
+    from skill_subscribe
+    where skill_id = #{skillId,jdbcType=BIGINT}
+      and user_id = #{userId,jdbcType=BIGINT}
+      and status = 1
+  </select>
+
+  <select id="existsActiveAllContext" resultType="boolean">
+    select count(1) > 0
+    from skill_subscribe
+    where skill_id = #{skillId,jdbcType=BIGINT}
+      and user_id = #{userId,jdbcType=BIGINT}
+      and enterprise_id = #{enterpriseId,jdbcType=BIGINT}
+      and group_id = #{groupId,jdbcType=BIGINT}
+      and status = 1
+  </select>
+
+  <select id="existsActiveUserOnly" resultType="boolean">
+    select count(1) > 0
+    from skill_subscribe
+    where skill_id = #{skillId,jdbcType=BIGINT}
+      and user_id = #{userId,jdbcType=BIGINT}
+      and status = 1
+  </select>
+
+  <select id="selectActiveSkillIdsAllContext" resultType="java.lang.Long">
+    select skill_id
+    from skill_subscribe
+    where user_id = #{userId,jdbcType=BIGINT}
+      and enterprise_id = #{enterpriseId,jdbcType=BIGINT}
+      and group_id = #{groupId,jdbcType=BIGINT}
+      and status = 1
+      and skill_id in
+    <foreach collection="skillIds" item="sid" open="(" separator="," close=")">
+      #{sid,jdbcType=BIGINT}
+    </foreach>
+  </select>
+
+  <select id="selectActiveSkillIdsUserOnly" resultType="java.lang.Long">
+    select distinct skill_id
+    from skill_subscribe
+    where user_id = #{userId,jdbcType=BIGINT}
+      and status = 1
+      and skill_id in
+    <foreach collection="skillIds" item="sid" open="(" separator="," close=")">
+      #{sid,jdbcType=BIGINT}
+    </foreach>
+  </select>
+
+  <select id="selectAllActiveSkillIdsAllContext" resultType="java.lang.Long">
+    select distinct skill_id
+    from skill_subscribe
+    where user_id = #{userId,jdbcType=BIGINT}
+      and enterprise_id = #{enterpriseId,jdbcType=BIGINT}
+      and group_id = #{groupId,jdbcType=BIGINT}
+      and status = 1
+  </select>
+
+  <select id="selectAllActiveSkillIdsUserOnly" resultType="java.lang.Long">
+    select distinct skill_id
+    from skill_subscribe
+    where user_id = #{userId,jdbcType=BIGINT}
+      and status = 1
+  </select>
+
+  <select id="existsAnyActiveAllContext" resultType="boolean">
+    select count(1) > 0
+    from skill_subscribe
+    where user_id = #{userId,jdbcType=BIGINT}
+      and enterprise_id = #{enterpriseId,jdbcType=BIGINT}
+      and group_id = #{groupId,jdbcType=BIGINT}
+      and status = 1
+  </select>
+
+  <select id="existsAnyActiveUserOnly" resultType="boolean">
+    select count(1) > 0
+    from skill_subscribe
+    where user_id = #{userId,jdbcType=BIGINT}
+      and status = 1
+  </select>
+
+  <insert id="insertSelective" keyColumn="id" keyProperty="id"
+          parameterType="com.fip.chatbot.digital.domain.function.SkillSubscribe" useGeneratedKeys="true">
+    insert into skill_subscribe
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="skillId != null">skill_id,</if>
+      <if test="userId != null">user_id,</if>
+      <if test="enterpriseId != null">enterprise_id,</if>
+      <if test="groupId != null">group_id,</if>
+      <if test="status != null">status,</if>
+      <if test="createBy != null">create_by,</if>
+      <if test="createTime != null">create_time,</if>
+      <if test="updateBy != null">update_by,</if>
+      <if test="updateTime != null">update_time,</if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="skillId != null">#{skillId,jdbcType=BIGINT},</if>
+      <if test="userId != null">#{userId,jdbcType=BIGINT},</if>
+      <if test="enterpriseId != null">#{enterpriseId,jdbcType=BIGINT},</if>
+      <if test="groupId != null">#{groupId,jdbcType=BIGINT},</if>
+      <if test="status != null">#{status,jdbcType=TINYINT},</if>
+      <if test="createBy != null">#{createBy,jdbcType=BIGINT},</if>
+      <if test="createTime != null">#{createTime,jdbcType=TIMESTAMP},</if>
+      <if test="updateBy != null">#{updateBy,jdbcType=BIGINT},</if>
+      <if test="updateTime != null">#{updateTime,jdbcType=TIMESTAMP},</if>
+    </trim>
+  </insert>
+
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.function.SkillSubscribe">
+    update skill_subscribe
+    <set>
+      <if test="skillId != null">skill_id = #{skillId,jdbcType=BIGINT},</if>
+      <if test="userId != null">user_id = #{userId,jdbcType=BIGINT},</if>
+      <if test="enterpriseId != null">enterprise_id = #{enterpriseId,jdbcType=BIGINT},</if>
+      <if test="groupId != null">group_id = #{groupId,jdbcType=BIGINT},</if>
+      <if test="status != null">status = #{status,jdbcType=TINYINT},</if>
+      <if test="updateBy != null">update_by = #{updateBy,jdbcType=BIGINT},</if>
+      <if test="updateTime != null">update_time = #{updateTime,jdbcType=TIMESTAMP},</if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+</mapper>

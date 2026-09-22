@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fip.chatbot.digital.dao.FunctionSkillDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.function.FunctionSkill">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="function_id" jdbcType="BIGINT" property="functionId" />
+    <result column="skill_id" jdbcType="BIGINT" property="skillId" />
+    <result column="sort" jdbcType="INTEGER" property="sort" />
+    <result column="remark" jdbcType="VARCHAR" property="remark" />
+    <result column="create_by" jdbcType="BIGINT" property="createBy" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_by" jdbcType="BIGINT" property="updateBy" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+  </resultMap>
+  <resultMap id="VoResultMap" extends="BaseResultMap" type="com.fip.chatbot.digital.vo.FunctionSkillsVo">
+    <result column="skill_type" jdbcType="VARCHAR" property="skillType" />
+    <result column="summary" jdbcType="VARCHAR" property="summary" />
+    <result column="name" jdbcType="VARCHAR" property="name" />
+    <result column="description" jdbcType="VARCHAR" property="description" />
+
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, function_id, skill_id, sort, remark, create_by, create_time, update_by, update_time
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from function_skill
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from function_skill
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.function.FunctionSkill" useGeneratedKeys="true">
+    insert into function_skill (function_id, skill_id, sort, 
+      remark, create_by, create_time, 
+      update_by, update_time)
+    values (#{functionId,jdbcType=BIGINT}, #{skillId,jdbcType=BIGINT}, #{sort,jdbcType=INTEGER}, 
+      #{remark,jdbcType=VARCHAR}, #{createBy,jdbcType=BIGINT}, #{createTime,jdbcType=TIMESTAMP}, 
+      #{updateBy,jdbcType=BIGINT}, #{updateTime,jdbcType=TIMESTAMP})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.function.FunctionSkill" useGeneratedKeys="true">
+    insert into function_skill
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="functionId != null">
+        function_id,
+      </if>
+      <if test="skillId != null">
+        skill_id,
+      </if>
+      <if test="sort != null">
+        sort,
+      </if>
+      <if test="remark != null">
+        remark,
+      </if>
+      <if test="createBy != null">
+        create_by,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+      <if test="updateBy != null">
+        update_by,
+      </if>
+      <if test="updateTime != null">
+        update_time,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="functionId != null">
+        #{functionId,jdbcType=BIGINT},
+      </if>
+      <if test="skillId != null">
+        #{skillId,jdbcType=BIGINT},
+      </if>
+      <if test="sort != null">
+        #{sort,jdbcType=INTEGER},
+      </if>
+      <if test="remark != null">
+        #{remark,jdbcType=VARCHAR},
+      </if>
+      <if test="createBy != null">
+        #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateBy != null">
+        #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateTime != null">
+        #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.function.FunctionSkill">
+    update function_skill
+    <set>
+      <if test="functionId != null">
+        function_id = #{functionId,jdbcType=BIGINT},
+      </if>
+      <if test="skillId != null">
+        skill_id = #{skillId,jdbcType=BIGINT},
+      </if>
+      <if test="sort != null">
+        sort = #{sort,jdbcType=INTEGER},
+      </if>
+      <if test="remark != null">
+        remark = #{remark,jdbcType=VARCHAR},
+      </if>
+      <if test="createBy != null">
+        create_by = #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateBy != null">
+        update_by = #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateTime != null">
+        update_time = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.function.FunctionSkill">
+    update function_skill
+    set function_id = #{functionId,jdbcType=BIGINT},
+      skill_id = #{skillId,jdbcType=BIGINT},
+      sort = #{sort,jdbcType=INTEGER},
+      remark = #{remark,jdbcType=VARCHAR},
+      create_by = #{createBy,jdbcType=BIGINT},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_by = #{updateBy,jdbcType=BIGINT},
+      update_time = #{updateTime,jdbcType=TIMESTAMP}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <select id="getMaxSort" parameterType="java.lang.Long" resultType="java.lang.Integer">
+    select max(sort) from function_skill where function_id = #{functionId,jdbcType=BIGINT}
+  </select>
+
+
+  <update id="batchUpdateSort" parameterType="java.util.List">
+    UPDATE function_skill
+    SET sort = CASE id
+    <foreach collection="list" item="item" index="index">
+      WHEN #{item.id} THEN #{item.sort}
+    </foreach>
+    END
+    WHERE id IN
+    <foreach collection="list" item="item" index="index" open="(" separator="," close=")">
+      #{item.id}
+    </foreach>
+  </update>
+
+    <delete id="deleteByFunctionId" parameterType="java.lang.Long">
+      delete from function_skill where function_id = #{functionId,jdbcType=BIGINT}
+    </delete>
+
+    <insert id="batchInsert" parameterType="java.util.List">
+      insert into function_skill (function_id, skill_id, sort,create_by,update_by)
+      values
+      <foreach collection="list" item="item" index="index" separator=",">
+        (#{item.functionId,jdbcType=BIGINT}, #{item.skillId,jdbcType=BIGINT}, #{item.sort,jdbcType=INTEGER},
+        #{item.createBy,jdbcType=BIGINT}, #{item.updateBy,jdbcType=BIGINT})
+      </foreach>
+    </insert>
+    <select id="selectFunctionSkillIdList" parameterType="java.lang.Long" resultType="java.lang.Long">
+      select skill_id from function_skill where function_id = #{functionId,jdbcType=BIGINT} order by sort
+    </select>
+
+    <!-- 多 function 一次 IN 查询；排序保证与逐条 selectFunctionSkillIdList 的 sort 语义一致 -->
+    <select id="selectByFunctionIdsOrderBySort" resultMap="BaseResultMap">
+      select
+      <include refid="Base_Column_List" />
+      from function_skill
+      where function_id in
+      <foreach collection="functionIds" item="fid" open="(" separator="," close=")">
+        #{fid,jdbcType=BIGINT}
+      </foreach>
+      order by function_id asc, sort asc, id asc
+    </select>
+
+    <select id="selectFunctionIdListBySkillId" parameterType="java.lang.Long" resultType="java.lang.Long">
+      select function_id from function_skill where skill_id = #{skillId,jdbcType=BIGINT}
+    </select>
+
+
+
+  <select id="selectSkillsListByFunctionId" resultMap="VoResultMap">
+    select f.id,
+    f.function_id,
+    f.skill_id,
+    f.sort,
+    f.remark,
+    s.strategy_id,
+    s.`type`,
+    s.strategy_content,
+    s.`name`,
+    s.description,
+    s.skill_type,
+    s.summary
+    from function_skill f
+    left join skill_detail s on f.skill_id = s.id
+    where 1 = 1
+    and f.function_id = #{functionId,jdbcType=BIGINT}
+    <if test="skillTypeList != null and skillTypeList.size() > 0">
+      and s.`type` in
+      <foreach collection="skillTypeList" item="item" open="(" close=")" separator=",">
+        #{item}
+      </foreach>
+    </if>
+  </select>
+
+  <select id="selectByFunctionIdAndSkillId" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from function_skill
+    where function_id = #{functionId,jdbcType=BIGINT} and skill_id  = #{skillId,jdbcType=BIGINT}
+  </select>
+</mapper>

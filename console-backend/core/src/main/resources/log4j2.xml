@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration status="off" monitorInterval="1800">
+    <properties>
+        <property name="LOG_HOME">../logs/</property>
+        <property name="LOG_NAME">${env:AGENTICORCHA_LOG_NAME:-agenticorcha-console-service}</property>
+        <property name="POD">${env:HOSTNAME:-${env:COMPUTERNAME:-local}}</property>
+        <property name="TRACE_CTX">[trace=%X{traceId}] [q=%X{questionId}] [conv=%X{conversationId}] [bo=%X{boId}] [pod=${POD}]</property>
+        <!-- TRACE_CTX 放在类名/行号之后，避免与 Filebeat/Logstash 既有 grok 字段位（CLASS_NAME、SOURCE_CODE_LINE）错位 -->
+        <property name="LOG_PATTERN">%d [%t] %p [${LOG_NAME}] %-17c (%13F:%L) ${TRACE_CTX} %m%n</property>
+    </properties>
+    <appenders>
+        <Console name="Console" target="SYSTEM_OUT" follow="true">
+            <PatternLayout pattern="${LOG_PATTERN}"/>
+        </Console>
+        <RollingRandomAccessFile name="DevLog" fileName="${LOG_HOME}/${LOG_NAME}.log"
+                                 filePattern="${LOG_HOME}/${LOG_NAME}.%d{yyyy-MM-dd}.log">
+            <PatternLayout pattern="${LOG_PATTERN}"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+            </Policies>
+        </RollingRandomAccessFile>
+        <RollingRandomAccessFile name="BusinessLog" fileName="${LOG_HOME}/${LOG_NAME}.business.log"
+                                 filePattern="${LOG_HOME}/${LOG_NAME}.business.%d{yyyy-MM-dd}.log">
+            <PatternLayout pattern="${LOG_PATTERN}"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+            </Policies>
+            <DefaultRolloverStrategy max="15"/>
+        </RollingRandomAccessFile>
+        <RollingRandomAccessFile name="LlmParamsLog" fileName="${LOG_HOME}/${LOG_NAME}.llm-params.log"
+                                 filePattern="${LOG_HOME}/${LOG_NAME}.llm-params.%d{yyyy-MM-dd}.log">
+            <PatternLayout pattern="${LOG_PATTERN}"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+            </Policies>
+            <DefaultRolloverStrategy max="15"/>
+        </RollingRandomAccessFile>
+    </appenders>
+    <loggers>
+        <root level="INFO" includeLocation="true">
+<!--            <appender-ref ref="Console"/>-->
+            <appender-ref ref="DevLog"/>
+        </root>
+        <logger name="business" level="INFO" additivity="false" includeLocation="true">
+            <appender-ref ref="BusinessLog"/>
+        </logger>
+        <logger name="llm.params" level="INFO" additivity="false" includeLocation="true">
+            <appender-ref ref="LlmParamsLog"/>
+        </logger>
+
+    </loggers>
+</configuration>

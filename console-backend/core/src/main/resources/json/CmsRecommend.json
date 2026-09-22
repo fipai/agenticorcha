@@ -1,0 +1,1164 @@
+{
+  "getCmsRo893037RecommendIdByTagIDsOrderByAlgorithmicOne": {
+    "method": "GET",
+    "path": "/ads_cms_news_v1019/basic/_search",
+    "content": {
+      "query": {
+        "function_score": {
+          "query": {
+            "bool": {
+              "should": [
+                {
+                  "range": {
+                    "create_time": {
+                      "gte": 1656385724000
+                    }
+                  }
+                },
+                {
+                  "bool": {
+                    "must": [
+                      {
+                        "range": {
+                          "create_time": {
+                            "gte": 1627441724000
+                          }
+                        }
+                      },
+                      {
+                        "terms": {
+                          "postType": [
+                            1
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "minimum_should_match": 1,
+              "must": [
+                {
+                  "terms": {
+                    "postType": [
+                      0,
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7,
+                      8,
+                      9
+                    ]
+                  }
+                }
+              ],
+              "filter": [
+                {
+                  "terms": {
+                    "tagDimAllIds": []
+                  }
+                },
+                {
+                  "terms": {
+                    "tagDimAllIds": [
+                      5692
+                    ]
+                  }
+                },
+                {
+                  "term": {
+                    "isEnable": "true"
+                  }
+                },
+                {
+                  "exists": {
+                    "field": "userId"
+                  }
+                }
+              ],
+              "must_not": {
+                "bool": {
+                  "should": [
+                    {
+                      "terms": {
+                        "contentTagIds": [
+                          95646,
+                          95647
+                        ]
+                      }
+                    },
+                    {
+                      "terms": {
+                        "dim48TagIds": []
+                      }
+                    },
+                    {
+                      "terms": {
+                        "_id": []
+                      }
+                    },
+                    {
+                      "term": {
+                        "is_public": 0
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "script_score": {
+            "script": {
+              "params": {
+                "maxTime": 1656385724000,
+                "maxClick": 50,
+                "maxLike": 10,
+                "maxComments": 10,
+                "timeStep": 2592000000,
+                "day1Time": 1667836800000,
+                "day7Time": 1667404800000
+              },
+              "source": "def day_score = (doc['create_time'].value-params['day1Time'])>0?0.3:0; def day7_score = (doc['create_time'].value-params['day7Time'])<0?-0.3:0;def time_score= (doc['create_time'].value-params['maxTime'])*0.5/params['timeStep'];def click_score=0.1;def like_score=0.1;def comments_score=0.1;click_score=doc['clickNum'].value >= params['maxClick']?0.1:doc['clickNum'].value*0.1/params['maxClick'];like_score=doc['likeNum'].value >= params['maxLike']?0.1:doc['likeNum'].value*0.1/params['maxLike'];comments_score=doc['commentsNum'].value >= params['maxComments']?0.1:doc['commentsNum'].value*0.1/params['maxComments']; def type_score = 0.25; def postType = doc['postType'].value; type_score = postType == 0?0.15:postType == 2?0.18:postType > 2?0.15:0.25; return time_score+click_score+like_score+comments_score+type_score+day_score+day7_score"
+            }
+          }
+        }
+      },
+      "_source": [
+        "id",
+        "listTitle",
+        "postType",
+        "clickNum",
+        "likeNum",
+        "commentsNum",
+        "update_time"
+      ],
+      "from": 0,
+      "size": 20
+    }
+  },
+  "getCmsRo893037RecommendIdByTagIDsOrderByDate": {
+    "method": "GET",
+    "path": "/ads_cms_news_v1019/basic/_search",
+    "content": {
+      "query": {
+        "bool": {
+          "should": [],
+          "must": [
+            {
+              "exists": {
+                "field": "userId"
+              }
+            },
+            {
+              "terms": {
+                "postType": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9
+                ]
+              }
+            }
+          ],
+          "filter": [
+            {
+              "terms": {
+                "tagDimAllIds": []
+              }
+            },
+            {
+              "terms": {
+                "tagDimAllIds": [
+                  5692
+                ]
+              }
+            },
+            {
+              "range": {
+                "update_time": {
+                  "gte": 1601488146000
+                }
+              }
+            },
+            {
+              "term": {
+                "isEnable": "true"
+              }
+            }
+          ],
+          "must_not": {
+            "bool": {
+              "should": [
+                {
+                  "terms": {
+                    "contentTagIds": [
+                      95646,
+                      95647
+                    ]
+                  }
+                },
+                {
+                  "terms": {
+                    "dim48TagIds": []
+                  }
+                },
+                {
+                  "terms": {
+                    "_id": []
+                  }
+                },
+                {
+                  "term": {
+                    "is_public": 0
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "_source": [
+        "id",
+        "listTitle",
+        "postType"
+      ],
+      "from": 0,
+      "size": 10,
+      "sort": [
+        {
+          "update_time": {
+            "order": "desc"
+          }
+        }
+      ]
+    }
+  },
+  "getCmsRo67RecommendIdByTagIDsOrderByRandom": {
+    "method": "GET",
+    "path": "/ads_cms_news_v1019/basic/_search",
+    "content": {
+      "query": {
+        "bool": {
+          "should": [],
+          "must": [
+            {
+              "exists": {
+                "field": "userId"
+              }
+            },
+            {
+              "terms": {
+                "postType": [
+                  10,
+                  11,
+                  12
+                ]
+              }
+            },
+            {
+              "terms": {
+                "contentTagNames": [
+                  "pc"
+                ]
+              }
+            }
+          ],
+          "filter": [
+            {
+              "terms": {
+                "tagDimAllIds": [
+                  9997,
+                  19855
+                ]
+              }
+            },
+            {
+              "term": {
+                "isEnable": "true"
+              }
+            }
+          ],
+          "must_not": {
+            "bool": {
+              "should": [
+                {
+                  "terms": {
+                    "contentTagIds": [
+                      95646,
+                      95647
+                    ]
+                  }
+                },
+                {
+                  "terms": {
+                    "dim48TagIds": []
+                  }
+                },
+                {
+                  "terms": {
+                    "_id": []
+                  }
+                },
+                {
+                  "term": {
+                    "is_public": 0
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "_source": [
+        "title",
+        "id",
+        "listTitle",
+        "postType"
+      ],
+      "from": 0,
+      "size": 10,
+      "sort": {
+        "_script": {
+          "script": "Math.random()",
+          "type": "number"
+        }
+      }
+    }
+  },
+  "getCmsRo67RecommendIdByTagIDsOrderByAlgorithmicOne": {
+    "method": "GET",
+    "path": "/ads_cms_news_v1019/basic/_search",
+    "content": {
+      "query": {
+        "function_score": {
+          "query": {
+            "bool": {
+              "should": [],
+              "must": [
+                {
+                  "exists": {
+                    "field": "userId"
+                  }
+                },
+                {
+                  "terms": {
+                    "postType": [
+                      10,
+                      11,
+                      12
+                    ]
+                  }
+                },
+                {
+                  "terms": {
+                    "contentTagNames": [
+                      "pc"
+                    ]
+                  }
+                }
+              ],
+              "filter": [
+                {
+                  "terms": {
+                    "tagDimAllIds": [
+                      9997,
+                      19855
+                    ]
+                  }
+                },
+                {
+                  "term": {
+                    "isEnable": "true"
+                  }
+                }
+              ],
+              "must_not": {
+                "bool": {
+                  "should": [
+                    {
+                      "terms": {
+                        "contentTagIds": [
+                          95646,
+                          95647
+                        ]
+                      }
+                    },
+                    {
+                      "terms": {
+                        "dim48TagIds": []
+                      }
+                    },
+                    {
+                      "terms": {
+                        "_id": []
+                      }
+                    },
+                    {
+                      "term": {
+                        "is_public": 0
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "script_score": {
+            "script": {
+              "params": {
+                "maxTime": 1601488146000,
+                "maxClick": 500,
+                "maxLike": 50,
+                "maxComments": 20,
+                "timeStep": 2592000000
+              },
+              "source": "def click_score=0.2;def like_score=0.1;def comments_score=0.2;click_score=doc['clickNum'].value >= params['maxClick']?0.2:doc['clickNum'].value*0.2/params['maxClick'];like_score=doc['likeNum'].value >= params['maxLike']?0.1:doc['likeNum'].value*0.1/params['maxLike'];comments_score=doc['commentsNum'].value >= params['maxComments']?0.2:doc['commentsNum'].value*0.2/params['maxComments'];return click_score+like_score+comments_score"
+            }
+          }
+        }
+      },
+      "_source": [
+        "id",
+        "listTitle",
+        "postType",
+        "clickNum",
+        "likeNum",
+        "commentsNum",
+        "update_time"
+      ],
+      "from": 0,
+      "size": 10
+    }
+  },
+  "getCmsRo67RecommendIdByTagIDsOrderByDate": {
+    "method": "GET",
+    "path": "/ads_cms_news_v1019/basic/_search",
+    "content": {
+      "query": {
+        "bool": {
+          "should": [],
+          "must": [
+            {
+              "exists": {
+                "field": "userId"
+              }
+            },
+            {
+              "terms": {
+                "postType": [
+                  10,
+                  11,
+                  12
+                ]
+              }
+            },
+            {
+              "terms": {
+                "contentTagNames": [
+                  "pc"
+                ]
+              }
+            }
+          ],
+          "filter": [
+            {
+              "terms": {
+                "tagDimAllIds": [
+                  9997,
+                  19855
+                ]
+              }
+            },
+            {
+              "term": {
+                "isEnable": "true"
+              }
+            }
+          ],
+          "must_not": {
+            "bool": {
+              "should": [
+                {
+                  "terms": {
+                    "contentTagIds": [
+                      95646,
+                      95647
+                    ]
+                  }
+                },
+                {
+                  "terms": {
+                    "dim48TagIds": []
+                  }
+                },
+                {
+                  "terms": {
+                    "_id": []
+                  }
+                },
+                {
+                  "term": {
+                    "is_public": 0
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "_source": [
+        "title",
+        "id",
+        "listTitle",
+        "postType"
+      ],
+      "from": 0,
+      "size": 10,
+      "sort": [
+        {
+          "update_time": {
+            "order": "desc"
+          }
+        }
+      ]
+    }
+  },
+  "getCmsRo68RecommendIdByTagIDsOrderByAlgorithmicOne": {
+    "method": "GET",
+    "path": "/ads_cms_news_v1019/basic/_search",
+    "content": {
+      "query": {
+        "function_score": {
+          "query": {
+            "bool": {
+              "should": [],
+              "must": [
+                {
+                  "exists": {
+                    "field": "userId"
+                  }
+                },
+                {
+                  "terms": {
+                    "postType": [
+                      1
+                    ]
+                  }
+                },
+                {
+                  "terms": {
+                    "dim48TagIds": [
+                      "6842"
+                    ]
+                  }
+                },
+                {
+                  "term": {
+                    "isEnable": "true"
+                  }
+                }
+              ],
+              "filter": [
+                {
+                  "terms": {
+                    "tagDimAllIds": [
+                      5692
+                    ]
+                  }
+                }
+              ],
+              "must_not": {
+                "bool": {
+                  "should": [
+                    {
+                      "terms": {
+                        "contentTagIds": [
+                          95646,
+                          95647
+                        ]
+                      }
+                    },
+                    {
+                      "terms": {
+                        "dim48TagIds": []
+                      }
+                    },
+                    {
+                      "terms": {
+                        "_id": []
+                      }
+                    },
+                    {
+                      "term": {
+                        "is_public": 0
+                      }
+                    },
+                    {
+                      "terms": {
+                        "tagDimAllNames": [
+                          "收费"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "script_score": {
+            "script": {
+              "params": {
+                "maxTime": 1601488146000,
+                "maxClick": 500,
+                "maxLike": 50,
+                "maxComments": 20,
+                "timeStep": 2592000000
+              },
+              "source": "def click_score=0.2;def like_score=0.1;def comments_score=0.2;click_score=doc['clickNum'].value >= params['maxClick']?0.2:doc['clickNum'].value*0.2/params['maxClick'];like_score=doc['likeNum'].value >= params['maxLike']?0.1:doc['likeNum'].value*0.1/params['maxLike'];comments_score=doc['commentsNum'].value >= params['maxComments']?0.2:doc['commentsNum'].value*0.2/params['maxComments'];return click_score+like_score+comments_score"
+            }
+          }
+        }
+      },
+      "_source": [],
+      "from": 0,
+      "size": 10
+    }
+  },
+  "getCmsRo68RecommendIdByTagIDsOrderByDate": {
+    "method": "GET",
+    "path": "/ads_cms_news_v1019/basic/_search",
+    "content": {
+      "query": {
+        "bool": {
+          "should": [],
+          "must": [
+            {
+              "exists": {
+                "field": "userId"
+              }
+            },
+            {
+              "terms": {
+                "postType": [
+                  1
+                ]
+              }
+            },
+            {
+              "terms": {
+                "dim48TagIds": [
+                  "6842"
+                ]
+              }
+            },
+            {
+              "term": {
+                "isEnable": "true"
+              }
+            }
+          ],
+          "filter": [
+            {
+              "terms": {
+                "tagDimAllIds": [
+                  5692
+                ]
+              }
+            }
+          ],
+          "must_not": {
+            "bool": {
+              "should": [
+                {
+                  "terms": {
+                    "contentTagIds": [
+                      95646,
+                      95647
+                    ]
+                  }
+                },
+                {
+                  "terms": {
+                    "dim48TagIds": []
+                  }
+                },
+                {
+                  "terms": {
+                    "_id": []
+                  }
+                },
+                {
+                  "term": {
+                    "is_public": 0
+                  }
+                },
+                {
+                  "terms": {
+                    "tagDimAllNames": [
+                      "收费"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "_source": [
+        "title",
+        "id",
+        "listTitle",
+        "postType"
+      ],
+      "from": 0,
+      "size": 10,
+      "sort": [
+        {
+          "update_time": {
+            "order": "desc"
+          }
+        }
+      ]
+    }
+  },
+  "getCmsRo30RecommendIdByTagIDsOrderByAlgorithmicOne": {
+    "method": "GET",
+    "path": "/ads_cms_news_v1019/basic/_search",
+    "content": {
+      "query": {
+        "function_score": {
+          "query": {
+            "bool": {
+              "must": [
+                {
+                  "range": {
+                    "create_time": {
+                      "gte": 1656385724000
+                    }
+                  }
+                },
+                {
+                  "terms": {
+                    "postType": [
+                      1
+                    ]
+                  }
+                }
+              ],
+              "filter": [
+                {
+                  "terms": {
+                    "tagDimAllIds": []
+                  }
+                },
+                {
+                  "terms": {
+                    "tagDimAllIds": [
+                      5692
+                    ]
+                  }
+                },
+                {
+                  "term": {
+                    "isEnable": "true"
+                  }
+                },
+                {
+                  "exists": {
+                    "field": "userId"
+                  }
+                }
+              ],
+              "must_not": {
+                "bool": {
+                  "should": [
+                    {
+                      "terms": {
+                        "contentTagIds": [
+                          95646,
+                          95647
+                        ]
+                      }
+                    },
+                    {
+                      "terms": {
+                        "dim48TagIds": []
+                      }
+                    },
+                    {
+                      "terms": {
+                        "_id": []
+                      }
+                    },
+                    {
+                      "term": {
+                        "is_public": 0
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "script_score": {
+            "script": {
+              "params": {
+                "maxTime": 1656385724000,
+                "maxClick": 50,
+                "maxLike": 20,
+                "maxComments": 20,
+                "timeStep": 2592000000,
+                "day1Time": 86400000
+              },
+              "source": "def day_score = (doc['create_time'].value-params['day1Time'])>0?0.3:0; def time_score= (doc['create_time'].value-params['maxTime'])*0.5/params['timeStep'];def click_score=0.1;def like_score=0.1;def comments_score=0.1;click_score=doc['clickNum'].value >= params['maxClick']?0.1:doc['clickNum'].value*0.1/params['maxClick'];like_score=doc['likeNum'].value >= params['maxLike']?0.1:doc['likeNum'].value*0.1/params['maxLike'];comments_score=doc['commentsNum'].value >= params['maxComments']?0.1:doc['commentsNum'].value*0.1/params['maxComments']; def type_score = 0.35; def postType = doc['postType'].value; type_score = postType == 0?0.15:postType == 2?0.18:postType > 2?0.1:0.35; return time_score+click_score+like_score+comments_score+type_score+day_score"
+            }
+          }
+        }
+      },
+      "_source": [
+        "id",
+        "listTitle",
+        "postType",
+        "clickNum",
+        "likeNum",
+        "commentsNum",
+        "update_time"
+      ],
+      "from": 0,
+      "size": 20
+    }
+  },
+  "getCmsRo30RecommendIdByTagIDsOrderByDate": {
+    "method": "GET",
+    "path": "/ads_cms_news_v1019/basic/_search",
+    "content": {
+      "query": {
+        "bool": {
+          "should": [],
+          "must": [
+            {
+              "exists": {
+                "field": "userId"
+              }
+            },
+            {
+              "terms": {
+                "postType": [
+                  1
+                ]
+              }
+            }
+          ],
+          "filter": [
+            {
+              "terms": {
+                "tagDimAllIds": []
+              }
+            },
+            {
+              "terms": {
+                "tagDimAllIds": [
+                  5692
+                ]
+              }
+            },
+            {
+              "range": {
+                "update_time": {
+                  "gte": 1601488146000
+                }
+              }
+            },
+            {
+              "term": {
+                "isEnable": "true"
+              }
+            }
+          ],
+          "must_not": {
+            "bool": {
+              "should": [
+                {
+                  "terms": {
+                    "contentTagIds": [
+                      95646,
+                      95647
+                    ]
+                  }
+                },
+                {
+                  "terms": {
+                    "dim48TagIds": []
+                  }
+                },
+                {
+                  "terms": {
+                    "_id": []
+                  }
+                },
+                {
+                  "term": {
+                    "is_public": 0
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "_source": [
+        "id",
+        "listTitle",
+        "postType"
+      ],
+      "from": 0,
+      "size": 10,
+      "sort": [
+        {
+          "update_time": {
+            "order": "desc"
+          }
+        }
+      ]
+    }
+  },
+  "getCmsRo37RecommendIdByTagIDsOrderByAlgorithmicOne": {
+    "method": "GET",
+    "path": "/ads_cms_news_v1019/basic/_search",
+    "content": {
+      "query": {
+        "function_score": {
+          "query": {
+            "bool": {
+              "must": [
+                {
+                  "range": {
+                    "create_time": {
+                      "gte": 1656385724000
+                    }
+                  }
+                },
+                {
+                  "terms": {
+                    "postType": [
+                      2
+                    ]
+                  }
+                }
+              ],
+              "filter": [
+                {
+                  "terms": {
+                    "tagDimAllIds": []
+                  }
+                },
+                {
+                  "terms": {
+                    "tagDimAllIds": [
+                      5692
+                    ]
+                  }
+                },
+                {
+                  "term": {
+                    "isEnable": "true"
+                  }
+                },
+                {
+                  "exists": {
+                    "field": "userId"
+                  }
+                }
+              ],
+              "must_not": {
+                "bool": {
+                  "should": [
+                    {
+                      "terms": {
+                        "contentTagIds": [
+                          95646,
+                          95647
+                        ]
+                      }
+                    },
+                    {
+                      "terms": {
+                        "dim48TagIds": []
+                      }
+                    },
+                    {
+                      "terms": {
+                        "_id": []
+                      }
+                    },
+                    {
+                      "term": {
+                        "is_public": 0
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "script_score": {
+            "script": {
+              "params": {
+                "maxTime": 1656385724000,
+                "maxClick": 50,
+                "maxLike": 20,
+                "maxComments": 20,
+                "timeStep": 2592000000,
+                "day1Time": 86400000
+              },
+              "source": "def day_score = (doc['create_time'].value-params['day1Time'])>0?0.3:0; def time_score= (doc['create_time'].value-params['maxTime'])*0.5/params['timeStep'];def click_score=0.1;def like_score=0.1;def comments_score=0.1;click_score=doc['clickNum'].value >= params['maxClick']?0.1:doc['clickNum'].value*0.1/params['maxClick'];like_score=doc['likeNum'].value >= params['maxLike']?0.1:doc['likeNum'].value*0.1/params['maxLike'];comments_score=doc['commentsNum'].value >= params['maxComments']?0.1:doc['commentsNum'].value*0.1/params['maxComments']; def type_score = 0.35; def postType = doc['postType'].value; type_score = postType == 0?0.15:postType == 2?0.18:postType > 2?0.1:0.35; return time_score+click_score+like_score+comments_score+type_score+day_score"
+            }
+          }
+        }
+      },
+      "_source": [
+        "id",
+        "listTitle",
+        "postType",
+        "clickNum",
+        "likeNum",
+        "commentsNum",
+        "update_time"
+      ],
+      "from": 0,
+      "size": 20
+    }
+  },
+  "getCmsRo37RecommendIdByTagIDsOrderByDate": {
+    "method": "GET",
+    "path": "/ads_cms_news_v1019/basic/_search",
+    "content": {
+      "query": {
+        "bool": {
+          "should": [],
+          "must": [
+            {
+              "exists": {
+                "field": "userId"
+              }
+            },
+            {
+              "terms": {
+                "postType": [
+                  2
+                ]
+              }
+            }
+          ],
+          "filter": [
+            {
+              "terms": {
+                "tagDimAllIds": []
+              }
+            },
+            {
+              "terms": {
+                "tagDimAllIds": [
+                  5692
+                ]
+              }
+            },
+            {
+              "range": {
+                "update_time": {
+                  "gte": 1601488146000
+                }
+              }
+            },
+            {
+              "term": {
+                "isEnable": "true"
+              }
+            }
+          ],
+          "must_not": {
+            "bool": {
+              "should": [
+                {
+                  "terms": {
+                    "contentTagIds": [
+                      95646,
+                      95647
+                    ]
+                  }
+                },
+                {
+                  "terms": {
+                    "dim48TagIds": []
+                  }
+                },
+                {
+                  "terms": {
+                    "_id": []
+                  }
+                },
+                {
+                  "term": {
+                    "is_public": 0
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "_source": [
+        "id",
+        "listTitle",
+        "postType"
+      ],
+      "from": 0,
+      "size": 10,
+      "sort": [
+        {
+          "update_time": {
+            "order": "desc"
+          }
+        }
+      ]
+    }
+  },
+  "putDocInfoById": {
+    "method": "PUT",
+    "path": "/ads_nxin_ai_search_v1/_doc/",
+    "content": {
+      "@timestamp": "2023-04-08T02:44:32+08:00"
+    }
+  },
+  "getApiListByTitle": {
+    "method": "GET",
+    "path": "/ads_nxin_ai_search_v1/_doc/_search",
+    "content": {
+      "query": {
+        "bool": {
+          "must": [
+            {
+              "match": {
+                "title":""
+              }
+            }
+          ]
+        }
+      },
+      "from": 0,
+      "size": 10,
+      "sort": [
+        "_score"
+      ]
+    }
+  }
+}

@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fip.chatbot.digital.dao.DigitalFunctionDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.function.DigitalFunction">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="human_id" jdbcType="BIGINT" property="humanId" />
+    <result column="function_code" jdbcType="VARCHAR" property="functionCode" />
+    <result column="remark" jdbcType="VARCHAR" property="remark" />
+    <result column="create_by" jdbcType="BIGINT" property="createBy" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_by" jdbcType="BIGINT" property="updateBy" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+    <result column="status" jdbcType="BOOLEAN" property="status" />
+  </resultMap>
+
+  <resultMap id="VoMap" extends="BaseResultMap" type="com.fip.chatbot.digital.vo.DigitalFunctionVo">
+    <result column="function_code" jdbcType="VARCHAR" property="functionCode" />
+    <result column="function_id" jdbcType="BIGINT" property="functionId" />
+    <result column="function_name" jdbcType="VARCHAR" property="functionName" />
+    <result column="function_description" jdbcType="VARCHAR" property="functionDescription" />
+    <result column="function_category_name" jdbcType="VARCHAR" property="functionCategoryName" />
+  </resultMap>
+
+  <resultMap id="SimpleVoMap" type="com.fip.chatbot.digital.vo.FunctionSimpleDetailVo">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="function_code" jdbcType="VARCHAR" property="functionCode" />
+    <result column="function_name" jdbcType="VARCHAR" property="functionName" />
+    <result column="function_description" jdbcType="VARCHAR" property="functionDescription" />
+    <result column="function_icon" jdbcType="VARCHAR" property="functionIcon" />
+    <result column="function_humanId" jdbcType="BIGINT" property="functionHumanId" />
+    <result column="function_type" jdbcType="VARCHAR" property="functionType" />
+    <result column="function_type_name" jdbcType="VARCHAR" property="functionTypeName" />
+    <result column="is_farm_function" jdbcType="TINYINT" property="isFarmFunction" />
+    <result column="human_id" jdbcType="BIGINT" property="humanId" />
+  </resultMap>
+
+
+  <sql id="Base_Column_List">
+    id, human_id, function_code, remark, create_by, create_time, update_by, update_time, 
+    `status`
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from digital_function
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from digital_function
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.function.DigitalFunction" useGeneratedKeys="true">
+    insert into digital_function (human_id, function_code, remark, 
+      create_by, create_time, update_by, 
+      update_time, `status`)
+    values (#{humanId,jdbcType=BIGINT}, #{functionCode,jdbcType=VARCHAR}, #{remark,jdbcType=VARCHAR}, 
+      #{createBy,jdbcType=BIGINT}, #{createTime,jdbcType=TIMESTAMP}, #{updateBy,jdbcType=BIGINT}, 
+      #{updateTime,jdbcType=TIMESTAMP}, #{status,jdbcType=BOOLEAN})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.function.DigitalFunction" useGeneratedKeys="true">
+    insert into digital_function
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="humanId != null">
+        human_id,
+      </if>
+      <if test="functionCode != null">
+        function_code,
+      </if>
+      <if test="remark != null">
+        remark,
+      </if>
+      <if test="createBy != null">
+        create_by,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+      <if test="updateBy != null">
+        update_by,
+      </if>
+      <if test="updateTime != null">
+        update_time,
+      </if>
+      <if test="status != null">
+        `status`,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="humanId != null">
+        #{humanId,jdbcType=BIGINT},
+      </if>
+      <if test="functionCode != null">
+        #{functionCode,jdbcType=VARCHAR},
+      </if>
+      <if test="remark != null">
+        #{remark,jdbcType=VARCHAR},
+      </if>
+      <if test="createBy != null">
+        #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateBy != null">
+        #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateTime != null">
+        #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="status != null">
+        #{status,jdbcType=BOOLEAN},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.function.DigitalFunction">
+    update digital_function
+    <set>
+      <if test="humanId != null">
+        human_id = #{humanId,jdbcType=BIGINT},
+      </if>
+      <if test="functionCode != null">
+        function_code = #{functionCode,jdbcType=VARCHAR},
+      </if>
+      <if test="remark != null">
+        remark = #{remark,jdbcType=VARCHAR},
+      </if>
+      <if test="createBy != null">
+        create_by = #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateBy != null">
+        update_by = #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateTime != null">
+        update_time = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="status != null">
+        `status` = #{status,jdbcType=BOOLEAN},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.function.DigitalFunction">
+    update digital_function
+    set human_id = #{humanId,jdbcType=BIGINT},
+      function_code = #{functionCode,jdbcType=VARCHAR},
+      remark = #{remark,jdbcType=VARCHAR},
+      create_by = #{createBy,jdbcType=BIGINT},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_by = #{updateBy,jdbcType=BIGINT},
+      update_time = #{updateTime,jdbcType=TIMESTAMP},
+      `status` = #{status,jdbcType=BOOLEAN}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+  <select id="selectByFunctionCode" parameterType="java.lang.String" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from digital_function
+    where function_code = #{functionCode,jdbcType=VARCHAR}
+  </select>
+
+  <select id="getFunctionListByHumanId" resultMap="VoMap">
+    select df.id,
+           df.human_id,
+           df.function_code,
+           df.remark,
+           df.create_by,
+           df.create_time,
+           df.update_by,
+           df.update_time,
+           df.`status`,
+           fd.name        as function_name,
+           fd.description as function_description,
+           fc.function_category_name,
+           fd.id as function_id
+    from digital_function df
+           LEFT JOIN function_detail fd ON df.function_code = fd.code
+           LEFT JOIN (SELECT function_id, GROUP_CONCAT(category_name SEPARATOR ',') AS function_category_name
+                      FROM function_category
+                      GROUP BY function_id) fc on fc.function_id = fd.id
+    where df.human_id = #{humanId,jdbcType=BIGINT} and fd.`state` in ( 1, 2 )
+      order by fd.order
+  </select>
+
+  <select id="getDefaultFunctionSimpleListByHumanId" resultMap="SimpleVoMap">
+    SELECT fd.human_id    as function_humanId,
+           fd.name        as function_name,
+           fd.code        as function_code,
+           fd.icon        as function_icon,
+           fd.description as function_description,
+           fc.function_category_name as function_type_name,
+           fd.is_farm_function as is_farm_function
+    FROM digital_function df
+           LEFT JOIN function_detail fd  on df.function_code  = fd.code
+           INNER JOIN (SELECT function_id, GROUP_CONCAT(category_name SEPARATOR ',') AS function_category_name
+                      FROM function_category WhERE  category_code = 'function_list'
+                      GROUP BY function_id) fc on fc.function_id = fd.id
+    WHERE df.human_id = #{humanId,jdbcType=BIGINT}
+      AND fd.`state` in (1,2)
+    order by fd.order, fd.update_time desc
+  </select>
+
+  <select id="selectEnterpriseActivatedFunctionIdList" resultType="java.lang.Long">
+    SELECT distinct fd.id
+    FROM digital_function df
+    LEFT JOIN function_detail fd on (df.function_code = fd.code and df.status = 1)
+    LEFT JOIN  function_property fp on (fp.function_id = fd.id )
+    Left Join function_category fc on (fc.function_id = fd.id and fc.status = 1 )
+    left join activation_record ar on (ar.function_id = fd.id and ar.status = 1)
+    left join  function_relation fr on (fr.function_id = fd.id and fr.relation_type = 1)
+    WHERE df.human_id = #{humanId,jdbcType=BIGINT}
+    and (ar.enterprise_id = #{enterpriseId,jdbcType=BIGINT} or fp.free_use = 1)
+    and fc.category_code = #{categoryType,jdbcType=VARCHAR}
+    <if test="isFarmFunction != null and isFarmFunction == true">
+      and fd.is_farm_function = #{isFarmFunction,jdbcType=TINYINT}
+    </if>
+    AND fd.`state` in (1,2)
+    and fr.id is not  null
+  </select>
+
+  <select id="selectAssociateFunctionIdList" resultType="java.lang.Long">
+    SELECT fd.id
+    FROM digital_function df
+    LEFT JOIN function_detail fd on (df.function_code = fd.code and df.status = 1)
+    LEFT JOIN  function_property fp on (fp.function_id = fd.id )
+    Left Join function_category fc on (fc.function_id = fd.id and fc.status = 1 )
+    left join activation_record ar on (ar.function_id = fd.id and ar.status = 1)
+    left join function_relation fr on (fr.function_id = fd.id and fr.relation_type = 1)
+    WHERE df.human_id = #{humanId,jdbcType=BIGINT}
+    and (ar.enterprise_id = #{enterpriseId,jdbcType=BIGINT} or fp.free_use = 1)
+    and fc.category_code = #{categoryType,jdbcType=VARCHAR}
+    <if test="isFarmFunction != null and isFarmFunction == true">
+      and fd.is_farm_function = #{isFarmFunction,jdbcType=TINYINT}
+    </if>
+    and fr.relation_id = #{relationId,jdbcType=BIGINT}
+    AND fd.`state` in (1,2)
+  </select>
+
+
+  <delete id="deleteByHumanId" parameterType="java.lang.Long">
+    delete from digital_function
+    where human_id = #{humanId,jdbcType=BIGINT}
+  </delete>
+
+  <select id="selectByHumanIdAndFunctionCode" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from digital_function
+    where human_id = #{humanId,jdbcType=BIGINT}
+    and function_code = #{functionCode,jdbcType=VARCHAR}
+  </select>
+
+
+  <select id="batchGetFunctionList" resultMap="SimpleVoMap">
+    SELECT df.human_id as human_id,
+    fd.name as function_name,
+    fd.code as function_code,
+    fd.icon as function_icon,
+    fd.description as function_description,
+    fd.is_farm_function as is_farm_function
+    FROM digital_function df
+    LEFT JOIN function_detail fd on df.function_code = fd.code
+    WHERE df.human_id in
+    <foreach collection="humanIdList" item="id" open="(" close=")" separator=",">
+      #{id,jdbcType=BIGINT}
+    </foreach>
+    order by fd.order, fd.update_time desc
+  </select>
+
+
+  <select id="selectByFunctionCodeList" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from digital_function
+    where function_code in
+    <foreach collection="functionCodeList" item="code" open="(" close=")" separator=",">
+      #{code,jdbcType=VARCHAR}
+    </foreach>
+  </select>
+</mapper>

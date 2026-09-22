@@ -1,0 +1,383 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fip.chatbot.conversation.dao.ChatMessageReplyTimingDao">
+
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.conversation.domain.ChatMessageReplyTiming">
+    <id column="id" jdbcType="BIGINT" property="id"/>
+    <result column="question_id" jdbcType="VARCHAR" property="questionId"/>
+    <result column="conversation_id" jdbcType="VARCHAR" property="conversationId"/>
+    <result column="user_id" jdbcType="BIGINT" property="userId"/>
+    <result column="human_code" jdbcType="VARCHAR" property="humanCode"/>
+    <result column="system_id" jdbcType="INTEGER" property="systemId"/>
+    <result column="role_type" jdbcType="INTEGER" property="roleType"/>
+    <result column="entry_point" jdbcType="VARCHAR" property="entryPoint"/>
+    <result column="message_channel" jdbcType="VARCHAR" property="messageChannel"/>
+    <result column="channel_name" jdbcType="VARCHAR" property="channelName"/>
+    <result column="channel_source" jdbcType="VARCHAR" property="channelSource"/>
+    <result column="channel_impl" jdbcType="VARCHAR" property="channelImpl"/>
+    <result column="resolved_bot_id" jdbcType="BIGINT" property="resolvedBotId"/>
+    <result column="sse_channel" jdbcType="VARCHAR" property="sseChannel"/>
+    <result column="first_event" jdbcType="VARCHAR" property="firstEvent"/>
+    <result column="end_event" jdbcType="VARCHAR" property="endEvent"/>
+    <result column="controller_entry_ms" jdbcType="BIGINT" property="controllerEntryMs"/>
+    <result column="channel_start_ms" jdbcType="BIGINT" property="channelStartMs"/>
+    <result column="first_response_ms" jdbcType="BIGINT" property="firstResponseMs"/>
+    <result column="finish_ms" jdbcType="BIGINT" property="finishMs"/>
+    <result column="pre_channel_ms" jdbcType="INTEGER" property="preChannelMs"/>
+    <result column="first_wait_ms" jdbcType="INTEGER" property="firstWaitMs"/>
+    <result column="last_wait_ms" jdbcType="INTEGER" property="lastWaitMs"/>
+    <result column="first_wait_total_ms" jdbcType="INTEGER" property="firstWaitTotalMs"/>
+    <result column="total_ms" jdbcType="INTEGER" property="totalMs"/>
+    <result column="timing_status" jdbcType="TINYINT" property="timingStatus"/>
+    <result column="status" jdbcType="TINYINT" property="status"/>
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+  </resultMap>
+
+  <resultMap id="SummaryMap" type="com.fip.chatbot.digital.vo.ReplyTimingSummaryVo">
+    <result column="request_count" jdbcType="BIGINT" property="requestCount"/>
+    <result column="success_rate" jdbcType="DOUBLE" property="successRate"/>
+    <result column="avg_total_ms" jdbcType="DOUBLE" property="avgTotalMs"/>
+    <result column="avg_first_wait_ms" jdbcType="DOUBLE" property="avgFirstWaitMs"/>
+    <result column="avg_pre_channel_ms" jdbcType="DOUBLE" property="avgPreChannelMs"/>
+    <result column="avg_first_wait_total_ms" jdbcType="DOUBLE" property="avgFirstWaitTotalMs"/>
+  </resultMap>
+
+  <resultMap id="GroupMap" type="com.fip.chatbot.digital.vo.ReplyTimingGroupVo">
+    <result column="group_key" jdbcType="VARCHAR" property="groupKey"/>
+    <result column="group_label" jdbcType="VARCHAR" property="groupLabel"/>
+    <result column="request_count" jdbcType="BIGINT" property="requestCount"/>
+    <result column="success_rate" jdbcType="DOUBLE" property="successRate"/>
+    <result column="avg_total_ms" jdbcType="DOUBLE" property="avgTotalMs"/>
+    <result column="avg_first_wait_ms" jdbcType="DOUBLE" property="avgFirstWaitMs"/>
+    <result column="avg_pre_channel_ms" jdbcType="DOUBLE" property="avgPreChannelMs"/>
+  </resultMap>
+
+  <resultMap id="DayTrendMap" type="com.fip.chatbot.digital.vo.ReplyTimingDayTrendVo">
+    <result column="date" jdbcType="DATE" property="date"/>
+    <result column="request_count" jdbcType="BIGINT" property="requestCount"/>
+    <result column="avg_total_ms" jdbcType="DOUBLE" property="avgTotalMs"/>
+    <result column="avg_first_wait_ms" jdbcType="DOUBLE" property="avgFirstWaitMs"/>
+    <result column="avg_pre_channel_ms" jdbcType="DOUBLE" property="avgPreChannelMs"/>
+  </resultMap>
+
+  <resultMap id="DetailMap" type="com.fip.chatbot.digital.vo.ReplyTimingDetailVo">
+    <result column="question_id" jdbcType="VARCHAR" property="questionId"/>
+    <result column="conversation_id" jdbcType="VARCHAR" property="conversationId"/>
+    <result column="user_id" jdbcType="BIGINT" property="userId"/>
+    <result column="human_code" jdbcType="VARCHAR" property="humanCode"/>
+    <result column="system_id" jdbcType="INTEGER" property="systemId"/>
+    <result column="entry_point" jdbcType="VARCHAR" property="entryPoint"/>
+    <result column="message_channel" jdbcType="VARCHAR" property="messageChannel"/>
+    <result column="channel_name" jdbcType="VARCHAR" property="channelName"/>
+    <result column="channel_source" jdbcType="VARCHAR" property="channelSource"/>
+    <result column="channel_impl" jdbcType="VARCHAR" property="channelImpl"/>
+    <result column="sse_channel" jdbcType="VARCHAR" property="sseChannel"/>
+    <result column="first_event" jdbcType="VARCHAR" property="firstEvent"/>
+    <result column="end_event" jdbcType="VARCHAR" property="endEvent"/>
+    <result column="pre_channel_ms" jdbcType="INTEGER" property="preChannelMs"/>
+    <result column="first_wait_ms" jdbcType="INTEGER" property="firstWaitMs"/>
+    <result column="last_wait_ms" jdbcType="INTEGER" property="lastWaitMs"/>
+    <result column="first_wait_total_ms" jdbcType="INTEGER" property="firstWaitTotalMs"/>
+    <result column="total_ms" jdbcType="INTEGER" property="totalMs"/>
+    <result column="timing_status" jdbcType="TINYINT" property="timingStatus"/>
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, question_id, conversation_id, user_id, human_code, system_id, role_type,
+    entry_point, message_channel, channel_name, channel_source, channel_impl, resolved_bot_id,
+    sse_channel, first_event, end_event, controller_entry_ms, channel_start_ms,
+    first_response_ms, finish_ms, pre_channel_ms, first_wait_ms, last_wait_ms,
+    first_wait_total_ms, total_ms, timing_status, status, create_time, update_time
+  </sql>
+
+  <sql id="Statistic_Where_Clause">
+    status = 1
+    <if test="startDay != null">
+      AND create_time &gt;= #{startDay,jdbcType=TIMESTAMP}
+    </if>
+    <if test="endDay != null">
+      AND create_time &lt; DATE_ADD(#{endDay,jdbcType=TIMESTAMP}, INTERVAL 1 DAY)
+    </if>
+    <if test="systemId != null">
+      AND system_id = #{systemId,jdbcType=INTEGER}
+    </if>
+    <if test="humanCode != null and humanCode != ''">
+      AND human_code = #{humanCode,jdbcType=VARCHAR}
+    </if>
+    <if test="userId != null">
+      AND user_id = #{userId,jdbcType=BIGINT}
+    </if>
+    <if test="entryPoint != null and entryPoint != ''">
+      AND entry_point = #{entryPoint,jdbcType=VARCHAR}
+    </if>
+    <if test="messageChannel != null and messageChannel != ''">
+      AND message_channel = #{messageChannel,jdbcType=VARCHAR}
+    </if>
+    <if test="channelSource != null and channelSource != ''">
+      AND channel_source = #{channelSource,jdbcType=VARCHAR}
+    </if>
+    <if test="channelImpl != null and channelImpl != ''">
+      AND channel_impl = #{channelImpl,jdbcType=VARCHAR}
+    </if>
+    <if test="channelName != null and channelName != ''">
+      AND channel_name LIKE CONCAT('%', #{channelName,jdbcType=VARCHAR}, '%')
+    </if>
+    <if test="sseChannel != null and sseChannel != ''">
+      AND sse_channel = #{sseChannel,jdbcType=VARCHAR}
+    </if>
+    <if test="firstEvent != null and firstEvent != ''">
+      AND first_event = #{firstEvent,jdbcType=VARCHAR}
+    </if>
+    <if test="endEvent != null and endEvent != ''">
+      AND end_event = #{endEvent,jdbcType=VARCHAR}
+    </if>
+    <if test="roleType != null">
+      AND role_type = #{roleType,jdbcType=INTEGER}
+    </if>
+    <if test="timingStatus != null">
+      AND timing_status = #{timingStatus,jdbcType=TINYINT}
+    </if>
+    <if test="minTotalMs != null">
+      AND total_ms &gt;= #{minTotalMs,jdbcType=INTEGER}
+    </if>
+    <if test="minFirstWaitMs != null">
+      AND first_wait_ms &gt;= #{minFirstWaitMs,jdbcType=INTEGER}
+    </if>
+    <if test="minPreChannelMs != null">
+      AND pre_channel_ms &gt;= #{minPreChannelMs,jdbcType=INTEGER}
+    </if>
+  </sql>
+
+  <select id="selectByQuestionId" resultMap="BaseResultMap">
+    SELECT <include refid="Base_Column_List"/>
+    FROM chat_message_reply_timing
+    WHERE question_id = #{questionId,jdbcType=VARCHAR} AND status = 1
+    LIMIT 1
+  </select>
+
+  <insert id="upsert" parameterType="com.fip.chatbot.conversation.domain.ChatMessageReplyTiming">
+    INSERT INTO chat_message_reply_timing (
+      question_id, conversation_id, user_id, human_code, system_id, role_type,
+      entry_point, message_channel, channel_name, channel_source, channel_impl, resolved_bot_id,
+      sse_channel, first_event, end_event, controller_entry_ms, channel_start_ms,
+      first_response_ms, finish_ms, pre_channel_ms, first_wait_ms, last_wait_ms,
+      first_wait_total_ms, total_ms, timing_status, status
+    ) VALUES (
+      #{questionId,jdbcType=VARCHAR}, #{conversationId,jdbcType=VARCHAR}, #{userId,jdbcType=BIGINT},
+      #{humanCode,jdbcType=VARCHAR}, #{systemId,jdbcType=INTEGER}, #{roleType,jdbcType=INTEGER},
+      #{entryPoint,jdbcType=VARCHAR}, #{messageChannel,jdbcType=VARCHAR}, #{channelName,jdbcType=VARCHAR},
+      #{channelSource,jdbcType=VARCHAR}, #{channelImpl,jdbcType=VARCHAR}, #{resolvedBotId,jdbcType=BIGINT},
+      #{sseChannel,jdbcType=VARCHAR}, #{firstEvent,jdbcType=VARCHAR}, #{endEvent,jdbcType=VARCHAR},
+      #{controllerEntryMs,jdbcType=BIGINT}, #{channelStartMs,jdbcType=BIGINT},
+      #{firstResponseMs,jdbcType=BIGINT}, #{finishMs,jdbcType=BIGINT},
+      #{preChannelMs,jdbcType=INTEGER}, #{firstWaitMs,jdbcType=INTEGER}, #{lastWaitMs,jdbcType=INTEGER},
+      #{firstWaitTotalMs,jdbcType=INTEGER}, #{totalMs,jdbcType=INTEGER},
+      #{timingStatus,jdbcType=TINYINT}, #{status,jdbcType=TINYINT}
+    )
+    ON DUPLICATE KEY UPDATE
+      conversation_id = VALUES(conversation_id),
+      user_id = VALUES(user_id),
+      human_code = VALUES(human_code),
+      system_id = VALUES(system_id),
+      role_type = VALUES(role_type),
+      entry_point = VALUES(entry_point),
+      message_channel = VALUES(message_channel),
+      channel_name = VALUES(channel_name),
+      channel_source = VALUES(channel_source),
+      channel_impl = VALUES(channel_impl),
+      resolved_bot_id = VALUES(resolved_bot_id),
+      sse_channel = VALUES(sse_channel),
+      first_event = VALUES(first_event),
+      end_event = VALUES(end_event),
+      controller_entry_ms = VALUES(controller_entry_ms),
+      channel_start_ms = VALUES(channel_start_ms),
+      first_response_ms = VALUES(first_response_ms),
+      finish_ms = VALUES(finish_ms),
+      pre_channel_ms = VALUES(pre_channel_ms),
+      first_wait_ms = VALUES(first_wait_ms),
+      last_wait_ms = VALUES(last_wait_ms),
+      first_wait_total_ms = VALUES(first_wait_total_ms),
+      total_ms = VALUES(total_ms),
+      timing_status = VALUES(timing_status),
+      status = VALUES(status)
+  </insert>
+
+  <select id="selectSummary" parameterType="com.fip.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultMap="SummaryMap">
+    SELECT
+      COUNT(*) AS request_count,
+      SUM(CASE WHEN timing_status = 1 THEN 1 ELSE 0 END) / COUNT(*) AS success_rate,
+      AVG(total_ms) AS avg_total_ms,
+      AVG(first_wait_ms) AS avg_first_wait_ms,
+      AVG(pre_channel_ms) AS avg_pre_channel_ms,
+      AVG(first_wait_total_ms) AS avg_first_wait_total_ms
+    FROM chat_message_reply_timing
+    WHERE <include refid="Statistic_Where_Clause"/>
+  </select>
+
+  <select id="selectDayTrendList" parameterType="com.fip.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultMap="DayTrendMap">
+    SELECT
+      DATE(create_time) AS date,
+      COUNT(*) AS request_count,
+      AVG(total_ms) AS avg_total_ms,
+      AVG(first_wait_ms) AS avg_first_wait_ms,
+      AVG(pre_channel_ms) AS avg_pre_channel_ms
+    FROM chat_message_reply_timing
+    WHERE <include refid="Statistic_Where_Clause"/>
+    GROUP BY DATE(create_time)
+    ORDER BY date
+  </select>
+
+  <select id="selectEntrySummaryList" parameterType="com.fip.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultMap="GroupMap">
+    SELECT
+      entry_point AS group_key,
+      entry_point AS group_label,
+      COUNT(*) AS request_count,
+      SUM(CASE WHEN timing_status = 1 THEN 1 ELSE 0 END) / COUNT(*) AS success_rate,
+      AVG(total_ms) AS avg_total_ms,
+      AVG(first_wait_ms) AS avg_first_wait_ms,
+      AVG(pre_channel_ms) AS avg_pre_channel_ms
+    FROM chat_message_reply_timing
+    WHERE <include refid="Statistic_Where_Clause"/>
+    GROUP BY entry_point
+    ORDER BY request_count DESC
+  </select>
+
+  <select id="selectChannelSummaryList" parameterType="com.fip.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultMap="GroupMap">
+    SELECT
+      CONCAT(channel_source, '/', channel_impl) AS group_key,
+      CONCAT(channel_source, ' / ', channel_impl) AS group_label,
+      COUNT(*) AS request_count,
+      SUM(CASE WHEN timing_status = 1 THEN 1 ELSE 0 END) / COUNT(*) AS success_rate,
+      AVG(total_ms) AS avg_total_ms,
+      AVG(first_wait_ms) AS avg_first_wait_ms,
+      AVG(pre_channel_ms) AS avg_pre_channel_ms
+    FROM chat_message_reply_timing
+    WHERE <include refid="Statistic_Where_Clause"/>
+    GROUP BY channel_source, channel_impl
+    ORDER BY request_count DESC
+  </select>
+
+  <select id="countSlowList" parameterType="com.fip.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultType="long">
+    SELECT COUNT(*)
+    FROM chat_message_reply_timing
+    WHERE <include refid="Statistic_Where_Clause"/>
+  </select>
+
+  <sql id="SlowList_Order_By">
+    ORDER BY
+    <choose>
+      <when test="orderByColumn == 'totalMs'">total_ms</when>
+      <when test="orderByColumn == 'firstWaitMs'">first_wait_ms</when>
+      <when test="orderByColumn == 'preChannelMs'">pre_channel_ms</when>
+      <otherwise>id</otherwise>
+    </choose>
+    <choose>
+      <when test="sortDesc != null and !sortDesc">ASC</when>
+      <otherwise>DESC</otherwise>
+    </choose>
+    <if test="orderByColumn != null and orderByColumn != 'id'">
+      , id DESC
+    </if>
+  </sql>
+
+  <select id="selectSlowList" parameterType="com.fip.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultMap="DetailMap">
+    SELECT
+      question_id, conversation_id, user_id, human_code, system_id,
+      entry_point, message_channel, channel_name, channel_source, channel_impl,
+      sse_channel, first_event, end_event,
+      pre_channel_ms, first_wait_ms, last_wait_ms, first_wait_total_ms, total_ms,
+      timing_status, create_time
+    FROM chat_message_reply_timing
+    WHERE <include refid="Statistic_Where_Clause"/>
+    <include refid="SlowList_Order_By"/>
+    LIMIT #{pageNum,jdbcType=INTEGER}, #{pageSize,jdbcType=INTEGER}
+  </select>
+
+  <select id="selectDetailByQuestionId" resultMap="DetailMap">
+    SELECT
+      question_id, conversation_id, user_id, human_code, system_id,
+      entry_point, message_channel, channel_name, channel_source, channel_impl,
+      sse_channel, first_event, end_event,
+      pre_channel_ms, first_wait_ms, last_wait_ms, first_wait_total_ms, total_ms,
+      timing_status, create_time
+    FROM chat_message_reply_timing
+    WHERE question_id = #{questionId,jdbcType=VARCHAR} AND status = 1
+    LIMIT 1
+  </select>
+
+  <select id="selectByQuestionIdList" resultMap="BaseResultMap">
+    SELECT question_id, entry_point, first_wait_ms, first_wait_total_ms, total_ms, timing_status
+    FROM chat_message_reply_timing
+    WHERE status = 1
+      AND question_id IN
+    <foreach collection="list" item="item" open="(" separator="," close=")">
+      #{item}
+    </foreach>
+  </select>
+
+  <select id="selectTotalMsSamples" parameterType="com.fip.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultType="java.lang.Integer">
+    SELECT total_ms
+    FROM chat_message_reply_timing
+    WHERE <include refid="Statistic_Where_Clause"/>
+      AND total_ms IS NOT NULL
+    ORDER BY total_ms
+    LIMIT 50000
+  </select>
+
+  <select id="selectFirstWaitMsSamples" parameterType="com.fip.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultType="java.lang.Integer">
+    SELECT first_wait_ms
+    FROM chat_message_reply_timing
+    WHERE <include refid="Statistic_Where_Clause"/>
+      AND first_wait_ms IS NOT NULL
+    ORDER BY first_wait_ms
+    LIMIT 50000
+  </select>
+
+  <select id="selectPreChannelMsSamples" parameterType="com.fip.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultType="java.lang.Integer">
+    SELECT pre_channel_ms
+    FROM chat_message_reply_timing
+    WHERE <include refid="Statistic_Where_Clause"/>
+      AND pre_channel_ms IS NOT NULL
+    ORDER BY pre_channel_ms
+    LIMIT 50000
+  </select>
+
+  <resultMap id="MetricSampleMap" type="com.fip.chatbot.digital.vo.ReplyTimingMetricSampleVo">
+    <result column="group_key" jdbcType="VARCHAR" property="groupKey"/>
+    <result column="stat_date" jdbcType="DATE" property="statDate"/>
+    <result column="total_ms" jdbcType="INTEGER" property="totalMs"/>
+  </resultMap>
+
+  <select id="selectEntryTotalMsSamples" parameterType="com.fip.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultMap="MetricSampleMap">
+    SELECT entry_point AS group_key, total_ms
+    FROM chat_message_reply_timing
+    WHERE <include refid="Statistic_Where_Clause"/>
+      AND total_ms IS NOT NULL
+      AND entry_point IS NOT NULL
+    ORDER BY entry_point, total_ms
+    LIMIT 50000
+  </select>
+
+  <select id="selectChannelTotalMsSamples" parameterType="com.fip.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultMap="MetricSampleMap">
+    SELECT CONCAT(channel_source, '/', channel_impl) AS group_key, total_ms
+    FROM chat_message_reply_timing
+    WHERE <include refid="Statistic_Where_Clause"/>
+      AND total_ms IS NOT NULL
+      AND channel_source IS NOT NULL
+      AND channel_impl IS NOT NULL
+    ORDER BY group_key, total_ms
+    LIMIT 50000
+  </select>
+
+  <select id="selectDayTotalMsSamples" parameterType="com.fip.chatbot.digital.domain.param.ReplyTimingStatisticParam" resultMap="MetricSampleMap">
+    SELECT DATE(create_time) AS stat_date, total_ms
+    FROM chat_message_reply_timing
+    WHERE <include refid="Statistic_Where_Clause"/>
+      AND total_ms IS NOT NULL
+    ORDER BY stat_date, total_ms
+    LIMIT 50000
+  </select>
+
+</mapper>

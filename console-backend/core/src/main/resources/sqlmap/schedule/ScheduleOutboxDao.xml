@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fip.chatbot.schedule.dao.ScheduleOutboxDao">
+
+    <insert id="insertSelective" parameterType="com.fip.chatbot.schedule.domain.ScheduleCompanySyncOutbox" useGeneratedKeys="true" keyProperty="id">
+        insert into schedule_company_sync_outbox
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="taskInstanceId != null">task_instance_id,</if>
+            <if test="opType != null">op_type,</if>
+            <if test="idempotencyKey != null">idempotency_key,</if>
+            <if test="statusSeq != null">status_seq,</if>
+            <if test="payloadJson != null">payload_json,</if>
+            <if test="status != null">status,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="taskInstanceId != null">#{taskInstanceId},</if>
+            <if test="opType != null">#{opType},</if>
+            <if test="idempotencyKey != null">#{idempotencyKey},</if>
+            <if test="statusSeq != null">#{statusSeq},</if>
+            <if test="payloadJson != null">#{payloadJson},</if>
+            <if test="status != null">#{status},</if>
+        </trim>
+    </insert>
+
+    <select id="listRetryable" resultType="com.fip.chatbot.schedule.domain.ScheduleCompanySyncOutbox">
+        select * from schedule_company_sync_outbox
+        where status in (0, 2) and (retry_count is null or retry_count &lt; 20)
+        order by id asc
+        limit #{limit}
+    </select>
+
+    <update id="markSuccess">
+        update schedule_company_sync_outbox
+        set status = 1,
+            updated_time = #{now},
+            last_error = null
+        where id = #{id}
+    </update>
+
+    <update id="markRetryFailed">
+        update schedule_company_sync_outbox
+        set status = 2,
+            retry_count = ifnull(retry_count, 0) + 1,
+            last_error = #{error},
+            updated_time = #{now}
+        where id = #{id}
+    </update>
+</mapper>

@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fip.chatbot.digital.dao.DigitalHumanChannelDao">
+
+  <resultMap id="VoResultMap" type="com.fip.chatbot.digital.vo.DigitalHumanChannelVo">
+    <result column="bot_id" jdbcType="BIGINT" property="botId" />
+    <result column="name" jdbcType="VARCHAR" property="name" />
+    <result column="definition" jdbcType="VARCHAR" property="definition" />
+    <result column="role_type" jdbcType="TINYINT" property="roleType" />
+    <result column="remark" jdbcType="VARCHAR" property="remark" />
+    <result column="default_type" jdbcType="TINYINT" property="defaultType" />
+    <result column="sort" jdbcType="INTEGER" property="sort" />
+    <result column="bind_model_name" jdbcType="VARCHAR" property="modelName" />
+    <result column="bind_model_type" jdbcType="TINYINT" property="modelType" />
+    <result column="bind_app_key" jdbcType="VARCHAR" property="appKey" />
+  </resultMap>
+
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.DigitalHumanChannel" useGeneratedKeys="true">
+    insert into digital_human_channel
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="humanId != null">human_id,</if>
+      <if test="botId != null">bot_id,</if>
+      <if test="defaultType != null">default_type,</if>
+      <if test="sort != null">sort,</if>
+      <if test="modelName != null">model_name,</if>
+      <if test="modelType != null">model_type,</if>
+      <if test="appKey != null">app_key,</if>
+      <if test="featureCodes != null">feature_codes,</if>
+      <if test="extConfig != null">ext_config,</if>
+      <if test="status != null">`status`,</if>
+      <if test="createBy != null">create_by,</if>
+      <if test="createTime != null">create_time,</if>
+      <if test="updateBy != null">update_by,</if>
+      <if test="updateTime != null">update_time,</if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="humanId != null">#{humanId,jdbcType=BIGINT},</if>
+      <if test="botId != null">#{botId,jdbcType=BIGINT},</if>
+      <if test="defaultType != null">#{defaultType,jdbcType=TINYINT},</if>
+      <if test="sort != null">#{sort,jdbcType=INTEGER},</if>
+      <if test="modelName != null">#{modelName,jdbcType=VARCHAR},</if>
+      <if test="modelType != null">#{modelType,jdbcType=TINYINT},</if>
+      <if test="appKey != null">#{appKey,jdbcType=VARCHAR},</if>
+      <if test="featureCodes != null">#{featureCodes,jdbcType=VARCHAR},</if>
+      <if test="extConfig != null">#{extConfig,jdbcType=VARCHAR},</if>
+      <if test="status != null">#{status,jdbcType=TINYINT},</if>
+      <if test="createBy != null">#{createBy,jdbcType=BIGINT},</if>
+      <if test="createTime != null">#{createTime,jdbcType=TIMESTAMP},</if>
+      <if test="updateBy != null">#{updateBy,jdbcType=BIGINT},</if>
+      <if test="updateTime != null">#{updateTime,jdbcType=TIMESTAMP},</if>
+    </trim>
+    ON DUPLICATE KEY UPDATE
+      default_type = VALUES(default_type),
+      sort = VALUES(sort),
+      model_name = VALUES(model_name),
+      model_type = VALUES(model_type),
+      app_key = VALUES(app_key),
+      feature_codes = VALUES(feature_codes),
+      ext_config = VALUES(ext_config),
+      `status` = VALUES(`status`),
+      update_by = VALUES(update_by),
+      update_time = CURRENT_TIMESTAMP
+  </insert>
+
+  <update id="softDeleteByHumanId">
+    update digital_human_channel
+    set `status` = 0,
+        update_by = #{updateBy,jdbcType=BIGINT},
+        update_time = CURRENT_TIMESTAMP
+    where human_id = #{humanId,jdbcType=BIGINT}
+      and `status` = 1
+  </update>
+
+  <select id="selectVoListByHumanId" resultType="com.fip.chatbot.digital.vo.DigitalHumanChannelVo">
+    select
+      dhc.bot_id as botId,
+      bc.name as name,
+      bc.definition as definition,
+      bc.role_type as roleType,
+      bc.remark as remark,
+      dhc.default_type as defaultType,
+      dhc.sort as sort,
+      COALESCE(NULLIF(TRIM(dhc.model_name), ''), NULLIF(TRIM(bc.model_name), '')) as modelName,
+      IFNULL(dhc.model_type, 1) as modelType,
+      COALESCE(NULLIF(TRIM(dhc.app_key), ''), NULLIF(TRIM(bc.app_key), '')) as appKey,
+      dhc.feature_codes as featureCodesRaw,
+      dhc.ext_config as extConfigRaw
+    from digital_human_channel dhc
+    inner join bot_channel bc on bc.bot_id = dhc.bot_id and bc.status = 1
+    where dhc.human_id = #{humanId,jdbcType=BIGINT}
+      and dhc.status = 1
+    order by dhc.default_type desc, dhc.sort asc, dhc.id asc
+  </select>
+
+  <select id="countActiveByBotId" resultType="int">
+    select count(*)
+    from digital_human_channel
+    where bot_id = #{botId,jdbcType=BIGINT}
+      and `status` = 1
+  </select>
+
+  <select id="existsActiveBinding" resultType="int">
+    select count(*)
+    from digital_human_channel
+    where human_id = #{humanId,jdbcType=BIGINT}
+      and bot_id = #{botId,jdbcType=BIGINT}
+      and `status` = 1
+  </select>
+
+  <select id="selectDefaultBotIdByHumanId" resultType="java.lang.Long">
+    select bot_id
+    from digital_human_channel
+    where human_id = #{humanId,jdbcType=BIGINT}
+      and default_type = 1
+      and `status` = 1
+    limit 1
+  </select>
+
+  <select id="selectChannelCountByHumanIds" resultType="com.fip.chatbot.digital.vo.HumanChannelCountRow">
+    select human_id as humanId, count(*) as channelCount
+    from digital_human_channel
+    where `status` = 1
+      and human_id in
+    <foreach collection="humanIds" item="hid" open="(" separator="," close=")">
+      #{hid,jdbcType=BIGINT}
+    </foreach>
+    group by human_id
+  </select>
+</mapper>

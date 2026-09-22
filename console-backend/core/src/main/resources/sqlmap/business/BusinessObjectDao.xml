@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fip.chatbot.business.dao.BusinessObjectDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.business.domain.BusinessObject">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="object_id" jdbcType="VARCHAR" property="objectId" />
+    <result column="object_name" jdbcType="VARCHAR" property="objectName" />
+    <result column="object_type" jdbcType="INTEGER" property="objectType" />
+    <result column="content_dom" jdbcType="VARCHAR" property="contentDom" />
+    <result column="analysis_method" jdbcType="VARCHAR" property="analysisMethod" />
+    <result column="status" jdbcType="BOOLEAN" property="status" />
+    <result column="create_by" jdbcType="BIGINT" property="createBy" />
+    <result column="create_name" jdbcType="VARCHAR" property="createName" />
+    <result column="update_by" jdbcType="BIGINT" property="updateBy" />
+    <result column="update_name" jdbcType="VARCHAR" property="updateName" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id, object_id, object_name, object_type, content_dom, analysis_method, `status`, create_by, create_name, update_by,
+    update_name, create_time, update_time
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from business_object
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from business_object
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.business.domain.BusinessObject" useGeneratedKeys="true">
+    insert into business_object (object_id, object_name, object_type,  content_dom, analysis_method,
+      `status`, create_by, create_name, 
+      update_by, update_name, create_time, 
+      update_time)
+    values (#{objectId,jdbcType=VARCHAR}, #{objectName,jdbcType=VARCHAR}, #{objectType,jdbcType=INTEGER}, #{contentDom,jdbcType=VARCHAR}, #{analysisMethod,jdbcType=VARCHAR},
+            #{status,jdbcType=BOOLEAN}, #{createBy,jdbcType=BIGINT}, #{createName,jdbcType=VARCHAR},
+      #{updateBy,jdbcType=BIGINT}, #{updateName,jdbcType=VARCHAR}, #{createTime,jdbcType=TIMESTAMP}, 
+      #{updateTime,jdbcType=TIMESTAMP})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.business.domain.BusinessObject" useGeneratedKeys="true">
+    insert into business_object
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="objectId != null">
+        object_id,
+      </if>
+      <if test="objectName != null">
+        object_name,
+      </if>
+      <if test="objectType != null">
+        object_type,
+      </if>
+      <if test="contentDom != null">
+        content_dom,
+      </if>
+      <if test="analysisMethod != null">
+        analysis_method,
+      </if>
+      <if test="status != null">
+        `status`,
+      </if>
+      <if test="createBy != null">
+        create_by,
+      </if>
+      <if test="createName != null">
+        create_name,
+      </if>
+      <if test="updateBy != null">
+        update_by,
+      </if>
+      <if test="updateName != null">
+        update_name,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+      <if test="updateTime != null">
+        update_time,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="objectId != null">
+        #{objectId,jdbcType=VARCHAR},
+      </if>
+      <if test="objectName != null">
+        #{objectName,jdbcType=VARCHAR},
+      </if>
+      <if test="objectType != null">
+        #{objectType,jdbcType=INTEGER},
+      </if>
+      <if test="contentDom != null">
+        #{contentDom,jdbcType=VARCHAR},
+      </if>
+      <if test="analysisMethod != null">
+        #{analysisMethod,jdbcType=VARCHAR},
+      </if>
+      <if test="status != null">
+        #{status,jdbcType=BOOLEAN},
+      </if>
+      <if test="createBy != null">
+        #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="createName != null">
+        #{createName,jdbcType=VARCHAR},
+      </if>
+      <if test="updateBy != null">
+        #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateName != null">
+        #{updateName,jdbcType=VARCHAR},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.business.domain.BusinessObject">
+    update business_object
+    <set>
+      <if test="objectId != null">
+        object_id = #{objectId,jdbcType=VARCHAR},
+      </if>
+      <if test="objectName != null">
+        object_name = #{objectName,jdbcType=VARCHAR},
+      </if>
+      <if test="objectType != null">
+        object_type = #{objectType,jdbcType=INTEGER},
+      </if>
+      <if test="contentDom != null">
+        content_dom =  #{contentDom,jdbcType=VARCHAR},
+      </if>
+      <if test="analysisMethod != null">
+        analysis_method = #{analysisMethod,jdbcType=VARCHAR},
+      </if>
+      <if test="status != null">
+        `status` = #{status,jdbcType=BOOLEAN},
+      </if>
+      <if test="createBy != null">
+        create_by = #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="createName != null">
+        create_name = #{createName,jdbcType=VARCHAR},
+      </if>
+      <if test="updateBy != null">
+        update_by = #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateName != null">
+        update_name = #{updateName,jdbcType=VARCHAR},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        update_time = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.business.domain.BusinessObject">
+    update business_object
+    set object_id = #{objectId,jdbcType=VARCHAR},
+      object_name = #{objectName,jdbcType=VARCHAR},
+      object_type = #{objectType,jdbcType=INTEGER},
+      content_dom =  #{contentDom,jdbcType=VARCHAR},
+      analysis_method = #{analysisMethod,jdbcType=VARCHAR},
+      `status` = #{status,jdbcType=BOOLEAN},
+      create_by = #{createBy,jdbcType=BIGINT},
+      create_name = #{createName,jdbcType=VARCHAR},
+      update_by = #{updateBy,jdbcType=BIGINT},
+      update_name = #{updateName,jdbcType=VARCHAR},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_time = #{updateTime,jdbcType=TIMESTAMP}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <sql id="Page_Condition">
+    <if test="objectType!= null">
+      and object_type = #{objectType,jdbcType=INTEGER}
+    </if>
+    <if test="contentDom!= null and contentDom !=''">
+      and content_dom = #{contentDom,jdbcType=VARCHAR}
+    </if>
+    <if test="objectId!= null and objectId != ''">
+      and object_id = #{objectId,jdbcType=VARCHAR}
+    </if>
+    <if test="objectName!= null and objectName!= ''"><!-- 名称检索 -->
+      AND object_name LIKE CONCAT('%', #{objectName}, '%')
+    </if>
+    <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+      AND date_format(create_time,'%y%m%d') &gt;= date_format(#{params.beginTime},'%y%m%d')
+    </if>
+    <if test="params.endTime != null and params.endTime != ''"><!-- 开始时间检索 -->
+      AND date_format(create_time,'%y%m%d') &lt;= date_format(#{params.endTime},'%y%m%d')
+    </if>
+    <if test="status!= null "><!-- 名称检索 -->
+      AND `status`  = #{status,jdbcType=BOOLEAN}
+    </if>
+  </sql>
+
+  <select id="getBusinessObjectListCountTotal" parameterType="com.fip.chatbot.business.domain.param.BusinessObjectParam" resultType="java.lang.Integer">
+  select
+  count(*)
+  from business_object
+  where 1 = 1 
+    <include refid="Page_Condition" />
+</select>
+
+  <select id="getBusinessObjectList" parameterType="com.fip.chatbot.business.domain.param.BusinessObjectParam" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from business_object
+    where 1 = 1
+    <include refid="Page_Condition"/>
+    order by update_time desc, id desc
+    LIMIT #{pageNum,jdbcType=INTEGER}, #{pageSize,jdbcType=INTEGER}
+  </select>
+
+
+  <update id="deleteByIds">
+    update business_object
+    set
+    `status` = 0,
+    update_by = #{boId,jdbcType=BIGINT},
+    update_name = #{userName,jdbcType=VARCHAR}
+    where id in
+    <foreach collection="ids" item="id" separator="," open="(" close=")">
+      #{id,jdbcType=BIGINT}
+    </foreach>
+  </update>
+
+  <select id="selectCount" parameterType="com.fip.chatbot.business.domain.param.BusinessObjectParam" resultType="java.lang.Integer">
+    select
+    count(*)
+    from business_object
+    where status = 1
+    <if test="objectType!= null">
+      and object_type = #{objectType,jdbcType=INTEGER}
+    </if>
+    <if test="objectId!= null">
+      and object_id = #{objectId,jdbcType=VARCHAR}
+    </if>
+  </select>
+
+  <select id="selectByObjectIdAndType"  resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from business_object
+    where object_id = #{objectId,jdbcType=VARCHAR} and object_type = #{objectType,jdbcType=INTEGER}
+    and status = 1
+  </select>
+</mapper>

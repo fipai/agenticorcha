@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fip.chatbot.digital.dao.DigitalHumanI18nDao">
+    
+    <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.DigitalHumanI18n">
+        <id column="id" jdbcType="BIGINT" property="id"/>
+        <result column="human_id" jdbcType="BIGINT" property="humanId"/>
+        <result column="language_code" jdbcType="VARCHAR" property="languageCode"/>
+        <result column="name" jdbcType="VARCHAR" property="name"/>
+        <result column="greetings" jdbcType="VARCHAR" property="greetings"/>
+        <result column="summary" jdbcType="VARCHAR" property="summary"/>
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+        <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+    </resultMap>
+    
+    <select id="selectByHumanIdAndLanguage" resultMap="BaseResultMap">
+        SELECT id, human_id, language_code, name, greetings, summary, create_time, update_time
+        FROM digital_human_i18n
+        WHERE human_id = #{humanId} AND language_code = #{languageCode}
+    </select>
+    
+    <select id="selectByHumanId" resultMap="BaseResultMap">
+        SELECT id, human_id, language_code, name, greetings, summary, create_time, update_time
+        FROM digital_human_i18n
+        WHERE human_id = #{humanId}
+    </select>
+    
+    <select id="selectByHumanIds" resultMap="BaseResultMap">
+        SELECT id, human_id, language_code, name, greetings, summary, create_time, update_time
+        FROM digital_human_i18n
+        WHERE human_id IN
+        <foreach collection="humanIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+    
+    <!-- 插入记录（选择性字段） -->
+    <insert id="insertSelective" parameterType="com.fip.chatbot.digital.domain.DigitalHumanI18n" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO digital_human_i18n
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="humanId != null">
+                human_id,
+            </if>
+            <if test="languageCode != null">
+                language_code,
+            </if>
+            <if test="name != null">
+                name,
+            </if>
+            <if test="greetings != null">
+                greetings,
+            </if>
+            <if test="summary != null">
+                summary,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="humanId != null">
+                #{humanId,jdbcType=BIGINT},
+            </if>
+            <if test="languageCode != null">
+                #{languageCode,jdbcType=VARCHAR},
+            </if>
+            <if test="name != null">
+                #{name,jdbcType=VARCHAR},
+            </if>
+            <if test="greetings != null">
+                #{greetings,jdbcType=VARCHAR},
+            </if>
+            <if test="summary != null">
+                #{summary,jdbcType=VARCHAR},
+            </if>
+        </trim>
+    </insert>
+    
+    <!-- 更新记录（选择性字段） -->
+    <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.DigitalHumanI18n">
+        UPDATE digital_human_i18n
+        <set>
+            <if test="humanId != null">
+                human_id = #{humanId,jdbcType=BIGINT},
+            </if>
+            <if test="languageCode != null">
+                language_code = #{languageCode,jdbcType=VARCHAR},
+            </if>
+            <if test="name != null">
+                name = #{name,jdbcType=VARCHAR},
+            </if>
+            <if test="greetings != null">
+                greetings = #{greetings,jdbcType=VARCHAR},
+            </if>
+            <if test="summary != null">
+                summary = #{summary,jdbcType=VARCHAR},
+            </if>
+        </set>
+        WHERE id = #{id,jdbcType=BIGINT}
+    </update>
+    
+    <!-- 根据主键删除 -->
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        DELETE FROM digital_human_i18n
+        WHERE id = #{id,jdbcType=BIGINT}
+    </delete>
+</mapper>
+

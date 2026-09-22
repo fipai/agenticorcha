@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fip.chatbot.usagequota.dao.OrgProductActivationDao">
+
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.usagequota.domain.OrgProductActivation">
+    <id column="id" jdbcType="BIGINT" property="id"/>
+    <result column="scope_type" jdbcType="VARCHAR" property="scopeType"/>
+    <result column="scope_id" jdbcType="VARCHAR" property="scopeId"/>
+    <result column="scope_name" jdbcType="VARCHAR" property="scopeName"/>
+    <result column="parent_group_id" jdbcType="VARCHAR" property="parentGroupId"/>
+    <result column="product_code" jdbcType="VARCHAR" property="productCode"/>
+    <result column="product_name" jdbcType="VARCHAR" property="productName"/>
+    <result column="menu_package_id" jdbcType="VARCHAR" property="menuPackageId"/>
+    <result column="external_order_no" jdbcType="VARCHAR" property="externalOrderNo"/>
+    <result column="is_free" jdbcType="TINYINT" property="isFree"/>
+    <result column="trial_day" jdbcType="INTEGER" property="trialDay"/>
+    <result column="valid_until" jdbcType="TIMESTAMP" property="validUntil"/>
+    <result column="customer_id" jdbcType="BIGINT" property="customerId"/>
+    <result column="status" jdbcType="TINYINT" property="status"/>
+    <result column="quota_grant_status" jdbcType="VARCHAR" property="quotaGrantStatus"/>
+    <result column="remark" jdbcType="VARCHAR" property="remark"/>
+    <result column="activated_by" jdbcType="BIGINT" property="activatedBy"/>
+    <result column="activated_by_name" jdbcType="VARCHAR" property="activatedByName"/>
+    <result column="activated_at" jdbcType="TIMESTAMP" property="activatedAt"/>
+    <result column="create_by" jdbcType="BIGINT" property="createBy"/>
+    <result column="update_by" jdbcType="BIGINT" property="updateBy"/>
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, scope_type, scope_id, scope_name, parent_group_id, product_code, product_name,
+    menu_package_id, external_order_no, is_free, trial_day, valid_until, customer_id,
+    `status`, quota_grant_status, remark,
+    activated_by, activated_by_name, activated_at, create_by, update_by, create_time, update_time
+  </sql>
+
+  <insert id="insertSelective" keyColumn="id" keyProperty="id"
+          parameterType="com.fip.chatbot.usagequota.domain.OrgProductActivation" useGeneratedKeys="true">
+    insert into org_product_activation
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="scopeType != null">scope_type,</if>
+      <if test="scopeId != null">scope_id,</if>
+      <if test="scopeName != null">scope_name,</if>
+      <if test="parentGroupId != null">parent_group_id,</if>
+      <if test="productCode != null">product_code,</if>
+      <if test="productName != null">product_name,</if>
+      <if test="menuPackageId != null">menu_package_id,</if>
+      <if test="externalOrderNo != null">external_order_no,</if>
+      <if test="isFree != null">is_free,</if>
+      <if test="trialDay != null">trial_day,</if>
+      <if test="validUntil != null">valid_until,</if>
+      <if test="customerId != null">customer_id,</if>
+      <if test="status != null">`status`,</if>
+      <if test="quotaGrantStatus != null">quota_grant_status,</if>
+      <if test="remark != null">remark,</if>
+      <if test="activatedBy != null">activated_by,</if>
+      <if test="activatedByName != null">activated_by_name,</if>
+      <if test="activatedAt != null">activated_at,</if>
+      <if test="createBy != null">create_by,</if>
+      <if test="updateBy != null">update_by,</if>
+      <if test="createTime != null">create_time,</if>
+      <if test="updateTime != null">update_time,</if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="scopeType != null">#{scopeType,jdbcType=VARCHAR},</if>
+      <if test="scopeId != null">#{scopeId,jdbcType=VARCHAR},</if>
+      <if test="scopeName != null">#{scopeName,jdbcType=VARCHAR},</if>
+      <if test="parentGroupId != null">#{parentGroupId,jdbcType=VARCHAR},</if>
+      <if test="productCode != null">#{productCode,jdbcType=VARCHAR},</if>
+      <if test="productName != null">#{productName,jdbcType=VARCHAR},</if>
+      <if test="menuPackageId != null">#{menuPackageId,jdbcType=VARCHAR},</if>
+      <if test="externalOrderNo != null">#{externalOrderNo,jdbcType=VARCHAR},</if>
+      <if test="isFree != null">#{isFree,jdbcType=TINYINT},</if>
+      <if test="trialDay != null">#{trialDay,jdbcType=INTEGER},</if>
+      <if test="validUntil != null">#{validUntil,jdbcType=TIMESTAMP},</if>
+      <if test="customerId != null">#{customerId,jdbcType=BIGINT},</if>
+      <if test="status != null">#{status,jdbcType=TINYINT},</if>
+      <if test="quotaGrantStatus != null">#{quotaGrantStatus,jdbcType=VARCHAR},</if>
+      <if test="remark != null">#{remark,jdbcType=VARCHAR},</if>
+      <if test="activatedBy != null">#{activatedBy,jdbcType=BIGINT},</if>
+      <if test="activatedByName != null">#{activatedByName,jdbcType=VARCHAR},</if>
+      <if test="activatedAt != null">#{activatedAt,jdbcType=TIMESTAMP},</if>
+      <if test="createBy != null">#{createBy,jdbcType=BIGINT},</if>
+      <if test="updateBy != null">#{updateBy,jdbcType=BIGINT},</if>
+      <if test="createTime != null">#{createTime,jdbcType=TIMESTAMP},</if>
+      <if test="updateTime != null">#{updateTime,jdbcType=TIMESTAMP},</if>
+    </trim>
+  </insert>
+
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.usagequota.domain.OrgProductActivation">
+    update org_product_activation
+    <set>
+      <if test="scopeName != null">scope_name = #{scopeName,jdbcType=VARCHAR},</if>
+      <if test="parentGroupId != null">parent_group_id = #{parentGroupId,jdbcType=VARCHAR},</if>
+      <if test="productName != null">product_name = #{productName,jdbcType=VARCHAR},</if>
+      <if test="menuPackageId != null">menu_package_id = #{menuPackageId,jdbcType=VARCHAR},</if>
+      <if test="externalOrderNo != null">external_order_no = #{externalOrderNo,jdbcType=VARCHAR},</if>
+      <if test="isFree != null">is_free = #{isFree,jdbcType=TINYINT},</if>
+      <if test="trialDay != null">trial_day = #{trialDay,jdbcType=INTEGER},</if>
+      <choose>
+        <when test="isFree != null and isFree == 1">valid_until = NULL,</when>
+        <when test="validUntil != null">valid_until = #{validUntil,jdbcType=TIMESTAMP},</when>
+      </choose>
+      <if test="customerId != null">customer_id = #{customerId,jdbcType=BIGINT},</if>
+      <if test="status != null">`status` = #{status,jdbcType=TINYINT},</if>
+      <if test="quotaGrantStatus != null">quota_grant_status = #{quotaGrantStatus,jdbcType=VARCHAR},</if>
+      <if test="remark != null">remark = #{remark,jdbcType=VARCHAR},</if>
+      <if test="activatedBy != null">activated_by = #{activatedBy,jdbcType=BIGINT},</if>
+      <if test="activatedByName != null">activated_by_name = #{activatedByName,jdbcType=VARCHAR},</if>
+      <if test="activatedAt != null">activated_at = #{activatedAt,jdbcType=TIMESTAMP},</if>
+      <if test="updateBy != null">update_by = #{updateBy,jdbcType=BIGINT},</if>
+      <if test="updateTime != null">update_time = #{updateTime,jdbcType=TIMESTAMP},</if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+  <select id="selectByPrimaryKey" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List"/>
+    from org_product_activation
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+
+  <select id="selectByScopeAndProduct" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List"/>
+    from org_product_activation
+    where scope_type = #{scopeType,jdbcType=VARCHAR}
+      and scope_id = #{scopeId,jdbcType=VARCHAR}
+      and product_code = #{productCode,jdbcType=VARCHAR}
+    limit 1
+  </select>
+
+  <select id="selectListByScope" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List"/>
+    from org_product_activation
+    where scope_type = #{scopeType,jdbcType=VARCHAR}
+      and scope_id = #{scopeId,jdbcType=VARCHAR}
+    order by id desc
+  </select>
+
+  <sql id="Page_Where">
+    <where>
+      <if test="scopeType != null and scopeType != ''">and scope_type = #{scopeType}</if>
+      <if test="scopeId != null and scopeId != ''">and scope_id = #{scopeId}</if>
+      <if test="productCode != null and productCode != ''">and product_code = #{productCode}</if>
+      <if test="status != null">and `status` = #{status}</if>
+      <if test="isFree != null">and is_free = #{isFree}</if>
+      <if test="keyword != null and keyword != ''">
+        and (scope_name like concat('%', #{keyword}, '%')
+          or scope_id like concat('%', #{keyword}, '%')
+          or product_code like concat('%', #{keyword}, '%')
+          or external_order_no like concat('%', #{keyword}, '%'))
+      </if>
+    </where>
+  </sql>
+
+  <select id="countByPage" resultType="int" parameterType="com.fip.chatbot.usagequota.domain.param.ProductActivationPageParam">
+    select count(1) from org_product_activation
+    <include refid="Page_Where"/>
+  </select>
+
+  <select id="selectByPage" resultMap="BaseResultMap"
+          parameterType="com.fip.chatbot.usagequota.domain.param.ProductActivationPageParam">
+    select <include refid="Base_Column_List"/>
+    from org_product_activation
+    <include refid="Page_Where"/>
+    order by activated_at desc, id desc
+    limit #{pageNum,jdbcType=INTEGER},#{pageSize,jdbcType=INTEGER}
+  </select>
+</mapper>

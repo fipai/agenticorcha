@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fip.chatbot.digital.dao.ScriptInfoDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.arithmetic.ScriptInfo">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="type" jdbcType="INTEGER" property="type" />
+    <result column="script_id" jdbcType="VARCHAR" property="scriptId" />
+    <result column="ds_id" jdbcType="BIGINT" property="dsId" />
+    <result column="name" jdbcType="VARCHAR" property="name" />
+    <result column="description" jdbcType="VARCHAR" property="description" />
+    <result column="dependency" jdbcType="VARCHAR" property="dependency" />
+    <result column="content" jdbcType="VARCHAR" property="content" />
+    <result column="readme_id" jdbcType="BIGINT" property="readmeId" />
+    <result column="execution_type" jdbcType="INTEGER" property="executionType" />
+    <result column="task_id" jdbcType="VARCHAR" property="taskId" />
+    <result column="task_type" jdbcType="TINYINT" property="taskType" />
+    <result column="task_detail" jdbcType="VARCHAR" property="taskDetail" />
+    <result column="execution_id" jdbcType="VARCHAR" property="executionId" />
+    <result column="execution_result" jdbcType="VARCHAR" property="executionResult" />
+    <result column="create_by" jdbcType="BIGINT" property="createBy" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_by" jdbcType="BIGINT" property="updateBy" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+    <result column="status" jdbcType="BOOLEAN" property="status" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id, `type`, script_id, ds_id, `name`, description, dependency, content, readme_id, 
+    execution_type, task_id, task_type, task_detail, execution_id, execution_result, 
+    create_by, create_time, update_by, update_time, `status`
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from script_info
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from script_info
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.arithmetic.ScriptInfo" useGeneratedKeys="true">
+    insert into script_info (`type`, script_id, ds_id, 
+      `name`, description, dependency, 
+      content, readme_id, execution_type, 
+      task_id, task_type, task_detail, 
+      execution_id, execution_result, create_by, 
+      create_time, update_by, update_time, 
+      `status`)
+    values (#{type,jdbcType=INTEGER}, #{scriptId,jdbcType=VARCHAR}, #{dsId,jdbcType=BIGINT}, 
+      #{name,jdbcType=VARCHAR}, #{description,jdbcType=VARCHAR}, #{dependency,jdbcType=VARCHAR}, 
+      #{content,jdbcType=VARCHAR}, #{readmeId,jdbcType=BIGINT}, #{executionType,jdbcType=INTEGER}, 
+      #{taskId,jdbcType=VARCHAR}, #{taskType,jdbcType=TINYINT}, #{taskDetail,jdbcType=VARCHAR}, 
+      #{executionId,jdbcType=VARCHAR}, #{executionResult,jdbcType=VARCHAR}, #{createBy,jdbcType=BIGINT}, 
+      #{createTime,jdbcType=TIMESTAMP}, #{updateBy,jdbcType=BIGINT}, #{updateTime,jdbcType=TIMESTAMP}, 
+      #{status,jdbcType=BOOLEAN})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.arithmetic.ScriptInfo" useGeneratedKeys="true">
+    insert into script_info
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="type != null">
+        `type`,
+      </if>
+      <if test="scriptId != null">
+        script_id,
+      </if>
+      <if test="dsId != null">
+        ds_id,
+      </if>
+      <if test="name != null">
+        `name`,
+      </if>
+      <if test="description != null">
+        description,
+      </if>
+      <if test="dependency != null">
+        dependency,
+      </if>
+      <if test="content != null">
+        content,
+      </if>
+      <if test="readmeId != null">
+        readme_id,
+      </if>
+      <if test="executionType != null">
+        execution_type,
+      </if>
+      <if test="taskId != null">
+        task_id,
+      </if>
+      <if test="taskType != null">
+        task_type,
+      </if>
+      <if test="taskDetail != null">
+        task_detail,
+      </if>
+      <if test="executionId != null">
+        execution_id,
+      </if>
+      <if test="executionResult != null">
+        execution_result,
+      </if>
+      <if test="createBy != null">
+        create_by,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+      <if test="updateBy != null">
+        update_by,
+      </if>
+      <if test="updateTime != null">
+        update_time,
+      </if>
+      <if test="status != null">
+        `status`,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="type != null">
+        #{type,jdbcType=INTEGER},
+      </if>
+      <if test="scriptId != null">
+        #{scriptId,jdbcType=VARCHAR},
+      </if>
+      <if test="dsId != null">
+        #{dsId,jdbcType=BIGINT},
+      </if>
+      <if test="name != null">
+        #{name,jdbcType=VARCHAR},
+      </if>
+      <if test="description != null">
+        #{description,jdbcType=VARCHAR},
+      </if>
+      <if test="dependency != null">
+        #{dependency,jdbcType=VARCHAR},
+      </if>
+      <if test="content != null">
+        #{content,jdbcType=VARCHAR},
+      </if>
+      <if test="readmeId != null">
+        #{readmeId,jdbcType=BIGINT},
+      </if>
+      <if test="executionType != null">
+        #{executionType,jdbcType=INTEGER},
+      </if>
+      <if test="taskId != null">
+        #{taskId,jdbcType=VARCHAR},
+      </if>
+      <if test="taskType != null">
+        #{taskType,jdbcType=TINYINT},
+      </if>
+      <if test="taskDetail != null">
+        #{taskDetail,jdbcType=VARCHAR},
+      </if>
+      <if test="executionId != null">
+        #{executionId,jdbcType=VARCHAR},
+      </if>
+      <if test="executionResult != null">
+        #{executionResult,jdbcType=VARCHAR},
+      </if>
+      <if test="createBy != null">
+        #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateBy != null">
+        #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateTime != null">
+        #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="status != null">
+        #{status,jdbcType=BOOLEAN},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.arithmetic.ScriptInfo">
+    update script_info
+    <set>
+      <if test="type != null">
+        `type` = #{type,jdbcType=INTEGER},
+      </if>
+      <if test="scriptId != null">
+        script_id = #{scriptId,jdbcType=VARCHAR},
+      </if>
+      <if test="dsId != null">
+        ds_id = #{dsId,jdbcType=BIGINT},
+      </if>
+      <if test="name != null">
+        `name` = #{name,jdbcType=VARCHAR},
+      </if>
+      <if test="description != null">
+        description = #{description,jdbcType=VARCHAR},
+      </if>
+      <if test="dependency != null">
+        dependency = #{dependency,jdbcType=VARCHAR},
+      </if>
+      <if test="content != null">
+        content = #{content,jdbcType=VARCHAR},
+      </if>
+      <if test="readmeId != null">
+        readme_id = #{readmeId,jdbcType=BIGINT},
+      </if>
+      <if test="executionType != null">
+        execution_type = #{executionType,jdbcType=INTEGER},
+      </if>
+      <if test="taskId != null">
+        task_id = #{taskId,jdbcType=VARCHAR},
+      </if>
+      <if test="taskType != null">
+        task_type = #{taskType,jdbcType=TINYINT},
+      </if>
+      <if test="taskDetail != null">
+        task_detail = #{taskDetail,jdbcType=VARCHAR},
+      </if>
+      <if test="executionId != null">
+        execution_id = #{executionId,jdbcType=VARCHAR},
+      </if>
+      <if test="executionResult != null">
+        execution_result = #{executionResult,jdbcType=VARCHAR},
+      </if>
+      <if test="createBy != null">
+        create_by = #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateBy != null">
+        update_by = #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateTime != null">
+        update_time = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="status != null">
+        `status` = #{status,jdbcType=BOOLEAN},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.arithmetic.ScriptInfo">
+    update script_info
+    set `type` = #{type,jdbcType=INTEGER},
+      script_id = #{scriptId,jdbcType=VARCHAR},
+      ds_id = #{dsId,jdbcType=BIGINT},
+      `name` = #{name,jdbcType=VARCHAR},
+      description = #{description,jdbcType=VARCHAR},
+      dependency = #{dependency,jdbcType=VARCHAR},
+      content = #{content,jdbcType=VARCHAR},
+      readme_id = #{readmeId,jdbcType=BIGINT},
+      execution_type = #{executionType,jdbcType=INTEGER},
+      task_id = #{taskId,jdbcType=VARCHAR},
+      task_type = #{taskType,jdbcType=TINYINT},
+      task_detail = #{taskDetail,jdbcType=VARCHAR},
+      execution_id = #{executionId,jdbcType=VARCHAR},
+      execution_result = #{executionResult,jdbcType=VARCHAR},
+      create_by = #{createBy,jdbcType=BIGINT},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_by = #{updateBy,jdbcType=BIGINT},
+      update_time = #{updateTime,jdbcType=TIMESTAMP},
+      `status` = #{status,jdbcType=BOOLEAN}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+</mapper>

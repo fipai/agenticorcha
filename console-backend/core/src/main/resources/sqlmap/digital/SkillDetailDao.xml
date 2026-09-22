@@ -1,0 +1,591 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fip.chatbot.digital.dao.SkillDetailDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.SkillDetail">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="enterprise_id" jdbcType="BIGINT" property="enterpriseId" />
+    <result column="group_org_id" jdbcType="BIGINT" property="groupOrgId" />
+    <result column="type" jdbcType="INTEGER" property="type" />
+    <result column="name" jdbcType="VARCHAR" property="name" />
+    <result column="code" jdbcType="VARCHAR" property="code" />
+    <result column="skill_type" jdbcType="VARCHAR" property="skillType" />
+    <result column="summary" jdbcType="VARCHAR" property="summary" />
+    <result column="strategy_id" jdbcType="VARCHAR" property="strategyId" />
+    <result column="strategy_content" jdbcType="VARCHAR" property="strategyContent" />
+    <result column="description" jdbcType="VARCHAR" property="description" />
+    <result column="caption" jdbcType="VARCHAR" property="caption" />
+    <result column="domain" jdbcType="VARCHAR" property="domain" />
+    <result column="url" jdbcType="VARCHAR" property="url" />
+    <result column="url_test" jdbcType="VARCHAR" property="urlTest" />
+    <result column="method" jdbcType="INTEGER" property="method" />
+    <result column="content_type" jdbcType="INTEGER" property="contentType" />
+    <result column="in_parameters" jdbcType="VARCHAR" property="inParameters" />
+    <result column="in_parameters_analysis" jdbcType="VARCHAR" property="inParametersAnalysis" />
+    <result column="out_parameters" jdbcType="VARCHAR" property="outParameters" />
+    <result column="analyze_output_example" jdbcType="VARCHAR" property="analyzeOutputExample" />
+    <result column="tags" jdbcType="VARCHAR" property="tags" />
+    <result column="sort" jdbcType="INTEGER" property="sort" />
+    <result column="is_async" jdbcType="INTEGER" property="isAsync" />
+    <result column="status" jdbcType="BOOLEAN" property="status" />
+    <result column="create_by" jdbcType="BIGINT" property="createBy" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_by" jdbcType="BIGINT" property="updateBy" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+  </resultMap>
+  <resultMap id="ExtensionResultMap" type="com.fip.chatbot.digital.domain.SkillDetailDTO" extends="BaseResultMap">
+    <result column="script_id" jdbcType="VARCHAR" property="scriptId" />
+    <result column="execution_type" jdbcType="INTEGER" property="executionType" />
+    <result column="sql_content" jdbcType="VARCHAR" property="sqlContent" />
+    <result column="dify_token" jdbcType="VARCHAR" property="difyToken" />
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, enterprise_id, group_org_id, `type`, `name`, `code`, skill_type, summary, strategy_id, strategy_content, `description`, `caption`, `domain`, url, url_test,
+    `method`, content_type, in_parameters, in_parameters_analysis, out_parameters, analyze_output_example, tags, `sort`, is_async, `status`, create_by, create_time, update_by,
+    update_time
+  </sql>
+
+  <sql id="Page_Condition_Sql">
+    <if test="id != null">
+      AND  id = #{id,jdbcType=BIGINT}
+    </if>
+    <if test="enterpriseId != null">
+      AND enterprise_id = #{enterpriseId,jdbcType=BIGINT}
+    </if>
+    <if test="groupOrgId != null">
+      AND group_org_id = #{groupOrgId,jdbcType=BIGINT}
+    </if>
+    <if test="type != null">
+      AND  `type` = #{type,jdbcType=INTEGER}
+    </if>
+    <if test="name != null">
+      AND (
+        `name` like concat('%', #{name,jdbcType=VARCHAR}, '%')
+        OR `description` like concat('%', #{name,jdbcType=VARCHAR}, '%')
+      )
+    </if>
+    <if test="code != null and code != ''">
+      AND `code` = #{code,jdbcType=VARCHAR}
+    </if>
+    <if test="skillType != null">
+      AND `skill_type` like concat('%', #{skillType,jdbcType=VARCHAR}, '%')
+    </if>
+    <if test="summary != null">
+      AND `summary` like concat('%', #{summary,jdbcType=VARCHAR}, '%')
+    </if>
+    <if test="uniSphereExternalId != null and uniSphereExternalId != ''">
+      AND EXISTS (
+        SELECT 1 FROM tool_external_binding teb
+        WHERE teb.tool_id = sd.id
+          AND teb.binding_type = 2
+          AND teb.`status` = 1
+          AND teb.external_id = #{uniSphereExternalId,jdbcType=VARCHAR}
+      )
+    </if>
+    <if test="strategyId != null">
+      AND  strategy_id = #{strategyId,jdbcType=VARCHAR}
+    </if>
+    <if test="strategyContent != null">
+      AND strategy_content = #{strategyContent,jdbcType=VARCHAR}
+    </if>
+    <if test="description != null">
+      AND  `description` like concat('%', #{description,jdbcType=VARCHAR}, '%')
+    </if>
+    <if test="caption != null">
+      AND `caption` like concat('%', #{caption,jdbcType=VARCHAR}, '%')
+    </if>
+    <if test="domain != null">
+      AND `domain` = #{domain,jdbcType=VARCHAR}
+    </if>
+    <if test="url != null">
+      AND url = #{url,jdbcType=VARCHAR}
+    </if>
+    <if test="urlTest != null">
+      AND url_test = #{urlTest,jdbcType=VARCHAR}
+    </if>
+    <if test="method != null">
+      AND `method` = #{method,jdbcType=INTEGER}
+    </if>
+    <if test="contentType != null">
+      AND content_type = #{contentType,jdbcType=INTEGER}
+    </if>
+    <if test="inParameters != null">
+      AND in_parameters = #{inParameters,jdbcType=VARCHAR}
+    </if>
+    <if test="inParametersAnalysis != null">
+      AND in_parameters_analysis = #{inParametersAnalysis,jdbcType=VARCHAR}
+    </if>
+    <if test="outParameters != null">
+      AND out_parameters = #{outParameters,jdbcType=VARCHAR}
+    </if>
+    <if test="analyzeOutputExample != null">
+      AND analyze_output_example = #{analyzeOutputExample,jdbcType=VARCHAR}
+    </if>
+    <if test="tags != null">
+      AND tags = #{tags,jdbcType=VARCHAR}
+    </if>
+    <if test="sort != null">
+      AND `sort` = #{sort,jdbcType=INTEGER}
+    </if>
+    <if test="createBy != null">
+      AND create_by = #{createBy,jdbcType=BIGINT}
+    </if>
+    <if test="createTime != null">
+      AND create_time = #{createTime,jdbcType=TIMESTAMP}
+    </if>
+    <if test="updateBy != null">
+      AND update_by = #{updateBy,jdbcType=BIGINT}
+    </if>
+    <if test="updateTime != null">
+      AND update_time = #{updateTime,jdbcType=TIMESTAMP}
+    </if>
+    <if test="status != null">
+      AND `status` = #{status,jdbcType=BOOLEAN}
+    </if>
+    <if test="isAsync != null">
+      AND is_async = #{isAsync,jdbcType=INTEGER}
+    </if>
+    <if test="skillTypeList != null and skillTypeList.size() > 0">
+      AND `type` in
+      <foreach collection="skillTypeList" item="item" open="(" close=")" separator=",">
+        #{item,jdbcType=INTEGER}
+      </foreach>
+    </if>
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from skill_detail
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <select id="selectByCode" parameterType="java.lang.String" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from skill_detail
+    where `code` = #{code,jdbcType=VARCHAR}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from skill_detail
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.SkillDetail" useGeneratedKeys="true">
+    insert into skill_detail (`type`, `name`, `code`, skill_type, summary, strategy_id,
+      strategy_content, `description`, `caption`, `domain`,
+      url, url_test, `method`, 
+      content_type, in_parameters, in_parameters_analysis,  out_parameters,  analyze_output_example, tags, `sort`, is_async,
+      `status`, create_by, create_time, update_by, 
+      update_time)
+    values (#{type,jdbcType=INTEGER}, #{name,jdbcType=VARCHAR}, #{code,jdbcType=VARCHAR}, #{skillType,jdbcType=VARCHAR}, #{summary,jdbcType=VARCHAR},#{strategyId,jdbcType=VARCHAR},
+      #{strategyContent,jdbcType=VARCHAR}, #{description,jdbcType=VARCHAR}, #{caption,jdbcType=VARCHAR}, #{domain,jdbcType=VARCHAR},
+      #{url,jdbcType=VARCHAR}, #{urlTest,jdbcType=VARCHAR}, #{method,jdbcType=INTEGER}, 
+      #{contentType,jdbcType=INTEGER}, #{inParameters,jdbcType=VARCHAR}, #{inParametersAnalysis,jdbcType=VARCHAR}, #{outParameters,jdbcType=VARCHAR},
+            #{analyzeOutputExample,jdbcType=VARCHAR},  #{tags,jdbcType=VARCHAR},  #{sort,jdbcType=INTEGER}, #{isAsync,jdbcType=INTEGER},
+            #{status,jdbcType=BOOLEAN}, #{createBy,jdbcType=BIGINT}, #{createTime,jdbcType=TIMESTAMP}, #{updateBy,jdbcType=BIGINT},
+      #{updateTime,jdbcType=TIMESTAMP})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.SkillDetail" useGeneratedKeys="true">
+    insert into skill_detail
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="enterpriseId != null">
+        enterprise_id,
+      </if>
+      <if test="groupOrgId != null">
+        group_org_id,
+      </if>
+      <if test="type != null">
+        `type`,
+      </if>
+      <if test="name != null">
+        `name`,
+      </if>
+      <if test="code != null">
+        `code`,
+      </if>
+      <if test="skillType != null">
+        `skill_type`,
+      </if>
+      <if test="summary != null">
+        `summary`,
+      </if>
+      <if test="strategyId != null">
+        strategy_id,
+      </if>
+      <if test="strategyContent != null">
+        strategy_content,
+      </if>
+      <if test="description != null">
+        `description`,
+      </if>
+      <if test="caption != null">
+        `caption`,
+      </if>
+      <if test="domain != null">
+        `domain`,
+      </if>
+      <if test="url != null">
+        url,
+      </if>
+      <if test="urlTest != null">
+        url_test,
+      </if>
+      <if test="method != null">
+        `method`,
+      </if>
+      <if test="contentType != null">
+        content_type,
+      </if>
+      <if test="inParameters != null">
+        in_parameters,
+      </if>
+      <if test="inParametersAnalysis != null">
+        in_parameters_analysis,
+      </if>
+      <if test="outParameters != null">
+        out_parameters,
+      </if>
+      <if test="analyzeOutputExample != null">
+        analyze_output_example,
+      </if>
+      <if test="tags != null">
+        tags,
+      </if>
+      <if test="sort != null">
+        `sort`,
+      </if>
+      <if test="isAsync != null">
+        is_async,
+      </if>
+      <if test="status != null">
+        `status`,
+      </if>
+      <if test="createBy != null">
+        create_by,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+      <if test="updateBy != null">
+        update_by,
+      </if>
+      <if test="updateTime != null">
+        update_time,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="enterpriseId != null">
+        #{enterpriseId,jdbcType=BIGINT},
+      </if>
+      <if test="groupOrgId != null">
+        #{groupOrgId,jdbcType=BIGINT},
+      </if>
+      <if test="type != null">
+        #{type,jdbcType=INTEGER},
+      </if>
+      <if test="name != null">
+        #{name,jdbcType=VARCHAR},
+      </if>
+      <if test="code != null">
+        #{code,jdbcType=VARCHAR},
+      </if>
+      <if test="skillType != null">
+        #{skillType,jdbcType=VARCHAR},
+      </if>
+      <if test="summary != null">
+        #{summary,jdbcType=VARCHAR},
+      </if>
+      <if test="strategyId != null">
+        #{strategyId,jdbcType=VARCHAR},
+      </if>
+      <if test="strategyContent != null">
+        #{strategyContent,jdbcType=VARCHAR},
+      </if>
+      <if test="description != null">
+        #{description,jdbcType=VARCHAR},
+      </if>
+      <if test="caption != null">
+        #{caption,jdbcType=VARCHAR},
+      </if>
+      <if test="domain != null">
+        #{domain,jdbcType=VARCHAR},
+      </if>
+      <if test="url != null">
+        #{url,jdbcType=VARCHAR},
+      </if>
+      <if test="urlTest != null">
+        #{urlTest,jdbcType=VARCHAR},
+      </if>
+      <if test="method != null">
+        #{method,jdbcType=INTEGER},
+      </if>
+      <if test="contentType != null">
+        #{contentType,jdbcType=INTEGER},
+      </if>
+      <if test="inParameters != null">
+        #{inParameters,jdbcType=VARCHAR},
+      </if>
+      <if test="inParametersAnalysis != null">
+        #{inParametersAnalysis,jdbcType=VARCHAR},
+      </if>
+      <if test="outParameters != null">
+        #{outParameters,jdbcType=VARCHAR},
+      </if>
+      <if test="analyzeOutputExample != null">
+        #{analyzeOutputExample,jdbcType=VARCHAR},
+      </if>
+      <if test="tags != null">
+        #{tags,jdbcType=VARCHAR},
+      </if>
+      <if test="sort != null">
+        #{sort,jdbcType=INTEGER},
+      </if>
+      <if test="isAsync != null">
+        #{isAsync,jdbcType=INTEGER},
+      </if>
+      <if test="status != null">
+        #{status,jdbcType=BOOLEAN},
+      </if>
+      <if test="createBy != null">
+        #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateBy != null">
+        #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateTime != null">
+        #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.SkillDetail">
+    update skill_detail
+    <set>
+      <if test="enterpriseId != null">
+        enterprise_id = #{enterpriseId,jdbcType=BIGINT},
+      </if>
+      <if test="groupOrgId != null">
+        group_org_id = #{groupOrgId,jdbcType=BIGINT},
+      </if>
+      <if test="type != null">
+        `type` = #{type,jdbcType=INTEGER},
+      </if>
+      <if test="name != null">
+        `name` = #{name,jdbcType=VARCHAR},
+      </if>
+      <if test="code != null">
+        `code` = #{code,jdbcType=VARCHAR},
+      </if>
+     <if test="skillType != null">
+        `skill_type` = #{skillType,jdbcType=VARCHAR},
+      </if>
+      <if test="summary != null">
+        summary =  #{summary,jdbcType=VARCHAR},
+      </if>
+      <if test="strategyId != null">
+        strategy_id = #{strategyId,jdbcType=VARCHAR},
+      </if>
+      <if test="strategyContent != null">
+        strategy_content = #{strategyContent,jdbcType=VARCHAR},
+      </if>
+      <if test="description != null">
+        `description` = #{description,jdbcType=VARCHAR},
+      </if>
+      <if test="caption != null">
+        `caption` = #{caption,jdbcType=VARCHAR},
+      </if>
+      <if test="domain != null">
+        `domain` = #{domain,jdbcType=VARCHAR},
+      </if>
+      <if test="url != null">
+        url = #{url,jdbcType=VARCHAR},
+      </if>
+      <if test="urlTest != null">
+        url_test = #{urlTest,jdbcType=VARCHAR},
+      </if>
+      <if test="method != null">
+        `method` = #{method,jdbcType=INTEGER},
+      </if>
+      <if test="contentType != null">
+        content_type = #{contentType,jdbcType=INTEGER},
+      </if>
+      <if test="inParameters != null">
+        in_parameters = #{inParameters,jdbcType=VARCHAR},
+      </if>
+      <if test="inParametersAnalysis != null">
+         in_parameters_analysis = #{inParametersAnalysis,jdbcType=VARCHAR},
+      </if>
+      <if test="outParameters != null">
+        out_parameters = #{outParameters,jdbcType=VARCHAR},
+      </if>
+      <if test="analyzeOutputExample != null">
+        analyze_output_example = #{analyzeOutputExample,jdbcType=VARCHAR},
+      </if>
+      <if test="tags != null">
+        tags = #{tags,jdbcType=VARCHAR},
+      </if>
+      <if test="sort != null">
+        `sort` = #{sort,jdbcType=INTEGER},
+      </if>
+      <if test="isAsync != null">
+        is_async = #{isAsync,jdbcType=INTEGER},
+      </if>
+      <if test="status != null">
+        `status` = #{status,jdbcType=BOOLEAN},
+      </if>
+      <if test="createBy != null">
+        create_by = #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateBy != null">
+        update_by = #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateTime != null">
+        update_time = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.SkillDetail">
+    update skill_detail
+    set `type` = #{type,jdbcType=INTEGER},
+      `name` = #{name,jdbcType=VARCHAR},
+      `code` = #{code,jdbcType=VARCHAR},
+      `skill_type` = #{skillType,jdbcType=VARCHAR},
+      `summary` = #{summary,jdbcType=VARCHAR},
+      strategy_id = #{strategyId,jdbcType=VARCHAR},
+      strategy_content = #{strategyContent,jdbcType=VARCHAR},
+      `description` = #{description,jdbcType=VARCHAR},
+      `caption` = #{caption,jdbcType=VARCHAR},
+      `domain` = #{domain,jdbcType=VARCHAR},
+      url = #{url,jdbcType=VARCHAR},
+      url_test = #{urlTest,jdbcType=VARCHAR},
+      `method` = #{method,jdbcType=INTEGER},
+      content_type = #{contentType,jdbcType=INTEGER},
+      in_parameters = #{inParameters,jdbcType=VARCHAR},
+      in_parameters_analysis = #{inParametersAnalysis,jdbcType=VARCHAR},
+      out_parameters = #{outParameters,jdbcType=VARCHAR},
+      analyze_output_example = #{analyzeOutputExample,jdbcType=VARCHAR},
+      tags = #{tags,jdbcType=VARCHAR},
+      `sort` = #{sort,jdbcType=INTEGER},
+      is_async = #{isAsync,jdbcType=INTEGER},
+      `status` = #{status,jdbcType=BOOLEAN},
+      create_by = #{createBy,jdbcType=BIGINT},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_by = #{updateBy,jdbcType=BIGINT},
+      update_time = #{updateTime,jdbcType=TIMESTAMP}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+
+  <select id="selectTotalAmount" parameterType="com.fip.chatbot.digital.domain.SkillDetailParam" resultType="int">
+    select
+     count(*)
+    from skill_detail sd
+    where 1 = 1
+    <include refid="Page_Condition_Sql"/>
+  </select>
+
+  <select id="selectPageList" parameterType="com.fip.chatbot.digital.domain.SkillDetailParam" resultMap="ExtensionResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from skill_detail sd
+    where 1 = 1
+    <include refid="Page_Condition_Sql"/>
+    <choose>
+      <when test="sortDesc">
+        order by `sort` desc, update_time desc
+      </when>
+      <otherwise>
+        order by `sort` asc, update_time desc
+      </otherwise>
+    </choose>
+   LIMIT #{pageNum},#{pageSize}
+  </select>
+
+
+  <delete id="deleteByType" parameterType="java.lang.Integer">
+    delete from skill_detail
+    where type = #{type,jdbcType=INTEGER}
+  </delete>
+
+  <select id="selectMetabaseSkillDetail"  resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from skill_detail
+    where type = 1 or (strategy_id is not null and strategy_id != '')
+  </select>
+
+  <select id="selectBatchOfId" resultMap="ExtensionResultMap">
+    select
+    det.id, det.`type`, det.`name`, det.`code`, det.skill_type, det.summary, det.strategy_id, det.strategy_content, det.`description`, det.`caption`,
+    det.`domain`, det.url, det.url_test,
+    det.`method`, det.content_type, det.in_parameters, det.in_parameters_analysis, det.out_parameters,
+    det.analyze_output_example, det.tags, det.`sort`, det.is_async, det.`status`,
+    det.create_by, det.create_time, det.update_by,
+    det.update_time, s.script_id, s.execution_type, s.content as sql_content, sp.dify_token as dify_token
+    from skill_detail det left join script_info s on (det.strategy_id = s.id and s.status = 1)
+    left join  skill_property sp on (det.id = sp.skill_id )
+    where det.id in
+    <foreach collection="list" open="(" close=")" item="item" separator=",">
+      #{item,jdbcType=BIGINT}
+    </foreach>
+  </select>
+
+
+  <select id="selectMaxSort"  resultType="java.lang.Integer">
+    SELECT
+      MAX(`sort`)
+    FROM skill_detail
+    <if test="typeList != null and typeList.size() > 0">
+      where  `type` in <foreach collection="typeList" item="item" open="(" close=")" separator=",">
+        #{item,jdbcType=INTEGER}
+      </foreach>
+    </if>
+  </select>
+
+  <update id="updateStatus">
+    update skill_detail
+    set `status` = #{status,jdbcType=BOOLEAN}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+
+  <select id="selectByNameList" parameterType="java.lang.String" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from skill_detail
+    where name in
+    <foreach collection="list" item="item" open="(" close=")" separator=",">
+      #{item}
+    </foreach>
+  </select>
+
+  <select id="selectByName" parameterType="java.lang.String" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from skill_detail
+    where name  = #{name,jdbcType=VARCHAR}
+  </select>
+
+  <select id="selectByMetabaseIdList" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from skill_detail
+    where strategy_id in
+    <foreach collection="list" open="(" close=")" item="item" separator=",">
+      #{item,jdbcType=BIGINT}
+    </foreach>
+    <if test="excludeType != null">
+      AND `type` != #{excludeType,jdbcType=INTEGER}
+    </if>
+  </select>
+
+  <delete id="deleteByStrategyId" parameterType="java.lang.String">
+    delete from skill_detail
+    where strategy_id = #{strategyId,jdbcType=VARCHAR}
+  </delete>
+
+</mapper>

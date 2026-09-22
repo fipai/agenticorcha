@@ -1,0 +1,351 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fip.chatbot.digital.dao.HomepageFunctionDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.function.HomepageFunction">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="code" jdbcType="VARCHAR" property="code" />
+    <result column="name" jdbcType="VARCHAR" property="name" />
+    <result column="associate_function_code" jdbcType="VARCHAR" property="associateFunctionCode" />
+    <result column="greeting" jdbcType="VARCHAR" property="greeting" />
+    <result column="description" jdbcType="VARCHAR" property="description" />
+    <result column="icon" jdbcType="VARCHAR" property="icon" />
+    <result column="state" jdbcType="INTEGER" property="state" />
+    <result column="is_show" jdbcType="BOOLEAN" property="isShow" />
+    <result column="order" jdbcType="INTEGER" property="order" />
+    <result column="classification_type" jdbcType="INTEGER" property="classificationType" />
+    <result column="create_bo_id" jdbcType="BIGINT" property="createBoId" />
+    <result column="update_bo_id" jdbcType="BIGINT" property="updateBoId" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+  </resultMap>
+
+  <resultMap id="VoResultMap" extends="BaseResultMap" type="com.fip.chatbot.digital.vo.HomepageFunctionDetailVo">
+    <result column="function_id" jdbcType="BIGINT" property="functionId" />
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, code, `name`, associate_function_code, greeting, description, icon, `state`, is_show, `order`,
+    classification_type,
+    create_bo_id, update_bo_id, create_time, update_time
+  </sql>
+
+  <sql id="Page_Condition_Sql">
+    <if test="code != null and code != ''">
+      AND code = #{code,jdbcType=VARCHAR}
+    </if>
+    <if test="name != null and name != ''">
+      AND `name` like concat('%', #{name,jdbcType=VARCHAR}, '%')
+    </if>
+    <if test="keyword != null and keyword != ''">
+      AND (
+        `name` like concat('%', #{keyword,jdbcType=VARCHAR}, '%')
+        OR description like concat('%', #{keyword,jdbcType=VARCHAR}, '%')
+      )
+    </if>
+    <if test="associateFunctionCode != null and associateFunctionCode != ''">
+      AND associate_function_code = #{associateFunctionCode,jdbcType=VARCHAR}
+    </if>
+    <if test="state != null">
+      AND `state` = #{state,jdbcType=INTEGER}
+    </if>
+    <if test="stateList != null and stateList.size() > 0">
+      AND `state` in
+      <foreach collection="stateList" item="state" open="(" close=")" separator=",">
+        #{state,jdbcType=INTEGER}
+      </foreach>
+    </if>
+    <if test="isShow != null">
+      AND is_show = #{isShow,jdbcType=BOOLEAN}
+    </if>
+    <if test="classificationType != null">
+      AND classification_type = #{classificationType,jdbcType=INTEGER}
+    </if>
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from homepage_function
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from homepage_function
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.function.HomepageFunction" useGeneratedKeys="true">
+    insert into homepage_function (code, `name`, associate_function_code, greeting, 
+      description, icon, `state`, is_show, `order`, classification_type,
+      create_bo_id, update_bo_id, create_time, 
+      update_time)
+    values (#{code,jdbcType=VARCHAR}, #{name,jdbcType=VARCHAR}, #{associateFunctionCode,jdbcType=VARCHAR}, 
+      #{greeting,jdbcType=VARCHAR}, #{description,jdbcType=VARCHAR}, #{icon,jdbcType=VARCHAR}, 
+      #{state,jdbcType=INTEGER}, #{isShow,jdbcType=BOOLEAN}, #{order,jdbcType=INTEGER}, #{classificationType,jdbcType=INTEGER},
+      #{createBoId,jdbcType=BIGINT}, #{updateBoId,jdbcType=BIGINT}, #{createTime,jdbcType=TIMESTAMP}, 
+      #{updateTime,jdbcType=TIMESTAMP})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.function.HomepageFunction" useGeneratedKeys="true">
+    insert into homepage_function
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="code != null">
+        code,
+      </if>
+      <if test="name != null">
+        `name`,
+      </if>
+      <if test="associateFunctionCode != null">
+        associate_function_code,
+      </if>
+      <if test="greeting != null">
+        greeting,
+      </if>
+      <if test="description != null">
+        description,
+      </if>
+      <if test="icon != null">
+        icon,
+      </if>
+      <if test="state != null">
+        `state`,
+      </if>
+      <if test="isShow != null">
+        is_show,
+      </if>
+      <if test="order != null">
+        `order`,
+      </if>
+      <if test="classificationType != null">
+        classification_type,
+      </if>
+      <if test="createBoId != null">
+        create_bo_id,
+      </if>
+      <if test="updateBoId != null">
+        update_bo_id,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+      <if test="updateTime != null">
+        update_time,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="code != null">
+        #{code,jdbcType=VARCHAR},
+      </if>
+      <if test="name != null">
+        #{name,jdbcType=VARCHAR},
+      </if>
+      <if test="associateFunctionCode != null">
+        #{associateFunctionCode,jdbcType=VARCHAR},
+      </if>
+      <if test="greeting != null">
+        #{greeting,jdbcType=VARCHAR},
+      </if>
+      <if test="description != null">
+        #{description,jdbcType=VARCHAR},
+      </if>
+      <if test="icon != null">
+        #{icon,jdbcType=VARCHAR},
+      </if>
+      <if test="state != null">
+        #{state,jdbcType=INTEGER},
+      </if>
+      <if test="isShow != null">
+        #{isShow,jdbcType=BOOLEAN},
+      </if>
+      <if test="order != null">
+        #{order,jdbcType=INTEGER},
+      </if>
+      <if test="classificationType != null">
+        #{classificationType,jdbcType=INTEGER},
+      </if>
+      <if test="createBoId != null">
+        #{createBoId,jdbcType=BIGINT},
+      </if>
+      <if test="updateBoId != null">
+        #{updateBoId,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.function.HomepageFunction">
+    update homepage_function
+    <set>
+      <if test="code != null">
+        code = #{code,jdbcType=VARCHAR},
+      </if>
+      <if test="name != null">
+        `name` = #{name,jdbcType=VARCHAR},
+      </if>
+      <if test="associateFunctionCode != null">
+        associate_function_code = #{associateFunctionCode,jdbcType=VARCHAR},
+      </if>
+      <if test="greeting != null">
+        greeting = #{greeting,jdbcType=VARCHAR},
+      </if>
+      <if test="description != null">
+        description = #{description,jdbcType=VARCHAR},
+      </if>
+      <if test="icon != null">
+        icon = #{icon,jdbcType=VARCHAR},
+      </if>
+      <if test="state != null">
+        `state` = #{state,jdbcType=INTEGER},
+      </if>
+      <if test="isShow != null">
+        is_show = #{isShow,jdbcType=BOOLEAN},
+      </if>
+      <if test="order != null">
+        `order` = #{order,jdbcType=INTEGER},
+      </if>
+      <if test="classificationType != null">
+        classification_type = #{classificationType,jdbcType=INTEGER},
+      </if>
+      <if test="createBoId != null">
+        create_bo_id = #{createBoId,jdbcType=BIGINT},
+      </if>
+      <if test="updateBoId != null">
+        update_bo_id = #{updateBoId,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        update_time = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.function.HomepageFunction">
+    update homepage_function
+    set code = #{code,jdbcType=VARCHAR},
+      `name` = #{name,jdbcType=VARCHAR},
+      associate_function_code = #{associateFunctionCode,jdbcType=VARCHAR},
+      greeting = #{greeting,jdbcType=VARCHAR},
+      description = #{description,jdbcType=VARCHAR},
+      icon = #{icon,jdbcType=VARCHAR},
+      `state` = #{state,jdbcType=INTEGER},
+      is_show = #{isShow,jdbcType=BOOLEAN},
+      `order` = #{order,jdbcType=INTEGER},
+      classification_type = #{classificationType,jdbcType=INTEGER},
+      create_bo_id = #{createBoId,jdbcType=BIGINT},
+      update_bo_id = #{updateBoId,jdbcType=BIGINT},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_time = #{updateTime,jdbcType=TIMESTAMP}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+  <select id="selectByCode" parameterType="java.lang.String" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from homepage_function
+    where code = #{code,jdbcType=VARCHAR}
+    limit 1
+  </select>
+
+  <select id="selectByName" parameterType="java.lang.String" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from homepage_function
+    where `name` = #{name,jdbcType=VARCHAR}
+    limit 1
+  </select>
+
+  <select id="selectByNameAndClassificationType" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from homepage_function
+    where `name` = #{name,jdbcType=VARCHAR}
+      and classification_type = #{classificationType,jdbcType=INTEGER}
+    limit 1
+  </select>
+
+  <delete id="deleteByCode" parameterType="java.lang.String">
+    delete from homepage_function
+    where code = #{code,jdbcType=VARCHAR}
+  </delete>
+
+  <select id="selectTotalAmount" parameterType="com.fip.chatbot.digital.domain.param.HomepageFunctionParam" resultType="int">
+    select
+    count(*)
+    from homepage_function
+    where 1 = 1
+    <include refid="Page_Condition_Sql"/>
+  </select>
+
+  <select id="selectPageList" parameterType="com.fip.chatbot.digital.domain.param.HomepageFunctionParam" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from homepage_function
+    where 1 = 1
+    <include refid="Page_Condition_Sql"/>
+    <choose>
+      <when test="sortDesc">
+        order by `order` desc, update_time desc
+      </when>
+      <otherwise>
+        order by `order` asc, update_time desc
+      </otherwise>
+    </choose>
+    limit #{pageNum},#{pageSize}
+  </select>
+
+  <select id="selectMaxOrder" resultType="java.lang.Integer">
+    select max(`order`) from homepage_function
+  </select>
+
+
+  <select id="selectFunctionHomepageFunction" parameterType="java.util.List" resultMap="VoResultMap">
+    select
+    hf.*,
+    fr.function_id
+    from homepage_function hf
+    left join function_relation fr on (fr.relation_id = hf.id)
+    where fr.relation_type = 1 and hf.is_show = 1 and hf.state = 1
+    and hf.classification_type = 2
+    and fr.function_id in
+    <foreach collection="functionIdList" item="item" open="(" close=")" separator=",">
+      #{item,jdbcType=BIGINT}
+    </foreach>
+  </select>
+
+
+  <select id="selectSquareTypeList" resultMap="BaseResultMap">
+    SELECT *
+    FROM homepage_function
+    where id in
+          (SELECT DISTINCT (a.relation_id)
+           FROM (SELECT fr.relation_id
+                 FROM function_relation fr
+                        left join homepage_function hf on (hf.id = fr.relation_id)
+                        Left join function_detail fd on (fr.function_id = fd.id and fr.relation_type = 1)
+                        left join digital_function df on (fd.code = df.function_code and df.status = 1)
+                 where df.human_id is not null
+                   and hf.state = 1
+                   and hf.is_show = true
+                   and hf.classification_type = 2
+                   and fd.state in (1, 2)
+                 union all
+                 SELECT sr.relation_id
+                 from skill_relation sr
+                        LEFT JOIN skill_detail sd ON (sr.skill_id = sd.id and sr.relation_type = 1)
+                        left join digital_skills ds on (ds.detail_id = sd.id and ds.status = 1)
+                        left join skill_property sp ON (sd.id = sp.skill_id)
+                        Left join homepage_function hf on (hf.id = sr.relation_id and hf.state = 1)
+                 where ds.human_id is not null
+                   and sp.show_in_square = true
+                   and sd.status
+                   and hf.is_show = true
+                   and hf.classification_type = 2
+          ) a)
+      and state = 1
+      and is_show = 1
+      and classification_type = 2
+    order by `order` asc, update_time desc
+  </select>
+</mapper>

@@ -1,0 +1,133 @@
+### FunctionAIBrainPortalController / CommandAiBrainPortalController — 门户 AI 大脑相关
+###
+### 全局变量（本文件顶部只改这里；下面所有请求共用 {{portalHost}}、{{portalCookie}}）
+### IntelliJ HTTP Client：在首个请求前的 ### 与 @ 行定义变量；Cookie 勿提交到 Git。
+### URL 写法：GET {{portalHost}}/api/...（portalHost 已含 https:// 或 http://，不要再前缀 http://）
+### CommandAiBrain 基路径：/api/portal/v1/command/ai-brain
+
+
+### 1. 查询技能所有分类（首页技能分类）— 无需登录
+GET {{portalHost}}/api/portal/v1/function/ai/homepage/category/all
+Accept: application/json
+
+###
+
+### 2. 按首页技能分类分页查询技能列表 — 需登录
+POST {{portalHost}}/api/portal/v1/function/ai/page/homepage/category
+Content-Type: application/json
+Cookie: {{portalCookie}}
+
+{
+  "pageNum": 1,
+  "pageSize": 10,
+  "homepageTypeCategory": "",
+  "name": "",
+  "keywords": "",
+  "type": null,
+  "homepageFunctionId": null
+}
+
+###
+
+### 3. 当前用户已开通的技能列表 — 需登录
+POST {{portalHost}}/api/portal/v1/function/ai/page/my
+Content-Type: application/json
+Cookie: {{portalCookie}}
+
+{
+  "pageNum": 1,
+  "pageSize": 10,
+  "name": "",
+  "keywords": "",
+  "groupId": 957025251000000
+}
+
+###
+
+### 4. AI 大脑首页可 @ 的技能列表 — 需登录
+POST {{portalHost}}/api/portal/v1/function/ai/home/options
+Content-Type: application/json
+Cookie: {{portalCookie}}
+
+{
+  "pageNum": 1,
+  "pageSize": 20,
+  "name": "",
+  "keywords": "",
+  "groupId": 957025251000000
+}
+
+###
+
+### 5. 功能/技能详情 — 需登录；functionId 必填
+POST {{portalHost}}/api/portal/v1/function/ai/detail
+Content-Type: application/json
+Cookie: {{portalCookie}}
+
+{
+  "functionId": 1
+}
+
+###
+
+### 6. 架构权限树一级子节点 — 需登录（转发开放平台）
+POST {{portalHost}}/api/portal/v1/function/ai/architecture/privileges/children
+Content-Type: application/json
+Cookie: {{portalCookie}}
+
+{
+  "groupId": "集团ID示例",
+  "domain": "域ID示例",
+  "nodeId": "节点ID示例",
+  "level": 1
+}
+
+###
+
+### ——— CommandAiBrainPortalController：AI 大脑常用指令（门户）———
+
+### 7. 指令分组列表 — 需登录
+GET {{portalHost}}/api/portal/v1/command/ai-brain/group/list
+Accept: application/json
+Cookie: {{portalCookie}}
+
+###
+
+### 8. 指令列表（可选 query：groupId、keyword；均可省略）
+GET {{portalHost}}/api/portal/v1/command/ai-brain/list
+Accept: application/json
+Cookie: {{portalCookie}}
+
+###
+
+### 9. 创建用户自定义指令（勿传 id；name、summary 必填）
+POST {{portalHost}}/api/portal/v1/command/ai-brain/create
+Content-Type: application/json
+Cookie: {{portalCookie}}
+
+{
+  "name": "我的快捷指令",
+  "summary": "这是指令内容示例，用于 AI 大脑常用指令创建接口联调。"
+}
+
+###
+
+### 10. 更新用户自定义指令（id、name、summary 必填）
+PUT {{portalHost}}/api/portal/v1/command/ai-brain
+Content-Type: application/json
+Cookie: {{portalCookie}}
+
+{
+  "id": 1,
+  "name": "改名后的指令",
+  "summary": "更新后的指令内容。"
+}
+
+###
+
+### 11. 删除用户自定义指令（路径中的 1 换成实际 command id）
+DELETE {{portalHost}}/api/portal/v1/command/ai-brain/1
+Accept: application/json
+Cookie: {{portalCookie}}
+
+###

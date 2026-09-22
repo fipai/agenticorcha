@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fip.chatbot.user.dao.UserCardConfigDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.user.domain.UserCardConfig">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="user_id" jdbcType="BIGINT" property="userId" />
+    <result column="business_id" jdbcType="BIGINT" property="businessId" />
+    <result column="human_id" jdbcType="BIGINT" property="humanId" />
+    <result column="human_code" jdbcType="VARCHAR" property="humanCode" />
+    <result column="user_selected" jdbcType="BOOLEAN" property="userSelected" />
+    <result column="sort" jdbcType="INTEGER" property="sort" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+    <result column="status" jdbcType="BOOLEAN" property="status" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id, user_id, business_id, human_id, human_code, user_selected, sort,
+    create_time, update_time, `status`
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from user_card_config
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from user_card_config
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.user.domain.UserCardConfig" useGeneratedKeys="true">
+    insert into user_card_config (user_id, business_id,
+      human_id, human_code, user_selected, 
+      sort, create_time, update_time, 
+      `status`)
+    values (#{userId,jdbcType=BIGINT}, #{businessId,jdbcType=BIGINT},
+      #{humanId,jdbcType=BIGINT}, #{humanCode,jdbcType=VARCHAR}, #{userSelected,jdbcType=BOOLEAN}, 
+      #{sort,jdbcType=INTEGER}, #{createTime,jdbcType=TIMESTAMP}, #{updateTime,jdbcType=TIMESTAMP}, 
+      #{status,jdbcType=BOOLEAN})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.user.domain.UserCardConfig" useGeneratedKeys="true">
+    insert into user_card_config
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="userId != null">
+        user_id,
+      </if>
+      <if test="businessId != null">
+        business_id,
+      </if>
+      <if test="humanId != null">
+        human_id,
+      </if>
+      <if test="humanCode != null">
+        human_code,
+      </if>
+      <if test="userSelected != null">
+        user_selected,
+      </if>
+      <if test="sort != null">
+        sort,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+      <if test="updateTime != null">
+        update_time,
+      </if>
+      <if test="status != null">
+        `status`,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="userId != null">
+        #{userId,jdbcType=BIGINT},
+      </if>
+      <if test="businessId != null">
+        #{businessId,jdbcType=BIGINT},
+      </if>
+      <if test="humanId != null">
+        #{humanId,jdbcType=BIGINT},
+      </if>
+      <if test="humanCode != null">
+        #{humanCode,jdbcType=VARCHAR},
+      </if>
+      <if test="userSelected != null">
+        #{userSelected,jdbcType=BOOLEAN},
+      </if>
+      <if test="sort != null">
+        #{sort,jdbcType=INTEGER},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="status != null">
+        #{status,jdbcType=BOOLEAN},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.user.domain.UserCardConfig">
+    update user_card_config
+    <set>
+      <if test="userId != null">
+        user_id = #{userId,jdbcType=BIGINT},
+      </if>
+      <if test="businessId != null">
+        business_id = #{businessId,jdbcType=BIGINT},
+      </if>
+      <if test="humanId != null">
+        human_id = #{humanId,jdbcType=BIGINT},
+      </if>
+      <if test="humanCode != null">
+        human_code = #{humanCode,jdbcType=VARCHAR},
+      </if>
+      <if test="userSelected != null">
+        user_selected = #{userSelected,jdbcType=BOOLEAN},
+      </if>
+      <if test="sort != null">
+        sort = #{sort,jdbcType=INTEGER},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        update_time = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="status != null">
+        `status` = #{status,jdbcType=BOOLEAN},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.user.domain.UserCardConfig">
+    update user_card_config
+    set user_id = #{userId,jdbcType=BIGINT},
+      business_id = #{businessId,jdbcType=BIGINT},
+      human_id = #{humanId,jdbcType=BIGINT},
+      human_code = #{humanCode,jdbcType=VARCHAR},
+      user_selected = #{userSelected,jdbcType=BOOLEAN},
+      sort = #{sort,jdbcType=INTEGER},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_time = #{updateTime,jdbcType=TIMESTAMP},
+      `status` = #{status,jdbcType=BOOLEAN}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+  <select id="selectUserConfigList" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from user_card_config
+    where status = 1
+    <if test="userId != null">
+      and user_id = #{userId,jdbcType=BIGINT}
+    </if>
+    <if test="humanCode!= null and humanCode != ''">
+      and human_code = #{humanCode,jdbcType=VARCHAR}
+    </if>
+  </select>
+
+  <delete id="deleteByHumanCodeAndUserId" >
+    delete from user_card_config
+    where user_id = #{userId,jdbcType=BIGINT}
+    and human_code = #{humanCode,jdbcType=VARCHAR}
+  </delete>
+
+  <insert id="insertBatchSelective" keyColumn="id" keyProperty="id"
+          parameterType="com.fip.chatbot.user.domain.UserCardConfig" useGeneratedKeys="true">
+    insert into user_card_config (user_id, business_id,
+    human_id, human_code, user_selected,
+    sort )
+    values
+    <foreach collection="list" item="item" separator=",">
+      (#{item.userId,jdbcType=BIGINT}, #{item.businessId,jdbcType=BIGINT},
+      #{item.humanId,jdbcType=BIGINT}, #{item.humanCode,jdbcType=VARCHAR}, #{item.userSelected,jdbcType=BOOLEAN},
+      #{item.sort,jdbcType=INTEGER}
+      )
+    </foreach>
+  </insert>
+
+  <select id="selectUserConfig" parameterType="com.fip.chatbot.user.domain.UserCardConfig" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from user_card_config
+    where user_id = #{userId,jdbcType=BIGINT}
+    and human_code = #{humanCode,jdbcType=VARCHAR}
+    and business_id = #{businessId,jdbcType=BIGINT}
+  </select>
+</mapper>

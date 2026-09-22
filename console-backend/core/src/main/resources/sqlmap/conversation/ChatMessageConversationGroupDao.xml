@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fip.chatbot.conversation.dao.ChatMessageConversationGroupDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.conversation.domain.ChatMessageConversationGroup">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="user_id" jdbcType="BIGINT" property="userId" />
+    <result column="system_id" jdbcType="INTEGER" property="systemId" />
+    <result column="group_name" jdbcType="VARCHAR" property="groupName" />
+    <result column="is_pinned" jdbcType="INTEGER" property="isPinned" />
+    <result column="pin_time" jdbcType="TIMESTAMP" property="pinTime" />
+    <result column="status" jdbcType="BOOLEAN" property="status" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, user_id, system_id, group_name, is_pinned, pin_time, `status`, create_time, update_time
+  </sql>
+
+  <sql id="Group_Where">
+    <if test="id != null">
+      and id = #{id,jdbcType=BIGINT}
+    </if>
+    <if test="userId != null">
+      and user_id = #{userId,jdbcType=BIGINT}
+    </if>
+    <if test="systemId != null">
+      and system_id = #{systemId,jdbcType=INTEGER}
+    </if>
+    <if test="groupName != null and groupName != ''">
+      and group_name = #{groupName,jdbcType=VARCHAR}
+    </if>
+  </sql>
+
+  <select id="selectByPrimaryKey" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List" />
+    from chat_message_conversation_group
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+
+  <select id="selectByName" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List" />
+    from chat_message_conversation_group
+    where `status` = 1
+    <include refid="Group_Where"/>
+    order by id desc
+    limit 1
+  </select>
+
+  <select id="getGroupListCountTotal" resultType="java.lang.Integer">
+    select count(1)
+    from chat_message_conversation_group
+    where `status` = 1
+    <include refid="Group_Where"/>
+  </select>
+
+  <select id="getGroupList" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List" />
+    from chat_message_conversation_group
+    where `status` = 1
+    <include refid="Group_Where"/>
+    order by is_pinned desc, pin_time desc, update_time desc
+    limit #{pageNum,jdbcType=INTEGER}, #{pageSize,jdbcType=INTEGER}
+  </select>
+
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.conversation.domain.ChatMessageConversationGroup" useGeneratedKeys="true">
+    insert into chat_message_conversation_group
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="userId != null">user_id,</if>
+      <if test="systemId != null">system_id,</if>
+      <if test="groupName != null">group_name,</if>
+      <if test="isPinned != null">is_pinned,</if>
+      <if test="pinTime != null">pin_time,</if>
+      <if test="status != null">`status`,</if>
+      <if test="createTime != null">create_time,</if>
+      <if test="updateTime != null">update_time,</if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="userId != null">#{userId,jdbcType=BIGINT},</if>
+      <if test="systemId != null">#{systemId,jdbcType=INTEGER},</if>
+      <if test="groupName != null">#{groupName,jdbcType=VARCHAR},</if>
+      <if test="isPinned != null">#{isPinned,jdbcType=INTEGER},</if>
+      <if test="pinTime != null">#{pinTime,jdbcType=TIMESTAMP},</if>
+      <if test="status != null">#{status,jdbcType=BOOLEAN},</if>
+      <if test="createTime != null">#{createTime,jdbcType=TIMESTAMP},</if>
+      <if test="updateTime != null">#{updateTime,jdbcType=TIMESTAMP},</if>
+    </trim>
+  </insert>
+
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.conversation.domain.ChatMessageConversationGroup">
+    update chat_message_conversation_group
+    <set>
+      <if test="userId != null">user_id = #{userId,jdbcType=BIGINT},</if>
+      <if test="systemId != null">system_id = #{systemId,jdbcType=INTEGER},</if>
+      <if test="groupName != null">group_name = #{groupName,jdbcType=VARCHAR},</if>
+      <if test="isPinned != null">is_pinned = #{isPinned,jdbcType=INTEGER},</if>
+      <if test="pinTime != null">pin_time = #{pinTime,jdbcType=TIMESTAMP},</if>
+      <if test="status != null">`status` = #{status,jdbcType=BOOLEAN},</if>
+      <if test="createTime != null">create_time = #{createTime,jdbcType=TIMESTAMP},</if>
+      <if test="updateTime != null">update_time = #{updateTime,jdbcType=TIMESTAMP},</if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+</mapper>

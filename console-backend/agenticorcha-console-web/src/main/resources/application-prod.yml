@@ -1,0 +1,17 @@
+agenticorcha:
+  auth:
+    mode: CAS
+    mock:
+      enabled: false
+  fip:
+    # 生产必须显式注入 AGENTICORCHA_FIP_API_TOKEN（与 fip unified_gateway 一致）
+    # 未设时启动直接失败（${VAR:?msg} 占位符语义），避免空 token 静默放过写接口
+    # dev profile 有 fallback (dev-internal-123)，prod 不允许
+    api-token: ${AGENTICORCHA_FIP_API_TOKEN:?AGENTICORCHA_FIP_API_TOKEN is required in prod profile}
+spring:
+  datasource:
+    url: ${PG_URL}
+    username: ${PG_USER}
+    password: ${PG_PASSWORD}
+    hikari:
+      maximum-pool-size: 50

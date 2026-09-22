@@ -1,0 +1,107 @@
+### 异步任务测试接口
+### {"event":"finish","time":"1766992498051","questionId":"Q4fc88c8b8f4d4408982dc905362a39fe","conversationId":"Cb0abbcb6762a40c684cb77c9eca2094c","humanCode":"dh02025022113160001","type":"text","position":1,"createTime":"1766992498051"}
+### 0. 快速测试回调接口（推荐先测试）
+POST http://localhost:8080/api/portal/action/v1/callback/test
+Content-Type: application/json
+
+{
+  "feedback_id": "test-round-id#test-question-id",
+  "reply_id": "test-reply-id-001",
+  "callback_api": "http://localhost:8080/api/portal/v1/llm/qa/zxh2/callback",
+  "code": "nd-id#test-question-id",
+  "taskTitle": "快速测试任务",
+  "process": "2",
+  "content": "这是快速测试回调内容，用于验证回调机制是否正常工作"
+}
+
+###
+
+### 1. 测试巡检任务（快速版本：2栋，每栋2秒）
+POST http://localhost:8080/api/portal/action/v1/inspection/start
+Content-Type: application/json
+
+{
+  "feedback_id": "Cb0abbcb6762a40c684cb77c9eca2094c#Q4fc88c8b8f4d4408982dc905362a39fe",
+  "reply_id": "reply-inspection-test-001",
+  "callback_api": "http://localhost:8080/api/portal/v1/llm/qa/zxh2/callback",
+  "code": "4fc88c8b8f4d4408982dc905362a39fe",
+  "buildingCount": 2,
+  "delaySeconds": 10
+}
+
+###
+
+### 2. 测试巡检任务（默认参数：5栋，每栋15秒）
+POST http://localhost:8080/api/portal/action/v1/inspection/start
+Content-Type: application/json
+
+{
+  "feedback_id": "message-round:$1673225:$dh001,2172541671173974:$1735000000000#Q1e7e32624da84f2c9b45fdd1f7200fc9",
+  "reply_id": "reply-inspection-test-002",
+  "callback_api": "http://localhost:8080/api/portal/v1/llm/qa/zxh2/callback",
+  "code": "1e7e32624da84f2c9b45fdd1f7200fc9"
+}
+
+###
+
+### 3. 测试数据处理任务（快速版本：200条，每批50条，每批1秒）
+POST http://localhost:8080/api/portal/action/v1/data-processing/start
+Content-Type: application/json
+
+{
+  "feedback_id": "message-round:$1673225:$dh001,2172541671173974:$1735000000000#Q1e7e32624da84f2c9b45fdd1f7200fc9",
+  "reply_id": "reply-data-processing-test-001",
+  "callback_api": "http://localhost:8080/api/portal/v1/llm/qa/zxh2/callback",
+  "code": "1e7e32624da84f2c9b45fdd1f7200fc9",
+  "dataSize": 200,
+  "batchSize": 50,
+  "delaySeconds": 1
+}
+
+###
+
+### 4. 测试数据处理任务（默认参数：1000条，每批200条，每批3秒）
+POST http://localhost:8080/api/portal/action/v1/data-processing/start
+Content-Type: application/json
+
+{
+  "feedback_id": "message-round:$1673225:$dh001,2172541671173974:$1735000000000#Q1e7e32624da84f2c9b45fdd1f7200fc9",
+  "reply_id": "reply-data-processing-test-002",
+  "callback_api": "http://localhost:8080/api/portal/v1/llm/qa/zxh2/callback",
+  "code": "1e7e32624da84f2c9b45fdd1f7200fc9"
+}
+
+###
+
+### 5. 测试失败回调（process=3）
+POST http://localhost:8080/api/portal/action/v1/callback/test
+Content-Type: application/json
+
+{
+  "feedback_id": "test-round-id#test-question-id",
+  "reply_id": "test-reply-id-failed",
+  "callback_api": "http://localhost:8080/api/portal/v1/llm/qa/zxh2/callback",
+  "code": "test-question-id",
+  "taskTitle": "测试失败任务",
+  "process": "3",
+  "content": "这是模拟任务失败的测试回调"
+}
+
+###
+
+### 6. 测试进行中回调（process=1）
+POST http://localhost:8080/api/portal/action/v1/callback/test
+Content-Type: application/json
+
+{
+  "feedback_id": "test-round-id#test-question-id",
+  "reply_id": "test-reply-id-processing",
+  "callback_api": "http://localhost:8080/api/portal/v1/llm/qa/zxh2/callback",
+  "code": "test-question-id",
+  "taskTitle": "测试进行中任务",
+  "process": "1",
+  "content": "任务正在执行中，请稍候..."
+}
+
+###
+

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fip.chatbot.schedule.dao.ScheduleTaskExecutorDao">
+
+    <resultMap id="BaseResultMap" type="com.fip.chatbot.schedule.domain.ScheduleTaskExecutor">
+        <id column="id" jdbcType="BIGINT" property="id"/>
+        <result column="task_def_id" property="taskDefId"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="status" property="status"/>
+        <result column="created_time" property="createdTime"/>
+        <result column="updated_time" property="updatedTime"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.fip.chatbot.schedule.domain.ScheduleTaskExecutor" useGeneratedKeys="true" keyProperty="id">
+        insert into schedule_task_executor (task_def_id, user_id, user_name, sort_order, status)
+        values (#{taskDefId}, #{userId}, #{userName}, #{sortOrder}, #{status})
+    </insert>
+
+    <delete id="deleteByTaskDefId">
+        delete from schedule_task_executor where task_def_id = #{taskDefId}
+    </delete>
+
+    <select id="listActiveByTaskDefId" resultMap="BaseResultMap">
+        select *
+        from schedule_task_executor
+        where task_def_id = #{taskDefId}
+          and status = 1
+        order by sort_order asc, id asc
+    </select>
+
+    <select id="countActiveByTaskDefId" resultType="int">
+        select count(1)
+        from schedule_task_executor
+        where task_def_id = #{taskDefId}
+          and status = 1
+    </select>
+
+    <select id="existsActive" resultType="boolean">
+        select count(1) > 0
+        from schedule_task_executor
+        where task_def_id = #{taskDefId}
+          and user_id = #{userId}
+          and status = 1
+        limit 1
+    </select>
+</mapper>

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fip.chatbot.usagequota.dao.OrgTenantSystemConfigDao">
+
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.usagequota.domain.OrgTenantSystemConfig">
+    <id column="id" jdbcType="BIGINT" property="id"/>
+    <result column="product_activation_id" jdbcType="BIGINT" property="productActivationId"/>
+    <result column="scope_type" jdbcType="VARCHAR" property="scopeType"/>
+    <result column="scope_id" jdbcType="VARCHAR" property="scopeId"/>
+    <result column="permission_mode" jdbcType="VARCHAR" property="permissionMode"/>
+    <result column="auth_mode" jdbcType="VARCHAR" property="authMode"/>
+    <result column="datahub_mode" jdbcType="VARCHAR" property="datahubMode"/>
+    <result column="metrics_mode" jdbcType="VARCHAR" property="metricsMode"/>
+    <result column="kb_engine" jdbcType="VARCHAR" property="kbEngine"/>
+    <result column="data_space_id" jdbcType="VARCHAR" property="dataSpaceId"/>
+    <result column="attr_switches_json" jdbcType="VARCHAR" property="attrSwitchesJson"/>
+    <result column="human_init_status" jdbcType="VARCHAR" property="humanInitStatus"/>
+    <result column="human_id" jdbcType="BIGINT" property="humanId"/>
+    <result column="remark" jdbcType="VARCHAR" property="remark"/>
+    <result column="create_by" jdbcType="BIGINT" property="createBy"/>
+    <result column="update_by" jdbcType="BIGINT" property="updateBy"/>
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, product_activation_id, scope_type, scope_id, permission_mode, auth_mode, datahub_mode,
+    metrics_mode, kb_engine, data_space_id, attr_switches_json, human_init_status, human_id,
+    remark, create_by, update_by, create_time, update_time
+  </sql>
+
+  <insert id="insertSelective" keyColumn="id" keyProperty="id"
+          parameterType="com.fip.chatbot.usagequota.domain.OrgTenantSystemConfig" useGeneratedKeys="true">
+    insert into org_tenant_system_config
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="productActivationId != null">product_activation_id,</if>
+      <if test="scopeType != null">scope_type,</if>
+      <if test="scopeId != null">scope_id,</if>
+      <if test="permissionMode != null">permission_mode,</if>
+      <if test="authMode != null">auth_mode,</if>
+      <if test="datahubMode != null">datahub_mode,</if>
+      <if test="metricsMode != null">metrics_mode,</if>
+      <if test="kbEngine != null">kb_engine,</if>
+      <if test="dataSpaceId != null">data_space_id,</if>
+      <if test="attrSwitchesJson != null">attr_switches_json,</if>
+      <if test="humanInitStatus != null">human_init_status,</if>
+      <if test="humanId != null">human_id,</if>
+      <if test="remark != null">remark,</if>
+      <if test="createBy != null">create_by,</if>
+      <if test="updateBy != null">update_by,</if>
+      <if test="createTime != null">create_time,</if>
+      <if test="updateTime != null">update_time,</if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="productActivationId != null">#{productActivationId,jdbcType=BIGINT},</if>
+      <if test="scopeType != null">#{scopeType,jdbcType=VARCHAR},</if>
+      <if test="scopeId != null">#{scopeId,jdbcType=VARCHAR},</if>
+      <if test="permissionMode != null">#{permissionMode,jdbcType=VARCHAR},</if>
+      <if test="authMode != null">#{authMode,jdbcType=VARCHAR},</if>
+      <if test="datahubMode != null">#{datahubMode,jdbcType=VARCHAR},</if>
+      <if test="metricsMode != null">#{metricsMode,jdbcType=VARCHAR},</if>
+      <if test="kbEngine != null">#{kbEngine,jdbcType=VARCHAR},</if>
+      <if test="dataSpaceId != null">#{dataSpaceId,jdbcType=VARCHAR},</if>
+      <if test="attrSwitchesJson != null">#{attrSwitchesJson,jdbcType=VARCHAR},</if>
+      <if test="humanInitStatus != null">#{humanInitStatus,jdbcType=VARCHAR},</if>
+      <if test="humanId != null">#{humanId,jdbcType=BIGINT},</if>
+      <if test="remark != null">#{remark,jdbcType=VARCHAR},</if>
+      <if test="createBy != null">#{createBy,jdbcType=BIGINT},</if>
+      <if test="updateBy != null">#{updateBy,jdbcType=BIGINT},</if>
+      <if test="createTime != null">#{createTime,jdbcType=TIMESTAMP},</if>
+      <if test="updateTime != null">#{updateTime,jdbcType=TIMESTAMP},</if>
+    </trim>
+  </insert>
+
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.usagequota.domain.OrgTenantSystemConfig">
+    update org_tenant_system_config
+    <set>
+      <if test="permissionMode != null">permission_mode = #{permissionMode,jdbcType=VARCHAR},</if>
+      <if test="authMode != null">auth_mode = #{authMode,jdbcType=VARCHAR},</if>
+      <if test="datahubMode != null">datahub_mode = #{datahubMode,jdbcType=VARCHAR},</if>
+      <if test="metricsMode != null">metrics_mode = #{metricsMode,jdbcType=VARCHAR},</if>
+      <if test="kbEngine != null">kb_engine = #{kbEngine,jdbcType=VARCHAR},</if>
+      <if test="dataSpaceId != null">data_space_id = #{dataSpaceId,jdbcType=VARCHAR},</if>
+      <if test="attrSwitchesJson != null">attr_switches_json = #{attrSwitchesJson,jdbcType=VARCHAR},</if>
+      <if test="humanInitStatus != null">human_init_status = #{humanInitStatus,jdbcType=VARCHAR},</if>
+      <if test="humanId != null">human_id = #{humanId,jdbcType=BIGINT},</if>
+      <if test="remark != null">remark = #{remark,jdbcType=VARCHAR},</if>
+      <if test="updateBy != null">update_by = #{updateBy,jdbcType=BIGINT},</if>
+      <if test="updateTime != null">update_time = #{updateTime,jdbcType=TIMESTAMP},</if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+  <select id="selectByPrimaryKey" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List"/>
+    from org_tenant_system_config
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+
+  <select id="selectByProductActivationId" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List"/>
+    from org_tenant_system_config
+    where product_activation_id = #{productActivationId,jdbcType=BIGINT}
+    limit 1
+  </select>
+</mapper>

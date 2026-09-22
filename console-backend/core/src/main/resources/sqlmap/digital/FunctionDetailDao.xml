@@ -1,0 +1,1054 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fip.chatbot.digital.dao.FunctionDetailDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.function.FunctionDetail">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="enterprise_id" jdbcType="BIGINT" property="enterpriseId" />
+    <result column="group_org_id" jdbcType="BIGINT" property="groupOrgId" />
+    <result column="code" jdbcType="VARCHAR" property="code" />
+    <result column="english_name" jdbcType="VARCHAR" property="englishName" />
+    <result column="name" jdbcType="VARCHAR" property="name" />
+    <result column="version_type" jdbcType="TINYINT" property="versionType" />
+    <result column="channel_id" jdbcType="BIGINT" property="channelId" />
+    <result column="description" jdbcType="VARCHAR" property="description" />
+    <result column="prompt" jdbcType="VARCHAR" property="prompt" />
+    <result column="role_definition" jdbcType="VARCHAR" property="roleDefinition" />
+    <result column="instruction" jdbcType="LONGVARCHAR" property="instruction" />
+    <result column="category_simple_description" jdbcType="VARCHAR" property="categorySimpleDescription" />
+    <result column="color" jdbcType="VARCHAR" property="color" />
+    <result column="handle_name" jdbcType="VARCHAR" property="handleName" />
+    <result column="human_id" jdbcType="BIGINT" property="humanId" />
+    <result column="data_url" jdbcType="VARCHAR" property="dataUrl" />
+    <result column="icon" jdbcType="VARCHAR" property="icon" />
+    <result column="is_farm_function" jdbcType="TINYINT" property="isFarmFunction" />
+    <result column="state" jdbcType="INTEGER" property="state" />
+    <result column="create_state" jdbcType="INTEGER" property="createState" />
+    <result column="create_mode" jdbcType="TINYINT" property="createMode" />
+    <result column="order" jdbcType="INTEGER" property="order" />
+    <result column="resource_bind_type" jdbcType="TINYINT" property="resourceBindType" />
+    <result column="dataset_fetch_mode" jdbcType="TINYINT" property="datasetFetchMode" />
+    <result column="owner_type" jdbcType="TINYINT" property="ownerType" />
+    <result column="owner_id" jdbcType="VARCHAR" property="ownerId" />
+    <result column="create_bo_id" jdbcType="BIGINT" property="createBoId" />
+    <result column="update_bo_id" jdbcType="BIGINT" property="updateBoId" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+  </resultMap>
+
+  <resultMap id="VoResultMap" type="com.fip.chatbot.digital.vo.FunctionDetailVo" extends="BaseResultMap">
+    <result column="business_type_code" jdbcType="VARCHAR" property="businessTypeCode" />
+    <result column="business_type_name" jdbcType="VARCHAR" property="businessTypeName" />
+    <result column="type" jdbcType="INTEGER" property="type" />
+    <result column="free_use" jdbcType="TINYINT" property="freeUse" />
+    <!-- 配置嵌套对象 Contact：使用 association 标签 -->
+    <association property="functionPropertyParam" javaType="com.fip.chatbot.digital.domain.param.FunctionPropertyParam">
+      <!-- 嵌套对象的属性与数据库字段的映射 -->
+      <result column="free_use" property="freeUse"/>
+      <result column="frequent_questions" property="frequentQuestions"/>
+      <result column="introduce" property="introduce"/>
+      <result column="showcase_badge_text" property="showcaseBadgeText"/>
+      <result column="is_recommended" property="isRecommended"/>
+      <result column="recommend_update_time" property="recommendUpdateTime"/>
+      <result column="virtual_num" property="virtualNum"/>
+      <result column="ex" property="ex"/>
+      <result column="greeting" property="greeting"/>
+      <result column="skill_execute_type" property="skillExecuteType"/>
+      <result column="process_desc" property="processDesc"/>
+      <result column="skill_md_description" property="skillMdDescription"/>
+    </association>
+  </resultMap>
+
+  <resultMap id="SimpleVoResultMap" type="com.fip.chatbot.digital.vo.FunctionSimpleDetailVo">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="code" jdbcType="VARCHAR" property="functionCode" />
+    <result column="english_name" jdbcType="VARCHAR" property="englishName" />
+    <result column="name" jdbcType="VARCHAR" property="functionName" />
+    <result column="icon" jdbcType="VARCHAR" property="functionIcon" />
+    <result column="human_id" jdbcType="BIGINT" property="functionHumanId" />
+    <result column="description" jdbcType="VARCHAR" property="functionDescription" />
+    <result column="is_farm_function" jdbcType="TINYINT" property="isFarmFunction" />
+    <result column="owner_type" jdbcType="TINYINT" property="ownerType" />
+    <result column="owner_id" jdbcType="VARCHAR" property="ownerId" />
+    <result column="state" jdbcType="INTEGER" property="state" />
+    <result column="version_type" jdbcType="TINYINT" property="versionType" />
+    <result column="order" jdbcType="INTEGER" property="order" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+    <result column="create_bo_id" jdbcType="BIGINT" property="createBoId" />
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, enterprise_id, group_org_id, `code`, english_name, `name`, version_type, channel_id, `description`, `prompt`, role_definition, instruction,
+    category_simple_description,color, handle_name, human_id, icon, is_farm_function,
+    data_url, `state`, create_state, create_mode, `order`, resource_bind_type, dataset_fetch_mode, owner_type, owner_id,
+    create_bo_id, update_bo_id,
+    create_time, update_time
+  </sql>
+
+  <sql id="Page_Condition_Sql">
+    <if test="id != null">
+      AND det.id = #{id,jdbcType=BIGINT}
+    </if>
+    <if test="enterpriseId != null">
+      AND det.enterprise_id = #{enterpriseId,jdbcType=BIGINT}
+    </if>
+    <if test="groupOrgId != null">
+      AND det.group_org_id = #{groupOrgId,jdbcType=BIGINT}
+    </if>
+    <if test="code != null">
+      AND det.code = #{code,jdbcType=VARCHAR}
+    </if>
+    <if test="englishName != null and englishName != ''">
+      AND det.english_name LIKE concat('%', #{englishName,jdbcType=VARCHAR}, '%')
+    </if>
+    <if test="ownerType != null">
+      AND det.owner_type = #{ownerType,jdbcType=TINYINT}
+    </if>
+    <if test="versionType != null">
+      AND det.version_type = #{versionType,jdbcType=TINYINT}
+    </if>
+    <if test="ownerId != null and ownerId != ''">
+      AND det.owner_id = #{ownerId,jdbcType=VARCHAR}
+    </if>
+    <if test="name != null">
+      AND  det.`name` LIKE concat('%', #{name,jdbcType=VARCHAR}, '%')
+    </if>
+    <if test="description != null">
+      AND  det.description LIKE concat('%', #{description,jdbcType=VARCHAR}, '%')
+    </if>
+    <if test="updateBoId != null">
+      AND det.update_bo_id = #{updateBoId,jdbcType=BIGINT}
+    </if>
+    <if test="stateList != null and stateList.size() > 0">
+      AND det.`state` in
+      <foreach collection="stateList" separator="," close=")" open="(" item="state">
+        #{state,jdbcType=INTEGER}
+      </foreach>
+    </if>
+    <if test="createStateList != null and createStateList.size() > 0">
+      AND det.create_state in
+      <foreach collection="createStateList" separator="," close=")" open="(" item="createState">
+        #{createState,jdbcType=INTEGER}
+      </foreach>
+    </if>
+    <if test="uniSphereExternalId != null and uniSphereExternalId != ''">
+      AND EXISTS (
+        SELECT 1 FROM function_external_binding feb_uni
+        WHERE feb_uni.function_id = det.id
+          AND feb_uni.binding_type = 2
+          AND feb_uni.`status` = 1
+          AND feb_uni.external_id = #{uniSphereExternalId,jdbcType=VARCHAR}
+      )
+    </if>
+    <if test="homepageFunctionRelationIdList != null and homepageFunctionRelationIdList.size() > 0">
+      AND EXISTS (
+        SELECT 1 FROM function_relation fr_hp
+        WHERE fr_hp.function_id = det.id
+          AND fr_hp.relation_type = 1
+          AND fr_hp.relation_id IN
+          <foreach collection="homepageFunctionRelationIdList" item="hfId" open="(" close=")" separator=",">
+            #{hfId,jdbcType=BIGINT}
+          </foreach>
+      )
+    </if>
+    <if test="businessTypeCode != null and businessTypeCode != ''">
+      AND EXISTS (
+        SELECT 1 FROM function_property fp_bt
+        WHERE fp_bt.function_id = det.id
+          AND fp_bt.business_type_code = #{businessTypeCode,jdbcType=VARCHAR}
+      )
+    </if>
+  </sql>
+
+  <sql id="Category_Page_Condition_Sql">
+    <if test="categoryCode != null and categoryCode != ''">
+      AND fc.category_code =  #{categoryCode,jdbcType=VARCHAR}
+    </if>
+    <if test="humanId != null">
+      AND df.human_id = #{humanId,jdbcType=BIGINT}
+    </if>
+  </sql>
+
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from function_detail
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from function_detail
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.function.FunctionDetail" useGeneratedKeys="true">
+    insert into function_detail (enterprise_id, group_org_id, code, english_name, `name`, version_type, channel_id, 
+      description, prompt, role_definition, instruction, category_simple_description,  color, handle_name, human_id, data_url, icon, is_farm_function,  `state`, create_state, create_mode, `order`, resource_bind_type, dataset_fetch_mode, owner_type, owner_id,
+      create_bo_id, update_bo_id, create_time, 
+      update_time)
+    values (#{enterpriseId,jdbcType=BIGINT}, #{groupOrgId,jdbcType=BIGINT}, #{code,jdbcType=VARCHAR}, #{englishName,jdbcType=VARCHAR}, #{name,jdbcType=VARCHAR}, #{versionType,jdbcType=TINYINT}, #{channelId,jdbcType=BIGINT}, 
+      #{description,jdbcType=VARCHAR},  #{prompt,jdbcType=VARCHAR}, #{roleDefinition,jdbcType=VARCHAR}, #{instruction,jdbcType=LONGVARCHAR}, #{categorySimpleDescription,jdbcType=VARCHAR}, #{color,jdbcType=VARCHAR},
+            #{handleName,jdbcType=VARCHAR}, #{humanId,jdbcType=BIGINT}, #{dataUrl,jdbcType=VARCHAR}, #{icon,jdbcType=VARCHAR},
+            #{isFarmFunction,jdbcType=TINYINT},
+            #{state,jdbcType=INTEGER}, #{createState,jdbcType=INTEGER}, #{createMode,jdbcType=TINYINT}, #{order,jdbcType=INTEGER}, #{resourceBindType,jdbcType=TINYINT}, #{datasetFetchMode,jdbcType=TINYINT},
+            #{ownerType,jdbcType=TINYINT}, #{ownerId,jdbcType=VARCHAR},
+      #{createBoId,jdbcType=BIGINT}, #{updateBoId,jdbcType=BIGINT}, #{createTime,jdbcType=TIMESTAMP}, 
+      #{updateTime,jdbcType=TIMESTAMP})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.function.FunctionDetail" useGeneratedKeys="true">
+    insert into function_detail
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="enterpriseId != null">
+        enterprise_id,
+      </if>
+      <if test="groupOrgId != null">
+        group_org_id,
+      </if>
+      <if test="code != null">
+        code,
+      </if>
+      <if test="englishName != null">
+        english_name,
+      </if>
+      <if test="name != null">
+        `name`,
+      </if>
+      <if test="versionType != null">
+        version_type,
+      </if>
+      <if test="channelId != null">
+        channel_id,
+      </if>
+      <if test="description != null">
+        `description`,
+      </if>
+      <if test="prompt != null">
+        `prompt`,
+      </if>
+      <if test="roleDefinition != null">
+        role_definition,
+      </if>
+      <if test="instruction != null">
+        instruction,
+      </if>
+      <if test="categorySimpleDescription != null">
+        category_simple_description,
+      </if>
+      <if test="color != null">
+        color,
+      </if>
+      <if test="handleName != null">
+        handle_name,
+      </if>
+      <if test="humanId != null">
+        human_id,
+      </if>
+      <if test="dataUrl != null">
+        data_url,
+      </if>
+      <if test="icon != null">
+        icon,
+      </if>
+      <if test="isFarmFunction != null">
+        is_farm_function,
+      </if>
+      <if test="state != null">
+        `state`,
+      </if>
+      <if test="createState != null">
+        create_state,
+      </if>
+      <if test="createMode != null">
+        create_mode,
+      </if>
+      <if test="order != null">
+        `order`,
+      </if>
+      <if test="resourceBindType != null">
+        resource_bind_type,
+      </if>
+      <if test="datasetFetchMode != null">
+        dataset_fetch_mode,
+      </if>
+      <if test="ownerType != null">
+        owner_type,
+      </if>
+      <if test="ownerId != null">
+        owner_id,
+      </if>
+      <if test="createBoId != null">
+        create_bo_id,
+      </if>
+      <if test="updateBoId != null">
+        update_bo_id,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+      <if test="updateTime != null">
+        update_time,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="enterpriseId != null">
+        #{enterpriseId,jdbcType=BIGINT},
+      </if>
+      <if test="groupOrgId != null">
+        #{groupOrgId,jdbcType=BIGINT},
+      </if>
+      <if test="code != null">
+        #{code,jdbcType=VARCHAR},
+      </if>
+      <if test="englishName != null">
+        #{englishName,jdbcType=VARCHAR},
+      </if>
+      <if test="name != null">
+        #{name,jdbcType=VARCHAR},
+      </if>
+      <if test="versionType != null">
+        #{versionType,jdbcType=TINYINT},
+      </if>
+      <if test="channelId != null">
+        #{channelId,jdbcType=BIGINT},
+      </if>
+      <if test="description != null">
+        #{description,jdbcType=VARCHAR},
+      </if>
+      <if test="prompt != null">
+        #{prompt,jdbcType=VARCHAR},
+      </if>
+      <if test="roleDefinition != null">
+        #{roleDefinition,jdbcType=VARCHAR},
+      </if>
+      <if test="instruction != null">
+        #{instruction,jdbcType=LONGVARCHAR},
+      </if>
+      <if test="categorySimpleDescription != null">
+        #{categorySimpleDescription,jdbcType=VARCHAR},
+      </if>
+      <if test="color != null">
+        #{color,jdbcType=VARCHAR},
+      </if>
+      <if test="handleName != null">
+        #{handleName,jdbcType=VARCHAR},
+      </if>
+      <if test="humanId != null">
+        #{humanId,jdbcType=BIGINT},
+      </if>
+      <if test="dataUrl != null">
+        #{dataUrl,jdbcType=VARCHAR},
+      </if>
+      <if test="icon != null">
+        #{icon,jdbcType=VARCHAR},
+      </if>
+      <if test="isFarmFunction != null">
+        #{isFarmFunction,jdbcType=TINYINT},
+      </if>
+      <if test="state != null">
+        #{state,jdbcType=INTEGER},
+      </if>
+      <if test="createState != null">
+        #{createState,jdbcType=INTEGER},
+      </if>
+      <if test="createMode != null">
+        #{createMode,jdbcType=TINYINT},
+      </if>
+      <if test="order != null">
+        #{order,jdbcType=INTEGER},
+      </if>
+      <if test="resourceBindType != null">
+        #{resourceBindType,jdbcType=TINYINT},
+      </if>
+      <if test="datasetFetchMode != null">
+        #{datasetFetchMode,jdbcType=TINYINT},
+      </if>
+      <if test="ownerType != null">
+        #{ownerType,jdbcType=TINYINT},
+      </if>
+      <if test="ownerId != null">
+        #{ownerId,jdbcType=VARCHAR},
+      </if>
+      <if test="createBoId != null">
+        #{createBoId,jdbcType=BIGINT},
+      </if>
+      <if test="updateBoId != null">
+        #{updateBoId,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.function.FunctionDetail">
+    update function_detail
+    <set>
+      <if test="enterpriseId != null">
+        enterprise_id = #{enterpriseId,jdbcType=BIGINT},
+      </if>
+      <if test="groupOrgId != null">
+        group_org_id = #{groupOrgId,jdbcType=BIGINT},
+      </if>
+      <if test="code != null">
+        code = #{code,jdbcType=VARCHAR},
+      </if>
+      <if test="name != null">
+        `name` = #{name,jdbcType=VARCHAR},
+      </if>
+      <if test="channelId != null">
+        channel_id = #{channelId,jdbcType=BIGINT},
+      </if>
+      <if test="description != null">
+        `description` = #{description,jdbcType=VARCHAR},
+      </if>
+      <if test="prompt != null">
+        `prompt` = #{prompt,jdbcType=VARCHAR},
+      </if>
+      <if test="roleDefinition != null">
+        role_definition = #{roleDefinition,jdbcType=VARCHAR},
+      </if>
+      <if test="instruction != null">
+        instruction = #{instruction,jdbcType=LONGVARCHAR},
+      </if>
+      <if test="categorySimpleDescription != null">
+          category_simple_description = #{categorySimpleDescription,jdbcType=VARCHAR},
+      </if>
+      <if test="color != null">
+       color =  #{color,jdbcType=VARCHAR},
+      </if>
+      <if test="handleName != null">
+       handle_name = #{handleName,jdbcType=VARCHAR},
+      </if>
+      <if test="humanId != null">
+       human_id = #{humanId,jdbcType=BIGINT},
+      </if>
+      <if test="dataUrl != null">
+       data_url = #{dataUrl,jdbcType=VARCHAR},
+      </if>
+      <if test="icon != null">
+       icon = #{icon,jdbcType=VARCHAR},
+      </if>
+      <if test="isFarmFunction != null">
+        is_farm_function = #{isFarmFunction,jdbcType=TINYINT},
+      </if>
+      <if test="state != null">
+        `state` = #{state,jdbcType=INTEGER},
+      </if>
+      <if test="createState != null">
+        create_state = #{createState,jdbcType=INTEGER},
+      </if>
+      <if test="createMode != null">
+        create_mode = #{createMode,jdbcType=TINYINT},
+      </if>
+      <if test="order != null">
+        `order` = #{order,jdbcType=INTEGER},
+      </if>
+      <if test="resourceBindType != null">
+        resource_bind_type = #{resourceBindType,jdbcType=TINYINT},
+      </if>
+      <if test="datasetFetchMode != null">
+        dataset_fetch_mode = #{datasetFetchMode,jdbcType=TINYINT},
+      </if>
+      <if test="ownerType != null">
+        owner_type = #{ownerType,jdbcType=TINYINT},
+      </if>
+      <if test="ownerId != null">
+        owner_id = #{ownerId,jdbcType=VARCHAR},
+      </if>
+      <if test="englishName != null">
+        english_name = #{englishName,jdbcType=VARCHAR},
+      </if>
+      <if test="versionType != null">
+        version_type = #{versionType,jdbcType=TINYINT},
+      </if>
+      <if test="createBoId != null">
+        create_bo_id = #{createBoId,jdbcType=BIGINT},
+      </if>
+      <if test="updateBoId != null">
+        update_bo_id = #{updateBoId,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        update_time = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.function.FunctionDetail">
+    update function_detail
+    set code = #{code,jdbcType=VARCHAR},
+      `name` = #{name,jdbcType=VARCHAR},
+      channel_id = #{channelId,jdbcType=BIGINT},
+      description = #{description,jdbcType=VARCHAR},
+      prompt = #{prompt,jdbcType=VARCHAR},
+      role_definition = #{roleDefinition,jdbcType=VARCHAR},
+      instruction = #{instruction,jdbcType=LONGVARCHAR},
+      category_simple_description = #{categorySimpleDescription,jdbcType=VARCHAR},
+      color =  #{color,jdbcType=VARCHAR},
+      handle_name = #{handleName,jdbcType=VARCHAR},
+      human_id = #{humanId,jdbcType=BIGINT},
+      data_url = #{dataUrl,jdbcType=VARCHAR},
+      icon = #{icon,jdbcType=VARCHAR},
+      is_farm_function = #{isFarmFunction,jdbcType=TINYINT},
+      `state` = #{state,jdbcType=INTEGER},
+      create_state = #{createState,jdbcType=INTEGER},
+      create_mode = #{createMode,jdbcType=TINYINT},
+      `order` = #{order,jdbcType=INTEGER},
+      resource_bind_type = #{resourceBindType,jdbcType=TINYINT},
+      dataset_fetch_mode = #{datasetFetchMode,jdbcType=TINYINT},
+      create_bo_id = #{createBoId,jdbcType=BIGINT},
+      update_bo_id = #{updateBoId,jdbcType=BIGINT},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_time = #{updateTime,jdbcType=TIMESTAMP}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+
+  <select id="selectMaxOrder"  resultType="java.lang.Integer">
+    SELECT
+      MAX(`order`)
+    FROM function_detail
+  </select>
+
+  <select id="selectTotalAmount" parameterType="com.fip.chatbot.digital.domain.param.FunctionDetailParam" resultType="int">
+    select
+    count(*)
+    from function_detail det
+    <if test="categoryList != null and categoryList.size() > 0">
+      INNER JOIN (
+                     SELECT function_id,  GROUP_CONCAT(category_name SEPARATOR ',') AS function_category_name
+                      FROM  function_category
+                      WHERE category_code in
+                        <foreach collection="categoryList" item="categoryCode" open="(" close=")" separator=",">
+                          #{categoryCode,jdbcType=VARCHAR}
+                          </foreach>
+                         GROUP BY function_id
+                          ) fc   ON fc.function_id = det.id
+    </if>
+    where 1 = 1
+    <include refid="Page_Condition_Sql"/>
+  </select>
+
+
+  <select id="selectTotalAmountByCategory" parameterType="com.fip.chatbot.digital.domain.param.FunctionDetailParam"
+          resultType="int">
+    select
+    count(*)
+    from digital_function df
+    left join function_detail fd  on df.function_code = fd.`code`
+    INNER JOIN (
+    SELECT function_id, GROUP_CONCAT(category_name SEPARATOR ',') AS function_category_name
+    FROM function_category WhERE category_code = #{categoryCode,jdbcType=VARCHAR}
+    GROUP BY function_id
+    ) fc on fc.function_id = fd.id
+    where  df.human_id = #{humanId,jdbcType=BIGINT}
+    AND fd.state in (1, 2)
+    <if test="pigFarmId ==  null or pigFarmId == ''">
+      AND is_farm_function = 0
+    </if>
+  </select>
+
+
+  <select id="selectPageList" parameterType="com.fip.chatbot.digital.domain.param.FunctionDetailParam" resultMap="BaseResultMap">
+    select
+    det.id,
+    det.`code`,
+    det.english_name,
+    det.`name`,
+    det.version_type,
+    det.channel_id,
+    det.`description`,
+    det.`prompt`,
+    det.role_definition,
+    det.category_simple_description,
+    det.color,
+    det.handle_name,
+    det.human_id,
+    det.icon,
+    det.is_farm_function,
+    det.data_url,
+    det.`state`,
+    det.create_state,
+    det.create_mode,
+    det.`order`,
+    det.resource_bind_type,
+    det.dataset_fetch_mode,
+    det.owner_type,
+    det.owner_id,
+    det.create_bo_id,
+    det.update_bo_id,
+    det.create_time,
+    det.update_time
+    from function_detail det
+    <if test="categoryList != null and categoryList.size() > 0">
+      INNER JOIN (
+                  SELECT function_id,  GROUP_CONCAT(category_name SEPARATOR ',') AS function_category_name
+                   FROM  function_category
+                    WHERE category_code in
+                    <foreach collection="categoryList" item="categoryCode" open="(" close=")" separator=",">
+                      #{categoryCode,jdbcType=VARCHAR}
+                    </foreach>
+                     GROUP BY function_id
+                     ) fc   ON fc.function_id = det.id
+    </if>
+    where 1 = 1
+    <include refid="Page_Condition_Sql"/>
+    <choose>
+      <when test="orderByColumn == 'updateTime'">
+        <choose>
+          <when test="sortDesc">
+            order by det.update_time desc, det.`order` desc
+          </when>
+          <otherwise>
+            order by det.update_time asc, det.`order` desc
+          </otherwise>
+        </choose>
+      </when>
+      <otherwise>
+        <choose>
+          <when test="sortDesc">
+            order by det.`order` desc, det.update_time desc
+          </when>
+          <otherwise>
+            order by det.`order` asc, det.update_time desc
+          </otherwise>
+        </choose>
+      </otherwise>
+    </choose>
+    LIMIT #{pageNum},#{pageSize}
+  </select>
+
+
+  <select id="selectPageListByCategory" parameterType="com.fip.chatbot.digital.domain.param.FunctionDetailParam" resultMap="BaseResultMap">
+    select
+    fd.*
+    from digital_function df
+    left join function_detail fd  on df.function_code = fd.`code`
+    INNER JOIN (
+        SELECT function_id, GROUP_CONCAT(category_name SEPARATOR ',') AS function_category_name
+        FROM function_category WhERE  category_code = #{categoryCode,jdbcType=VARCHAR}
+        GROUP BY function_id
+     ) fc on fc.function_id = fd.id
+    where df.human_id = #{humanId,jdbcType=BIGINT}
+      AND fd.state in (1,2)
+    <if test="pigFarmId ==  null or pigFarmId == ''">
+      AND is_farm_function = 0
+    </if>
+    <choose>
+      <when test="sortDesc">
+        order by fd.`order` desc, fd.update_time desc
+      </when>
+      <otherwise>
+        order by fd.`order` asc, fd.update_time desc
+      </otherwise>
+    </choose>
+    LIMIT #{pageNum},#{pageSize}
+  </select>
+
+  <update id="updateStateByCode">
+    update function_detail
+    set `state` = #{state,jdbcType=INTEGER}
+    where code = #{code,jdbcType=VARCHAR}
+  </update>
+
+  <update id="updateStateById">
+    update function_detail
+    set `state` = #{state,jdbcType=INTEGER}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+  <update id="updateCreateStateById">
+    update function_detail
+    set create_state = #{createState,jdbcType=INTEGER}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+  <select id="selectBatchOfId" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from function_detail
+    where id in
+    <foreach collection="list" open="(" close=")" item="item" separator=",">
+      #{item,jdbcType=BIGINT}
+    </foreach>
+  </select>
+
+
+  <select id="selectByCode" parameterType="java.lang.String" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from function_detail
+    where code = #{code,jdbcType=VARCHAR}
+  </select>
+  <select id="selectByName" parameterType="java.lang.String" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from function_detail
+    where name = #{name,jdbcType=VARCHAR}
+  </select>
+
+  <select id="selectByEnglishNameAndOwner" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from function_detail
+    where english_name = #{englishName,jdbcType=VARCHAR}
+      and owner_type = #{ownerType,jdbcType=TINYINT}
+      and owner_id = #{ownerId,jdbcType=VARCHAR}
+    <if test="excludeId != null">
+      and id != #{excludeId,jdbcType=BIGINT}
+    </if>
+    limit 1
+  </select>
+
+  <select id="selectByNameAndOwner" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from function_detail
+    where name = #{name,jdbcType=VARCHAR}
+      and owner_type = #{ownerType,jdbcType=TINYINT}
+      and owner_id = #{ownerId,jdbcType=VARCHAR}
+      and dataset_fetch_mode = #{datasetFetchMode,jdbcType=TINYINT}
+    <if test="excludeId != null">
+      and id != #{excludeId,jdbcType=BIGINT}
+    </if>
+    limit 1
+  </select>
+
+  <delete id="deleteByCode" parameterType="java.lang.String">
+    delete from function_detail
+    where code = #{code,jdbcType=VARCHAR}
+  </delete>
+
+
+  <select id="selectVoListByIdList" resultMap="VoResultMap">
+    SELECT fd.*,
+    fp.free_use,
+    fp.frequent_questions,
+    fp.introduce,
+    fp.showcase_badge_text,
+    fp.is_recommended,
+    fp.recommend_update_time,
+    fp.virtual_num,
+    fp.ex,
+    fp.greeting,
+    1 as type
+    FROM `function_detail` fd
+    LEFT JOIN `function_property` fp ON fd.id = fp.function_id
+    WHERE fd.state in (1,2)
+    AND fd.id IN
+    <foreach collection="list" open="(" close=")" item="item" separator=",">
+      #{item,jdbcType=BIGINT}
+    </foreach>
+  </select>
+
+  <select id="selectSquareVoCount" resultType="java.lang.Integer">
+    SELECT COUNT(DISTINCT(fd.id))
+    FROM `function_detail` fd
+    Left Join `function_category` fc ON (fd.id = fc.function_id AND fc.status = 1)
+    LEFT JOIN `digital_function` df ON (df.`function_code` = fd.`code` AND df.status = 1)
+    WHERE fd.state in (1,2) AND df.id IS NOT NULL
+    <if test="categoryCodeList != null and categoryCodeList.size() > 0">
+      AND fc.category_code IN
+      <foreach collection="categoryCodeList" open="(" close=")" item="item" separator=",">
+        #{item,jdbcType=VARCHAR}
+      </foreach>
+    </if>
+  </select>
+
+  <select id="selectSquareVoPageList" resultMap="VoResultMap">
+    SELECT fd.*,
+    fp.free_use,
+    fp.frequent_questions,
+    fp.introduce,
+    fp.showcase_badge_text,
+    fp.is_recommended,
+    fp.recommend_update_time,
+    fp.virtual_num,
+    fp.ex
+    FROM `function_detail` fd
+    LEFT JOIN `function_property` fp ON fd.id = fp.function_id
+    Left Join `function_category` fc ON (fd.id = fc.function_id AND fc.status = 1)
+    WHERE  fd.state in (1,2)
+    <if test="categoryCodeList != null and categoryCodeList.size() > 0">
+    AND fc.category_code IN
+      <foreach collection="categoryCodeList" open="(" close=")" item="item" separator=",">
+        #{item,jdbcType=VARCHAR}
+      </foreach>
+    </if>
+     order by fd.`order`, fd.update_time desc
+     LIMIT #{startIndex},#{pageSize}
+  </select>
+
+
+  <select id="selectVoDetail" parameterType="java.lang.Long" resultMap="VoResultMap">
+    SELECT fd.*,
+    fp.free_use,
+    fp.frequent_questions,
+    fp.introduce,
+    fp.process_desc,
+    fp.skill_md_description,
+    fp.showcase_badge_text,
+    fp.is_recommended,
+    fp.recommend_update_time,
+    fp.virtual_num,
+    fp.ex,
+    fp.greeting,
+    fp.skill_execute_type,
+    sdd.dict_value as business_type_code,
+    sdd.dict_label as business_type_name
+    FROM `function_detail` fd
+    LEFT JOIN `function_property` fp ON fd.id = fp.function_id
+    LEFT JOIN  sys_dict_data sdd on (sdd.dict_value = fp.business_type_code AND sdd.dict_type = 'function_business_type')
+    WHERE fd.id = #{functionId,jdbcType=BIGINT}
+  </select>
+
+  <select id="selectSkillDetail" parameterType="java.lang.Long" resultMap="VoResultMap">
+    SELECT sd.id,
+           sd.name                                                                 as `code`,
+           IF((sd.summary is null or sd.summary = ''), sd.description, sd.summary) as `name`,
+           sd.`description`,
+           ''                                                                      as icon,
+           sd.create_time,
+           sd.update_time,
+           sdd.dict_value                                                          as business_type_code,
+           sdd.dict_label                                                          as business_type_name
+    FROM `skill_detail` sd
+           Left Join  skill_property sp on (sp.skill_id = sd.id)
+           LEFT JOIN sys_dict_data sdd
+                     on (sdd.dict_value = sp.business_type_code AND sdd.dict_type = 'function_business_type')
+    WHERE sd.id = #{skillId,jdbcType=BIGINT}
+  </select>
+
+
+
+  <!-- 技能详情：function_detail + function_category 联表，首页类型走 function_relation + homepage_function -->
+  <sql id="VoListByCategoryAndHomepage_Base">
+    FROM `function_detail` fd
+    LEFT JOIN `function_property` fp ON fd.id = fp.function_id
+    INNER JOIN `function_category` fc ON (fd.id = fc.function_id AND fc.status = 1)
+    WHERE 1 = 1
+    <if test="stateList != null and stateList.size() > 0">
+      AND fd.state IN
+      <foreach collection="stateList" open="(" close=")" item="item" separator=",">
+        #{item,jdbcType=INTEGER}
+      </foreach>
+    </if>
+    <if test="excludeDeletedState != null">
+      AND (fd.state IS NULL OR fd.state != #{excludeDeletedState,jdbcType=INTEGER})
+    </if>
+    <if test="categoryCode != null and categoryCode != ''">
+      AND fc.category_code = #{categoryCode,jdbcType=VARCHAR}
+    </if>
+    <if test="homepageCategoryCode != null and homepageCategoryCode != ''">
+      AND EXISTS (
+        SELECT 1 FROM function_relation fr_hp
+        INNER JOIN homepage_function hf ON (hf.id = fr_hp.relation_id AND hf.state = 1 AND hf.is_show = 1 AND hf.classification_type = 2)
+        WHERE fr_hp.function_id = fd.id AND fr_hp.relation_type = 1 AND hf.code = #{homepageCategoryCode,jdbcType=VARCHAR}
+      )
+    </if>
+    <if test="nameLike != null and nameLike != ''">
+      AND fd.name LIKE CONCAT('%', #{nameLike,jdbcType=VARCHAR}, '%')
+    </if>
+    <if test="keywordsLike != null and keywordsLike != ''">
+      AND (
+        fd.name LIKE CONCAT('%', #{keywordsLike,jdbcType=VARCHAR}, '%')
+        OR fd.description LIKE CONCAT('%', #{keywordsLike,jdbcType=VARCHAR}, '%')
+      )
+    </if>
+    <if test="isFarmFunction != null and isFarmFunction == false">
+      AND (fd.is_farm_function IS NULL OR fd.is_farm_function = 0)
+    </if>
+    <include refid="OwnerType_Condition"/>
+    <include refid="PermissionCenterBinding_Condition"/>
+  </sql>
+
+  <sql id="OwnerType_Condition">
+    <if test="ownerType != null">
+      AND fd.owner_type = #{ownerType,jdbcType=TINYINT}
+    </if>
+  </sql>
+
+  <sql id="PermissionCenterBinding_Condition">
+    <if test="requirePermissionCenterBinding != null and requirePermissionCenterBinding == true">
+      AND EXISTS (
+        SELECT 1 FROM function_external_binding feb_perm
+        WHERE feb_perm.function_id = fd.id
+          AND feb_perm.binding_type = 2
+          AND feb_perm.`status` = 1
+          AND feb_perm.external_id IS NOT NULL
+          AND feb_perm.external_id != ''
+      )
+    </if>
+  </sql>
+
+  <select id="selectVoCountByCategoryAndHomepage"
+          parameterType="com.fip.chatbot.digital.dto.FunctionDetailRecord"
+          resultType="java.lang.Integer">
+    SELECT COUNT(DISTINCT fd.id)
+    <include refid="VoListByCategoryAndHomepage_Base"/>
+  </select>
+
+  <select id="selectVoPageListByCategoryAndHomepage"
+          parameterType="com.fip.chatbot.digital.dto.FunctionDetailRecord"
+          resultMap="VoResultMap">
+    SELECT fd.*,
+    fp.free_use,
+    fp.frequent_questions,
+    fp.introduce,
+    fp.showcase_badge_text,
+    fp.is_recommended,
+    fp.recommend_update_time,
+    fp.virtual_num,
+    fp.ex
+    <include refid="VoListByCategoryAndHomepage_Base"/>
+    ORDER BY fd.`order`, fd.update_time DESC
+    LIMIT #{startIndex},#{pageSize}
+  </select>
+
+  <select id="selectIdCodeNameByCategoryCode" resultType="com.fip.chatbot.digital.vo.FunctionIdBriefInfoVo">
+    SELECT fd.id, fd.`code`, fd.`name`
+    FROM function_detail fd
+    INNER JOIN function_category fc ON (fd.id = fc.function_id AND fc.status = 1)
+    WHERE 1 = 1
+    <if test="stateList != null and stateList.size() > 0">
+      AND fd.state IN
+      <foreach collection="stateList" open="(" close=")" item="item" separator=",">
+        #{item,jdbcType=INTEGER}
+      </foreach>
+    </if>
+    <if test="categoryCode != null and categoryCode != ''">
+      AND fc.category_code = #{categoryCode,jdbcType=VARCHAR}
+    </if>
+    <if test="isFarmFunction != null and isFarmFunction == false">
+      AND (fd.is_farm_function IS NULL OR fd.is_farm_function = 0)
+    </if>
+    ORDER BY fd.`order`, fd.update_time DESC
+    LIMIT #{limit,jdbcType=INTEGER}
+  </select>
+
+  <!-- 我的：当前用户自己创建的功能/技能（ownerType=2），按更新时间倒序 -->
+  <select id="selectMyCreatedFunctions" resultMap="SimpleVoResultMap">
+    SELECT fd.id, fd.code, fd.english_name, fd.name, fd.icon, fd.human_id,
+           fd.description, fd.is_farm_function, fd.owner_type, fd.owner_id, fd.state, fd.version_type,
+           fd.`order`, fd.update_time, fd.create_bo_id
+    FROM function_detail fd
+    WHERE fd.owner_type = #{ownerType,jdbcType=TINYINT}
+      AND fd.owner_id = #{ownerId,jdbcType=VARCHAR}
+    <if test="stateList != null and stateList.size() > 0">
+      AND fd.state IN
+      <foreach collection="stateList" open="(" close=")" item="item" separator=",">
+        #{item,jdbcType=INTEGER}
+      </foreach>
+    </if>
+    <if test="isFarmFunction != null and isFarmFunction == false">
+      AND (fd.is_farm_function IS NULL OR fd.is_farm_function = 0)
+    </if>
+    <if test="versionType != null">
+      AND fd.version_type = #{versionType,jdbcType=TINYINT}
+    </if>
+    ORDER BY fd.update_time DESC
+  </select>
+
+  <!-- 门户「我的技能」：按 owner_type 查询；用户级按 owner_id；系统级另限定 create_bo_id -->
+  <select id="selectFunctionsByOwnerTypeForPortal" resultMap="SimpleVoResultMap">
+    SELECT fd.id, fd.code, fd.english_name, fd.name, fd.icon, fd.human_id,
+           fd.description, fd.is_farm_function, fd.owner_type, fd.owner_id, fd.state, fd.version_type,
+           fd.`order`, fd.update_time, fd.create_bo_id
+    FROM function_detail fd
+    WHERE fd.owner_type = #{ownerType,jdbcType=TINYINT}
+    <if test="ownerId != null and ownerId != ''">
+      AND fd.owner_id = #{ownerId,jdbcType=VARCHAR}
+    </if>
+    <if test="createBoId != null">
+      AND fd.create_bo_id = #{createBoId,jdbcType=BIGINT}
+    </if>
+    <if test="stateList != null and stateList.size() > 0">
+      AND fd.state IN
+      <foreach collection="stateList" open="(" close=")" item="item" separator=",">
+        #{item,jdbcType=INTEGER}
+      </foreach>
+    </if>
+    <if test="excludeDeletedState != null">
+      AND (fd.state IS NULL OR fd.state != #{excludeDeletedState,jdbcType=INTEGER})
+    </if>
+    <if test="isFarmFunction != null and isFarmFunction == false">
+      AND (fd.is_farm_function IS NULL OR fd.is_farm_function = 0)
+    </if>
+    <if test="versionType != null">
+      AND fd.version_type = #{versionType,jdbcType=TINYINT}
+    </if>
+    ORDER BY fd.update_time DESC
+  </select>
+
+  <sql id="RecommendedSkillBriefs_Where">
+    FROM function_detail fd
+    INNER JOIN function_property fp ON fd.id = fp.function_id AND fp.is_recommended = 1
+    WHERE 1 = 1
+    <if test="stateList != null and stateList.size() > 0">
+      AND fd.state IN
+      <foreach collection="stateList" open="(" close=")" item="item" separator=",">
+        #{item,jdbcType=INTEGER}
+      </foreach>
+    </if>
+    <include refid="OwnerType_Condition"/>
+    <include refid="PermissionCenterBinding_Condition"/>
+  </sql>
+
+  <!-- 门户：全量推荐技能（不按分类）；须存在 function_property 且 is_recommended=1，按推荐刷新时间倒序 -->
+  <select id="selectRecommendedSkillBriefsList" resultMap="VoResultMap">
+    SELECT fd.*,
+    fp.free_use,
+    fp.frequent_questions,
+    fp.introduce,
+    fp.showcase_badge_text,
+    fp.is_recommended,
+    fp.recommend_update_time,
+    fp.virtual_num,
+    fp.ex,
+    fp.greeting,
+    1 AS type
+    <include refid="RecommendedSkillBriefs_Where"/>
+    ORDER BY fp.recommend_update_time DESC, fd.`order`, fd.update_time DESC
+    LIMIT #{limit,jdbcType=INTEGER}
+  </select>
+
+  <select id="countRecommendedSkillBriefs" resultType="java.lang.Integer">
+    SELECT COUNT(1)
+    <include refid="RecommendedSkillBriefs_Where"/>
+  </select>
+
+  <select id="selectRecommendedSkillBriefsPage" resultMap="VoResultMap">
+    SELECT fd.*,
+    fp.free_use,
+    fp.frequent_questions,
+    fp.introduce,
+    fp.showcase_badge_text,
+    fp.is_recommended,
+    fp.recommend_update_time,
+    fp.virtual_num,
+    fp.ex,
+    fp.greeting,
+    1 AS type
+    <include refid="RecommendedSkillBriefs_Where"/>
+    ORDER BY fp.recommend_update_time DESC, fd.`order`, fd.update_time DESC
+    LIMIT #{offset,jdbcType=INTEGER}, #{limit,jdbcType=INTEGER}
+  </select>
+
+  <select id="selectStandardSkillDescRowsByFunctionIds"
+          resultType="com.fip.chatbot.digital.vo.FunctionStandardSkillDescRowVo">
+    SELECT
+      fd.id AS functionId,
+      fd.english_name AS englishName,
+      fd.owner_type AS ownerType,
+      fd.version_type AS versionType,
+      fp.skill_md_description AS skillMdDescription
+    FROM function_detail fd
+    LEFT JOIN function_property fp ON fp.function_id = fd.id
+    WHERE fd.version_type = 2
+      AND fd.id IN
+    <foreach collection="functionIds" item="fid" open="(" separator="," close=")">
+      #{fid,jdbcType=BIGINT}
+    </foreach>
+  </select>
+</mapper>

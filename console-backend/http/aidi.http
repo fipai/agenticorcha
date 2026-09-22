@@ -1,0 +1,18 @@
+POST http://aidi.t.nxin.com/v1/chat-messages
+header 'Authorization: Bearer app-EJuivcnY9J4J0zLKXvrOhB8I
+header 'Content-Type: application/json
+
+{
+    "inputs": {},
+    "query": "What are the specs of the iPhone 13 Pro Max?",
+    "response_mode": "streaming",
+    "conversation_id": "",
+    "user": "abc-123122",
+    "files": [
+      {
+        "type": "image",
+        "transfer_method": "remote_url"
+        "url": "https://cloud.dify.ai/logo/logo-site.png"
+      }
+    ]
+}

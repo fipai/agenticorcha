@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fip.chatbot.file.dao.UploadFileInfoDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.file.domain.UploadFileInfo">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="file_name" jdbcType="VARCHAR" property="fileName" />
+    <result column="file_size" jdbcType="VARCHAR" property="fileSize" />
+    <result column="bo_id" jdbcType="BIGINT" property="boId" />
+    <result column="type" jdbcType="VARCHAR" property="type" />
+    <result column="business_type" jdbcType="INTEGER" property="businessType" />
+    <result column="encryption_type" jdbcType="INTEGER" property="encryptionType" />
+    <result column="file_url" jdbcType="VARCHAR" property="fileUrl" />
+    <result column="preview_url" jdbcType="VARCHAR" property="previewUrl" />
+    <result column="width" jdbcType="INTEGER" property="width" />
+    <result column="height" jdbcType="INTEGER" property="height" />
+    <result column="status" jdbcType="BOOLEAN" property="status" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id, file_name, file_size, bo_id, `type`, business_type, encryption_type, file_url, preview_url, width, height, `status`,
+    create_time, update_time
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from upload_file_info
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from upload_file_info
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.file.domain.UploadFileInfo" useGeneratedKeys="true">
+    insert into upload_file_info (file_name, file_size, bo_id, 
+      `type`, business_type, encryption_type, file_url, preview_url,
+      width, height, `status`, 
+      create_time, update_time)
+    values (#{fileName,jdbcType=VARCHAR}, #{fileSize,jdbcType=VARCHAR}, #{boId,jdbcType=BIGINT}, 
+      #{type,jdbcType=VARCHAR}, #{businessType,jdbcType=INTEGER}, #{encryptionType,jdbcType=INTEGER},
+            #{fileUrl,jdbcType=VARCHAR}, #{previewUrl,jdbcType=VARCHAR},
+      #{width,jdbcType=INTEGER}, #{height,jdbcType=INTEGER}, #{status,jdbcType=BOOLEAN}, 
+      #{createTime,jdbcType=TIMESTAMP}, #{updateTime,jdbcType=TIMESTAMP})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.file.domain.UploadFileInfo" useGeneratedKeys="true">
+    insert into upload_file_info
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="fileName != null">
+        file_name,
+      </if>
+      <if test="fileSize != null">
+        file_size,
+      </if>
+      <if test="boId != null">
+        bo_id,
+      </if>
+      <if test="type != null">
+        `type`,
+      </if>
+      <if test="businessType != null">
+        business_type,
+      </if>
+      <if test="encryptionType != null">
+        encryption_type,
+      </if>
+      <if test="fileUrl != null">
+        file_url,
+      </if>
+      <if test="previewUrl != null">
+        preview_url,
+      </if>
+      <if test="width != null">
+        width,
+      </if>
+      <if test="height != null">
+        height,
+      </if>
+      <if test="status != null">
+        `status`,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+      <if test="updateTime != null">
+        update_time,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="fileName != null">
+        #{fileName,jdbcType=VARCHAR},
+      </if>
+      <if test="fileSize != null">
+        #{fileSize,jdbcType=VARCHAR},
+      </if>
+      <if test="boId != null">
+        #{boId,jdbcType=BIGINT},
+      </if>
+      <if test="type != null">
+        #{type,jdbcType=VARCHAR},
+      </if>
+      <if test="businessType != null">
+        #{businessType,jdbcType=INTEGER},
+      </if>
+      <if test="encryptionType != null">
+        #{encryptionType,jdbcType=INTEGER},
+      </if>
+      <if test="fileUrl != null">
+        #{fileUrl,jdbcType=VARCHAR},
+      </if>
+      <if test="previewUrl != null">
+        #{previewUrl,jdbcType=VARCHAR},
+      </if>
+      <if test="width != null">
+        #{width,jdbcType=INTEGER},
+      </if>
+      <if test="height != null">
+        #{height,jdbcType=INTEGER},
+      </if>
+      <if test="status != null">
+        #{status,jdbcType=BOOLEAN},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.file.domain.UploadFileInfo">
+    update upload_file_info
+    <set>
+      <if test="fileName != null">
+        file_name = #{fileName,jdbcType=VARCHAR},
+      </if>
+      <if test="fileSize != null">
+        file_size = #{fileSize,jdbcType=VARCHAR},
+      </if>
+      <if test="boId != null">
+        bo_id = #{boId,jdbcType=BIGINT},
+      </if>
+      <if test="type != null">
+        `type` = #{type,jdbcType=VARCHAR},
+      </if>
+      <if test="businessType != null">
+        business_type = #{businessType,jdbcType=INTEGER},
+      </if>
+      <if test="encryptionType != null">
+        encryption_type = #{encryptionType,jdbcType=INTEGER},
+      </if>
+      <if test="fileUrl != null">
+        file_url = #{fileUrl,jdbcType=VARCHAR},
+      </if>
+      <if test="previewUrl != null">
+        preview_url = #{previewUrl,jdbcType=VARCHAR},
+      </if>
+      <if test="width != null">
+        width = #{width,jdbcType=INTEGER},
+      </if>
+      <if test="height != null">
+        height = #{height,jdbcType=INTEGER},
+      </if>
+      <if test="status != null">
+        `status` = #{status,jdbcType=BOOLEAN},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        update_time = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.file.domain.UploadFileInfo">
+    update upload_file_info
+    set file_name = #{fileName,jdbcType=VARCHAR},
+      file_size = #{fileSize,jdbcType=VARCHAR},
+      bo_id = #{boId,jdbcType=BIGINT},
+      `type` = #{type,jdbcType=VARCHAR},
+      business_type = #{businessType,jdbcType=INTEGER},
+      encryption_type = #{encryptionType,jdbcType=INTEGER},
+      file_url = #{fileUrl,jdbcType=VARCHAR},
+      preview_url = #{previewUrl,jdbcType=VARCHAR},
+      width = #{width,jdbcType=INTEGER},
+      height = #{height,jdbcType=INTEGER},
+      `status` = #{status,jdbcType=BOOLEAN},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_time = #{updateTime,jdbcType=TIMESTAMP}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+  <sql id="Page_Condition_Sql">
+    <if test="boId != null">
+      AND bo_id = #{boId,jdbcType=BIGINT}
+    </if>
+    <if test="businessType != null">
+      AND business_type = #{businessType,jdbcType=INTEGER}
+    </if>
+  </sql>
+
+  <select id="selectPageCountByBusinessType" parameterType="com.fip.chatbot.file.domain.UploadFileInfoParam" resultType="java.lang.Integer">
+    select
+    count(*)
+    from upload_file_info
+    where `status` = 1
+    <include refid="Page_Condition_Sql"/>
+  </select>
+
+  <select id="selectPageListByBusinessType" parameterType="com.fip.chatbot.file.domain.UploadFileInfoParam" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from upload_file_info
+    where `status` = 1
+    <include refid="Page_Condition_Sql"/>
+    ORDER BY update_time DESC, id DESC
+    LIMIT #{pageNum,jdbcType=INTEGER},#{pageSize,jdbcType=INTEGER}
+  </select>
+</mapper>

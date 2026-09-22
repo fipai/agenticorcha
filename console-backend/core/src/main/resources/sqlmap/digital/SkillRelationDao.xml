@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fip.chatbot.digital.dao.SkillRelationDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.SkillRelation">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="skill_id" jdbcType="BIGINT" property="skillId" />
+    <result column="relation_id" jdbcType="BIGINT" property="relationId" />
+    <result column="relation_type" jdbcType="INTEGER" property="relationType" />
+    <result column="create_by" jdbcType="BIGINT" property="createBy" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_by" jdbcType="BIGINT" property="updateBy" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id, skill_id, relation_id, relation_type, create_by, create_time, update_by, update_time
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from skill_relation
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from skill_relation
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.SkillRelation" useGeneratedKeys="true">
+    insert into skill_relation (skill_id, relation_id, relation_type, 
+      create_by, create_time, update_by, 
+      update_time)
+    values (#{skillId,jdbcType=BIGINT}, #{relationId,jdbcType=BIGINT}, #{relationType,jdbcType=INTEGER}, 
+      #{createBy,jdbcType=BIGINT}, #{createTime,jdbcType=TIMESTAMP}, #{updateBy,jdbcType=BIGINT}, 
+      #{updateTime,jdbcType=TIMESTAMP})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.SkillRelation" useGeneratedKeys="true">
+    insert into skill_relation
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="skillId != null">
+        skill_id,
+      </if>
+      <if test="relationId != null">
+        relation_id,
+      </if>
+      <if test="relationType != null">
+        relation_type,
+      </if>
+      <if test="createBy != null">
+        create_by,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+      <if test="updateBy != null">
+        update_by,
+      </if>
+      <if test="updateTime != null">
+        update_time,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="skillId != null">
+        #{skillId,jdbcType=BIGINT},
+      </if>
+      <if test="relationId != null">
+        #{relationId,jdbcType=BIGINT},
+      </if>
+      <if test="relationType != null">
+        #{relationType,jdbcType=INTEGER},
+      </if>
+      <if test="createBy != null">
+        #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateBy != null">
+        #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateTime != null">
+        #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.SkillRelation">
+    update skill_relation
+    <set>
+      <if test="skillId != null">
+        skill_id = #{skillId,jdbcType=BIGINT},
+      </if>
+      <if test="relationId != null">
+        relation_id = #{relationId,jdbcType=BIGINT},
+      </if>
+      <if test="relationType != null">
+        relation_type = #{relationType,jdbcType=INTEGER},
+      </if>
+      <if test="createBy != null">
+        create_by = #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateBy != null">
+        update_by = #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateTime != null">
+        update_time = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.SkillRelation">
+    update skill_relation
+    set skill_id = #{skillId,jdbcType=BIGINT},
+      relation_id = #{relationId,jdbcType=BIGINT},
+      relation_type = #{relationType,jdbcType=INTEGER},
+      create_by = #{createBy,jdbcType=BIGINT},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_by = #{updateBy,jdbcType=BIGINT},
+      update_time = #{updateTime,jdbcType=TIMESTAMP}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+  <delete id="deleteBySkillIdAndRelationType" >
+    delete from skill_relation
+    where skill_id = #{skillId,jdbcType=BIGINT}
+      and relation_type = #{relationType,jdbcType=INTEGER}
+  </delete>
+
+  <insert id="insertBatch" parameterType="java.util.List">
+    insert into skill_relation (skill_id, relation_id, relation_type,
+      create_by, update_by)
+    values
+    <foreach collection="list" item="item" separator=",">
+      (#{item.skillId,jdbcType=BIGINT}, #{item.relationId,jdbcType=BIGINT}, #{item.relationType,jdbcType=INTEGER},
+      #{item.createBy,jdbcType=BIGINT},  #{item.updateBy,jdbcType=BIGINT})
+    </foreach>
+  </insert>
+
+
+  <select id="selectBySkillIdAndRelationType"  resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from skill_relation
+    where skill_id = #{skillId,jdbcType=BIGINT}
+      and relation_type = #{relationType,jdbcType=INTEGER}
+  </select>
+
+    <select id="selectByRelationIdAndRelationType"  resultMap="BaseResultMap">
+      select
+      <include refid="Base_Column_List" />
+      from skill_relation
+      where relation_id = #{relationId,jdbcType=BIGINT}
+        and relation_type = #{relationType,jdbcType=INTEGER}
+    </select>
+</mapper>

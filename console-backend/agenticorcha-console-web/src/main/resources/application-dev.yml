@@ -1,0 +1,24 @@
+agenticorcha:
+  auth:
+    mode: MOCK
+    mock:
+      enabled: true
+      default-user: dev_admin
+  fip:
+    # 内网 token：与 AgenticOrcha AGENTICORCHA_FIP_API_TOKEN 保持一致
+    # （dev 默认 dev-internal-123；生产通过环境变量注入 secret，不要提交明文）
+    api-token: ${AGENTICORCHA_FIP_API_TOKEN:dev-internal-123}
+    # dev override: 把 agent gateway 调用全部走 unified (:9998)
+    # 原因：agent_gateway (:8081) 不暴露 /api/agents、/api/sessions，
+    #       unified gateway 已有这些别名路由，单进程即可联调
+    #       （生产环境 fip-agent-base-url 保持 :8081 走真实 agent gateway）
+    agent-base-url: http://localhost:9998
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/agenticorcha_console_dev
+    username: agenticorcha
+    password: dev_only_not_for_prod
+logging:
+  level:
+    com.fip.agenticorcha.console: DEBUG
+    org.springframework.security: DEBUG

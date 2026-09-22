@@ -1,0 +1,49 @@
+package com.fip.chatbot.llm.service.channel;
+
+import com.alibaba.fastjson2.JSONObject;
+import com.fip.chatbot.bot.domain.BotChannel;
+import com.fip.chatbot.clawagent.service.ClawAgentService;
+import com.fip.chatbot.digital.domain.DigitalHuman;
+import com.fip.chatbot.llm.domain.ReplyData;
+import com.fip.chatbot.llm.enums.CallbackType;
+import com.fip.chatbot.llm.service.LLMChannel;
+import com.fip.chatbot.rasa.vo.WebhookVo;
+import com.fip.common.entity.SysResult;
+import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Slf4j
+@Service("clawAgentChannel")
+public class ClawAgentChannel extends AbstractChannel implements LLMChannel {
+
+    @Resource
+    private ClawAgentService clawAgentService;
+
+    @Override
+    public SysResult<?> webhook(WebhookVo webhookVo, DigitalHuman digitalHuman, BotChannel botChannel) {
+        List<ReplyData> res = new ArrayList<>(1);
+        ReplyData replyData = new ReplyData();
+        JSONObject customs = getCustoms(webhookVo);
+        replyData.setCustoms(customs);
+        replyData.setRecipient_id(webhookVo.getSender());
+        replyData.setType(CallbackType.CAPTION.getCode());
+        replyData.setMessageRound(webhookVo.getMessageRound());
+        replyData.setQuestionId(webhookVo.getQuestionId());
+        replyData.setText("模型开始生成中....");
+        res.add(replyData);
+        return SysResult.success(res);
+    }
+
+    @Async("asyncServiceExecutor")
+    @Override
+    public void webhookChatChannel(WebhookVo webhookVo, DigitalHuman digitalHuman, BotChannel botChannel) {
+        markChannelRequestStart(webhookVo, botChannel);
+        log.info("[clawagent] 直连 ClawAgent Run API, questionId={}, userId={}", webhookVo.getQuestionId(), webhookVo.getBoId());
+        clawAgentService.streamChat(this, webhookVo, digitalHuman, botChannel);
+    }
+}

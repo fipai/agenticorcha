@@ -1,0 +1,73 @@
+name: agenticorcha-console-ci
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'agenticorcha-console-web/**'
+      - 'scripts/**'
+  pull_request:
+    paths:
+      - 'agenticorcha-console-web/**'
+      - 'scripts/**'
+
+jobs:
+  build-test-contract:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: agenticorcha_console_test
+          POSTGRES_USER: agenticorcha
+          POSTGRES_PASSWORD: test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      SPRING_PROFILES_ACTIVE: test
+      AGENTICORCHA_AUTH_MODE: MOCK
+      AGENTICORCHA_AUTH_MOCK_ENABLED: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Cache gradle
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches
+          key: gradle-${{ hashFiles('**/*.gradle*') }}
+
+      - name: Build
+        run: ./gradlew :agenticorcha-console-web:build
+
+      - name: Generate OpenAPI
+        run: ./gradlew :agenticorcha-console-web:openapi3
+
+      - name: Install oasdiff
+        run: curl -fsSL https://raw.githubusercontent.com/oasdiff/oasdiff/main/install.sh | sh
+
+      - name: OpenAPI contract gate
+        run: |
+          node scripts/check-api-contract-gate.mjs
+          node scripts/oasdiff-gate.mjs
+
+      - name: Generate API types (frontend)
+        run: |
+          cd ../fip-manage-back-ui-develop
+          npm ci
+          bash ../chatbot-service-develop/scripts/gen-api-types.sh
+
+      - name: Frontend type check
+        run: |
+          cd ../fip-manage-back-ui-develop
+          npx tsc --noEmit

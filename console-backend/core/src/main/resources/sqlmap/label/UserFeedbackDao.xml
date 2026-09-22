@@ -1,0 +1,450 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fip.chatbot.label.dao.UserFeedbackDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.label.domain.UserFeedback">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="human_id" jdbcType="BIGINT" property="humanId" />
+    <result column="human_name" jdbcType="VARCHAR" property="humanName" />
+    <result column="account_id" jdbcType="BIGINT" property="accountId" />
+    <result column="account_name" jdbcType="VARCHAR" property="accountName" />
+    <result column="role_type" jdbcType="TINYINT" property="roleType" />
+    <result column="role_type_name" jdbcType="VARCHAR" property="roleTypeName" />
+    <result column="model_name" jdbcType="VARCHAR" property="modelName" />
+    <result column="question_id" jdbcType="VARCHAR" property="questionId" />
+    <result column="question_content" jdbcType="VARCHAR" property="questionContent" />
+    <result column="answer_id" jdbcType="VARCHAR" property="answerId" />
+    <result column="answer_content" jdbcType="VARCHAR" property="answerContent" />
+    <result column="first_category_id" jdbcType="BIGINT" property="firstCategoryId" />
+    <result column="first_category_name" jdbcType="VARCHAR" property="firstCategoryName" />
+    <result column="second_category_id" jdbcType="BIGINT" property="secondCategoryId" />
+    <result column="second_category_name" jdbcType="VARCHAR" property="secondCategoryName" />
+    <result column="label_id" jdbcType="VARCHAR" property="labelId" />
+    <result column="label_name" jdbcType="VARCHAR" property="labelName" />
+    <result column="other_feedback" jdbcType="VARCHAR" property="otherFeedback" />
+    <result column="create_by" jdbcType="BIGINT" property="createBy" />
+    <result column="create_name" jdbcType="VARCHAR" property="createName" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="status" jdbcType="BOOLEAN" property="status" />
+  </resultMap>
+
+  <resultMap id="DtoResultMap" extends="BaseResultMap" type="com.fip.chatbot.label.dto.UserFeedbackDto">
+    <result column="list_id" jdbcType="BIGINT" property="stageListId" />
+  </resultMap>
+
+
+  <sql id="Base_Column_List">
+    id, human_id, human_name, account_id, account_name, role_type, role_type_name, model_name, 
+    question_id, question_content, answer_id, answer_content, first_category_id, first_category_name, 
+    second_category_id, second_category_name, label_id, label_name, other_feedback, create_by, 
+    create_name, create_time, `status`
+  </sql>
+  <sql id="Page_Condition_SQL">
+    <if test="humanId != null">
+      AND human_id = #{humanId,jdbcType=BIGINT}
+    </if>
+    <if test="humanName != null">
+      AND human_name = #{humanName,jdbcType=VARCHAR}
+    </if>
+    <if test="accountId != null">
+      AND account_id = #{accountId,jdbcType=BIGINT}
+    </if>
+    <if test="accountName != null">
+      AND account_name = #{accountName,jdbcType=VARCHAR}
+    </if>
+    <if test="roleType != null">
+      AND role_type = #{roleType,jdbcType=TINYINT}
+    </if>
+    <if test="roleTypeName != null">
+      AND role_type_name = #{roleTypeName,jdbcType=VARCHAR}
+    </if>
+    <if test="modelName != null">
+      AND model_name like concat ('%',#{modelName,jdbcType=VARCHAR},'%')
+    </if>
+    <if test="questionId != null and questionId != ''">
+      AND question_id = #{questionId,jdbcType=VARCHAR}
+    </if>
+    <if test="questionContent != null">
+      AND question_content like concat (#{questionContent,jdbcType=VARCHAR},'%')
+    </if>
+    <if test="answerId != null and answerId != ''">
+      AND answer_id = #{answerId,jdbcType=VARCHAR}
+    </if>
+    <if test="answerContent != null">
+      AND answer_content like concat (#{answerContent,jdbcType=VARCHAR},'%')
+    </if>
+    <if test="firstCategoryId != null">
+      AND first_category_id = #{firstCategoryId,jdbcType=BIGINT}
+    </if>
+    <if test="firstCategoryName != null">
+      AND first_category_name = #{firstCategoryName,jdbcType=VARCHAR}
+    </if>
+    <if test="secondCategoryId != null">
+      AND second_category_id = #{secondCategoryId,jdbcType=BIGINT}
+    </if>
+    <if test="secondCategoryName != null">
+      AND second_category_name = #{secondCategoryName,jdbcType=VARCHAR}
+    </if>
+    <if test="labelId != null">
+      AND label_id = #{labelId,jdbcType=VARCHAR}
+    </if>
+    <if test="labelName != null">
+      AND label_name like concat (#{labelName,jdbcType=VARCHAR},'%')
+    </if>
+    <if test="otherFeedback != null">
+      AND other_feedback = #{otherFeedback,jdbcType=VARCHAR}
+    </if>
+    <if test="createBy != null">
+      AND create_by = #{createBy,jdbcType=BIGINT}
+    </if>
+    <if test="createName != null">
+      AND create_name = #{createName,jdbcType=VARCHAR}
+    </if>
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from user_feedback
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from user_feedback
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.label.domain.UserFeedback" useGeneratedKeys="true">
+    insert into user_feedback (human_id, human_name, account_id, 
+      account_name, role_type, role_type_name, 
+      model_name, question_id, question_content, 
+      answer_id, answer_content, first_category_id, 
+      first_category_name, second_category_id, second_category_name, 
+      label_id, label_name, other_feedback, 
+      create_by, create_name, create_time, 
+      `status`)
+    values (#{humanId,jdbcType=BIGINT}, #{humanName,jdbcType=VARCHAR}, #{accountId,jdbcType=BIGINT}, 
+      #{accountName,jdbcType=VARCHAR}, #{roleType,jdbcType=TINYINT}, #{roleTypeName,jdbcType=VARCHAR}, 
+      #{modelName,jdbcType=VARCHAR}, #{questionId,jdbcType=VARCHAR}, #{questionContent,jdbcType=VARCHAR},
+      #{answerId,jdbcType=VARCHAR}, #{answerContent,jdbcType=VARCHAR}, #{firstCategoryId,jdbcType=BIGINT},
+      #{firstCategoryName,jdbcType=VARCHAR}, #{secondCategoryId,jdbcType=BIGINT}, #{secondCategoryName,jdbcType=VARCHAR}, 
+      #{labelId,jdbcType=VARCHAR}, #{labelName,jdbcType=VARCHAR}, #{otherFeedback,jdbcType=VARCHAR}, 
+      #{createBy,jdbcType=BIGINT}, #{createName,jdbcType=VARCHAR}, #{createTime,jdbcType=TIMESTAMP}, 
+      #{status,jdbcType=BOOLEAN})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.label.domain.UserFeedback" useGeneratedKeys="true">
+    insert into user_feedback
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="humanId != null">
+        human_id,
+      </if>
+      <if test="humanName != null">
+        human_name,
+      </if>
+      <if test="accountId != null">
+        account_id,
+      </if>
+      <if test="accountName != null">
+        account_name,
+      </if>
+      <if test="roleType != null">
+        role_type,
+      </if>
+      <if test="roleTypeName != null">
+        role_type_name,
+      </if>
+      <if test="modelName != null">
+        model_name,
+      </if>
+      <if test="questionId != null and questionId != ''">
+        question_id,
+      </if>
+      <if test="questionContent != null">
+        question_content,
+      </if>
+      <if test="answerId != null and answerId !=''">
+        answer_id,
+      </if>
+      <if test="answerContent != null">
+        answer_content,
+      </if>
+      <if test="firstCategoryId != null">
+        first_category_id,
+      </if>
+      <if test="firstCategoryName != null">
+        first_category_name,
+      </if>
+      <if test="secondCategoryId != null">
+        second_category_id,
+      </if>
+      <if test="secondCategoryName != null">
+        second_category_name,
+      </if>
+      <if test="labelId != null">
+        label_id,
+      </if>
+      <if test="labelName != null">
+        label_name,
+      </if>
+      <if test="otherFeedback != null">
+        other_feedback,
+      </if>
+      <if test="createBy != null">
+        create_by,
+      </if>
+      <if test="createName != null">
+        create_name,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+      <if test="status != null">
+        `status`,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="humanId != null">
+        #{humanId,jdbcType=BIGINT},
+      </if>
+      <if test="humanName != null">
+        #{humanName,jdbcType=VARCHAR},
+      </if>
+      <if test="accountId != null">
+        #{accountId,jdbcType=BIGINT},
+      </if>
+      <if test="accountName != null">
+        #{accountName,jdbcType=VARCHAR},
+      </if>
+      <if test="roleType != null">
+        #{roleType,jdbcType=TINYINT},
+      </if>
+      <if test="roleTypeName != null">
+        #{roleTypeName,jdbcType=VARCHAR},
+      </if>
+      <if test="modelName != null">
+        #{modelName,jdbcType=VARCHAR},
+      </if>
+      <if test="questionId != null and questionId !=''">
+        #{questionId,jdbcType=VARCHAR},
+      </if>
+      <if test="questionContent != null">
+        #{questionContent,jdbcType=VARCHAR},
+      </if>
+      <if test="answerId != null and answerId != '' ">
+        #{answerId,jdbcType=VARCHAR},
+      </if>
+      <if test="answerContent != null">
+        #{answerContent,jdbcType=VARCHAR},
+      </if>
+      <if test="firstCategoryId != null">
+        #{firstCategoryId,jdbcType=BIGINT},
+      </if>
+      <if test="firstCategoryName != null">
+        #{firstCategoryName,jdbcType=VARCHAR},
+      </if>
+      <if test="secondCategoryId != null">
+        #{secondCategoryId,jdbcType=BIGINT},
+      </if>
+      <if test="secondCategoryName != null">
+        #{secondCategoryName,jdbcType=VARCHAR},
+      </if>
+      <if test="labelId != null">
+        #{labelId,jdbcType=VARCHAR},
+      </if>
+      <if test="labelName != null">
+        #{labelName,jdbcType=VARCHAR},
+      </if>
+      <if test="otherFeedback != null">
+        #{otherFeedback,jdbcType=VARCHAR},
+      </if>
+      <if test="createBy != null">
+        #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="createName != null">
+        #{createName,jdbcType=VARCHAR},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="status != null">
+        #{status,jdbcType=BOOLEAN},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.label.domain.UserFeedback">
+    update user_feedback
+    <set>
+      <if test="humanId != null">
+        human_id = #{humanId,jdbcType=BIGINT},
+      </if>
+      <if test="humanName != null">
+        human_name = #{humanName,jdbcType=VARCHAR},
+      </if>
+      <if test="accountId != null">
+        account_id = #{accountId,jdbcType=BIGINT},
+      </if>
+      <if test="accountName != null">
+        account_name = #{accountName,jdbcType=VARCHAR},
+      </if>
+      <if test="roleType != null">
+        role_type = #{roleType,jdbcType=TINYINT},
+      </if>
+      <if test="roleTypeName != null">
+        role_type_name = #{roleTypeName,jdbcType=VARCHAR},
+      </if>
+      <if test="modelName != null">
+        model_name = #{modelName,jdbcType=VARCHAR},
+      </if>
+      <if test="questionId != null and questionId != ''">
+        question_id = #{questionId,jdbcType=VARCHAR},
+      </if>
+      <if test="questionContent != null">
+        question_content = #{questionContent,jdbcType=VARCHAR},
+      </if>
+      <if test="answerId != null and answerId != ''">
+        answer_id = #{answerId,jdbcType=VARCHAR},
+      </if>
+      <if test="answerContent != null">
+        answer_content = #{answerContent,jdbcType=VARCHAR},
+      </if>
+      <if test="firstCategoryId != null">
+        first_category_id = #{firstCategoryId,jdbcType=BIGINT},
+      </if>
+      <if test="firstCategoryName != null">
+        first_category_name = #{firstCategoryName,jdbcType=VARCHAR},
+      </if>
+      <if test="secondCategoryId != null">
+        second_category_id = #{secondCategoryId,jdbcType=BIGINT},
+      </if>
+      <if test="secondCategoryName != null">
+        second_category_name = #{secondCategoryName,jdbcType=VARCHAR},
+      </if>
+      <if test="labelId != null">
+        label_id = #{labelId,jdbcType=VARCHAR},
+      </if>
+      <if test="labelName != null">
+        label_name = #{labelName,jdbcType=VARCHAR},
+      </if>
+      <if test="otherFeedback != null">
+        other_feedback = #{otherFeedback,jdbcType=VARCHAR},
+      </if>
+      <if test="createBy != null">
+        create_by = #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="createName != null">
+        create_name = #{createName,jdbcType=VARCHAR},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="status != null">
+        `status` = #{status,jdbcType=BOOLEAN},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.label.domain.UserFeedback">
+    update user_feedback
+    set human_id = #{humanId,jdbcType=BIGINT},
+      human_name = #{humanName,jdbcType=VARCHAR},
+      account_id = #{accountId,jdbcType=BIGINT},
+      account_name = #{accountName,jdbcType=VARCHAR},
+      role_type = #{roleType,jdbcType=TINYINT},
+      role_type_name = #{roleTypeName,jdbcType=VARCHAR},
+      model_name = #{modelName,jdbcType=VARCHAR},
+      question_id = #{questionId,jdbcType=VARCHAR},
+      question_content = #{questionContent,jdbcType=VARCHAR},
+      answer_id = #{answerId,jdbcType=VARCHAR},
+      answer_content = #{answerContent,jdbcType=VARCHAR},
+      first_category_id = #{firstCategoryId,jdbcType=BIGINT},
+      first_category_name = #{firstCategoryName,jdbcType=VARCHAR},
+      second_category_id = #{secondCategoryId,jdbcType=BIGINT},
+      second_category_name = #{secondCategoryName,jdbcType=VARCHAR},
+      label_id = #{labelId,jdbcType=VARCHAR},
+      label_name = #{labelName,jdbcType=VARCHAR},
+      other_feedback = #{otherFeedback,jdbcType=VARCHAR},
+      create_by = #{createBy,jdbcType=BIGINT},
+      create_name = #{createName,jdbcType=VARCHAR},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      `status` = #{status,jdbcType=BOOLEAN}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+
+
+  <select id="findTotalAmount" parameterType="com.fip.chatbot.label.domain.UserFeedback"  resultType="int">
+    select count(*)
+    from user_feedback
+    where status = 1
+    <include refid="Page_Condition_SQL" />
+  </select>
+
+
+  <select id="findUserFeedbackPageList" parameterType="com.fip.chatbot.label.domain.UserFeedback" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from user_feedback
+    where status = 1
+    <include refid="Page_Condition_SQL"/>
+    ORDER BY id desc
+    LIMIT #{pageNum,jdbcType=INTEGER},#{pageSize,jdbcType=INTEGER}
+  </select>
+
+
+  <insert id="batchInsert" parameterType="list">
+    insert into user_feedback (human_id, human_name, account_id,
+    account_name, role_type, role_type_name,
+    model_name, question_id, question_content,
+    answer_id, answer_content, first_category_id,
+    first_category_name, second_category_id, second_category_name,
+    label_id, label_name, other_feedback,
+    create_by, create_name)
+    values
+    <foreach collection="list" item="model" separator=",">
+      (#{model.humanId,jdbcType=BIGINT}, #{model.humanName,jdbcType=VARCHAR}, #{model.accountId,jdbcType=BIGINT},
+      #{model.accountName,jdbcType=VARCHAR}, #{model.roleType,jdbcType=TINYINT}, #{model.roleTypeName,jdbcType=VARCHAR},
+      #{model.modelName,jdbcType=VARCHAR}, #{model.questionId,jdbcType=VARCHAR},
+      #{model.questionContent,jdbcType=VARCHAR},
+      #{model.answerId,jdbcType=VARCHAR}, #{model.answerContent,jdbcType=VARCHAR},
+      #{model.firstCategoryId,jdbcType=BIGINT},
+      #{model.firstCategoryName,jdbcType=VARCHAR}, #{model.secondCategoryId,jdbcType=BIGINT},
+      #{model.secondCategoryName,jdbcType=VARCHAR},
+      #{model.labelId,jdbcType=VARCHAR}, #{model.labelName,jdbcType=VARCHAR}, #{model.otherFeedback,jdbcType=VARCHAR},
+      #{model.createBy,jdbcType=BIGINT}, #{model.createName,jdbcType=VARCHAR} )
+    </foreach>
+  </insert>
+
+
+  <select id="findFeedbackByStageList" parameterType="java.util.List" resultMap="DtoResultMap">
+    SELECT
+    uf.question_id,
+    uf.label_name,
+    uf.other_feedback,
+    csd.list_id,
+    uf.first_category_name
+    FROM
+    `chat_stage_detail` csd
+    LEFT JOIN `user_feedback` uf
+    ON csd.question_id = uf.question_id
+    WHERE csd.list_id IN
+    <foreach collection="list" item="item" index="index" open="(" separator="," close=")">
+      #{item,jdbcType=BIGINT}
+    </foreach>
+    AND csd.status = 1
+    AND uf.status = 1
+    AND csd.content_type = 1
+  </select>
+
+  <select id="findFeedbackByQuestionList" parameterType="java.util.List" resultMap="BaseResultMap">
+    select
+    id,
+    question_id,
+    first_category_name,
+    second_category_name,
+    label_name,
+    other_feedback
+    from user_feedback
+    where `status` = 1
+    and  question_id in
+    <foreach collection="list" item="item" index="index" open="(" separator="," close=")">
+      #{item,jdbcType=VARCHAR}
+    </foreach>
+  </select>
+
+</mapper>

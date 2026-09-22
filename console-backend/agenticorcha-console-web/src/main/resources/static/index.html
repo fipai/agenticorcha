@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AgenticOrcha Console</title>
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        :root {
+            --primary: #F97316;
+            --primary-light: #FFF7ED;
+            --primary-border: #FED7AA;
+            --bg-page: #F8FAFC;
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06);
+            --radius: 12px;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg-page);
+            color: #1E293B;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ===== 顶部栏 ===== */
+        .topbar {
+            background: white;
+            border-bottom: 1px solid #E2E8F0;
+            padding: 0 2rem;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+        .topbar .logo {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+        .topbar .logo img {
+            height: 36px;
+            width: auto;
+            display: block;
+        }
+        .topbar .logo .env-tag {
+            margin-left: 0.6rem;
+            font-size: 0.7rem;
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 600;
+            border: 1px solid var(--primary-border);
+        }
+        .topbar .top-menu {
+            display: flex;
+            gap: 0.25rem;
+            height: 100%;
+            align-items: center;
+        }
+        .topbar .top-menu .tab {
+            padding: 0.4rem 1.2rem;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #64748B;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            border: none;
+            background: transparent;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .topbar .top-menu .tab:hover {
+            background: #F1F5F9;
+            color: #1E293B;
+        }
+        .topbar .top-menu .tab.active {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+        .topbar .actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .topbar .actions .icon-btn {
+            background: transparent;
+            border: none;
+            color: #64748B;
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 6px;
+            transition: background 0.2s;
+            position: relative;
+        }
+        .topbar .actions .icon-btn:hover {
+            background: #F1F5F9;
+        }
+        .topbar .actions .icon-btn .badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: var(--primary);
+            color: white;
+            font-size: 0.6rem;
+            font-weight: 700;
+            width: 18px;
+            height: 18px;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .topbar .actions .avatar {
+            width: 32px;
+            height: 32px;
+            background: #E2E8F0;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.75rem;
+            color: #64748B;
+            cursor: pointer;
+        }
+
+        /* ===== 主体 ===== */
+        .main-body {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* ===== 左侧菜单 ===== */
+        .sidebar {
+            width: 230px;
+            background: white;
+            border-right: 1px solid #E2E8F0;
+            padding: 1rem 0.75rem;
+            overflow-y: auto;
+            flex-shrink: 0;
+            transition: width 0.2s;
+        }
+        .sidebar .menu-group-label {
+            font-size: 0.6rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #94A3B8;
+            padding: 0.4rem 0.75rem 0.15rem;
+        }
+        .sidebar .menu-item {
+            padding: 0.4rem 0.75rem;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #64748B;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            margin-bottom: 0.1rem;
+        }
+        .sidebar .menu-item:hover {
+            background: #F1F5F9;
+            color: #1E293B;
+        }
+        .sidebar .menu-item.active {
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 500;
+        }
+        .sidebar .menu-item .icon {
+            width: 20px;
+            text-align: center;
+        }
+        .sidebar .menu-item .arrow {
+            margin-left: auto;
+            font-size: 0.6rem;
+            transition: transform 0.2s;
+        }
+        .sidebar .menu-item .arrow.open {
+            transform: rotate(90deg);
+        }
+        .sidebar .sub-menu {
+            padding-left: 1.75rem;
+            overflow: hidden;
+            max-height: 0;
+            transition: max-height 0.3s ease;
+        }
+        .sidebar .sub-menu.open {
+            max-height: 400px;
+        }
+        .sidebar .sub-menu .menu-item {
+            font-size: 0.8rem;
+            padding: 0.25rem 0.75rem;
+            color: #94A3B8;
+        }
+        .sidebar .sub-menu .menu-item:hover {
+            color: #1E293B;
+        }
+        .sidebar .sub-menu .menu-item.active {
+            color: var(--primary);
+            background: transparent;
+        }
+
+        /* ===== 主内容 ===== */
+        .main-content {
+            flex: 1;
+            background: var(--bg-page);
+            padding: 1.5rem 2rem;
+            overflow-y: auto;
+        }
+        .main-content .page-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+        .main-content .page-desc {
+            color: #64748B;
+            font-size: 0.9rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .table-wrap {
+            border: 1px solid #E2E8F0;
+            border-radius: var(--radius);
+            overflow-x: auto;
+            background: white;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            min-width: 600px;
+        }
+        th {
+            background: #F8FAFC;
+            color: #64748B;
+            font-weight: 600;
+            padding: 0.6rem 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid #E2E8F0;
+        }
+        td {
+            padding: 0.6rem 0.8rem;
+            border-bottom: 1px solid #F1F5F9;
+            vertical-align: middle;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge-status {
+            font-size: 0.7rem;
+            font-weight: 500;
+            padding: 0.15rem 0.6rem;
+            border-radius: 9999px;
+            display: inline-block;
+        }
+        .badge-status.success {
+            background: #ECFDF5;
+            color: #059669;
+        }
+        .badge-status.pending {
+            background: #FFFBEB;
+            color: #D97706;
+        }
+        .badge-status.warning {
+            background: #FEF2F2;
+            color: #DC2626;
+        }
+        .badge-status.info {
+            background: #E0F2FE;
+            color: #0EA5E9;
+        }
+
+        .text-primary {
+            color: var(--primary);
+        }
+        .action-link {
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-right: 0.4rem;
+            text-decoration: underline;
+        }
+        .action-link:hover {
+            color: #EA580C;
+        }
+        .action-link.danger {
+            color: #DC2626;
+        }
+
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        .filter-bar input {
+            border: 1px solid #E2E8F0;
+            border-radius: 6px;
+            padding: 0.35rem 0.7rem;
+            font-size: 0.85rem;
+            outline: none;
+            flex: 1;
+            min-width: 150px;
+            background: white;
+        }
+        .filter-bar input:focus {
+            border-color: var(--primary);
+        }
+        .btn-add {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.35rem 1rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .btn-add:hover {
+            background: #EA580C;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .stat-card {
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: var(--radius);
+            padding: 1rem 1.25rem;
+            box-shadow: var(--shadow-md);
+        }
+        .stat-card .number {
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+        .stat-card .label {
+            font-size: 0.8rem;
+            color: #64748B;
+        }
+
+        .canvas-placeholder {
+            border: 2px dashed #E2E8F0;
+            border-radius: var(--radius);
+            padding: 2rem;
+            text-align: center;
+            color: #94A3B8;
+            background: #F8FAFC;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .canvas-placeholder .icon-big {
+            font-size: 2.5rem;
+            color: #CBD5E1;
+        }
+
+        @media (max-width: 768px) {
+            .topbar {
+                padding: 0 1rem;
+                flex-wrap: wrap;
+                height: auto;
+                gap: 0.5rem;
+                padding: 0.5rem 1rem;
+            }
+            .topbar .top-menu {
+                flex-wrap: wrap;
+                gap: 0.1rem;
+            }
+            .topbar .top-menu .tab {
+                font-size: 0.75rem;
+                padding: 0.2rem 0.6rem;
+                height: 30px;
+            }
+            .sidebar {
+                width: 180px;
+                padding: 0.5rem;
+            }
+            .main-content {
+                padding: 1rem;
+            }
+            .stat-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== 顶部栏 ===== -->
+    <header class="topbar">
+        <div class="logo">
+            <img src="/branding/agenticorcha-logo.svg" alt="AgenticOrcha" />
+            <span class="env-tag">Console</span>
+        </div>
+        <div class="top-menu" id="topMenu">
+            <button class="tab active" data-tab="dashboard"><i class="fas fa-th-large"></i> 业务总览</button>
+            <button class="tab" data-tab="builder"><i class="fas fa-robot"></i> 智能体构建</button>
+            <button class="tab" data-tab="runtime"><i class="fas fa-chart-simple"></i> 执行监控</button>
+            <button class="tab" data-tab="platform"><i class="fas fa-cog"></i> 平台管理</button>
+        </div>
+        <div class="actions">
+            <button class="icon-btn"><i class="fas fa-search"></i></button>
+            <button class="icon-btn"><i class="fas fa-bell"></i><span class="badge">3</span></button>
+            <div class="avatar">张</div>
+        </div>
+    </header>
+
+    <!-- ===== 调试条:显示 auth 状态 + 手动 paste JWT 兜底 ===== -->
+    <div id="authDebugBar" style="background:#fef3c7;border-bottom:1px solid #f59e0b;padding:.5rem 1rem;font-size:.85rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap;">
+        <span>🔐 <span id="authStatus">检查中…</span></span>
+        <span id="authMeta" style="color:#6b7280;"></span>
+        <button id="authClearBtn" style="margin-left:auto;padding:.2rem .6rem;background:#fff;border:1px solid #d1d5db;border-radius:4px;cursor:pointer;font-size:.8rem;">清除 JWT</button>
+        <details style="margin-left:1rem;">
+            <summary style="cursor:pointer;color:#1d4ed8;">手动贴 JWT</summary>
+            <div style="margin-top:.5rem;display:flex;gap:.5rem;">
+                <input id="manualJwtInput" placeholder="eyJhbGciOi..." style="width:40rem;padding:.3rem;font-family:monospace;font-size:.75rem;" />
+                <button id="manualJwtBtn" style="padding:.2rem .8rem;background:#2563eb;color:#fff;border:none;border-radius:4px;cursor:pointer;">设置</button>
+            </div>
+            <div style="margin-top:.3rem;font-size:.75rem;color:#6b7280;">从 account.fipai.cn 登录拿到 access token,粘到这里刷新页面即可。</div>
+        </details>
+    </div>
+    <script>
+        (function setupAuthDebugBar() {
+            function refresh() {
+                const a = getAuth();
+                const status = document.getElementById('authStatus');
+                const meta = document.getElementById('authMeta');
+                if (!status || !meta) return;
+                if (!a || !a.access) {
+                    status.textContent = '未登录 — 跳 home.fipai.cn/login';
+                    meta.textContent = '';
+                } else {
+                    let exp = '?';
+                    let tid = a.tenant_id || '?';
+                    try {
+                        const p = a.access.split('.')[1];
+                        const pad = p + '='.repeat((-p.length) % 4);
+                        const c = JSON.parse(atob(pad.replace(/-/g, '+').replace(/_/g, '/')));
+                        exp = c.exp ? new Date(c.exp * 1000).toLocaleString('zh-CN') : '?';
+                        tid = c.tenant_id || tid;
+                    } catch (_) {}
+                    status.innerHTML = '<b style="color:#059669;">已登录</b>';
+                    meta.textContent = 'tenant=' + tid + ' · 过期=' + exp + ' · token前8字=' + a.access.slice(0, 8) + '…';
+                }
+            }
+            setTimeout(refresh, 50);
+            document.getElementById('authClearBtn')?.addEventListener('click', () => {
+                localStorage.removeItem(AUTH_KEY);
+                location.reload();
+            });
+            document.getElementById('manualJwtBtn')?.addEventListener('click', () => {
+                const v = document.getElementById('manualJwtInput').value.trim();
+                if (!v) return;
+                const tid = decodeJwtTenant(v);
+                localStorage.setItem(AUTH_KEY, JSON.stringify({ access: v, tenant_id: tid }));
+                location.reload();
+            });
+        })();
+    </script>
+
+    <!-- ===== 主体 ===== -->
+    <div class="main-body">
+
+        <!-- ===== 左侧菜单 ===== -->
+        <aside class="sidebar" id="sidebar">
+            <!-- 由JS动态渲染 -->
+        </aside>
+
+        <!-- ===== 主内容 ===== -->
+        <main class="main-content" id="mainContent">
+            <!-- 由JS动态渲染 -->
+        </main>
+
+    </div>
+
+    <script>
+        // =========================== 菜单配置 ===========================
+        const menuConfig = {
+            dashboard: {
+                label: '业务总览',
+                icon: 'fa-th-large',
+                groups: [{
+                    label: '概览',
+                    items: [
+                        { id: 'dashboard-overview', label: '平台指标', icon: 'fa-chart-pie' },
+                        { id: 'dashboard-token', label: 'Token分析', icon: 'fa-coins' },
+                        { id: 'dashboard-analytics', label: '业务分析', icon: 'fa-chart-bar' },
+                    ]
+                }]
+            },
+            builder: {
+                label: '智能体构建',
+                icon: 'fa-robot',
+                groups: [{
+                    label: '智能体',
+                    items: [
+                        { id: 'builder-agents', label: '智能体列表', icon: 'fa-list' },
+                        { id: 'builder-agent-create', label: '创建智能体', icon: 'fa-plus-circle' },
+                    ]
+                }, {
+                    label: '模型配置',
+                    items: [
+                        { id: 'builder-channels', label: '模型通道', icon: 'fa-plug' },
+                        { id: 'builder-models', label: '模型设置', icon: 'fa-sliders-h' },
+                    ]
+                }, {
+                    label: '技能配置',
+                    items: [
+                        { id: 'builder-skills', label: '技能列表', icon: 'fa-list' },
+                        { id: 'builder-tools', label: '工具集成', icon: 'fa-wrench' },
+                        { id: 'builder-mcp', label: 'MCP设置', icon: 'fa-plug' },
+                    ]
+                }, {
+                    label: '资源配置',
+                    items: [
+                        { id: 'builder-datasets', label: '数据集', icon: 'fa-table' },
+                        { id: 'builder-knowledge', label: '知识库', icon: 'fa-book' },
+                        { id: 'builder-components', label: '组件库', icon: 'fa-puzzle-piece' },
+                    ]
+                }, {
+                    label: '自动化',
+                    items: [
+                        { id: 'builder-triggers', label: '触发规则', icon: 'fa-bolt' },
+                        { id: 'builder-workflows', label: '流程编排', icon: 'fa-sitemap' },
+                        { id: 'builder-scheduler', label: '任务调度', icon: 'fa-clock' },
+                    ]
+                }]
+            },
+            runtime: {
+                label: '执行监控',
+                icon: 'fa-chart-simple',
+                groups: [{
+                    label: '监控',
+                    items: [
+                        { id: 'runtime-overview', label: '执行总览', icon: 'fa-chart-simple' },
+                        { id: 'runtime-logs', label: '运行记录', icon: 'fa-list-ul' },
+                    ]
+                }, {
+                    label: '治理',
+                    items: [
+                        { id: 'runtime-gateway', label: '路由网关', icon: 'fa-route' },
+                        { id: 'runtime-memory', label: '记忆管理', icon: 'fa-brain' },
+                        { id: 'runtime-optimize', label: '效果优化', icon: 'fa-chart-line' },
+                        { id: 'runtime-versions', label: '版本管理', icon: 'fa-code-branch' },
+                    ]
+                }]
+            },
+            platform: {
+                label: '平台管理',
+                icon: 'fa-cog',
+                groups: [{
+                    label: '账户',
+                    items: [
+                        { id: 'platform-users', label: '用户管理', icon: 'fa-users' },
+                        { id: 'platform-tenants', label: '租户管理', icon: 'fa-building' },
+                        { id: 'platform-permissions', label: '权限空间', icon: 'fa-lock' },
+                    ]
+                }, {
+                    label: '审计',
+                    items: [
+                        { id: 'platform-audit', label: '操作日志', icon: 'fa-clipboard-list' },
+                        { id: 'platform-export', label: '日志导出', icon: 'fa-file-export' },
+                    ]
+                }]
+            }
+        };
+
+        // =========================== API 层 ===========================
+        // Auth: account.fipai.cn SSO redirects back with JWT in URL fragment:
+        //   https://console.fipai.cn/#access=<JWT>&tenant_id=<tenant_id>
+        // We persist to localStorage so refresh + tab nav don't lose it.
+        const AUTH_KEY = 'orcha_console_jwt';
+        function readAuthFromFragment() {
+            try {
+                const h = (location.hash || '').replace(/^#/, '');
+                if (!h) return null;
+                const params = new URLSearchParams(h);
+                const access = params.get('access');
+                const tenant_id = params.get('tenant_id');
+                if (!access) return null;
+                const auth = { access, tenant_id: tenant_id || decodeJwtTenant(access) };
+                localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
+                // Strip fragment from URL so refresh doesn't replay it.
+                history.replaceState(null, '', location.pathname + location.search);
+                return auth;
+            } catch (_) { return null; }
+        }
+        function decodeJwtTenant(token) {
+            try {
+                const p = token.split('.')[1];
+                const padded = p + '='.repeat((-p.length) % 4);
+                const claims = JSON.parse(atob(padded.replace(/-/g, '+').replace(/_/g, '/')));
+                return String(claims.tenant_id || '');
+            } catch (_) { return ''; }
+        }
+        function getAuth() {
+            let a = null;
+            try { a = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch (_) {}
+            if (!a || !a.access) a = readAuthFromFragment();
+            return a;
+        }
+
+        // Page-load bootstrap: capture any fragment JWT, redirect to login if none.
+        (function bootstrapAuth() {
+            readAuthFromFragment();
+            const a = getAuth();
+            if (!a || !a.access) {
+                const ret = encodeURIComponent(location.origin + location.pathname + location.search);
+                // 登录 UI 在 Portal(home.fipai.cn/login),不是 account.fipai.cn
+                location.href = 'https://home.fipai.cn/login?redirect=' + ret;
+            }
+        })();
+
+        const API = {
+            async request(path, options = {}) {
+                const auth = getAuth();
+                const baseHeaders = { 'Content-Type': 'application/json' };
+                if (auth && auth.access) {
+                    baseHeaders['Authorization'] = 'Bearer ' + auth.access;
+                    if (auth.tenant_id) baseHeaders['X-Tenant-Id'] = auth.tenant_id;
+                }
+                const opts = {
+                    credentials: 'same-origin',
+                    headers: { ...baseHeaders, ...(options.headers || {}) },
+                    ...options
+                };
+                if (opts.body && typeof opts.body !== 'string') opts.body = JSON.stringify(opts.body);
+                const res = await fetch(path, opts);
+                const ct = res.headers.get('content-type') || '';
+                if (res.status === 401 || res.status === 403) {
+                    let detail = '';
+                    try { detail = (await res.clone().json()).errorMessage || (await res.clone().json()).message || ''; } catch (_) {}
+                    toast('权限不足 ' + res.status + (detail ? ': ' + detail : ''), 'error');
+                    throw new Error(detail || `HTTP ${res.status}`);
+                }
+                if (!res.ok) {
+                    let detail = '';
+                    try { detail = (await res.json()).message || (await res.json()).errorMessage || ''; } catch (_) {}
+                    throw new Error(detail || `HTTP ${res.status}`);
+                }
+                if (ct.includes('application/json')) return res.json();
+                return res.text();
+            },
+            get(path)        { return this.request(path); },
+            post(path, body) { return this.request(path, { method: 'POST', body }); },
+            put(path, body)  { return this.request(path, { method: 'PUT',  body }); },
+            del(path)        { return this.request(path, { method: 'DELETE' }); },
+            // 分页接口统一走 page=1&pageSize=50，返回 items[]；裸数组也兼容。
+            async list(path) {
+                const sep = path.includes('?') ? '&' : '?';
+                const r = await this.get(`${path}${sep}page=1&pageSize=50`);
+                return Array.isArray(r) ? r : (r.items || []);
+            }
+        };
+
+        function toast(msg, type = 'info') {
+            const el = document.createElement('div');
+            el.style.cssText = 'position:fixed;top:20px;right:20px;padding:.6rem 1rem;border-radius:8px;color:white;z-index:9999;font-size:.9rem;box-shadow:0 4px 12px rgba(0,0,0,.15);transition:.2s';
+            el.style.background = type === 'error' ? '#DC2626' : type === 'success' ? '#059669' : '#2563EB';
+            el.textContent = msg;
+            document.body.appendChild(el);
+            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 200); }, 2500);
+        }
+
+        // =========================== 应用状态 ===========================
+        const appState = {
+            dashboard: null,
+            token: null,
+            analytics: null,
+            agents: [],
+            skills: [],
+            models: [],
+            channels: [],
+            datasets: [],
+            triggers: [],
+            workflows: [],
+            versions: [],
+            runtimeOverview: null,
+        };
+
+        // 仅用于没有后端接口的页面（runtime-logs / runtime-memory / runtime-optimize /
+        // platform-users 等后续接 bff 后再移除）。
+        const MOCK = {
+            triggers: [
+                    { name: '每日销售日报', type: 'cron', target: 'Agent:销售分析助手', status: 'active' },
+                    { name: '新订单Webhook', type: 'webhook', target: 'Workflow:订单处理', status: 'active' },
+            ],
+            workflows: [
+                    { name: '销售周报生成流程', desc: '拉取数据→生成周报', status: 'active' },
+                    { name: '客户投诉处理流程', desc: '接收→分类→分派', status: 'draft' },
+            ],
+            versions: [
+                    { agent: '销售分析助手', version: 'v3.2', published: '2026-07-20', publisher: '张三', status: 'active' },
+                    { agent: '销售分析助手', version: 'v3.1', published: '2026-07-10', publisher: '李四', status: 'archived' },
+            ],
+        };
+
+        // =========================== 数据加载 ===========================
+        async function ensureLoaded(key, loader) {
+            try { return await loader(); }
+            catch (e) { console.warn(`[load ${key}]`, e); toast(`加载${key}失败：${e.message || e}`, 'error'); return null; }
+        }
+        async function loadDashboard()        { appState.dashboard      = await ensureLoaded('dashboard', () => API.get('/api/v1/dashboard/overview')); }
+        async function loadToken()            { appState.token          = await ensureLoaded('token',     () => API.get('/api/v1/dashboard/token')); }
+        async function loadAnalytics()        { appState.analytics      = await ensureLoaded('analytics', () => API.get('/api/v1/dashboard/analytics')); }
+        async function loadAgents()           { appState.agents         = await ensureLoaded('agents',    () => API.list('/api/v1/agents')); }
+        async function loadSkills()           { appState.skills         = await ensureLoaded('skills',    () => API.list('/api/v1/skills')); }
+        async function loadModels()           { appState.models         = await ensureLoaded('models',    () => API.list('/api/v1/models')); }
+        async function loadChannels()         { appState.channels       = await ensureLoaded('channels',  () => API.list('/api/v1/channels')); }
+        async function loadDatasets()         { appState.datasets       = await ensureLoaded('datasets',  () => API.list('/api/v1/datasets')); }
+        async function loadTriggers()         { appState.triggers       = await ensureLoaded('triggers',  () => API.list('/api/v1/triggers')); }
+        async function loadWorkflows()        { appState.workflows      = await ensureLoaded('workflows', () => API.list('/api/v1/workflows')); }
+        async function loadVersions()         { appState.versions       = await ensureLoaded('versions',  () => API.list('/api/v1/runtime/versions')); }
+        async function loadRuntimeOverview()  { appState.runtimeOverview= await ensureLoaded('runtime',   () => API.get('/api/v1/runtime/overview')); }
+
+        // =========================== 操作 ===========================
+        function escapeHtml(s) {
+            return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        let currentPage = null;
+        async function submitCreateAgent() {
+            const name = document.getElementById('agentName')?.value?.trim();
+            const description = document.getElementById('agentDesc')?.value?.trim() || '';
+            const identity = document.getElementById('agentIdentity')?.value?.trim() || '';
+            if (!name) { toast('请输入智能体名称', 'error'); return; }
+            const btn = document.getElementById('agentCreateSubmit');
+            if (btn) { btn.disabled = true; btn.textContent = '提交中…'; }
+            try {
+                const body = { name, description, identity };
+                const a = await API.post('/api/v1/agents', body);
+                toast(`已创建：${a?.name || a?.id}`, 'success');
+                appState.agents = []; appState.loadedAgents = false;
+                switchPage('builder-agents');
+            } catch (e) {
+                toast(`创建失败：${e.message || e}`, 'error');
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = '下一步'; }
+            }
+        }
+        async function deleteAgent(id) {
+            if (!confirm(`确定删除智能体 ${id} 吗？`)) return;
+            try { await API.del(`/api/v1/agents/${encodeURIComponent(id)}`); toast('已删除', 'success'); appState.loadedAgents = false; renderPage('builder-agents'); }
+            catch (e) { toast(`删除失败：${e.message || e}`, 'error'); }
+        }
+
+        // =========================== 页面渲染 ===========================
+        function renderPage(pageId) {
+            const container = document.getElementById('mainContent');
+            let html = '';
+
+            // 页面标题映射
+            const titles = {
+                'dashboard-overview': { title: '📊 平台指标', desc: '查看平台整体运营数据' },
+                'dashboard-token': { title: '💰 Token分析', desc: '分析Token消耗与缓存命中率' },
+                'dashboard-analytics': { title: '📈 业务分析', desc: '用户、问题、任务多维分析' },
+                'builder-agents': { title: '🤖 智能体列表', desc: '管理所有智能体' },
+                'builder-agent-create': { title: '✨ 创建智能体', desc: '分步创建新智能体' },
+                'builder-channels': { title: '🔌 模型通道', desc: '管理模型通道配置' },
+                'builder-models': { title: '⚙️ 模型设置', desc: '配置全局模型参数' },
+                'builder-skills': { title: '🛠️ 技能列表', desc: '管理技能' },
+                'builder-tools': { title: '🔧 工具集成', desc: '管理可集成的API工具' },
+                'builder-mcp': { title: '⚡ MCP设置', desc: '配置MCP服务器连接' },
+                'builder-datasets': { title: '📊 数据集', desc: '管理结构化数据集' },
+                'builder-knowledge': { title: '📚 知识库', desc: '管理知识库文档' },
+                'builder-components': { title: '🧩 组件库', desc: '管理组件模板' },
+                'builder-triggers': { title: '⚡ 触发规则', desc: '管理触发规则' },
+                'builder-workflows': { title: '📐 流程编排', desc: '可视化编排工作流' },
+                'builder-scheduler': { title: '📋 任务调度', desc: '查看和管理定时任务' },
+                'runtime-overview': { title: '🚀 执行总览', desc: '实时运行状态监控' },
+                'runtime-logs': { title: '📋 运行记录', desc: '所有执行记录' },
+                'runtime-gateway': { title: '🧭 路由网关', desc: '路由策略与配额管理' },
+                'runtime-memory': { title: '🧠 记忆管理', desc: '短期/长期记忆管理' },
+                'runtime-optimize': { title: '📈 效果优化', desc: '评估/A-B测试/优化建议' },
+                'runtime-versions': { title: '📦 版本管理', desc: '版本列表与灰度发布' },
+                'platform-users': { title: '👤 用户管理', desc: '管理平台用户' },
+                'platform-tenants': { title: '🏢 租户管理', desc: '管理多租户' },
+                'platform-permissions': { title: '🔐 权限空间', desc: 'RBAC权限配置' },
+                'platform-audit': { title: '📋 操作日志', desc: '查看审计日志' },
+                'platform-export': { title: '📤 日志导出', desc: '导出审计日志' },
+            };
+
+            const info = titles[pageId] || { title: '页面', desc: '' };
+
+            // 根据不同页面渲染内容
+            switch (pageId) {
+                case 'dashboard-overview': {
+                    const d = appState.dashboard;
+                    const recentRows = (d?.recentAgents || []).slice(0, 5).map(a => `
+                        <tr><td>${escapeHtml(a.name)}</td><td>${escapeHtml(a.id)}</td><td><span class="badge-status ${a.status === 'ACTIVE' ? 'success' : 'pending'}">${escapeHtml(a.status || '-')}</span></td><td>${a.updatedAt ? new Date(a.updatedAt).toLocaleString('zh-CN') : '-'}</td></tr>
+                    `).join('') || '<tr><td colspan="4" style="color:#94A3B8;text-align:center;padding:1rem;">暂无数据</td></tr>';
+                    html = `
+                        <div class="page-title">${info.title}</div>
+                        <div class="page-desc">${info.desc}</div>
+                        <div class="stat-grid">
+                            <div class="stat-card"><div class="number">${d?.agentTotal ?? '-'}</div><div class="label">Agent 数</div></div>
+                            <div class="stat-card"><div class="number">${d?.todayInvocations ?? '-'}</div><div class="label">今日调用</div></div>
+                            <div class="stat-card"><div class="number">${d?.errorCount24h ?? '-'}</div><div class="label">24h 错误</div></div>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>名称</th><th>ID</th><th>状态</th><th>更新时间</th></tr></thead>
+                                <tbody>${recentRows}</tbody>
+                            </table>
+                        </div>
+                    `;
+                    if (!d) loadDashboard().then(() => { if (currentPage === pageId) renderPage(pageId); });
+                    break;
+                }
+
+                case 'dashboard-token': {
+                    const t = appState.token;
+                    const byAgentRows = Object.entries(t?.byAgent || {}).map(([k, v]) => `<tr><td>${escapeHtml(k)}</td><td>${v}</td></tr>`).join('') || '<tr><td colspan="2" style="color:#94A3B8;text-align:center;padding:1rem;">暂无数据</td></tr>';
+                    html = `
+                        <div class="page-title">${info.title}</div>
+                        <div class="page-desc">${info.desc}</div>
+                        <div class="stat-grid">
+                            <div class="stat-card"><div class="number">${t?.totalTokens ?? '-'}</div><div class="label">总 Token</div></div>
+                            <div class="stat-card"><div class="number">${t?.promptTokens ?? '-'}</div><div class="label">输入</div></div>
+                            <div class="stat-card"><div class="number">${t?.completionTokens ?? '-'}</div><div class="label">输出</div></div>
+                        </div>
+                        <div class="table-wrap">
+                            <table><thead><tr><th>智能体</th><th>Token</th></tr></thead><tbody>${byAgentRows}</tbody></table>
+                        </div>
+                    `;
+                    if (!t) loadToken().then(() => { if (currentPage === pageId) renderPage(pageId); });
+                    break;
+                }
+
+                case 'dashboard-analytics': {
+                    const a = appState.analytics;
+                    const tsRows = (a?.timeseries || []).slice(0, 7).map(b => `<tr><td>${escapeHtml(b.date || (b.timestamp ? new Date(b.timestamp).toLocaleDateString('zh-CN') : '-'))}</td><td>${b.value ?? b.tokens ?? 0}</td></tr>`).join('') || '<tr><td colspan="2" style="color:#94A3B8;text-align:center;padding:1rem;">暂无数据</td></tr>';
+                    html = `
+                        <div class="page-title">${info.title}</div>
+                        <div class="page-desc">${info.desc}</div>
+                        <div class="stat-grid">
+                            <div class="stat-card"><div class="number">${a?.dau ?? '-'}</div><div class="label">DAU</div></div>
+                            <div class="stat-card"><div class="number">${a ? (a.retentionRate7d * 100).toFixed(1) + '%' : '-'}</div><div class="label">7日留存</div></div>
+                            <div class="stat-card"><div class="number">${a ? (a.conversionRate * 100).toFixed(1) + '%' : '-'}</div><div class="label">转化率</div></div>
+                            <div class="stat-card"><div class="number">${a?.totalInvocations ?? '-'}</div><div class="label">累计调用</div></div>
+                        </div>
+                        <div class="table-wrap">
+                            <table><thead><tr><th>日期</th><th>调用量</th></tr></thead><tbody>${tsRows}</tbody></table>
+                        </div>
+                    `;
+                    if (!a) loadAnalytics().then(() => { if (currentPage === pageId) renderPage(pageId); });
+                    break;
+                }
+
+                case 'builder-agents': {
+                    const agentRows = (appState.agents || []).map(a => `
+                        <tr>
+                            <td>${escapeHtml(a.name)}</td>
+                            <td><code style="font-size:.8rem;color:#64748B;">${escapeHtml(a.id)}</code></td>
+                            <td><span class="badge-status ${a.status === 'RUNNING' ? 'success' : a.status === 'PAUSED' ? 'warning' : 'pending'}">${escapeHtml(a.status || 'DRAFT')}</span></td>
+                            <td>${escapeHtml(a.identity || '-')}</td>
+                            <td>
+                                <span class="action-link">编辑</span>
+                                <span class="action-link danger" onclick="deleteAgent('${escapeHtml(a.id)}')">删除</span>
+                            </td>
+                        </tr>
+                    `).join('') || '<tr><td colspan="5" style="color:#94A3B8;text-align:center;padding:2rem;">暂无智能体</td></tr>';
+                    html = `
+                        <div class="page-title">${info.title}</div>
+                        <div class="page-desc">${info.desc}</div>
+                        <div class="filter-bar">
+                            <input type="text" placeholder="搜索智能体..." />
+                            <button class="btn-add" onclick="switchPage('builder-agent-create')"><i class="fas fa-plus"></i> 创建智能体</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>名称</th><th>ID</th><th>状态</th><th>标识</th><th>操作</th></tr></thead>
+                                <tbody>${agentRows}</tbody>
+                            </table>
+                        </div>
+                    `;
+                    if (!appState.loadedAgents) { appState.loadedAgents = true; loadAgents().then(() => { if (currentPage === pageId) renderPage(pageId); }); }
+                    break;
+                }
+
+                case 'builder-agent-create':
+                    html = `
+                        <div class="page-title">${info.title}</div>
+                        <div class="page-desc">${info.desc}</div>
+                        <div style="background:white;border:1px solid #E2E8F0;border-radius:12px;padding:1.5rem;max-width:700px;">
+                            <div style="display:flex;gap:1rem;margin-bottom:1.5rem;border-bottom:1px solid #E2E8F0;padding-bottom:0.75rem;">
+                                <span style="background:#F97316;color:white;padding:0.2rem 0.8rem;border-radius:9999px;font-size:0.8rem;">1</span>
+                                <span style="font-weight:500;">基础信息</span>
+                                <span style="color:#94A3B8;">→</span>
+                                <span style="color:#94A3B8;">2. 提示词与模型</span>
+                                <span style="color:#94A3B8;">→</span>
+                                <span style="color:#94A3B8;">3. 技能与资源</span>
+                                <span style="color:#94A3B8;">→</span>
+                                <span style="color:#94A3B8;">4. 触发与发布</span>
+                            </div>
+                            <div class="form-group" style="margin-bottom:1rem;">
+                                <label style="display:block;font-size:0.85rem;font-weight:500;color:#64748B;margin-bottom:0.2rem;">名称 *</label>
+                                <input id="agentName" type="text" placeholder="输入智能体名称" style="width:100%;border:1px solid #E2E8F0;border-radius:6px;padding:0.4rem 0.75rem;outline:none;" />
+                            </div>
+                            <div class="form-group" style="margin-bottom:1rem;">
+                                <label style="display:block;font-size:0.85rem;font-weight:500;color:#64748B;margin-bottom:0.2rem;">描述</label>
+                                <textarea id="agentDesc" rows="2" placeholder="简要描述" style="width:100%;border:1px solid #E2E8F0;border-radius:6px;padding:0.4rem 0.75rem;outline:none;font-family:inherit;"></textarea>
+                            </div>
+                            <div class="form-group" style="margin-bottom:1rem;">
+                                <label style="display:block;font-size:0.85rem;font-weight:500;color:#64748B;margin-bottom:0.2rem;">标识 (identity)</label>
+                                <input id="agentIdentity" type="text" placeholder="可选：业务标识，如 sales-bot" style="width:100%;border:1px solid #E2E8F0;border-radius:6px;padding:0.4rem 0.75rem;outline:none;" />
+                            </div>
+                            <div style="display:flex;gap:0.75rem;justify-content:flex-end;border-top:1px solid #E2E8F0;padding-top:1rem;margin-top:1rem;">
+                                <button style="padding:0.4rem 1.2rem;border-radius:6px;border:1px solid #E2E8F0;background:transparent;cursor:pointer;" onclick="switchPage('builder-agents')">取消</button>
+                                <button id="agentCreateSubmit" style="padding:0.4rem 1.2rem;border-radius:6px;border:none;background:#F97316;color:white;cursor:pointer;" onclick="submitCreateAgent()">下一步</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'builder-channels': {
+                    const channelRows = (appState.channels || []).map(c => `
+                        <tr><td><code style="font-size:.8rem;">${escapeHtml(c.id)}</code></td><td>${escapeHtml(c.vendor)}</td><td>${escapeHtml(c.apiEndpoint || '-')}</td><td>${c.rateLimitRpm ?? '-'}</td><td><span class="badge-status ${c.enabled ? 'success' : 'pending'}">${c.enabled ? '启用' : '停用'}</span></td><td><span class="action-link">编辑</span></td></tr>
+                    `).join('') || '<tr><td colspan="6" style="color:#94A3B8;text-align:center;padding:2rem;">暂无通道</td></tr>';
+                    html = `
+                        <div class="page-title">${info.title}</div>
+                        <div class="page-desc">${info.desc}</div>
+                        <div class="filter-bar"><button class="btn-add" onclick="alert('新建通道表单待接入')"><i class="fas fa-plus"></i> 新建通道</button></div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>ID</th><th>提供商</th><th>端点</th><th>限流(RPM)</th><th>状态</th><th>操作</th></tr></thead>
+                                <tbody>${channelRows}</tbody>
+                            </table>
+                        </div>
+                    `;
+                    if (!appState.loadedChannels) { appState.loadedChannels = true; loadChannels().then(() => { if (currentPage === pageId) renderPage(pageId); }); }
+                    break;
+                }
+
+                case 'builder-models': {
+                    const modelRows = (appState.models || []).map(m => `
+                        <tr><td><code style="font-size:.8rem;">${escapeHtml(m.id)}</code></td><td>${escapeHtml(m.vendor)}</td><td>${escapeHtml(m.modelName)}</td><td>${m.contextWindow ?? '-'}</td><td>${m.defaultTemperature ?? '-'}</td><td><span class="badge-status ${m.enabled ? 'success' : 'pending'}">${m.enabled ? '启用' : '停用'}</span></td></tr>
+                    `).join('') || '<tr><td colspan="6" style="color:#94A3B8;text-align:center;padding:2rem;">暂无模型</td></tr>';
+                    html = `
+                        <div class="page-title">${info.title}</div>
+                        <div class="page-desc">${info.desc}</div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+                            <div style="color:#64748B;font-size:.85rem;">全局参数（演示）：Temperature / Top P / Max Tokens 仅在客户端保存，模型级参数如下。</div>
+                            <button class="btn-add" onclick="alert('新建模型表单待接入')"><i class="fas fa-plus"></i> 新建模型</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table><thead><tr><th>ID</th><th>厂商</th><th>模型名</th><th>上下文</th><th>温度</th><th>状态</th></tr></thead><tbody>${modelRows}</tbody></table>
+                        </div>
+                    `;
+                    if (!appState.loadedModels) { appState.loadedModels = true; loadModels().then(() => { if (currentPage === pageId) renderPage(pageId); }); }
+                    break;
+                }
+
+                case 'builder-skills': {
+                    const skillRows = (appState.skills || []).map(s => `
+                        <tr><td>${escapeHtml(s.displayName || s.name)}</td><td>${escapeHtml((s.description || '').slice(0, 60))}</td><td>${s.bindingCount ?? 0}</td><td>${escapeHtml(s.type || '-')}</td><td><span class="action-link">详情</span></td></tr>
+                    `).join('') || '<tr><td colspan="5" style="color:#94A3B8;text-align:center;padding:2rem;">暂无技能</td></tr>';
+                    html = `
+                        <div class="page-title">${info.title}</div>
+                        <div class="page-desc">${info.desc}</div>
+                        <div class="filter-bar"><button class="btn-add" onclick="alert('创建技能表单待接入')"><i class="fas fa-plus"></i> 创建技能</button></div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>名称</th><th>描述</th><th>绑定</th><th>类型</th><th>操作</th></tr></thead>
+                                <tbody>${skillRows}</tbody>
+                            </table>
+                        </div>
+                    `;
+                    if (!appState.loadedSkills) { appState.loadedSkills = true; loadSkills().then(() => { if (currentPage === pageId) renderPage(pageId); }); }
+                    break;
+                }
+
+                case 'builder-tools':
+                    html = `
+                        <div class="page-title">${info.title}</div>
+                        <div class="page-desc">${info.desc}</div>
+                        <div class="filter-bar"><button class="btn-add" onclick="alert('新建工具（演示）')"><i class="fas fa-plus"></i> 新建工具</button></div>
+                        <div class="table-wrap">
+                            <table><thead><tr><th>名称</th><th>类型</th><th>描述</th><th>操作</th></tr></thead>
+                            <tbody><tr><td>JDBC API</td><td>API</td><td>数据库查询</td><td><span class="action-link">编辑</span><span class="action-link danger">删除</span></td></tr>
+                            <tr><td>MCP-SQL-Adapter</td><td>MCP</td><td>SQL适配</td><td><span class="action-link">编辑</span><span class="action-link danger">删除</span></td></tr></tbody></table>
+                        </div>
+                    `;
+                    break;
+
+                case 'builder-mcp':
+                    html = `
+                        <div class="page-title">${info.title}</div>
+                        <div class="page-desc">${info.desc}</div>
+                        <div class="filter-bar"><button class="btn-add" onclick="alert('添加MCP（演示）')"><i class="fas fa-plus"></i> 添加MCP</button></div>
+                        <div class="table-wrap">
+                            <table><thead><tr><th>名称</th><th>URL</th><th>协议</th><th>状态</th><th>操作</th></tr></thead>
+                            <tbody><tr><td>本地MCP</td><td>http://localhost:8080</td><td>HTTP</td><td><span class="badge-status success">在线</span></td><td><span class="action-link">测试</span><span class="action-link danger">删除</span></td></tr></tbody></table>
+                        </div>
+                    `;
+                    break;
+
+                case 'builder-datasets': {
+                    const dsRows = (appState.datasets || []).map(d => `
+                        <tr><td>${escapeHtml(d.name)}</td><td>${escapeHtml(d.format || '-')}</td><td>${escapeHtml(d.version || '-')}</td><td>${d.sizeBytes ? Math.round(d.sizeBytes/1024) + ' KB' : '-'}</td><td><span class="badge-status success">${escapeHtml(d.status || 'READY')}</span></td></tr>
+                    `).join('') || '<tr><td colspan="5" style="color:#94A3B8;text-align:center;padding:2rem;">暂无数据集</td></tr>';
+                    html = `
+                        <div class="page-title">${info.title}</div>
+                        <div class="page-desc">${info.desc}</div>
+                        <div class="filter-bar"><button class="btn-add" onclick="alert('新建数据集表单待接入')"><i class="fas fa-plus"></i> 新建数据集</button></div>
+                        <div class="table-wrap">
+                            <table><thead><tr><th>名称</th><th>格式</th><th>版本</th><th>大小</th><th>状态</th></tr></thead><tbody>${dsRows}</tbody></table>
+                        </div>
+                    `;
+                    if (!appState.loadedDatasets) { appState.loadedDatasets = true; loadDatasets().then(() => { if (currentPage === pageId) renderPage(pageId); }); }
+                    break;
+                }
+
+                case 'builder-knowledge':
+                    html = `
+                        <div class="page-title">${info.title}</div>
+                        <div class="page-desc">${info.desc}</div>
+                        <div class="filter-bar"><button class="btn-add" onclick="alert('新建知识库（演示）')"><i class="fas fa-plus"></i> 新建知识库</button></div>
+                        <div class="table-wrap">
+                            <table><thead><tr><th>名称</th><th>文档数</th><th>大小</th><th>状态</th></tr></thead>
+                            <tbody><tr><td>产品手册 v2.1</td><td>45</td><td>156 MB</td><td><span class="badge-status success">已就绪</span></td></tr>
+                            <tr><td>技术文档库</td><td>128</td><td>890 MB</td><td><span class="badge-status success">已就绪</span></td></tr></tbody></table>
+                        </div>
+                    `;
+                    break;
+
+                case 'builder-components':
+                    html = `
+                        <div class="page-title">${info.title}</div>
+                        <div class="page-desc">${info.desc}</div>
+                        <div class="filter-bar"><button class="btn-add" onclick="alert('新建组件（演示）')"><i class="fas fa-plus"></i> 新建组件</button></div>
+                        <div class="table-wrap">
+                            <table><thead><tr><th>名称</th><th>类型</th><th>使用次数</th><th>状态</th></tr></thead>
+                            <tbody><tr><td>周报PPT模板</td><td>文档模板</td><td>12</td><td><span class="badge-status success">已就绪</span></td></tr>
+                            <tr><td>销售月报表</td><td>报表模板</td><td>8</td><td><span class="badge-status success">已就绪</span></td></tr></tbody></table>
+                        </div>
+                    `;
+                    break;
+
+                case 'builder-triggers': {
+                    const triggerRows = (appState.triggers || []).map(t => `
+                        <tr><td>${escapeHtml(t.name)}</td><td>${escapeHtml(t.type)}</td><td><code style="font-size:.8rem;">${escapeHtml(t.agentId || '-')}</code></td><td>${escapeHtml(t.schedule || '-')}</td><td><span class="badge-status ${t.enabled ? 'success' : 'pending'}">${t.enabled ? '启用' : '停用'}</span></td><td><span class="action-link">编辑</span></td></tr>
+                    `).join('') || '<tr><td colspan="6" style="color:#94A3B8;text-align:center;padding:2rem;">暂无触发规则</td></tr>';
+                    html = `
+                        <div class="page-title">${info.title}</div>
+                        <div class="page-desc">${info.desc}</div>
+                        <div class="filter-bar"><button class="btn-add" onclick="alert('新建规则表单待接入')"><i class="fas fa-plus"></i> 新建规则</button></div>
+                        <div class="table-wrap">
+                            <table><thead><tr><th>名称</th><th>类型</th><th>目标 Agent</th><th>调度</th><th>状态</th><th>操作</th></tr></thead>
+                            <tbody>${triggerRows}</tbody>
+                        </div>
+                    `;
+                    if (!appState.loadedTriggers) { appState.loadedTriggers = true; loadTriggers().then(() => { if (currentPage === pageId) renderPage(pageId); }); }
+                    break;
+                }
+
+                case 'builder-workflows': {
+                    const wfRows = (appState.workflows || []).map(w => `
+                        <tr><td>${escapeHtml(w.name)}</td><td>${escapeHtml((w.description || '').slice(0, 80))}</td><td><span class="badge-status ${w.published ? 'success' : 'pending'}">${w.published ? '已发布' : '草稿'}</span></td><td><span class="action-link">编辑</span></td></tr>
+                    `).join('') || '<tr><td colspan="4" style="color:#94A3B8;text-align:center;padding:2rem;">暂无流程</td></tr>';
+                    html = `
+                        <div class="page-title">${info.title}</div>
+                        <div class="page-desc">${info.desc}</div>
+                        <div class="filter-bar"><button class="btn-add" onclick="alert('流程画布编辑器待接入')"><i class="fas fa-plus"></i> 新建流程</button></div>
+                        <div class="canvas-placeholder">
+                            <div class="icon-big"><i class="fas fa-sitemap"></i></div>
+                            <p>拖拽节点构建工作流（编辑器待接入）</p>
+                        </div>
+                        <div style="margin-top:1rem;">
+                            <div class="table-wrap">
+                                <table><thead><tr><th>名称</th><th>描述</th><th>状态</th><th>操作</th></tr></thead>
+                                <tbody>${wfRows}</tbody>
+                            </div>
+                        </div>
+                    `;
+                    if (!appState.loadedWorkflows) { appState.loadedWorkflows = true; loadWorkflows().then(() => { if (currentPage === pageId) renderPage(pageId); }); }
+                    break;
+                }
+
+                case 'builder-scheduler':
+                    html = `
+                        <div class="page-title">${info.title}</div>
+                        <div class="page-desc">${info.desc}</div>
+                        <div class="filter-bar"><button class="btn-add" onclick="alert('新建任务（演示）')"><i class="fas fa-plus"></i> 新建任务</button></div>
+                        <div class="table-wrap">
+                            <table><thead><tr><th>任务名称</th><th>Cron</th><th>状态</th><th>最近执行</th><th>操作</th></tr></thead>
+                            <tbody><tr><td>每日销售日报</td><td>0 9 * * *</td><td><span class="badge-status success">运行中</span></td><td>2026-07-25 09:00</td><td><span class="action-link">手动执行</span><span class="action-link danger">删除</span></td></tr>
+                            <tr><td>周度竞品分析</td><td>0 8 * * 1</td><td><span class="badge-status info">空闲</span></td><td>2026-07-22 08:00</td><td><span class="action-link">手动执行</span><span class="action-link danger">删除</span></td></tr></tbody></table>
+                        </div>
+                    `;
+                    break;
+
+                case 'runtime-overview': {
+                    const r = appState.runtimeOverview;
+                    const checks = (r?.checks || []).map(c => `
+                        <tr><td>${escapeHtml(c.name)}</td><td><span class="badge-status ${c.status === 'UP' ? 'success' : c.status === 'DEGRADED' ? 'warning' : 'pending'}">${escapeHtml(c.status)}</span></td><td>${escapeHtml(c.detail || '-')}</td></tr>
+                    `).join('') || '<tr><td colspan="3" style="color:#94A3B8;text-align:center;padding:1rem;">暂无健康检查</td></tr>';
+                    html = `
+                        <div class="page-title">${info.title}</div>
+                        <div class="page-desc">${info.desc}</div>
+                        <div class="stat-grid">
+                            <div class="stat-card"><div class="number">${r ? r.instanceOnline + '/' + r.instanceTotal : '-'}</div><div class="label">实例在线</div></div>
+                            <div class="stat-card"><div class="number">${r ? r.qps.toFixed(2) : '-'}</div><div class="label">QPS</div></div>
+                            <div class="stat-card"><div class="number">${r ? (r.errorRate * 100).toFixed(2) + '%' : '-'}</div><div class="label">错误率</div></div>
+                            <div class="stat-card"><div class="number">${r?.p95LatencyMs ?? '-'}ms</div><div class="label">P95 延迟</div></div>
+                            <div class="stat-card"><div class="number">${r?.p99LatencyMs ?? '-'}ms</div><div class="label">P99 延迟</div></div>
+                            <div class="stat-card"><div class="number">${r?.requestCount24h ?? '-'}</div><div class="label">24h 请求</div></div>
+                        </div>
+                        <div class="table-wrap">
+                            <table><thead><tr><th>健康检查</th><th>状态</th><th>详情</th></tr></thead>
+                            <tbody>${checks}</tbody>
+                            </table>
+                        </div>
+                    `;
+                    if (!appState.loadedRuntime) { appState.loadedRuntime = true; loadRuntimeOverview().then(() => { if (currentPage === pageId) renderPage(pageId); }); }
+                    break;
+                }
+
+                case 'runtime-logs':
+                    html = `
+                        <div class="page-title">${info.title}</div>
+                        <div class="page-desc">${info.desc}</div>
+                        <div class="filter-bar"><input type="text" placeholder="搜索执行记录..." /></div>
+                        <div class="table-wrap">
+                            <table><thead><tr><th>ID</th><th>Agent</th><th>状态</th><th>耗时</th><th>时间</th></tr></thead>
+                            <tbody><tr><td>run-001</td><td>销售分析</td><td><span class="badge-status success">成功</span></td><td>2.1s</td><td>12:30</td></tr>
+                            <tr><td>run-002</td><td>客服助手</td><td><span class="badge-status pending">进行中</span></td><td>--</td><td>12:28</td></tr></tbody></table>
+                        </div>
+                    `;
+                    break;
+
+                case 'runtime-gateway':
+                    html = `
+                        <div class="page-title">${info.title}</div>
+                        <div class="page-desc">${info.desc}</div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;max-width:700px;">
+                            <div style="background:white;border:1px solid #E2E8F0;border-radius:12px;padding:1.25rem;">
+                                <div style="font-weight:600;margin-bottom:0.5rem;">路由策略</div>
+                                <select style="width:100%;border:1px solid #E2E8F0;border-radius:6px;padding:0.4rem 0.75rem;background:white;">
+                                    <option>MultiAgent</option><option>SingleAgent</option><option>DirectLLM</option>
+                                </select>
+                            </div>
+                            <div style="background:white;border:1px solid #E2E8F0;border-radius:12px;padding:1.25rem;">
+                                <div style="font-weight:600;margin-bottom:0.5rem;">资源配额</div>
+                                <div style="display:flex;justify-content:space-between;font-size:0.9rem;"><span>并发限制</span><span>100</span></div>
+                                <div style="display:flex;justify-content:space-between;font-size:0.9rem;"><span>每日Token</span><span>1,000,000</span></div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'runtime-memory':
+                    html = `
+                        <div class="page-title">${info.title}</div>
+                        <div class="page-desc">${info.desc}</div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;max-width:700px;">
+                            <div style="background:white;border:1px solid #E2E8F0;border-radius:12px;padding:1.25rem;">
+                                <div style="font-weight:600;margin-bottom:0.5rem;">短期记忆</div>
+                                <div style="font-size:0.85rem;color:#64748B;">会话上下文管理</div>
+                            </div>
+                            <div style="background:white;border:1px solid #E2E8F0;border-radius:12px;padding:1.25rem;">
+                                <div style="font-weight:600;margin-bottom:0.5rem;">长期记忆</div>
+                                <div style="font-size:0.85rem;color:#64748B;">向量库记忆管理</div>
+                            </div>
+                            <div style="background:white;border:1px solid #E2E8F0;border-radius:12px;padding:1.25rem;grid-column:span 2;">
+                                <div style="font-weight:600;margin-bottom:0.5rem;">记忆配置</div>
+                                <div style="font-size:0.85rem;color:#64748B;">提取阈值：0.6（中等）</div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'runtime-optimize':
+                    html = `
+                        <div class="page-title">${info.title}</div>
+                        <div class="page-desc">${info.desc}</div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;max-width:700px;">
+                            <div style="background:white;border:1px solid #E2E8F0;border-radius:12px;padding:1.25rem;text-align:center;">
+                                <div style="font-size:2rem;">📊</div>
+                                <div style="font-weight:600;">评估集管理</div>
+                                <div style="font-size:0.8rem;color:#64748B;">12个测试用例</div>
+                            </div>
+                            <div style="background:white;border:1px solid #E2E8F0;border-radius:12px;padding:1.25rem;text-align:center;">
+                                <div style="font-size:2rem;">🔬</div>
+                                <div style="font-weight:600;">A/B测试</div>
+                                <div style="font-size:0.8rem;color:#64748B;">2个进行中</div>
+                            </div>
+                            <div style="background:white;border:1px solid #E2E8F0;border-radius:12px;padding:1.25rem;text-align:center;">
+                                <div style="font-size:2rem;">💡</div>
+                                <div style="font-weight:600;">优化建议</div>
+                                <div style="font-size:0.8rem;color:#64748B;">3条新建议</div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+
+                case 'runtime-versions': {
+                    const verRows = (appState.versions || []).map(v => `
+                        <tr><td><code style="font-size:.8rem;">${escapeHtml(v.agentId)}</code></td><td>${escapeHtml(v.version)}</td><td>${v.releasedAt ? new Date(v.releasedAt).toLocaleString('zh-CN') : '-'}</td><td>${escapeHtml(v.author || '-')}</td><td><span class="badge-status ${v.active ? 'success' : 'info'}">${v.active ? 'active' : 'archived'}</span></td><td>${v.active ? '<span class="action-link">回滚</span>' : ''}<span class="action-link">详情</span></td></tr>
+                    `).join('') || '<tr><td colspan="6" style="color:#94A3B8;text-align:center;padding:2rem;">暂无版本</td></tr>';
+                    html = `
+                        <div class="page-title">${info.title}</div>
+                        <div class="page-desc">${info.desc}</div>
+                        <div class="table-wrap">
+                            <table><thead><tr><th>Agent</th><th>版本</th><th>发布时间</th><th>发布人</th><th>状态</th><th>操作</th></tr></thead>
+                            <tbody>${verRows}</tbody>
+                        </div>
+                    `;
+                    if (!appState.loadedVersions) { appState.loadedVersions = true; loadVersions().then(() => { if (currentPage === pageId) renderPage(pageId); }); }
+                    break;
+                }
+
+                case 'platform-users':
+                case 'platform-tenants':
+                case 'platform-permissions':
+                    html = `
+                        <div class="page-title">${info.title}</div>
+                        <div class="page-desc">${info.desc}</div>
+                        <div class="filter-bar"><button class="btn-add" onclick="alert('新建（演示）')"><i class="fas fa-plus"></i> 新建</button></div>
+                        <div class="table-wrap">
+                            <table><thead><tr><th>名称</th><th>状态</th><th>操作</th></tr></thead>
+                            <tbody><tr><td>演示数据</td><td><span class="badge-status success">正常</span></td><td><span class="action-link">编辑</span><span class="action-link danger">删除</span></td></tr></tbody>
+                        </div>
+                    `;
+                    break;
+
+                case 'platform-audit':
+                case 'platform-export':
+                    html = `
+                        <div class="page-title">${info.title}</div>
+                        <div class="page-desc">${info.desc}</div>
+                        <div class="filter-bar"><input type="text" placeholder="搜索日志..." /></div>
+                        <div class="table-wrap">
+                            <table><thead><tr><th>用户</th><th>操作</th><th>资源</th><th>时间</th></tr></thead>
+                            <tbody><tr><td>张三</td><td>创建Agent</td><td>销售分析</td><td>10:20</td></tr>
+                            <tr><td>李四</td><td>更新模型</td><td>GPT-4</td><td>09:45</td></tr></tbody>
+                        </div>
+                    `;
+                    break;
+
+                default:
+                    html = `
+                        <div class="page-title">📄 ${info.title}</div>
+                        <div class="page-desc">${info.desc}</div>
+                        <div style="color:#94A3B8;padding:2rem;text-align:center;">页面内容待完善</div>
+                    `;
+            }
+
+            container.innerHTML = html;
+            currentPage = pageId;
+        }
+
+        // =========================== 菜单构建 ===========================
+        function buildSidebar(tabKey) {
+            const sidebar = document.getElementById('sidebar');
+            const config = menuConfig[tabKey];
+            if (!config) {
+                sidebar.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+            config.groups.forEach(group => {
+                html += `<div class="menu-group-label">${group.label}</div>`;
+                group.items.forEach(item => {
+                    html += `
+                        <div class="menu-item" data-page="${item.id}" onclick="switchPage('${item.id}')">
+                            <span class="icon"><i class="fas ${item.icon}"></i></span>
+                            ${item.label}
+                        </div>
+                    `;
+                });
+            });
+            sidebar.innerHTML = html;
+
+            // 高亮第一个菜单项
+            const first = sidebar.querySelector('.menu-item');
+            if (first) first.classList.add('active');
+        }
+
+        // =========================== 页面切换 ===========================
+        function switchPage(pageId) {
+            // 查找所属的tab
+            let tabKey = null;
+            for (const [key, config] of Object.entries(menuConfig)) {
+                let found = false;
+                config.groups.forEach(group => {
+                    group.items.forEach(item => {
+                        if (item.id === pageId) found = true;
+                    });
+                });
+                if (found) tabKey = key;
+            }
+
+            if (!tabKey) return;
+
+            // 更新顶部Tab高亮
+            document.querySelectorAll('.top-menu .tab').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.tab === tabKey);
+            });
+
+            // 重建侧栏
+            buildSidebar(tabKey);
+
+            // 高亮当前菜单项
+            const sidebar = document.getElementById('sidebar');
+            sidebar.querySelectorAll('.menu-item').forEach(el => {
+                el.classList.toggle('active', el.dataset.page === pageId);
+            });
+
+            // 渲染内容
+            renderPage(pageId);
+        }
+
+        // =========================== 顶部Tab切换 ===========================
+        document.querySelectorAll('.top-menu .tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                const tabKey = this.dataset.tab;
+                // 找到该tab下的第一个菜单项
+                const config = menuConfig[tabKey];
+                if (!config) return;
+                const firstItem = config.groups[0]?.items[0];
+                if (firstItem) {
+                    switchPage(firstItem.id);
+                }
+            });
+        });
+
+        // =========================== 初始化 ===========================
+        document.addEventListener('DOMContentLoaded', function() {
+            // 默认选中第一个tab的第一个菜单
+            const firstTab = document.querySelector('.top-menu .tab');
+            if (firstTab) {
+                const tabKey = firstTab.dataset.tab;
+                const config = menuConfig[tabKey];
+                const firstItem = config.groups[0]?.items[0];
+                if (firstItem) {
+                    switchPage(firstItem.id);
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>

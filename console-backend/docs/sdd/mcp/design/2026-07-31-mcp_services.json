@@ -1,0 +1,22 @@
+[
+  {
+    "id": 1,
+    "enterprise_id": 0,
+    "name": "web_search",
+    "alias": "联网搜索",
+    "description": "平台样例 MCP：联网搜索（ClawAgent mcp_web_search），Agent 可 tools/call 取实时检索结果",
+    "enabled": true,
+    "transport_type": "http-streamable",
+    "url": "http://10.212.70.23:8080/mcp-servers/search",
+    "headers": {},
+    "auth_type": "bearer",
+    "auth_config": {
+      "token": "c54e3d50-14b1-419a-a112-3bdca96b3af0"
+    },
+    "advanced_config": {
+      "timeout": 30,
+      "retry_count": 3,
+      "retry_delay": 1
+    }
+  }
+]

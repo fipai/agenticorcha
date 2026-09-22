@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fip.chatbot.llm.dao.ChatHistoryDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.llm.domain.ChatHistory">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="message_round" jdbcType="VARCHAR" property="messageRound" />
+    <result column="content" jdbcType="VARCHAR" property="content" />
+    <result column="role_type" jdbcType="TINYINT" property="roleType"/>
+    <result column="status" jdbcType="BOOLEAN" property="status" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id, message_round, content, role_type, `status`, create_time
+  </sql>
+
+  <sql id="sample_Column_List">
+    id, message_round, content, role_type, create_time
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from chat_history
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <select id="getChatHistoryByMessageRound" resultType="com.fip.chatbot.llm.domain.ChatHistory">
+    select
+    <include refid="sample_Column_List" />
+    from chat_history
+    where message_round = #{messageRound,jdbcType=VARCHAR}
+          AND create_time &gt;= #{time,jdbcType=TIMESTAMP}
+    order by id desc
+    limit 0,#{size,jdbcType=INTEGER}
+  </select>
+  <select id="getChatHistoryByMessageRoundAndRoleType" resultType="com.fip.chatbot.llm.domain.ChatHistory">
+    select
+    <include refid="sample_Column_List" />
+    from chat_history
+    where message_round = #{messageRound,jdbcType=VARCHAR}
+    AND role_type = #{roleType,jdbcType=TINYINT}
+    AND create_time &gt;= #{time,jdbcType=TIMESTAMP}
+    order by id
+    limit 0,#{size,jdbcType=INTEGER}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from chat_history
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.llm.domain.ChatHistory" useGeneratedKeys="true">
+    insert into chat_history (message_round, content, role_type, `status`,
+      create_time)
+    values (#{messageRound,jdbcType=VARCHAR}, #{content,jdbcType=VARCHAR}, #{roleType,jdbcType=TINYINT}, #{status,jdbcType=BOOLEAN},
+      #{createTime,jdbcType=TIMESTAMP})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.llm.domain.ChatHistory" useGeneratedKeys="true">
+    insert into chat_history
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="messageRound != null">
+        message_round,
+      </if>
+      <if test="content != null">
+        content,
+      </if>
+      <if test="roleType != null">
+        role_type,
+      </if>
+      <if test="status != null">
+        `status`,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="messageRound != null">
+        #{messageRound,jdbcType=VARCHAR},
+      </if>
+      <if test="content != null">
+        #{content,jdbcType=VARCHAR},
+      </if>
+      <if test="roleType != null">
+        #{roleType,jdbcType=TINYINT},
+      </if>
+      <if test="status != null">
+        #{status,jdbcType=BOOLEAN},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+    </trim>
+    ON DUPLICATE KEY UPDATE
+    content = VALUES(content),
+    role_type = VALUES(role_type)
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.llm.domain.ChatHistory">
+    update chat_history
+    <set>
+      <if test="messageRound != null">
+        message_round = #{messageRound,jdbcType=VARCHAR},
+      </if>
+      <if test="content != null">
+        content = #{content,jdbcType=VARCHAR},
+      </if>
+      <if test="roleType != null">
+        role_type = #{roleType,jdbcType=TINYINT},
+      </if>
+      <if test="status != null">
+        `status` = #{status,jdbcType=BOOLEAN},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.llm.domain.ChatHistory">
+    update chat_history
+    set message_round = #{messageRound,jdbcType=VARCHAR},
+      content = #{content,jdbcType=VARCHAR},
+      `status` = #{status,jdbcType=BOOLEAN},
+      role_type = #{roleType,jdbcType=TINYINT},
+      create_time = #{createTime,jdbcType=TIMESTAMP}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+</mapper>

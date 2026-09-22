@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fip.chatbot.digital.dao.HumanAppearanceDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.HumanAppearance">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="human_id" jdbcType="BIGINT" property="humanId" />
+    <result column="question_fonts_color" jdbcType="VARCHAR" property="questionFontsColor" />
+    <result column="question_background_color" jdbcType="VARCHAR" property="questionBackgroundColor" />
+    <result column="reply_fonts_color" jdbcType="VARCHAR" property="replyFontsColor" />
+    <result column="reply_background_color" jdbcType="VARCHAR" property="replyBackgroundColor" />
+    <result column="theme" jdbcType="VARCHAR" property="theme" />
+    <result column="common_question_background" jdbcType="VARCHAR" property="commonQuestionBackground" />
+    <result column="common_question_border" jdbcType="VARCHAR" property="commonQuestionBorder" />
+    <result column="image_type" jdbcType="INTEGER" property="imageType" />
+    <result column="client_type" jdbcType="INTEGER" property="clientType" />
+    <result column="status" jdbcType="BOOLEAN" property="status" />
+    <result column="create_by" jdbcType="BIGINT" property="createBy" />
+    <result column="update_by" jdbcType="BIGINT" property="updateBy" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id, human_id, question_fonts_color, question_background_color, reply_fonts_color, 
+    reply_background_color, theme, common_question_background, common_question_border, image_type, client_type, `status`, create_by, update_by,
+    create_time, update_time
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from human_appearance
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from human_appearance
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.HumanAppearance" useGeneratedKeys="true">
+    insert into human_appearance (human_id, question_fonts_color, question_background_color, 
+      reply_fonts_color, reply_background_color,  theme, common_question_background, common_question_border,
+      image_type, client_type, `status`, 
+      create_by, update_by, create_time, 
+      update_time)
+    values (#{humanId,jdbcType=BIGINT}, #{questionFontsColor,jdbcType=VARCHAR}, #{questionBackgroundColor,jdbcType=VARCHAR}, 
+      #{replyFontsColor,jdbcType=VARCHAR}, #{replyBackgroundColor,jdbcType=VARCHAR}, #{theme,jdbcType=VARCHAR},
+            #{commonQuestionBackground,jdbcType=VARCHAR}, #{commonQuestionBorder,jdbcType=VARCHAR},
+            #{imageType,jdbcType=INTEGER}, #{clientType,jdbcType=INTEGER}, #{status,jdbcType=BOOLEAN},
+      #{createBy,jdbcType=BIGINT}, #{updateBy,jdbcType=BIGINT}, #{createTime,jdbcType=TIMESTAMP}, 
+      #{updateTime,jdbcType=TIMESTAMP})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.digital.domain.HumanAppearance" useGeneratedKeys="true">
+    insert into human_appearance
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="humanId != null">
+        human_id,
+      </if>
+      <if test="questionFontsColor != null">
+        question_fonts_color,
+      </if>
+      <if test="questionBackgroundColor != null">
+        question_background_color,
+      </if>
+      <if test="replyFontsColor != null">
+        reply_fonts_color,
+      </if>
+      <if test="replyBackgroundColor != null">
+        reply_background_color,
+      </if>
+      <if test="theme != null">
+        theme,
+      </if>
+      <if test="commonQuestionBackground != null">
+        common_question_background,
+      </if>
+      <if test="commonQuestionBorder != null">
+        common_question_border,
+      </if>
+      <if test="imageType != null">
+        image_type,
+      </if>
+      <if test="clientType != null">
+        client_type,
+      </if>
+      <if test="status != null">
+        `status`,
+      </if>
+      <if test="createBy != null">
+        create_by,
+      </if>
+      <if test="updateBy != null">
+        update_by,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+      <if test="updateTime != null">
+        update_time,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="humanId != null">
+        #{humanId,jdbcType=BIGINT},
+      </if>
+      <if test="questionFontsColor != null">
+        #{questionFontsColor,jdbcType=VARCHAR},
+      </if>
+      <if test="questionBackgroundColor != null">
+        #{questionBackgroundColor,jdbcType=VARCHAR},
+      </if>
+      <if test="replyFontsColor != null">
+        #{replyFontsColor,jdbcType=VARCHAR},
+      </if>
+      <if test="replyBackgroundColor != null">
+        #{replyBackgroundColor,jdbcType=VARCHAR},
+      </if>
+      <if test="theme != null">
+        #{theme,jdbcType=VARCHAR},
+      </if>
+      <if test="commonQuestionBackground != null">
+        #{commonQuestionBackground,jdbcType=VARCHAR},
+      </if>
+      <if test="commonQuestionBorder != null">
+        #{commonQuestionBorder,jdbcType=VARCHAR},
+      </if>
+      <if test="imageType != null">
+        #{imageType,jdbcType=INTEGER},
+      </if>
+      <if test="clientType != null">
+        #{clientType,jdbcType=INTEGER},
+      </if>
+      <if test="status != null">
+        #{status,jdbcType=BOOLEAN},
+      </if>
+      <if test="createBy != null">
+        #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateBy != null">
+        #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.HumanAppearance">
+    update human_appearance
+    <set>
+      <if test="humanId != null">
+        human_id = #{humanId,jdbcType=BIGINT},
+      </if>
+      <if test="questionFontsColor != null">
+        question_fonts_color = #{questionFontsColor,jdbcType=VARCHAR},
+      </if>
+      <if test="questionBackgroundColor != null">
+        question_background_color = #{questionBackgroundColor,jdbcType=VARCHAR},
+      </if>
+      <if test="replyFontsColor != null">
+        reply_fonts_color = #{replyFontsColor,jdbcType=VARCHAR},
+      </if>
+      <if test="replyBackgroundColor != null">
+        reply_background_color = #{replyBackgroundColor,jdbcType=VARCHAR},
+      </if>
+      <if test="theme != null">
+        theme = #{theme,jdbcType=VARCHAR},
+      </if>
+      <if test="commonQuestionBackground != null">
+        common_question_background = #{commonQuestionBackground,jdbcType=VARCHAR},
+      </if>
+      <if test="commonQuestionBorder != null">
+        common_question_border =  #{commonQuestionBorder,jdbcType=VARCHAR},
+      </if>
+      <if test="imageType != null">
+        image_type = #{imageType,jdbcType=INTEGER},
+      </if>
+      <if test="clientType != null">
+        client_type = #{clientType,jdbcType=INTEGER},
+      </if>
+      <if test="status != null">
+        `status` = #{status,jdbcType=BOOLEAN},
+      </if>
+      <if test="createBy != null">
+        create_by = #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateBy != null">
+        update_by = #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        update_time = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.HumanAppearance">
+    update human_appearance
+    set human_id = #{humanId,jdbcType=BIGINT},
+      question_fonts_color = #{questionFontsColor,jdbcType=VARCHAR},
+      question_background_color = #{questionBackgroundColor,jdbcType=VARCHAR},
+      reply_fonts_color = #{replyFontsColor,jdbcType=VARCHAR},
+      reply_background_color = #{replyBackgroundColor,jdbcType=VARCHAR},
+      theme = #{theme,jdbcType=VARCHAR},
+      common_question_background = #{commonQuestionBackground,jdbcType=VARCHAR},
+      common_question_border =  #{commonQuestionBorder,jdbcType=VARCHAR},
+      image_type = #{imageType,jdbcType=INTEGER},
+      client_type = #{clientType,jdbcType=INTEGER},
+      `status` = #{status,jdbcType=BOOLEAN},
+      create_by = #{createBy,jdbcType=BIGINT},
+      update_by = #{updateBy,jdbcType=BIGINT},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_time = #{updateTime,jdbcType=TIMESTAMP}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+  <delete id="deleteByHumanId" parameterType="java.lang.Long">
+    delete from human_appearance
+    where human_id = #{humanId,jdbcType=BIGINT}
+  </delete>
+
+
+  <insert id="insertOfBatch" keyColumn="id" keyProperty="id" parameterType="java.util.List" useGeneratedKeys="true">
+    insert into human_appearance (human_id, question_fonts_color, question_background_color,
+    reply_fonts_color, reply_background_color, theme, common_question_background, common_question_border,
+    image_type, client_type,
+    create_by, update_by)
+    values
+    <foreach collection="list" item="item" separator=",">
+      (
+      #{item.humanId,jdbcType=BIGINT}, #{item.questionFontsColor,jdbcType=VARCHAR}, #{item.questionBackgroundColor,jdbcType=VARCHAR},
+      #{item.replyFontsColor,jdbcType=VARCHAR}, #{item.replyBackgroundColor,jdbcType=VARCHAR},#{item.theme,jdbcType=VARCHAR},
+      #{item.commonQuestionBackground,jdbcType=VARCHAR},  #{item.commonQuestionBorder,jdbcType=VARCHAR},
+      #{item.imageType,jdbcType=INTEGER}, #{item.clientType,jdbcType=INTEGER},
+      #{item.createBy,jdbcType=BIGINT}, #{item.updateBy,jdbcType=BIGINT}
+      )
+    </foreach>
+  </insert>
+
+
+  <select id="selectByHumanId" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from human_appearance
+    where human_id = #{humanId,jdbcType=BIGINT}
+    and `status` = 1
+  </select>
+
+  <select id="selectAllSimpleByHumanId" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select id,
+           question_fonts_color,
+           question_background_color,
+           reply_fonts_color,
+           reply_background_color,
+           theme,
+           common_question_background,
+           common_question_border,
+           image_type,
+           client_type
+    from human_appearance
+    where human_id = #{humanId,jdbcType=BIGINT}
+      and `status` = 1
+  </select>
+
+  <select id="selectSelectedSimpleByHumanId" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select a.id,
+           a.question_fonts_color,
+           a.question_background_color,
+           a.reply_fonts_color,
+           a.reply_background_color,
+           a.theme,
+           a.common_question_background,
+           a.common_question_border,
+           a.image_type,
+           a.client_type
+    from human_appearance a
+           inner join digital_human h on (h.id = a.human_id and h.image_type = a.image_type and h.status = 1)
+    where a.human_id = #{humanId,jdbcType=BIGINT}
+      and a.`status` = 1
+  </select>
+</mapper>

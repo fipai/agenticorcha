@@ -1,0 +1,52 @@
+# docker-compose.prod.yml — 生产部署 override
+#
+# 用法(在 fip docker/ 目录):
+#   AGENTICORCHA_CONSOLE_IMAGE=registry.fipai.cn/agenticorcha-console:abc1234 \
+#     docker compose -f docker-compose.yml -f ../../02AgentOrchaConsole/docker-compose.prod.yml up -d
+#
+# 注意:此文件**只**修改 console 服务的 image / 不再 build context。
+# 其它服务(agent / unified_gateway / postgres / redis)继承自 docker-compose.yml。
+#
+# 关键安全项:
+#   - SPRING_PROFILES_ACTIVE=prod  强制 prod profile(application-prod.yml 校验 AGENTICORCHA_FIP_API_TOKEN)
+#   - AGENTICORCHA_FIP_API_TOKEN    必须由部署方注入(参考 fip/docker/.env.example)
+#   - AUTH_REQUIRED=true           fip unified_gateway 读接口鉴权
+#   - AGENTICORCHA_AUTH_MODE=CAS   JWT RS256 走 account.fipai.cn JWKS
+
+services:
+  console:
+    # 覆盖 fip/docker/docker-compose.yml 的 build context
+    image: ${AGENTICORCHA_CONSOLE_IMAGE:-registry.fipai.cn/agenticorcha-console:latest}
+    build: !reset null
+    # 保持端口与 dev 一致(8088),ops 可改 SERVER_PORT
+    pull_policy: always
+    environment:
+      # 强制 prod profile — 启动时校验 token 是否注入,未注入直接失败
+      SPRING_PROFILES_ACTIVE: prod
+      # CAS + JWKS 走 account.fipai.cn;若部署在内网可换自有 issuer
+      AGENTICORCHA_AUTH_MODE: ${AGENTICORCHA_AUTH_MODE:-CAS}
+      AGENTICORCHA_AUTH_MOCK_ENABLED: 'false'
+      # Prefer the cross-service FIP_JWT_* env vars; keep legacy AGENTICORCHA_JWT_* for compatibility.
+      FIP_JWT_ISSUER: ${FIP_JWT_ISSUER:-https://account.fipai.cn}
+      FIP_JWT_AUDIENCE: ${FIP_JWT_AUDIENCE:-fip-api}
+      FIP_JWT_JWKS: ${FIP_JWT_JWKS:-https://account.fipai.cn/.well-known/jwks.json}
+      AGENTICORCHA_JWT_ISSUER: ${AGENTICORCHA_JWT_ISSUER:-https://account.fipai.cn}
+      AGENTICORCHA_JWT_JWKS: ${AGENTICORCHA_JWT_JWKS:-https://account.fipai.cn/.well-known/jwks.json}
+      # PG(若用独立 PG,覆盖 SPRING_DATASOURCE_*)
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL:-jdbc:postgresql://postgres:5432/agenticorcha_console}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME:-agenticorcha}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+      # fip unified_gateway 共享 token — 与 fip/docker/.env 中的 AGENTICORCHA_FIP_API_TOKEN 一致
+      AGENTICORCHA_FIP_API_TOKEN: ${AGENTICORCHA_FIP_API_TOKEN:?AGENTICORCHA_FIP_API_TOKEN is required in prod}
+      # 容器内服务名(已在主 yml 设过)
+      FIP_AGENT_BASE_URL: ${FIP_AGENT_BASE_URL:-http://agent:8080}
+      FIP_UNIFIED_BASE_URL: ${FIP_UNIFIED_BASE_URL:-http://unified_gateway:9998}
+      # JVM
+      JAVA_OPTS: "-Xms512m -Xmx2048m -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai"
+    # 健康检查 — 容器编排可用
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8088/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s

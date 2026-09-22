@@ -1,0 +1,630 @@
+{
+  "getTagIdsByBusinessTypeAndBusinessID": {
+    "method": "GET",
+    "path": "/ads_object_dim_tags/basic/_search",
+    "content": {
+      "query": {
+        "bool": {
+          "filter": [
+            {
+              "term": {
+                "objId": 0
+              }
+            },
+            {
+              "term": {
+                "dataIdStr": ""
+              }
+            }
+          ]
+        }
+      },
+      "_source": [
+        "dim35TagIds","dim50TagIds","dim52TagIds"
+      ]
+    }
+  },
+  "getScRo12By50DimTagIdsOrderByWeightTotalOpen": {
+    "method": "GET",
+    "path": "/ads_nxsc_goods/basic/_search",
+    "content": {
+      "query": {
+        "bool": {
+          "should": [],
+          "must": [
+            {
+              "terms": {
+                "dim50TagIds": [
+                  7003,
+                  7004
+                ]
+              }
+            }
+          ],
+          "filter": [
+            {
+              "term": {
+                "is_del": 0
+              }
+            },
+            {
+              "term": {
+                "status": 5
+              }
+            },
+            {
+              "term": {
+                "is_public_display_price": 0
+              }
+            },
+            {
+              "term": {
+                "is_oa": 0
+              }
+            },
+            {
+              "term": {
+                "is_demo": "0"
+              }
+            },{
+              "range": {
+                "curr_num": {
+                  "gt": 0
+                }
+              }
+            }
+          ],
+          "must_not": {
+            "bool": {
+              "should": [
+                {
+                  "terms": {
+                    "goods_id": []
+                  }
+                },
+                {
+                  "terms": {
+                    "shop_id": []
+                  }
+                },
+                {
+                  "terms": {
+                    "list_Tags": []
+                  }
+                },
+                {
+                  "match": {
+                    "name": "差价"
+                  }
+                },
+                {
+                  "match": {
+                    "name": "补差价"
+                  }
+                },
+                {
+                  "match": {
+                    "name": "零钱"
+                  }
+                },
+                {
+                  "match": {
+                    "name": "邮费"
+                  }
+                },
+                {
+                  "match": {
+                    "name": "测试"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "_source": [
+        "dim50TagNames",
+        "dim50TagIds",
+        "dim35TagNames",
+        "dim35TagIds",
+        "shop_id",
+        "goods_id",
+        "name",
+        "n_recommend"
+      ],
+      "sort": [
+        {
+          "weight_total": {
+            "order": "desc"
+          }
+        }
+      ],
+      "from": 0,
+      "size": 10
+    }
+  },
+  "getScRecommendInfoBy50DimTagIdsOrderByWeightTotal": {
+    "method": "GET",
+    "path": "/ads_nxsc_goods/basic/_search",
+    "content": {
+      "query": {
+        "bool": {
+          "should": [],
+          "must": [
+            {
+              "terms": {
+                "dim50TagIds": [
+                  7003,
+                  7004
+                ]
+              }
+            }
+          ],
+          "filter": [
+            {
+              "range": {
+                "n_recommend": {
+                  "gt": 0
+                }
+              }
+            },
+            {
+              "term": {
+                "is_del": 0
+              }
+            },
+            {
+              "term": {
+                "status": 5
+              }
+            },
+            {
+              "term": {
+                "is_public_display_price": 0
+              }
+            },
+            {
+              "term": {
+                "is_oa": 0
+              }
+            },
+            {
+              "term": {
+                "is_demo": "0"
+              }
+            },{
+              "range": {
+                "curr_num": {
+                  "gt": 0
+                }
+              }
+            }
+          ],
+          "must_not": {
+            "bool": {
+              "should": [
+                {
+                  "terms": {
+                    "goods_id": []
+                  }
+                },
+                {
+                  "terms": {
+                    "shop_id": []
+                  }
+                },
+                {
+                  "terms": {
+                    "list_Tags": []
+                  }
+                },
+                {
+                  "match": {
+                    "name": "差价"
+                  }
+                },
+                {
+                  "match": {
+                    "name": "补差价"
+                  }
+                },
+                {
+                  "match": {
+                    "name": "零钱"
+                  }
+                },
+                {
+                  "match": {
+                    "name": "邮费"
+                  }
+                },
+                {
+                  "match": {
+                    "name": "测试"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "_source": [
+        "dim50TagNames",
+        "dim50TagIds",
+        "dim35TagNames",
+        "dim35TagIds",
+        "shop_id",
+        "goods_id",
+        "name",
+        "n_recommend"
+      ],
+      "sort": [
+        {
+          "weight_total": {
+            "order": "desc"
+          }
+        }
+      ],
+      "from": 0,
+      "size": 10
+    }
+  },
+  "getScRecommendInfoBy50DimTagIdsOrderByTotalSales": {
+    "method": "GET",
+    "path": "/ads_nxsc_goods/basic/_search",
+    "content": {
+      "query": {
+        "bool": {
+          "should": [],
+          "must": [
+            {
+              "terms": {
+                "dim50TagIds": [
+                  7003,
+                  7004
+                ]
+              }
+            }
+          ],
+          "filter": [
+            {
+              "range": {
+                "n_recommend": {
+                  "gt": 0
+                }
+              }
+            },
+            {
+              "term": {
+                "is_del": 0
+              }
+            },
+            {
+              "term": {
+                "status": 5
+              }
+            },
+            {
+              "term": {
+                "is_public_display_price": 0
+              }
+            },
+            {
+              "term": {
+                "is_oa": 0
+              }
+            },
+            {
+              "term": {
+                "is_demo": "0"
+              }
+            },{
+              "range": {
+                "curr_num": {
+                  "gt": 0
+                }
+              }
+            }
+          ],
+          "must_not": {
+            "bool": {
+              "should": [
+                {
+                  "terms": {
+                    "goods_id": []
+                  }
+                },
+                {
+                  "terms": {
+                    "shop_id": []
+                  }
+                },
+                {
+                  "terms": {
+                    "list_Tags": []
+                  }
+                },
+                {
+                  "match": {
+                    "name": "差价"
+                  }
+                },
+                {
+                  "match": {
+                    "name": "补差价"
+                  }
+                },
+                {
+                  "match": {
+                    "name": "零钱"
+                  }
+                },
+                {
+                  "match": {
+                    "name": "邮费"
+                  }
+                },
+                {
+                  "match": {
+                    "name": "测试"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "_source": [
+        "dim50TagNames",
+        "dim50TagIds",
+        "dim35TagNames",
+        "dim35TagIds",
+        "shop_id",
+        "goods_id",
+        "name",
+        "n_recommend"
+      ],
+      "sort": [
+        {
+          "total_sales": {
+            "order": "desc"
+          }
+        }
+      ],
+      "from": 0,
+      "size": 10
+    }
+  },
+  "getScRecommendInfoBy50DimTagIdsOrderByRandom": {
+    "method": "GET",
+    "path": "/ads_nxsc_goods/basic/_search",
+    "content": {
+      "query": {
+        "bool": {
+          "should": [],
+          "must": [
+            {
+              "terms": {
+                "dim50TagIds": [
+                  7003,
+                  7004
+                ]
+              }
+            }
+          ],
+          "filter": [
+            {
+              "range": {
+                "n_recommend": {
+                  "gt": 0
+                }
+              }
+            },
+            {
+              "term": {
+                "is_del": 0
+              }
+            },
+            {
+              "term": {
+                "status": 5
+              }
+            },
+            {
+              "term": {
+                "is_public_display_price": 0
+              }
+            },
+            {
+              "term": {
+                "is_oa": 0
+              }
+            },
+            {
+              "term": {
+                "is_demo": "0"
+              }
+            },{
+              "range": {
+                "curr_num": {
+                  "gt": 0
+                }
+              }
+            }
+          ],
+          "must_not": {
+            "bool": {
+              "should": [
+                {
+                  "terms": {
+                    "goods_id": []
+                  }
+                },
+                {
+                  "terms": {
+                    "shop_id": []
+                  }
+                },
+                {
+                  "terms": {
+                    "list_Tags": []
+                  }
+                },
+                {
+                  "match": {
+                    "name": "差价"
+                  }
+                },
+                {
+                  "match": {
+                    "name": "补差价"
+                  }
+                },
+                {
+                  "match": {
+                    "name": "零钱"
+                  }
+                },
+                {
+                  "match": {
+                    "name": "邮费"
+                  }
+                },
+                {
+                  "match": {
+                    "name": "测试"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "_source": [
+        "dim50TagNames",
+        "dim50TagIds",
+        "dim35TagNames",
+        "dim35TagIds",
+        "shop_id",
+        "goods_id",
+        "name",
+        "n_recommend"
+      ],
+      "sort": [
+        {
+          "_script": {
+            "script": "Math.random()",
+            "type": "number"
+          }
+        }
+      ],
+      "from": 0,
+      "size": 10
+    }
+  },
+  "getScRecommendGoodsInfoByShopIds": {
+    "method": "GET",
+    "path": "/ads_nxsc_goods/basic/_search",
+    "content": {
+      "query": {
+        "bool": {
+          "should": [],
+          "must": [
+            {
+              "terms": {
+                "shop_id": []
+              }
+            }
+          ],
+          "filter": [
+            {
+              "term": {
+                "is_del": 0
+              }
+            },
+            {
+              "term": {
+                "status": 5
+              }
+            },
+            {
+              "term": {
+                "is_demo": "0"
+              }
+            },
+            {
+              "term": {
+                "is_public_display_price": 0
+              }
+            }
+          ],
+          "must_not": {
+            "bool": {
+              "should": [
+                {
+                  "terms": {
+                    "goods_id": []
+                  }
+                },
+                {
+                  "terms": {
+                    "shop_id": []
+                  }
+                },
+                {
+                  "terms": {
+                    "list_Tags": []
+                  }
+                },
+                {
+                  "match": {
+                    "name": "差价"
+                  }
+                },
+                {
+                  "match": {
+                    "name": "补差价"
+                  }
+                },
+                {
+                  "match": {
+                    "name": "零钱"
+                  }
+                },
+                {
+                  "match": {
+                    "name": "邮费"
+                  }
+                },
+                {
+                  "match": {
+                    "name": "测试"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "_source": [
+        "dim50TagNames",
+        "dim50TagIds",
+        "dim35TagNames",
+        "dim35TagIds",
+        "shop_id",
+        "goods_id",
+        "name",
+        "n_recommend"
+      ],
+      "sort": [
+        {
+          "weight_total": {
+            "order": "desc"
+          }
+        }
+      ],
+      "from": 0,
+      "size": 10
+    }
+  }
+}

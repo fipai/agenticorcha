@@ -1,0 +1,528 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fip.chatbot.system.dao.SysMenuDao">
+    <resultMap id="BaseResultMap" type="com.fip.chatbot.system.domain.SysMenu">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="platform_id" property="platformId"/>
+        <result column="forward" property="forward"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="icon" property="icon"/>
+        <result column="path" property="path"/>
+        <result column="component" property="component"/>
+        <result column="permission" property="permission"/>
+        <result column="query" property="query"/>
+        <result column="hidden" property="hidden"/>
+        <result column="no_cache" property="noCache"/>
+        <result column="is_open" property="isOpen"/>
+        <result column="type" property="type"/>
+        <result column="sort" property="sort"/>
+        <result column="is_link" property="isLink"/>
+        <result column="link_url" property="linkUrl"/>
+        <result column="qlw_menu_id" property="qlwMenuId"/>
+        <result column="pc_code" property="pcCode"/>
+        <result column="status" property="status"/>
+        <result column="create_by" property="createBy"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="remark" property="remark"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+        id
+        , title, platform_id, `forward`, parent_id, icon, `path`, component, query, hidden, no_cache, is_open,
+    `type`, sort, permission, is_link, link_url,qlw_menu_id, pc_code, `status`, create_by, update_by, create_time,
+    update_time, remark
+    </sql>
+    <sql id="selectMenuVo">
+        select
+        <include refid="Base_Column_List"/>
+        from sys_menu
+    </sql>
+    <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from sys_menu
+        where id = #{id}
+    </select>
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
+        delete
+        from sys_menu
+        where id = #{id}
+    </delete>
+    <insert id="insert" keyColumn="id" keyProperty="id"
+        parameterType="com.fip.chatbot.system.domain.SysMenu"
+        useGeneratedKeys="true">
+        insert into sys_menu (title, platform_id, `forward`,
+                              parent_id, icon, `path`,
+                              component, query, hidden, no_cache, is_open,
+                              `type`, sort, permission,
+                              is_link, link_url, qlw_menu_id, pc_code, `status`,
+                              create_by, update_by, create_time,
+                              update_time, remark)
+        values (#{title}, #{platformId}, #{forward},
+                #{parentId}, #{icon}, #{path},
+                #{component}, #{query}, #{hidden}, #{noCache}, #{isOpen},
+                #{type}, #{sort}, #{permission},
+                #{isLink}, #{linkUrl}, #{qlwMenuId}, #{pcCode}, #{status},
+                #{createBy}, #{updateBy}, #{createTime},
+                #{updateTime}, #{remark})
+    </insert>
+    <insert id="insertSelective" keyColumn="id" keyProperty="id"
+        parameterType="com.fip.chatbot.system.domain.SysMenu" useGeneratedKeys="true">
+        insert into sys_menu
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="title != null">
+                title,
+            </if>
+            <if test="platformId != null">
+                platform_id,
+            </if>
+            <if test="forward != null">
+                `forward`,
+            </if>
+            <if test="parentId != null">
+                parent_id,
+            </if>
+            <if test="icon != null">
+                icon,
+            </if>
+            <if test="path != null">
+                `path`,
+            </if>
+            <if test="component != null">
+                component,
+            </if>
+            <if test="query != null">
+                query,
+            </if>
+            <if test="hidden != null">
+                hidden,
+            </if>
+            <if test="noCache != null">
+                no_cache,
+            </if>
+            <if test="isOpen != null">
+                is_open,
+            </if>
+            <if test="type != null">
+                `type`,
+            </if>
+            <if test="sort != null">
+                sort,
+            </if>
+            <if test="permission != null">
+                permission,
+            </if>
+            <if test="isLink != null">
+                is_link,
+            </if>
+            <if test="linkUrl != null">
+                link_url,
+            </if>
+            <if test="qlwMenuId != null">
+                qlw_menu_id,
+            </if>
+            <if test="pcCode != null">
+                pc_code,
+            </if>
+            <if test="status != null">
+                `status`,
+            </if>
+            <if test="createBy != null">
+                create_by,
+            </if>
+            <if test="updateBy != null">
+                update_by,
+            </if>
+            <if test="remark != null">
+                remark,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="title != null">
+                #{title},
+            </if>
+            <if test="platformId != null">
+                #{platformId},
+            </if>
+            <if test="forward != null">
+                #{forward},
+            </if>
+            <if test="parentId != null">
+                #{parentId},
+            </if>
+            <if test="icon != null">
+                #{icon},
+            </if>
+            <if test="path != null">
+                #{path},
+            </if>
+            <if test="component != null">
+                #{component},
+            </if>
+            <if test="query != null">
+                #{query},
+            </if>
+            <if test="hidden != null">
+                #{hidden},
+            </if>
+            <if test="noCache != null">
+                #{noCache},
+            </if>
+            <if test="isOpen != null">
+                #{isOpen},
+            </if>
+            <if test="type != null">
+                #{type},
+            </if>
+            <if test="sort != null">
+                #{sort},
+            </if>
+            <if test="permission != null">
+                #{permission},
+            </if>
+            <if test="isLink != null">
+                #{isLink},
+            </if>
+            <if test="linkUrl != null">
+                #{linkUrl},
+            </if>
+            <if test="qlwMenuId != null">
+                #{qlwMenuId},
+            </if>
+            <if test="pcCode != null">
+                #{pcCode},
+            </if>
+            <if test="status != null">
+                #{status},
+            </if>
+            <if test="createBy != null">
+                #{createBy},
+            </if>
+            <if test="updateBy != null">
+                #{updateBy},
+            </if>
+            <if test="remark != null">
+                #{remark},
+            </if>
+        </trim>
+    </insert>
+    <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.system.domain.SysMenu">
+        update sys_menu
+        <set>
+            <if test="title != null">
+                title = #{title},
+            </if>
+            <if test="forward != null">
+                `forward` = #{forward},
+            </if>
+            <if test="parentId != null">
+                parent_id = #{parentId},
+            </if>
+            <if test="icon != null">
+                icon = #{icon},
+            </if>
+            <if test="path != null">
+                `path` = #{path},
+            </if>
+            <if test="component != null">
+                component = #{component},
+            </if>
+            <if test="query != null">
+                query = #{query},
+            </if>
+            <if test="hidden != null">
+                hidden = #{hidden},
+            </if>
+            <if test="noCache != null">
+                no_cache = #{noCache},
+            </if>
+            <if test="isOpen != null">
+                is_open = #{isOpen},
+            </if>
+            <if test="type != null">
+                `type` = #{type},
+            </if>
+            <if test="sort != null">
+                sort = #{sort},
+            </if>
+            <if test="permission != null">
+                permission = #{permission},
+            </if>
+            <if test="isLink != null">
+                is_link = #{isLink},
+            </if>
+            <if test="linkUrl != null">
+                link_url = #{linkUrl},
+            </if>
+            <if test="qlwMenuId != null">
+                qlw_menu_id = #{qlwMenuId},
+            </if>
+            <if test="pcCode != null">
+                pc_code = #{pcCode},
+            </if>
+            <if test="status != null">
+                `status` = #{status},
+            </if>
+            <if test="updateBy != null">
+                update_by = #{updateBy},
+            </if>
+            <if test="remark != null">
+                remark = #{remark},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+    <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.system.domain.SysMenu">
+        update sys_menu
+        set title       = #{title},
+            `forward`   = #{forward},
+            parent_id   = #{parentId},
+            icon        = #{icon},
+            `path`      = #{path},
+            component   = #{component},
+            query       = #{query},
+            hidden      = #{hidden},
+            no_cache    = #{noCache},
+            is_open     = #{isOpen},
+            `type`      = #{type},
+            sort        = #{sort},
+            permission  = #{permission},
+            is_link     = #{isLink},
+            link_url    = #{linkUrl},
+            qlw_menu_id = #{qlwMenuId},
+            pc_code     = #{pcCode},
+            `status`    = #{status},
+            create_by   = #{createBy},
+            update_by   = #{updateBy},
+            remark      = #{remark}
+        where id = #{id}
+    </update>
+
+    <select id="selectMenuListByPlatformId" parameterType="com.fip.chatbot.system.domain.SysMenu"
+        resultMap="BaseResultMap">
+        <include refid="selectMenuVo"/>
+        where status = 1 AND platform_id = #{platformId}
+        order by parent_id, sort
+    </select>
+
+    <select id="selectMenuList" resultMap="BaseResultMap">
+        select
+        m.id, m.title,m.platform_id, m.forward, m.parent_id, m.icon, m.path, m.component, m.query,
+        m.hidden, m.no_cache, m.is_open,
+        m.type, m.sort, m.permission, m.is_link, m.qlw_menu_id, m.pc_code,
+        m.status, m.create_by, m.update_by, m.create_time,
+        m.update_time, m.remark,
+        from sys_menu m
+        where 1 = 1
+        <if test="title != null and title != ''">
+            AND m.title like concat('%', #{title}, '%')
+        </if>
+        <if test="status != null ">
+            AND m.status = #{status}
+        </if>
+        <if test="hidden != null">
+            AND m.hidden = #{hidden}
+        </if>
+        order by m.parent_id, m.sort
+    </select>
+
+    <select id="selectMenuListByUserId" parameterType="com.fip.chatbot.system.domain.SysMenu"
+        resultMap="BaseResultMap">
+        select distinct
+        m.id, m.title, m.forward, m.platform_id, m.parent_id, m.icon, m.path, m.component, m.query,
+        m.hidden, m.no_cache, m.is_open,
+        m.type, m.sort, m.permission, m.is_link, m.qlw_menu_id, m.pc_code,
+        m.status, m.create_by, m.update_by, m.create_time,
+        m.update_time, m.remark
+        from sys_menu m
+        <where>
+            <if test="title != null and title != ''">
+                AND m.title like concat('%', #{title}, '%')
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+            <if test="hidden != null">
+                AND m.hidden = #{hidden}
+            </if>
+             AND m.platform_id = #{platformId}
+        </where>
+        order by m.parent_id, m.sort
+    </select>
+
+
+    <select id="selectMenuListAll"
+        parameterType="com.fip.chatbot.system.domain.SysMenu"
+        resultMap="BaseResultMap">
+        select distinct m.id,
+                        m.title,
+                        m.platform_id,
+                        m.forward,
+                        m.parent_id,
+                        m.icon,
+                        m.path,
+                        m.component,
+                        m.query,
+                        m.hidden,
+                        m.no_cache,
+                        m.is_open,
+                        m.type,
+                        m.sort,
+                        m.permission,
+                        m.is_link,
+                        m.qlw_menu_id,
+                        m.pc_code,
+                        m.status,
+                        m.create_by,
+                        m.update_by,
+                        m.create_time,
+                        m.update_time,
+                        m.remark
+        from sys_menu m
+        where m.status = 1
+        <if test="platformId != null">
+            AND platform_id  = #{platformId}
+        </if>
+        order by m.parent_id, m.sort
+    </select>
+
+    <select id="selectMenuPermsByUserId" parameterType="com.fip.chatbot.system.domain.SysMenu"
+        resultType="java.lang.String">
+        select distinct
+            DISTINCT m.permission
+        from sys_menu m
+        where m.status=1
+    </select>
+
+
+    <select id="selectMenuById" parameterType="INTEGER" resultMap="BaseResultMap">
+        <include refid="selectMenuVo"/>
+        where id = #{menuId}
+    </select>
+
+    <select id="selectMenuListByRoleId" resultType="Integer">
+        select m.id
+        from sys_menu m
+                 left join sys_role_menu rm on m.id = rm.menu_id
+        where rm.role_id = #{roleId}
+        order by m.parent_id, m.sort
+    </select>
+
+    <select id="hasChildByMenuId" resultType="Integer">
+        select count(1)
+        from sys_menu
+        where parent_id = #{menuId}
+    </select>
+
+    <select id="checkMenuIdsPlatformIdNotAllow" resultType="Integer">
+        select count(1) from sys_menu where
+        id in
+        <foreach collection="menuIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <!--前端去向菜单集合-->
+    <select id="portalMenuList" resultMap="BaseResultMap" parameterType="java.lang.Long">
+        SELECT
+        s.id,
+        s.forward,
+        s.parent_id,
+        s.title,
+        s.icon,
+        s.path,
+        s.hidden,
+        s.component,
+        s.query,
+        s.type,
+        s.sort,
+        s.permission,
+        s.STATUS,
+        s.is_open,
+        s.qlw_menu_id,
+        s.pc_code,
+        s.create_by,
+        s.update_by,
+        s.create_time,
+        s.update_time,
+        s.remark
+        FROM
+        (
+        SELECT
+        t1.id,
+        t1.forward,
+        t1.parent_id,
+        t1.title,
+        t1.icon,
+        t1.path,
+        t1.hidden,
+        t1.component,
+        t1.query,
+        t1.type,
+        t1.sort,
+        t1.permission,
+        t1.STATUS,
+        t1.is_open,
+        t1.qlw_menu_id,
+        t1.pc_code,
+        t1.create_by,
+        t1.update_by,
+        t1.create_time,
+        t1.update_time,
+        t1.remark,
+        IF
+        ( find_in_set( parent_id, @pids ) > 0, @pids := concat( @pids, ',', id ), -1 ) AS ischild
+        FROM
+        (
+        SELECT
+        t.id,
+        t.forward,
+        t.parent_id,
+        t.title,
+        t.icon,
+        t.path,
+        t.hidden,
+        t.component,
+        t.is_open,
+        t.query,
+        t.type,
+        t.sort,
+        t.permission,
+        t.qlw_menu_id,
+        t.pc_code,
+        t.STATUS,
+        t.create_by,
+        t.update_by,
+        t.create_time,
+        t.update_time,
+        t.remark
+        FROM
+        sys_menu t
+        <trim prefix="where" suffixOverrides="and">
+            <if test="forward != null">
+                t.forward =#{forward} and
+            </if>
+            t.STATUS = 1
+        </trim>
+        ORDER BY
+        t.parent_id,
+        t.sort
+        ) t1,
+        ( SELECT @pids := #{parentId} pid ) t2
+        ) s
+        WHERE
+        ischild != -1
+    </select>
+
+
+    <select id="selectEffectiveAllMenuList" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from sys_menu WHERE status = 1
+                      AND platform_id = #{platformId}
+        ORDER BY id DESC
+    </select>
+</mapper>

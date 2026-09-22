@@ -1,0 +1,227 @@
+{
+  "getGlobalMasking":{
+    "method": "GET",
+    "path": "/ads_tag_listgloble/basic/_search",
+    "content": {
+      "query": {
+        "bool": {
+          "must": [],
+          "filter": [
+            {
+              "term":{
+                "DataID":"1673225"
+              }
+            },
+            {
+              "term": {
+                "OBJ_ID": "1"
+              }
+            }
+          ],
+          "should": [],
+          "must_not": []
+        }
+      }
+    }
+  },
+  "getMaskingTagIds":{
+    "method": "GET",
+    "path": "/ads_tag_listtag/basic/_search",
+    "content": {
+      "size": 1000,
+      "query": {
+        "bool": {
+          "must": [],
+          "filter": [
+            {
+              "term":{
+                "DataID":"1673225"
+              }
+            },
+            {
+              "term": {
+                "OBJ_ID": "1"
+              }
+            }
+          ],
+          "should": [],
+          "must_not": []
+        }
+      }
+    }
+  },
+  "getExtensionTagIds":{
+    "method": "GET",
+    "path": "/ads_tag_extend/basic/_search",
+    "content":{
+      "query": {
+        "bool": {
+          "must": [
+            {
+            "terms": {
+              "TagIDs": []
+            }
+          },{
+              "terms": {
+                "ext_type": []
+              }
+            }
+          ],
+          "filter": [],
+          "should": [],
+          "must_not": []
+        }
+      },
+      "from": 0,
+      "size": 500,
+      "_source": ["TagIDs","TagID_ext"]
+    }
+  },
+  "getTags50dimBy35dim":{
+    "method": "GET",
+    "path": "/ads_tag_relations/basic/_search",
+    "content": {
+      "query": {
+        "bool": {
+          "must": [
+            {
+              "term": {
+                "DataID": {
+                  "value": "2506555"
+                }
+              }
+            },
+            {
+              "term": {
+                "OBJ_ID": {
+                  "value": "1"
+                }
+              }
+            }
+          ],
+          "filter": [],
+          "should": [],
+          "must_not": [
+            {
+              "match_phrase": {
+                "SourceTag": {
+                  "query": "None"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "from": 0,
+      "size": 1000
+    }
+  },
+  "getTags50dimBy36dim":{
+    "method": "GET",
+    "path": "/ads_tag_relations/basic/_search",
+    "content": {
+      "query": {
+        "bool": {
+          "must": [],
+          "filter": [
+            {
+              "terms": {
+                "tagId1": ["7273"]
+              }
+            },
+            {
+              "term": {
+                "tagDimId1": "36"
+              }
+            },
+            {
+              "term": {
+                "tagDimId2": "50"
+              }
+            },
+            {
+              "term": {
+                "relType": 2
+              }
+            }
+          ],
+          "should": [],
+          "must_not": [
+            {
+              "terms": {
+                "tagId2":[]
+              }
+            }
+          ]
+        }
+      },
+      "_source": [
+        "tagId2"
+      ],
+      "from": 0,
+      "size": 1000
+    }
+  },
+  "getSystemBlack":{
+    "method": "GET",
+    "path": "/ads_tag_listglobletar/basic/_search",
+    "content": {
+      "query": {
+        "bool": {
+          "must": [],
+          "filter": [
+            {
+              "term": {
+                "OBJ_ID": "1"
+              }
+            }
+          ],
+          "should": [],
+          "must_not": []
+        }
+      },
+      "from": 0,
+      "size": 1000
+    }
+  },
+  "getTagsInfoByIds": {
+    "method": "GET",
+    "path": "/ads_tags*/basic/_search",
+    "content": {
+      "query": {
+        "bool": {
+          "filter": [
+            {
+              "terms": {
+                "id": []
+              }
+            }
+          ]
+        }
+      },
+      "from": 0,
+      "size": 10000
+    }
+  },
+  "getShopInfoByIds": {
+    "method": "GET",
+    "path": "/ads_nxsc_shop*/basic/_search",
+    "content": {
+      "query": {
+        "bool": {
+          "filter": [
+            {
+              "terms": {
+                "shop_id": []
+              }
+            }
+          ]
+        }
+      },
+      "_source": ["is_oa","DataID","face","shop_id","name","goods_count","addr","business_scope","area_name","shop_type","is_factory_direct","isnxyy","is_core_enterprise","is_dealership","is_nongxin_station","shop_level"],
+
+      "from": 0,
+      "size": 10000
+    }
+  }
+}

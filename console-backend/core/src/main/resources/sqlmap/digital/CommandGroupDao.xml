@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fip.chatbot.digital.dao.CommandGroupDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.CommandGroup">
+    <id column="group_id" jdbcType="BIGINT" property="groupId" />
+    <result column="enterprise_id" jdbcType="BIGINT" property="enterpriseId" />
+    <result column="group_org_id" jdbcType="BIGINT" property="groupOrgId" />
+    <result column="name" jdbcType="VARCHAR" property="name" />
+    <result column="summary" jdbcType="VARCHAR" property="summary" />
+    <result column="command_type" jdbcType="INTEGER" property="commandType" />
+    <result column="renderer_type" jdbcType="INTEGER" property="rendererType" />
+    <result column="fonts_color" jdbcType="VARCHAR" property="fontsColor" />
+    <result column="background_color" jdbcType="VARCHAR" property="backgroundColor" />
+    <result column="icon_url" jdbcType="VARCHAR" property="iconUrl" />
+    <result column="property_type" jdbcType="INTEGER" property="propertyType" />
+    <result column="sort" jdbcType="INTEGER" property="sort" />
+    <result column="status" jdbcType="BOOLEAN" property="status" />
+    <result column="create_by" jdbcType="BIGINT" property="createBy" />
+    <result column="update_by" jdbcType="BIGINT" property="updateBy" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    group_id, enterprise_id, group_org_id, `name`, summary, command_type, renderer_type, fonts_color, background_color,
+    icon_url, property_type,`sort`, `status`, create_by, update_by, create_time, update_time
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from command_group
+    where group_id = #{groupId,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from command_group
+    where group_id = #{groupId,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="group_id" keyProperty="groupId" parameterType="com.fip.chatbot.digital.domain.CommandGroup" useGeneratedKeys="true">
+    insert into command_group (enterprise_id, group_org_id, `name`, summary, command_type,  renderer_type,  fonts_color,  background_color,
+                               icon_url, property_type, `sort`,`status`,
+      create_by, update_by, create_time, 
+      update_time)
+    values (#{enterpriseId,jdbcType=BIGINT}, #{groupOrgId,jdbcType=BIGINT}, #{name,jdbcType=VARCHAR}, #{summary,jdbcType=VARCHAR}, #{commandType,jdbcType=INTEGER},
+            #{rendererType,jdbcType=INTEGER}, #{fontsColor,jdbcType=VARCHAR},#{backgroundColor,jdbcType=VARCHAR},
+            #{iconUrl,jdbcType=VARCHAR},#{propertyType,jdbcType=INTEGER},#{sort,jdbcType=INTEGER}, #{status,jdbcType=BOOLEAN},
+      #{createBy,jdbcType=BIGINT}, #{updateBy,jdbcType=BIGINT}, #{createTime,jdbcType=TIMESTAMP}, 
+      #{updateTime,jdbcType=TIMESTAMP})
+  </insert>
+  <insert id="insertSelective" keyColumn="group_id" keyProperty="groupId" parameterType="com.fip.chatbot.digital.domain.CommandGroup" useGeneratedKeys="true">
+    insert into command_group
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="enterpriseId != null">
+        enterprise_id,
+      </if>
+      <if test="groupOrgId != null">
+        group_org_id,
+      </if>
+      <if test="name != null">
+        `name`,
+      </if>
+      <if test="summary != null">
+        summary,
+      </if>
+      <if test="commandType != null">
+        command_type,
+      </if>
+      <if test="rendererType != null">
+        renderer_type,
+      </if>
+      <if test="fontsColor != null">
+        fonts_color,
+      </if>
+      <if test="backgroundColor != null">
+        background_color,
+      </if>
+      <if test="iconUrl != null">
+        icon_url,
+      </if>
+      <if test="propertyType != null">
+        property_type,
+      </if>
+      <if test="sort != null">
+        `sort`,
+      </if>
+      <if test="status != null">
+        `status`,
+      </if>
+      <if test="createBy != null">
+        create_by,
+      </if>
+      <if test="updateBy != null">
+        update_by,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+      <if test="updateTime != null">
+        update_time,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="enterpriseId != null">
+        #{enterpriseId,jdbcType=BIGINT},
+      </if>
+      <if test="groupOrgId != null">
+        #{groupOrgId,jdbcType=BIGINT},
+      </if>
+      <if test="name != null">
+        #{name,jdbcType=VARCHAR},
+      </if>
+      <if test="summary != null">
+        #{summary,jdbcType=VARCHAR},
+      </if>
+      <if test="commandType != null">
+        #{commandType,jdbcType=INTEGER},
+      </if>
+      <if test="rendererType != null">
+        #{rendererType,jdbcType=INTEGER},
+      </if>
+      <if test="fontsColor != null">
+        #{fontsColor,jdbcType=VARCHAR},
+      </if>
+      <if test="backgroundColor != null">
+        #{backgroundColor,jdbcType=VARCHAR},
+      </if>
+      <if test="iconUrl != null">
+        #{iconUrl,jdbcType=VARCHAR},
+      </if>
+      <if test="propertyType != null">
+        #{propertyType,jdbcType=INTEGER},
+      </if>
+      <if test="sort != null">
+        #{sort,jdbcType=INTEGER},
+      </if>
+      <if test="status != null">
+        #{status,jdbcType=BOOLEAN},
+      </if>
+      <if test="createBy != null">
+        #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateBy != null">
+        #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.digital.domain.CommandGroup">
+    update command_group
+    <set>
+      <if test="enterpriseId != null">
+        enterprise_id = #{enterpriseId,jdbcType=BIGINT},
+      </if>
+      <if test="groupOrgId != null">
+        group_org_id = #{groupOrgId,jdbcType=BIGINT},
+      </if>
+      <if test="name != null">
+        `name` = #{name,jdbcType=VARCHAR},
+      </if>
+      <if test="summary != null">
+        summary = #{summary,jdbcType=VARCHAR},
+      </if>
+      <if test="commandType != null">
+        command_type = #{commandType,jdbcType=INTEGER},
+      </if>
+      <if test="rendererType != null">
+        renderer_type = #{rendererType,jdbcType=INTEGER},
+      </if>
+      <if test="fontsColor != null">
+        fonts_color = #{fontsColor,jdbcType=VARCHAR},
+      </if>
+      <if test="backgroundColor != null">
+        background_color = #{backgroundColor,jdbcType=VARCHAR},
+      </if>
+      <if test="iconUrl != null">
+          icon_url = #{iconUrl,jdbcType=VARCHAR},
+      </if>
+      <if test="propertyType != null">
+       property_type = #{propertyType,jdbcType=INTEGER},
+      </if>
+      <if test="sort != null">
+       `sort` = #{sort,jdbcType=INTEGER},
+      </if>
+      <if test="status != null">
+        `status` = #{status,jdbcType=BOOLEAN},
+      </if>
+      <if test="createBy != null">
+        create_by = #{createBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateBy != null">
+        update_by = #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        update_time = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+    </set>
+    where group_id = #{groupId,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.digital.domain.CommandGroup">
+    update command_group
+    set `name` = #{name,jdbcType=VARCHAR},
+      summary = #{summary,jdbcType=VARCHAR},
+      command_type = #{commandType,jdbcType=INTEGER},
+      renderer_type = #{rendererType,jdbcType=INTEGER},
+      fonts_color = #{fontsColor,jdbcType=VARCHAR},
+      background_color = #{backgroundColor,jdbcType=VARCHAR},
+      icon_url = #{iconUrl,jdbcType=VARCHAR},
+      property_type = #{propertyType,jdbcType=INTEGER},
+      `sort` = #{sort,jdbcType=INTEGER},
+      `status` = #{status,jdbcType=BOOLEAN},
+      create_by = #{createBy,jdbcType=BIGINT},
+      update_by = #{updateBy,jdbcType=BIGINT},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_time = #{updateTime,jdbcType=TIMESTAMP}
+    where group_id = #{groupId,jdbcType=BIGINT}
+  </update>
+
+
+  <select id="selectByName" parameterType="java.lang.String" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from command_group
+    where `name` = #{name,jdbcType=VARCHAR}
+  </select>
+
+
+  <select id="selectList" parameterType="com.fip.chatbot.digital.domain.CommandGroup" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from command_group
+    where  status = 1
+    <if test="enterpriseId != null">
+      AND enterprise_id = #{enterpriseId,jdbcType=BIGINT}
+    </if>
+    <if test="groupOrgId != null">
+      AND group_org_id = #{groupOrgId,jdbcType=BIGINT}
+    </if>
+    <if test="name != null and name != ''">
+      AND `name` like concat ('%',#{name,jdbcType=VARCHAR},'%')
+    </if>
+    <if test="commandType != null">
+      AND `command_type` = #{commandType,jdbcType=INTEGER}
+    </if>
+    ORDER BY sort, update_time  DESC, group_id DESC
+  </select>
+
+  <update id="invalid" parameterType="java.lang.Long">
+    update command_group
+    set status = 0
+    WHERE group_id = #{groupId,jdbcType=BIGINT}
+  </update>
+
+
+  <select id="selectByGroupIdList" parameterType="java.util.List" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from command_group
+    where status = 1 and group_id in
+    <foreach collection="list" item="item" index="index" open="(" separator="," close=")">
+      #{item,jdbcType=BIGINT}
+    </foreach>
+  </select>
+</mapper>

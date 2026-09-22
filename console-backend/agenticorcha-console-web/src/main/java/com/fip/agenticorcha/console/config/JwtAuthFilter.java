@@ -1,0 +1,152 @@
+package com.fip.agenticorcha.console.config;
+
+import com.fip.agenticorcha.console.common.auth.AuthModeResolver;
+import com.fip.agenticorcha.console.common.error.BizException;
+import com.fip.agenticorcha.console.common.error.ErrorCode;
+import com.fip.agenticorcha.console.common.error.ErrorResponse;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.List;
+import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.BadJwtException;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtException;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+/**
+ * Business-layer JWT validator per FIP JWT Claims v1 §5.2.
+ *
+ * <p>Order of checks (any failure short-circuits):
+ * <ol>
+ *   <li>Framework already validated: signature, {@code exp}, {@code iss}, {@code aud},
+ *       and {@code product_scopes} presence. If those fail we get a
+ *       {@link BadJwtException} → 401 {@code AUTH_INVALID_TOKEN}.</li>
+ *   <li>{@code token_type == "access"} — refresh tokens are not accepted here.</li>
+ *   <li>{@code product_scopes} contains {@code agenticorcha}.</li>
+ *   <li>{@code tenant_id} non-blank.</li>
+ *   <li>{@code X-Tenant-Id} header matches JWT's {@code tenant_id}.</li>
+ *   <li>{@code platform_roles} whitelist (Phase 1: {@code platform_admin} only).</li>
+ * </ol>
+ *
+ * <p>If {@link com.fip.agenticorcha.console.common.auth.AuthMode} is
+ * {@code MOCK}, this filter is a no-op — {@code AuthModeResolveFilter} handles it.
+ */
+@Component
+@RequiredArgsConstructor
+@Slf4j
+public class JwtAuthFilter extends OncePerRequestFilter {
+
+    static final String PRODUCT_SCOPE_REQUIRED = "agenticorcha";
+    static final String TOKEN_TYPE_ACCESS = "access";
+    static final String TENANT_ID_HEADER = "X-Tenant-Id";
+
+    private static final Set<String> ALLOWED_PLATFORM_ROLES = Set.of("platform_admin");
+
+    private final JwtDecoder jwtDecoder;
+    private final AuthModeResolver authModeResolver;
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request,
+                                    HttpServletResponse response,
+                                    FilterChain chain) throws ServletException, IOException {
+        // If a prior filter (AuthModeResolveFilter) has already populated the
+        // security context, this filter has nothing to do.
+        if (SecurityContextHolder.getContext().getAuthentication() != null) {
+            chain.doFilter(request, response);
+            return;
+        }
+        // In MOCK mode AuthModeResolveFilter handles principals; JwtAuthFilter must
+        // not try to decode fake tokens.
+        if (authModeResolver.currentMode() == com.fip.agenticorcha.console.common.auth.AuthMode.MOCK) {
+            chain.doFilter(request, response);
+            return;
+        }
+
+        String token = extractBearer(request);
+        if (token == null) {
+            // No token: leave context empty; Spring Security entry point will return 401.
+            chain.doFilter(request, response);
+            return;
+        }
+
+        Jwt jwt;
+        try {
+            jwt = jwtDecoder.decode(token);
+        } catch (JwtException ex) {
+            log.debug("JWT decode failure: {}", ex.getMessage());
+            SecurityContextHolder.clearContext();
+            ErrorResponse.of(request, ErrorCode.AUTH_INVALID_TOKEN, "invalid or expired token")
+                    .writeTo(response);
+            return;
+        }
+
+        try {
+            validateBusinessClaims(request, jwt);
+        } catch (BizException ex) {
+            SecurityContextHolder.clearContext();
+            ErrorResponse.of(request, ex.getCode(), ex.getMessage()).writeTo(response);
+            return;
+        }
+
+        UserPrincipal principal = UserPrincipal.fromJwt(jwt);
+        UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
+                principal, token, principal.authorities());
+        SecurityContextHolder.getContext().setAuthentication(auth);
+        chain.doFilter(request, response);
+    }
+
+    private void validateBusinessClaims(HttpServletRequest request, Jwt jwt) {
+        String tokenType = jwt.getClaimAsString("token_type");
+        if (!TOKEN_TYPE_ACCESS.equals(tokenType)) {
+            throw new BizException(ErrorCode.AUTH_INVALID_TOKEN,
+                    "token_type must be access, got: " + tokenType);
+        }
+
+        List<String> scopes = jwt.getClaimAsStringList("product_scopes");
+        if (scopes == null || !scopes.contains(PRODUCT_SCOPE_REQUIRED)) {
+            throw new BizException(ErrorCode.AUTH_FORBIDDEN,
+                    "missing product scope: " + PRODUCT_SCOPE_REQUIRED);
+        }
+
+        String tenantId = jwt.getClaimAsString("tenant_id");
+        if (tenantId == null || tenantId.isBlank()) {
+            throw new BizException(ErrorCode.AUTH_FORBIDDEN,
+                    "tenant_id required for protected API");
+        }
+
+        String headerTenantId = request.getHeader(TENANT_ID_HEADER);
+        if (headerTenantId == null || !headerTenantId.equals(tenantId)) {
+            throw new BizException(ErrorCode.AUTH_FORBIDDEN,
+                    "X-Tenant-Id header missing or mismatch with JWT tenant_id");
+        }
+
+        List<String> platformRoles = jwt.getClaimAsStringList("platform_roles");
+        if (platformRoles != null && !platformRoles.isEmpty()) {
+            for (String role : platformRoles) {
+                if (role != null && !ALLOWED_PLATFORM_ROLES.contains(role)) {
+                    throw new BizException(ErrorCode.AUTH_FORBIDDEN,
+                            "unknown platform_role: " + role);
+                }
+            }
+        }
+    }
+
+    private static String extractBearer(HttpServletRequest request) {
+        String header = request.getHeader("Authorization");
+        if (header == null || !header.regionMatches(true, 0, "Bearer ", 0, 7)) {
+            return null;
+        }
+        String token = header.substring(7).trim();
+        return token.isEmpty() ? null : token;
+    }
+}

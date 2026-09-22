@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fip.chatbot.llm.dao.ChatStageDetailDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.llm.domain.ChatStageDetail">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="list_id" jdbcType="BIGINT" property="listId" />
+    <result column="bo_id" jdbcType="BIGINT" property="boId" />
+    <result column="group_id" jdbcType="BIGINT" property="groupId" />
+    <result column="enterprise_id" jdbcType="BIGINT" property="enterpriseId" />
+    <result column="factory_id" jdbcType="BIGINT" property="factoryId" />
+    <result column="message_round" jdbcType="VARCHAR" property="messageRound" />
+    <result column="question_id" jdbcType="VARCHAR" property="questionId" />
+    <result column="conversation_id" jdbcType="VARCHAR" property="conversationId" />
+    <result column="human_code" jdbcType="VARCHAR" property="humanCode" />
+    <result column="human_name" jdbcType="VARCHAR" property="humanName" />
+    <result column="channel_index" jdbcType="INTEGER" property="channelIndex" />
+    <result column="content" jdbcType="VARCHAR" property="content" />
+    <result column="content_type" jdbcType="INTEGER" property="contentType" />
+    <result column="callback_type" jdbcType="VARCHAR" property="callbackType" />
+    <result column="callback_timestamp" jdbcType="BIGINT" property="callbackTimestamp" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="status" jdbcType="BOOLEAN" property="status" />
+  </resultMap>
+  <resultMap id="TokenResultMap" type="com.fip.chatbot.conversation.dto.ChatMessageTokenDto">
+    <result column="list_id" jdbcType="BIGINT" property="stageListId" />
+    <result column="token_num" jdbcType="INTEGER" property="tokenNum" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id, list_id, bo_id, group_id, enterprise_id, factory_id, message_round, question_id,
+    conversation_id, human_code, human_name,  channel_index, content, content_type, callback_type,
+    callback_timestamp, create_time, `status`
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from chat_stage_detail
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from chat_stage_detail
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.llm.domain.ChatStageDetail" useGeneratedKeys="true">
+    insert into chat_stage_detail (list_id, bo_id, group_id, enterprise_id, factory_id, message_round,
+      question_id, conversation_id, human_code, human_name,  channel_index,  content, content_type,
+      callback_type, callback_timestamp, create_time, 
+      `status`)
+    values (#{listId,jdbcType=BIGINT}, #{boId,jdbcType=BIGINT}, #{groupId,jdbcType=BIGINT}, #{enterpriseId,jdbcType=BIGINT},   #{factoryId,jdbcType=BIGINT},
+            #{messageRound,jdbcType=VARCHAR},   #{questionId,jdbcType=VARCHAR}, #{conversationId,jdbcType=VARCHAR}, #{humanCode,jdbcType=VARCHAR},#{humanName,jdbcType=VARCHAR},
+            #{channelIndex,jdbcType=INTEGER}, #{content,jdbcType=VARCHAR}, #{contentType,jdbcType=INTEGER},
+      #{callbackType,jdbcType=VARCHAR}, #{callbackTimestamp,jdbcType=BIGINT}, #{createTime,jdbcType=TIMESTAMP}, 
+      #{status,jdbcType=BOOLEAN})
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.llm.domain.ChatStageDetail" useGeneratedKeys="true">
+    insert into chat_stage_detail
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="listId != null">
+        list_id,
+      </if>
+      <if test="boId != null">
+        bo_id,
+      </if>
+      <if test="groupId != null">
+        group_id,
+      </if>
+      <if test="enterpriseId != null">
+        enterprise_id,
+      </if>
+      <if test="factoryId != null">
+        factory_id,
+      </if>
+      <if test="messageRound != null">
+        message_round,
+      </if>
+      <if test="questionId != null">
+        question_id,
+      </if>
+      <if test="conversationId != null">
+        conversation_id,
+      </if>
+      <if test="humanCode != null">
+        human_code,
+      </if>
+      <if test="humanName != null">
+        human_name,
+      </if>
+      <if test="channelIndex != null">
+        channel_index,
+      </if>
+      <if test="content != null">
+        content,
+      </if>
+      <if test="contentType != null">
+        content_type,
+      </if>
+      <if test="callbackType != null">
+        callback_type,
+      </if>
+      <if test="callbackTimestamp != null">
+        callback_timestamp,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+      <if test="status != null">
+        `status`,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="listId != null">
+        #{listId,jdbcType=BIGINT},
+      </if>
+      <if test="boId != null">
+        #{boId,jdbcType=BIGINT},
+      </if>
+      <if test="groupId != null">
+        #{groupId,jdbcType=BIGINT},
+      </if>
+      <if test="enterpriseId != null">
+        #{enterpriseId,jdbcType=BIGINT},
+      </if>
+      <if test="factoryId != null">
+        #{factoryId,jdbcType=BIGINT},
+      </if>
+      <if test="messageRound != null">
+        #{messageRound,jdbcType=VARCHAR},
+      </if>
+      <if test="questionId != null">
+        #{questionId,jdbcType=VARCHAR},
+      </if>
+      <if test="conversationId != null">
+        #{conversationId,jdbcType=VARCHAR},
+      </if>
+      <if test="humanCode != null">
+        #{humanCode,jdbcType=VARCHAR},
+      </if>
+      <if test="humanName != null">
+        #{humanName,jdbcType=VARCHAR},
+      </if>
+      <if test="channelIndex != null">
+        #{channelIndex,jdbcType=INTEGER},
+      </if>
+      <if test="content != null">
+        #{content,jdbcType=VARCHAR},
+      </if>
+      <if test="contentType != null">
+        #{contentType,jdbcType=INTEGER},
+      </if>
+      <if test="callbackType != null">
+        #{callbackType,jdbcType=VARCHAR},
+      </if>
+      <if test="callbackTimestamp != null">
+        #{callbackTimestamp,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="status != null">
+        #{status,jdbcType=BOOLEAN},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.llm.domain.ChatStageDetail">
+    update chat_stage_detail
+    <set>
+      <if test="listId != null">
+        list_id = #{listId,jdbcType=BIGINT},
+      </if>
+      <if test="boId != null">
+        bo_id = #{boId,jdbcType=BIGINT},
+      </if>
+      <if test="groupId != null">
+        group_id = #{groupId,jdbcType=BIGINT},
+      </if>
+      <if test="enterpriseId != null">
+        enterprise_id = #{enterpriseId,jdbcType=BIGINT},
+      </if>
+      <if test="factoryId != null">
+        factory_id = #{factoryId,jdbcType=BIGINT},
+      </if>
+      <if test="messageRound != null">
+        message_round = #{messageRound,jdbcType=VARCHAR},
+      </if>
+      <if test="questionId != null">
+        question_id = #{questionId,jdbcType=VARCHAR},
+      </if>
+      <if test="conversationId != null">
+        conversation_id = #{conversationId,jdbcType=VARCHAR},
+      </if>
+      <if test="humanCode != null">
+        human_code = #{humanCode,jdbcType=VARCHAR},
+      </if>
+      <if test="humanName != null">
+        human_name = #{humanName,jdbcType=VARCHAR},
+      </if>
+      <if test="channelIndex != null">
+        channel_index = #{channelIndex,jdbcType=INTEGER},
+      </if>
+      <if test="content != null">
+        content = #{content,jdbcType=VARCHAR},
+      </if>
+      <if test="contentType != null">
+        content_type = #{contentType,jdbcType=INTEGER},
+      </if>
+      <if test="callbackType != null">
+        callback_type = #{callbackType,jdbcType=VARCHAR},
+      </if>
+      <if test="callbackTimestamp != null">
+        callback_timestamp = #{callbackTimestamp,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="status != null">
+        `status` = #{status,jdbcType=BOOLEAN},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.llm.domain.ChatStageDetail">
+    update chat_stage_detail
+    set list_id = #{listId,jdbcType=BIGINT},
+      bo_id = #{boId,jdbcType=BIGINT},
+      group_id = #{groupId,jdbcType=BIGINT},
+      enterprise_id = #{enterpriseId,jdbcType=BIGINT},
+      factory_id = #{factoryId,jdbcType=BIGINT},
+      message_round = #{messageRound,jdbcType=VARCHAR},
+      question_id = #{questionId,jdbcType=VARCHAR},
+      conversation_id = #{conversationId,jdbcType=VARCHAR},
+      human_code = #{humanCode,jdbcType=VARCHAR},
+      human_name = #{humanName,jdbcType=VARCHAR},
+      channel_index = #{channelIndex,jdbcType=INTEGER},
+      content = #{content,jdbcType=VARCHAR},
+      content_type = #{contentType,jdbcType=INTEGER},
+      callback_type = #{callbackType,jdbcType=VARCHAR},
+      callback_timestamp = #{callbackTimestamp,jdbcType=BIGINT},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      `status` = #{status,jdbcType=BOOLEAN}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+  <insert id="batchInsert">
+    insert into chat_stage_detail (list_id,
+    bo_id, group_id, enterprise_id, factory_id, message_round, question_id, conversation_id, human_code, human_name, channel_index,
+    content, content_type, callback_type,
+    callback_timestamp)
+    values
+    <foreach collection="list" item="item" separator=",">
+      (#{item.listId,jdbcType=BIGINT},#{item.boId,jdbcType=BIGINT},  #{item.groupId,jdbcType=BIGINT}, #{item.enterpriseId,jdbcType=BIGINT},   #{item.factoryId,jdbcType=BIGINT},
+       #{item.messageRound,jdbcType=VARCHAR},      #{item.questionId,jdbcType=VARCHAR}, #{item.conversationId,jdbcType=VARCHAR},#{item.humanCode,jdbcType=VARCHAR},
+      #{item.humanName,jdbcType=VARCHAR}, #{item.channelIndex,jdbcType=INTEGER},
+      #{item.content,jdbcType=VARCHAR}, #{item.contentType,jdbcType=INTEGER}, #{item.callbackType,jdbcType=VARCHAR},
+      #{item.callbackTimestamp,jdbcType=BIGINT})
+    </foreach>
+  </insert>
+
+
+  <select id="queryListByListId" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from chat_stage_detail
+    where list_id = #{listId,jdbcType=BIGINT}
+  </select>
+
+
+  <select id="queryReplyListByQuestionIdLIst"  resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from chat_stage_detail
+    where question_id in
+    <foreach collection="list" item="item" separator="," open="(" close=")">
+      #{item,jdbcType=VARCHAR}
+    </foreach>
+    and content_type = 3 and status  = 1
+  </select>
+
+  <select id="queryQuestionAndReply" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from chat_stage_detail
+    where list_id in
+    <foreach collection="list" item="item" separator="," open="(" close=")">
+      #{item,jdbcType=VARCHAR}
+    </foreach>
+    and (content_type = 3  or  content_type  = 1) and status  = 1
+  </select>
+
+
+  <delete id="deleteByListId" parameterType="java.lang.Long">
+    delete from chat_stage_detail
+    where list_id = #{listId,jdbcType=BIGINT}
+  </delete>
+
+
+  <select id="queryListHumanNameStr" parameterType="java.util.List" resultMap="BaseResultMap">
+    SELECT
+    list_id,
+    GROUP_CONCAT(DISTINCT human_name SEPARATOR ',') AS human_name
+    FROM chat_stage_detail
+    where status = 1
+    and list_id in
+    <foreach collection="list" item="item" separator="," open="(" close=")">
+      #{item,jdbcType=BIGINT}
+    </foreach>
+    GROUP BY list_id
+  </select>
+
+  <select id="queryTokenNumByListIdList" parameterType="java.util.List" resultMap="TokenResultMap">
+    SELECT
+    SUM(cmt.token_num) as token_num,
+    list_id
+    FROM
+    `chat_stage_detail` csd
+    LEFT JOIN `chat_message_token` cmt
+    ON (
+    csd.question_id = cmt.question_id
+    )
+    WHERE csd.status = 1
+    AND cmt.status = 1
+    AND csd.content_type = 1
+    AND csd.list_id IN
+    <foreach collection="list" item="item" separator="," open="(" close=")">
+      #{item,jdbcType=BIGINT}
+    </foreach>
+    GROUP BY csd.list_id
+  </select>
+
+  <select id="queryTokenNumByQuestionIdList" parameterType="java.util.List" resultMap="TokenResultMap">
+    SELECT
+    SUM(cmt.token_num) as token_num,
+    list_id
+    FROM
+    `chat_message_token` cmt
+    WHERE cmt.status = 1
+    AND csd.content_type = 1
+    AND csd.list_id IN
+    <foreach collection="list" item="item" separator="," open="(" close=")">
+      #{item,jdbcType=BIGINT}
+    </foreach>
+    GROUP BY csd.list_id
+  </select>
+
+</mapper>

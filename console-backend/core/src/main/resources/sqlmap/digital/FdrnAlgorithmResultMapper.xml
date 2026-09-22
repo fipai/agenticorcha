@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.fip.chatbot.digital.dao.FdrnAlgorithmResultMapper">
+    <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.FdrnAlgorithmResult">
+        <result column="fdrn_algorithm_id" property="fdrnAlgorithmId"/>
+        <result column="fdrn_algorithm_versions" property="fdrnAlgorithmVersions"/>
+        <result column="result" property="result"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+        fdrn_algorithm_id, fdrn_algorithm_versions, result, create_time, update_time
+    </sql>
+
+    <select id="selectByPrimaryKey" resultMap="BaseResultMap" parameterType="java.lang.Long">
+        select
+        <include refid="Base_Column_List"/>
+        from fdrn_algorithm_result
+        where fdrn_algorithm_id = #{fdrnAlgorithmId}
+    </select>
+    <select id="selectLatestByFdrnAlgorithmId"
+            resultType="com.fip.chatbot.digital.domain.FdrnAlgorithmResult">
+        select <include refid="Base_Column_List"/>
+        from fdrn_algorithm_result
+        where fdrn_algorithm_id = #{fdrnAlgorithmId}
+        order by fdrn_algorithm_versions desc
+        limit 1
+    </select>
+
+    <insert id="insert" parameterType="com.fip.chatbot.digital.domain.FdrnAlgorithmResult">
+        insert into fdrn_algorithm_result (fdrn_algorithm_id, fdrn_algorithm_versions,
+                                           result)
+        values (#{fdrnAlgorithmId,jdbcType=BIGINT}, #{fdrnAlgorithmVersions,jdbcType=VARCHAR},
+                #{result,jdbcType=VARCHAR})
+    </insert>
+
+    <insert id="insertSelective"
+      parameterType="com.fip.chatbot.digital.domain.FdrnAlgorithmResult">
+        insert into fdrn_algorithm_result
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="fdrnAlgorithmId != null">
+                fdrn_algorithm_id,
+            </if>
+            <if test="fdrnAlgorithmVersions != null">
+                fdrn_algorithm_versions,
+            </if>
+            <if test="result != null">
+                result,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="fdrnAlgorithmId != null">
+                #{fdrnAlgorithmId,jdbcType=BIGINT},
+            </if>
+            <if test="fdrnAlgorithmVersions != null">
+                #{fdrnAlgorithmVersions,jdbcType=VARCHAR},
+            </if>
+            <if test="result != null">
+                #{result,jdbcType=VARCHAR},
+            </if>
+        </trim>
+    </insert>
+
+    <update id="updateByPrimaryKeySelective"
+      parameterType="com.fip.chatbot.digital.domain.FdrnAlgorithmResult">
+        update fdrn_algorithm_result
+        <set>
+            <if test="fdrnAlgorithmVersions!= null">
+                fdrn_algorithm_versions = #{fdrnAlgorithmVersions,jdbcType=VARCHAR},
+            </if>
+            <if test="result!= null">
+                result = #{result,jdbcType=VARCHAR},
+            </if>
+        </set>
+        where fdrn_algorithm_id = #{fdrnAlgorithmId}
+    </update>
+
+    <update id="updateByIdAndVersions"
+      parameterType="com.fip.chatbot.digital.domain.FdrnAlgorithmResult">
+        update fdrn_algorithm_result
+        <set>
+            <if test="result!= null">
+                result = #{result,jdbcType=VARCHAR},
+            </if>
+        </set>
+        where fdrn_algorithm_id = #{fdrnAlgorithmId}
+        and fdrn_algorithm_versions = #{fdrnAlgorithmVersions}
+    </update>
+</mapper>

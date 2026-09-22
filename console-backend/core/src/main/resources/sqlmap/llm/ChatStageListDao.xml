@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fip.chatbot.llm.dao.ChatStageListDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.llm.domain.ChatStageList">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="message_round" jdbcType="VARCHAR" property="messageRound" />
+    <result column="conversation_id" jdbcType="VARCHAR" property="conversationId" />
+    <result column="question_id" jdbcType="VARCHAR" property="questionId" />
+    <result column="human_code" jdbcType="VARCHAR" property="humanCode" />
+    <result column="human_name" jdbcType="VARCHAR" property="humanName" />
+    <result column="bo_id" jdbcType="BIGINT" property="boId" />
+    <result column="group_id" jdbcType="BIGINT" property="groupId" />
+    <result column="enterprise_id" jdbcType="BIGINT" property="enterpriseId" />
+    <result column="factory_id" jdbcType="BIGINT" property="factoryId" />
+    <result column="user_name" jdbcType="VARCHAR" property="userName" />
+    <result column="user_icon" jdbcType="VARCHAR" property="userIcon" />
+    <result column="title" jdbcType="VARCHAR" property="title" />
+    <result column="question_count" jdbcType="INTEGER" property="questionCount" />
+    <result column="start_timestamp" jdbcType="BIGINT" property="startTimestamp" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+    <result column="status" jdbcType="BOOLEAN" property="status" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id, message_round, conversation_id, question_id, human_code, human_name, bo_id, group_id, enterprise_id, factory_id,
+    group_id, enterprise_id, factory_id,  user_name, user_icon, title, question_count, start_timestamp, create_time,
+    update_time, `status`
+  </sql>
+  <sql id="Page_Query_Condition">
+  <if test="groupId != null">
+    AND group_id = #{groupId,jdbcType=BIGINT}
+  </if>
+  <if test="enterpriseId != null">
+    AND enterprise_id = #{enterpriseId,jdbcType=BIGINT}
+  </if>
+  <if test="factoryId != null">
+    AND factory_id = #{factoryId,jdbcType=BIGINT}
+  </if>
+  <if test="boId != null">
+    AND bo_id = #{boId,jdbcType=BIGINT}
+  </if>
+  <if test="userName != null">
+    AND user_name   LIKE concat('%', #{userName,jdbcType=VARCHAR}, '%')
+  </if>
+  <if test="humanName != null">
+    AND human_name   LIKE concat('%', #{humanName,jdbcType=VARCHAR}, '%')
+  </if>
+  <if test="startDay!= null">
+    AND Date(create_time)  &gt;=   #{startDay,jdbcType=TIMESTAMP}
+  </if>
+  <if test="endDay!= null">
+    AND Date(create_time)  &lt;=   #{endDay,jdbcType=TIMESTAMP}
+  </if>
+  </sql>
+
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    select 
+    <include refid="Base_Column_List" />
+    from chat_stage_list
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    delete from chat_stage_list
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.llm.domain.ChatStageList" useGeneratedKeys="true">
+    insert into chat_stage_list (message_round, conversation_id, question_id, human_code, human_name, bo_id, group_id,  enterprise_id, factory_id,  user_name,user_icon,
+      title, question_count, start_timestamp, 
+      create_time, update_time, `status`
+      )
+    values (#{messageRound,jdbcType=VARCHAR}, #{conversationId,jdbcType=VARCHAR}, #{questionId,jdbcType=VARCHAR},#{humanCode,jdbcType=VARCHAR},#{humanName,jdbcType=VARCHAR},
+            #{boId,jdbcType=BIGINT},  #{groupId,jdbcType=BIGINT}, #{enterpriseId,jdbcType=BIGINT},   #{factoryId,jdbcType=BIGINT}, #{userName,jdbcType=VARCHAR},#{userIcon,jdbcType=VARCHAR},
+            #{title,jdbcType=VARCHAR}, #{questionCount,jdbcType=INTEGER}, #{startTimestamp,jdbcType=BIGINT},
+      #{createTime,jdbcType=TIMESTAMP}, #{updateTime,jdbcType=TIMESTAMP}, #{status,jdbcType=BOOLEAN}
+      )
+  </insert>
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.fip.chatbot.llm.domain.ChatStageList" useGeneratedKeys="true">
+    insert into chat_stage_list
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="messageRound != null">
+        message_round,
+      </if>
+      <if test="conversationId != null">
+        conversation_id,
+      </if>
+      <if test="questionId != null">
+        question_id,
+      </if>
+      <if test="humanCode != null">
+        human_code,
+      </if>
+      <if test="humanName != null">
+        human_name,
+      </if>
+      <if test="boId != null">
+        bo_id,
+      </if>
+      <if test="groupId != null">
+        group_id,
+      </if>
+      <if test="enterpriseId != null">
+        enterprise_id,
+      </if>
+      <if test="factoryId != null">
+        factory_id,
+      </if>
+      <if test="userName != null">
+        user_name,
+      </if>
+      <if test="userIcon != null">
+        user_icon,
+      </if>
+      <if test="title != null">
+        title,
+      </if>
+      <if test="questionCount != null">
+        question_count,
+      </if>
+      <if test="startTimestamp != null">
+        start_timestamp,
+      </if>
+      <if test="createTime != null">
+        create_time,
+      </if>
+      <if test="updateTime != null">
+        update_time,
+      </if>
+      <if test="status != null">
+        `status`,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="messageRound != null">
+        #{messageRound,jdbcType=VARCHAR},
+      </if>
+      <if test="conversationId != null">
+        #{conversationId,jdbcType=VARCHAR},
+      </if>
+      <if test="questionId != null">
+        #{questionId,jdbcType=VARCHAR},
+      </if>
+      <if test="humanCode != null">
+        #{humanCode,jdbcType=VARCHAR},
+      </if>
+      <if test="humanName != null">
+        #{humanName,jdbcType=VARCHAR},
+      </if>
+      <if test="boId != null">
+        #{boId,jdbcType=BIGINT},
+      </if>
+      <if test="groupId != null">
+        #{groupId,jdbcType=BIGINT},
+      </if>
+      <if test="enterpriseId != null">
+        #{enterpriseId,jdbcType=BIGINT},
+      </if>
+      <if test="factoryId != null">
+        #{factoryId,jdbcType=BIGINT},
+      </if>
+      <if test="userName != null">
+        #{userName,jdbcType=VARCHAR},
+      </if>
+      <if test="userIcon != null">
+        #{userIcon,jdbcType=VARCHAR},
+      </if>
+      <if test="title != null">
+        #{title,jdbcType=VARCHAR},
+      </if>
+      <if test="questionCount != null">
+        #{questionCount,jdbcType=INTEGER},
+      </if>
+      <if test="startTimestamp != null">
+        #{startTimestamp,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="status != null">
+        #{status,jdbcType=BOOLEAN},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.fip.chatbot.llm.domain.ChatStageList">
+    update chat_stage_list
+    <set>
+      <if test="messageRound != null">
+        message_round = #{messageRound,jdbcType=VARCHAR},
+      </if>
+      <if test="conversationId != null">
+        conversation_id = #{conversationId,jdbcType=VARCHAR},
+      </if>
+      <if test="questionId != null">
+        question_id = #{questionId,jdbcType=VARCHAR},
+      </if>
+      <if test="humanCode != null">
+        human_code = #{humanCode,jdbcType=VARCHAR},
+      </if>
+      <if test="humanName != null">
+        human_name = #{humanName,jdbcType=VARCHAR},
+      </if>
+      <if test="boId != null">
+        bo_id = #{boId,jdbcType=BIGINT},
+      </if>
+      <if test="groupId != null">
+        group_id = #{groupId,jdbcType=BIGINT},
+      </if>
+      <if test="enterpriseId != null">
+        enterprise_id = #{enterpriseId,jdbcType=BIGINT},
+      </if>
+      <if test="factoryId != null">
+        factory_id = #{factoryId,jdbcType=BIGINT},
+      </if>
+      <if test="userName != null">
+        user_name = #{userName,jdbcType=VARCHAR},
+      </if>
+      <if test="userIcon != null">
+        user_icon = #{userIcon,jdbcType=VARCHAR},
+      </if>
+      <if test="title != null">
+        title = #{title,jdbcType=VARCHAR},
+      </if>
+      <if test="questionCount != null">
+        question_count = #{questionCount,jdbcType=INTEGER},
+      </if>
+      <if test="startTimestamp != null">
+        start_timestamp = #{startTimestamp,jdbcType=BIGINT},
+      </if>
+      <if test="createTime != null">
+        create_time = #{createTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateTime != null">
+        update_time = #{updateTime,jdbcType=TIMESTAMP},
+      </if>
+      <if test="status != null">
+        `status` = #{status,jdbcType=BOOLEAN},
+      </if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.fip.chatbot.llm.domain.ChatStageList">
+    update chat_stage_list
+    set message_round = #{messageRound,jdbcType=VARCHAR},
+      conversation_id = #{conversationId,jdbcType=VARCHAR},
+      question_id = #{questionId,jdbcType=VARCHAR},
+      human_code = #{humanCode,jdbcType=VARCHAR},
+      human_name = #{humanName,jdbcType=VARCHAR},
+      bo_id = #{boId,jdbcType=BIGINT},
+      group_id = #{groupId,jdbcType=BIGINT},
+      enterprise_id = #{enterpriseId,jdbcType=BIGINT},
+      factory_id = #{factoryId,jdbcType=BIGINT},
+      user_name = #{userName,jdbcType=VARCHAR},
+      user_icon = #{userIcon,jdbcType=VARCHAR},
+      title = #{title,jdbcType=VARCHAR},
+      question_count = #{questionCount,jdbcType=INTEGER},
+      start_timestamp = #{startTimestamp,jdbcType=BIGINT},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_time = #{updateTime,jdbcType=TIMESTAMP},
+      `status` = #{status,jdbcType=BOOLEAN}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+
+  <select id="selectNearest" parameterType="com.fip.chatbot.llm.domain.ChatStageList"
+          resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from chat_stage_list
+    where message_round = #{messageRound,jdbcType=VARCHAR}
+    AND bo_id = #{boId,jdbcType=BIGINT}
+    <if test="startTimestamp != null">
+      AND start_timestamp > (#{startTimestamp,jdbcType=BIGINT} - 7200000)
+    </if>
+    AND status = 1
+    ORDER BY start_timestamp DESC LIMIT 1
+  </select>
+
+
+  <select id="queryTotal" parameterType="com.fip.chatbot.digital.domain.StageHistoryParam" resultType="int">
+    select count(*)
+    from chat_stage_list
+    where status = 1
+    <include refid="Page_Query_Condition" />
+  </select>
+
+
+  <select id="queryPageList" parameterType="com.fip.chatbot.digital.domain.StageHistoryParam" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List"/>
+    from chat_stage_list
+    where status = 1
+   <include refid="Page_Query_Condition" />
+    ORDER BY id DESC
+    LIMIT #{pageNum}, #{pageSize}
+  </select>
+
+  <select id="selectIdListByTimeWithLimit" resultType="java.lang.Long">
+    select id
+    from chat_stage_list
+    where create_time &lt; #{deadline,jdbcType=TIMESTAMP}
+    ORDER BY id
+    LIMIT 100
+  </select>
+
+
+
+</mapper>

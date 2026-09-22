@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fip.chatbot.llm.openclaw.dao.UserOpenClawSkillDeployDao">
+
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.llm.openclaw.domain.UserOpenClawSkillDeploy">
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="system_id" jdbcType="INTEGER" property="systemId" />
+    <result column="user_id" jdbcType="BIGINT" property="userId" />
+    <result column="function_id" jdbcType="BIGINT" property="functionId" />
+    <result column="function_code" jdbcType="VARCHAR" property="functionCode" />
+    <result column="skill_name" jdbcType="VARCHAR" property="skillName" />
+    <result column="content_sha256" jdbcType="VARCHAR" property="contentSha256" />
+    <result column="last_delivery_id" jdbcType="VARCHAR" property="lastDeliveryId" />
+    <result column="deploy_status" jdbcType="VARCHAR" property="deployStatus" />
+    <result column="last_action" jdbcType="VARCHAR" property="lastAction" />
+    <result column="last_source_updated_at" jdbcType="TIMESTAMP" property="lastSourceUpdatedAt" />
+    <result column="last_synced_at" jdbcType="TIMESTAMP" property="lastSyncedAt" />
+    <result column="last_error_message" jdbcType="VARCHAR" property="lastErrorMessage" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, system_id, user_id, function_id, function_code, skill_name, content_sha256,
+    last_delivery_id, deploy_status, last_action, last_source_updated_at, last_synced_at,
+    last_error_message, create_time, update_time
+  </sql>
+
+  <select id="selectByUserId" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from user_openclaw_skill_deploy
+    where user_id = #{userId,jdbcType=BIGINT}
+  </select>
+
+  <select id="existsFailedByUserId" resultType="boolean">
+    select exists(
+      select 1
+      from user_openclaw_skill_deploy
+      where user_id = #{userId,jdbcType=BIGINT}
+        and deploy_status = 'failed'
+      limit 1
+    )
+  </select>
+
+  <insert id="insertSelective" keyColumn="id" keyProperty="id"
+    parameterType="com.fip.chatbot.llm.openclaw.domain.UserOpenClawSkillDeploy" useGeneratedKeys="true">
+    insert into user_openclaw_skill_deploy
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="systemId != null">system_id,</if>
+      <if test="userId != null">user_id,</if>
+      <if test="functionId != null">function_id,</if>
+      <if test="functionCode != null">function_code,</if>
+      <if test="skillName != null">skill_name,</if>
+      <if test="contentSha256 != null">content_sha256,</if>
+      <if test="lastDeliveryId != null">last_delivery_id,</if>
+      <if test="deployStatus != null">deploy_status,</if>
+      <if test="lastAction != null">last_action,</if>
+      <if test="lastSourceUpdatedAt != null">last_source_updated_at,</if>
+      <if test="lastSyncedAt != null">last_synced_at,</if>
+      <if test="lastErrorMessage != null">last_error_message,</if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="systemId != null">#{systemId,jdbcType=INTEGER},</if>
+      <if test="userId != null">#{userId,jdbcType=BIGINT},</if>
+      <if test="functionId != null">#{functionId,jdbcType=BIGINT},</if>
+      <if test="functionCode != null">#{functionCode,jdbcType=VARCHAR},</if>
+      <if test="skillName != null">#{skillName,jdbcType=VARCHAR},</if>
+      <if test="contentSha256 != null">#{contentSha256,jdbcType=VARCHAR},</if>
+      <if test="lastDeliveryId != null">#{lastDeliveryId,jdbcType=VARCHAR},</if>
+      <if test="deployStatus != null">#{deployStatus,jdbcType=VARCHAR},</if>
+      <if test="lastAction != null">#{lastAction,jdbcType=VARCHAR},</if>
+      <if test="lastSourceUpdatedAt != null">#{lastSourceUpdatedAt,jdbcType=TIMESTAMP},</if>
+      <if test="lastSyncedAt != null">#{lastSyncedAt,jdbcType=TIMESTAMP},</if>
+      <if test="lastErrorMessage != null">#{lastErrorMessage,jdbcType=VARCHAR},</if>
+    </trim>
+  </insert>
+
+  <update id="updateByPrimaryKeySelective"
+    parameterType="com.fip.chatbot.llm.openclaw.domain.UserOpenClawSkillDeploy">
+    update user_openclaw_skill_deploy
+    <set>
+      <if test="systemId != null">system_id = #{systemId,jdbcType=INTEGER},</if>
+      <if test="userId != null">user_id = #{userId,jdbcType=BIGINT},</if>
+      <if test="functionId != null">function_id = #{functionId,jdbcType=BIGINT},</if>
+      <if test="functionCode != null">function_code = #{functionCode,jdbcType=VARCHAR},</if>
+      <if test="skillName != null">skill_name = #{skillName,jdbcType=VARCHAR},</if>
+      <if test="contentSha256 != null">content_sha256 = #{contentSha256,jdbcType=VARCHAR},</if>
+      <if test="lastDeliveryId != null">last_delivery_id = #{lastDeliveryId,jdbcType=VARCHAR},</if>
+      <if test="deployStatus != null">deploy_status = #{deployStatus,jdbcType=VARCHAR},</if>
+      <if test="lastAction != null">last_action = #{lastAction,jdbcType=VARCHAR},</if>
+      <if test="lastSourceUpdatedAt != null">last_source_updated_at = #{lastSourceUpdatedAt,jdbcType=TIMESTAMP},</if>
+      <if test="lastSyncedAt != null">last_synced_at = #{lastSyncedAt,jdbcType=TIMESTAMP},</if>
+      <if test="lastErrorMessage != null">last_error_message = #{lastErrorMessage,jdbcType=VARCHAR},</if>
+    </set>
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+</mapper>

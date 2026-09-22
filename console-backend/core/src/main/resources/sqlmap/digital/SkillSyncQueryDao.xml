@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fip.chatbot.digital.dao.SkillSyncQueryDao">
+  <resultMap id="CandidateResultMap" type="com.fip.chatbot.digital.vo.SkillSyncCandidateVo">
+    <result column="function_id" jdbcType="BIGINT" property="functionId" />
+    <result column="code" jdbcType="VARCHAR" property="code" />
+    <result column="name" jdbcType="VARCHAR" property="name" />
+    <result column="description" jdbcType="VARCHAR" property="description" />
+    <result column="icon" jdbcType="VARCHAR" property="icon" />
+    <result column="owner_type" jdbcType="TINYINT" property="ownerType" />
+    <result column="owner_id" jdbcType="VARCHAR" property="ownerId" />
+    <result column="state" jdbcType="TINYINT" property="state" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+    <result column="introduce" jdbcType="VARCHAR" property="introduce" />
+    <result column="frequent_questions" jdbcType="VARCHAR" property="frequentQuestions" />
+    <result column="process_desc" jdbcType="LONGVARCHAR" property="processDesc" />
+    <result column="instruction" jdbcType="LONGVARCHAR" property="instruction" />
+    <result column="homepage_category_name" jdbcType="VARCHAR" property="homepageCategoryName" />
+    <result column="permission_center_function_id" jdbcType="VARCHAR" property="permissionCenterFunctionId" />
+    <result column="archive" jdbcType="TINYINT" property="archive" />
+  </resultMap>
+  <sql id="HomepageCategorySubquery">
+    (
+      SELECT hf.name
+      FROM function_relation fr
+      INNER JOIN homepage_function hf ON hf.id = fr.relation_id AND hf.state = 1
+      WHERE fr.function_id = det.id
+        AND fr.relation_type = 1
+      ORDER BY fr.id ASC
+      LIMIT 1
+    )
+  </sql>
+  <sql id="DatasetBindingExists">
+    EXISTS (
+      SELECT 1
+      FROM function_external_binding feb
+      WHERE feb.function_id = det.id
+        AND feb.binding_type = 1
+        AND feb.status = 1
+    )
+  </sql>
+  <sql id="SourceUpdatedAtExpression">
+    GREATEST(
+      IFNULL(det.update_time, '1970-01-01 00:00:00'),
+      IFNULL(fp.update_time, '1970-01-01 00:00:00'),
+      IFNULL((
+        SELECT MAX(feb_dataset_ts.update_time)
+        FROM function_external_binding feb_dataset_ts
+        WHERE feb_dataset_ts.function_id = det.id
+          AND feb_dataset_ts.binding_type = 1
+          AND feb_dataset_ts.status = 1
+      ), '1970-01-01 00:00:00')
+    )
+  </sql>
+  <sql id="PermissionCenterBindingExists">
+    EXISTS (
+      SELECT 1
+      FROM function_external_binding feb_perm
+      WHERE feb_perm.function_id = det.id
+        AND feb_perm.binding_type = 2
+        AND feb_perm.status = 1
+        AND feb_perm.external_id IS NOT NULL
+        AND TRIM(feb_perm.external_id) != ''
+    )
+  </sql>
+  <sql id="PermissionCenterFunctionIdSubquery">
+    (
+      SELECT feb_perm.external_id
+      FROM function_external_binding feb_perm
+      WHERE feb_perm.function_id = det.id
+        AND feb_perm.binding_type = 2
+        AND feb_perm.status = 1
+        AND feb_perm.external_id IS NOT NULL
+        AND TRIM(feb_perm.external_id) != ''
+      ORDER BY feb_perm.sort ASC, feb_perm.id ASC
+      LIMIT 1
+    )
+  </sql>
+  <!-- 增量时间窗：主档更新、权限绑定更新、或映射表记录的权限 id 与当前不一致 -->
+  <sql id="IncrementalTimeWindow">
+    (
+      det.update_time &gt; #{remoteCursor,jdbcType=TIMESTAMP}
+      OR fp.update_time &gt; #{remoteCursor,jdbcType=TIMESTAMP}
+      OR EXISTS (
+        SELECT 1
+        FROM function_external_binding feb_dataset_u
+        WHERE feb_dataset_u.function_id = det.id
+          AND feb_dataset_u.binding_type = 1
+          AND feb_dataset_u.status = 1
+          AND feb_dataset_u.update_time &gt; #{remoteCursor,jdbcType=TIMESTAMP}
+      )
+      OR EXISTS (
+        SELECT 1
+        FROM function_skill_sync_mapping m_archive
+        WHERE m_archive.source_system = #{sourceSystem,jdbcType=VARCHAR}
+          AND m_archive.function_code = det.code
+          AND m_archive.last_action = 'archived'
+      )
+      OR EXISTS (
+        SELECT 1
+        FROM function_external_binding feb_perm_u
+        WHERE feb_perm_u.function_id = det.id
+          AND feb_perm_u.binding_type = 2
+          AND feb_perm_u.status = 1
+          AND feb_perm_u.external_id IS NOT NULL
+          AND TRIM(feb_perm_u.external_id) != ''
+          AND feb_perm_u.update_time &gt; #{remoteCursor,jdbcType=TIMESTAMP}
+      )
+      OR EXISTS (
+        SELECT 1
+        FROM function_skill_sync_mapping m_pc
+        WHERE m_pc.source_system = #{sourceSystem,jdbcType=VARCHAR}
+          AND m_pc.function_code = det.code
+          AND m_pc.last_permission_center_function_id IS NOT NULL
+          AND m_pc.last_permission_center_function_id != ''
+          AND EXISTS (
+            SELECT 1
+            FROM function_external_binding feb_pc
+            WHERE feb_pc.function_id = det.id
+              AND feb_pc.binding_type = 2
+              AND feb_pc.status = 1
+              AND feb_pc.external_id IS NOT NULL
+              AND TRIM(feb_pc.external_id) != ''
+              AND feb_pc.external_id != m_pc.last_permission_center_function_id
+          )
+      )
+    )
+  </sql>
+  <select id="selectIncrementalNormalCandidates" resultMap="CandidateResultMap">
+    SELECT
+      det.id AS function_id,
+      det.code,
+      det.`name`,
+      det.description,
+      det.icon,
+      det.owner_type,
+      det.owner_id,
+      det.state,
+      <include refid="SourceUpdatedAtExpression" /> AS update_time,
+      fp.introduce,
+      fp.frequent_questions,
+      fp.process_desc,
+      det.instruction,
+      <include refid="HomepageCategorySubquery" /> AS homepage_category_name,
+      <include refid="PermissionCenterFunctionIdSubquery" /> AS permission_center_function_id,
+      0 AS archive
+    FROM function_detail det
+    LEFT JOIN function_property fp ON fp.function_id = det.id
+    WHERE det.version_type = 2
+      AND det.state != 3
+      <!-- 临时保留数据集绑定前置条件；后续确认第三方支持无数据集技能后可移除。 -->
+      AND <include refid="DatasetBindingExists" />
+      AND <include refid="IncrementalTimeWindow" />
+    ORDER BY det.update_time ASC, det.id ASC
+  </select>
+  <select id="selectArchiveCandidates" resultMap="CandidateResultMap">
+    SELECT
+      det.id AS function_id,
+      det.code,
+      det.`name`,
+      det.description,
+      det.icon,
+      det.owner_type,
+      det.owner_id,
+      det.state,
+      <include refid="SourceUpdatedAtExpression" /> AS update_time,
+      fp.introduce,
+      fp.frequent_questions,
+      fp.process_desc,
+      det.instruction,
+      <include refid="HomepageCategorySubquery" /> AS homepage_category_name,
+      <include refid="PermissionCenterFunctionIdSubquery" /> AS permission_center_function_id,
+      1 AS archive
+    FROM function_skill_sync_mapping m
+    INNER JOIN function_detail det ON det.code = m.function_code
+    LEFT JOIN function_property fp ON fp.function_id = det.id
+    WHERE m.source_system = #{sourceSystem,jdbcType=VARCHAR}
+      AND (
+        det.update_time &gt; #{remoteCursor,jdbcType=TIMESTAMP}
+        OR (NOT <include refid="DatasetBindingExists" /> AND IFNULL(m.last_action, '') != 'archived')
+        OR (
+          (det.owner_type IS NULL OR det.owner_type != 2)
+          AND NOT <include refid="PermissionCenterBindingExists" />
+          AND m.last_permission_center_function_id IS NOT NULL
+          AND m.last_permission_center_function_id != ''
+        )
+      )
+      AND (
+        det.version_type IS NULL
+        OR det.version_type != 2
+        OR det.state = 3
+        OR NOT <include refid="DatasetBindingExists" />
+      )
+    ORDER BY det.update_time ASC, det.id ASC
+  </select>
+</mapper>

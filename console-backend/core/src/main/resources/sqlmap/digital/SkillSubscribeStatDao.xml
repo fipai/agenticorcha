@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 技能订阅数汇总 skill_subscribe_stat -->
+<mapper namespace="com.fip.chatbot.digital.dao.SkillSubscribeStatDao">
+  <resultMap id="BaseResultMap" type="com.fip.chatbot.digital.domain.function.SkillSubscribeStat">
+    <id column="id" jdbcType="BIGINT" property="id"/>
+    <result column="skill_id" jdbcType="BIGINT" property="skillId"/>
+    <result column="user_dedup_count" jdbcType="INTEGER" property="userDedupCount"/>
+    <result column="subscribe_row_count" jdbcType="INTEGER" property="subscribeRowCount"/>
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, skill_id, user_dedup_count, subscribe_row_count, update_time
+  </sql>
+
+  <select id="selectBySkillId" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List"/>
+    from skill_subscribe_stat
+    where skill_id = #{skillId,jdbcType=BIGINT}
+    limit 1
+  </select>
+
+  <select id="selectBySkillIds" resultMap="BaseResultMap">
+    select <include refid="Base_Column_List"/>
+    from skill_subscribe_stat
+    where skill_id in
+    <foreach collection="skillIds" item="sid" open="(" separator="," close=")">
+      #{sid,jdbcType=BIGINT}
+    </foreach>
+  </select>
+
+  <insert id="insertSelective" keyColumn="id" keyProperty="id"
+          parameterType="com.fip.chatbot.digital.domain.function.SkillSubscribeStat" useGeneratedKeys="true">
+    insert into skill_subscribe_stat
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="skillId != null">skill_id,</if>
+      <if test="userDedupCount != null">user_dedup_count,</if>
+      <if test="subscribeRowCount != null">subscribe_row_count,</if>
+      <if test="updateTime != null">update_time,</if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="skillId != null">#{skillId,jdbcType=BIGINT},</if>
+      <if test="userDedupCount != null">#{userDedupCount,jdbcType=INTEGER},</if>
+      <if test="subscribeRowCount != null">#{subscribeRowCount,jdbcType=INTEGER},</if>
+      <if test="updateTime != null">#{updateTime,jdbcType=TIMESTAMP},</if>
+    </trim>
+  </insert>
+
+  <update id="incrementCounts">
+    update skill_subscribe_stat
+    set user_dedup_count = user_dedup_count + #{userDedupDelta,jdbcType=INTEGER},
+        subscribe_row_count = subscribe_row_count + #{rowDelta,jdbcType=INTEGER},
+        update_time = now()
+    where skill_id = #{skillId,jdbcType=BIGINT}
+      and user_dedup_count + #{userDedupDelta,jdbcType=INTEGER} &gt;= 0
+      and subscribe_row_count + #{rowDelta,jdbcType=INTEGER} &gt;= 0
+  </update>
+</mapper>

@@ -1,0 +1,13 @@
+{
+  "inputs": {
+    "userId": 1673225,
+    "groupId": "2379608",
+    "pigFarmId": "2103231752110001077"
+
+  },
+  "query": "查询广东省生猪价格?",
+  "response_mode": "streaming",
+  "conversation_id": "d1212de9-2592-47ac-a45c-1f174b1fa349",
+  "user": "1673225",
+  "files": []
+}

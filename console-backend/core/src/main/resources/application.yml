@@ -1,0 +1,238 @@
+server:
+  tomcat:
+    threads:
+      max: 400
+      min-spare: 10
+    accesslog:
+      directory: ../logs
+      prefix: ${AGENTICORCHA_LOG_PREFIX:${agenticorcha.identity.modern-name}}.
+      suffix: access.log
+      enabled: true
+  compression:
+    enabled: true
+    min-response-size: 2
+  #  port: 8080
+
+  #https端口号.
+#  port: 443
+#  ssl:
+#    #证书的路径.
+#    key-store: classpath:keystore.p12
+#    #证书密码，请修改为您自己证书的密码.
+#    key-store-password: 123456
+#    #秘钥库类型
+#    key-store-type: PKCS12
+#    #证书别名
+#    key-alias: tomcat
+
+
+spring:
+  application:
+    name: ${AGENTICORCHA_APP_NAME:${agenticorcha.identity.modern-name}}
+  datasource:
+    ## 连接池最大连接数，默认是10
+    hikari:
+      maximum-pool-size: 50
+  mvc:
+    static-path-pattern: /**
+  thymeleaf:
+    prefix: classpath:/templates/
+    check-template-location: true
+    suffix: .html
+    mode: HTML
+    encoding: UTF-8
+    servlet:
+      content-type: text/html
+    cache: false
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+apollo:
+  bootstrap:
+    enabled: true
+    namespaces: application
+# 运行时标识双轨兼容（可由 Apollo application 灰度覆盖）
+agenticorcha:
+  identity:
+    # legacy | dual | modern
+    mode: ${AGENTICORCHA_IDENTITY_MODE:modern}
+    legacy-name: ${AGENTICORCHA_IDENTITY_LEGACY:agenticorcha-console-service}
+    modern-name: ${AGENTICORCHA_IDENTITY_MODERN:agenticorcha-console-service}
+
+mybatis:
+  type-handlers-package: com.nxin.search.common.handler
+  type-aliases-package: com.nxin.search.*.domain
+  mapper-locations: classpath:sqlmap/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+# swagger-ui custom path
+springdoc:
+  api-docs:
+    enabled: false # 开启OpenApi接口
+    path: /v3/api-docs  # 自定义路径，默认为 "/v3/api-docs"
+  swagger-ui:
+    enabled: true # 开启swagger界面，依赖OpenApi，需要OpenApi同时开启
+    path: /swagger-ui.html # 自定义路径，默认为"/swagger-ui/index.html"
+
+#引入日志配置文件
+#=====================================  log  =============================
+logging:
+  #  config: classpath:logback.xml
+  config: classpath:log4j2.xml
+  ## 打印sql
+#  level:
+#    com.fip.chatbot.digital.dao.*: debug
+
+# 会话标题模型生成（异步回填；botChannelId 复用 skill.english.name.generate.channel.id，可由 Apollo 覆盖）
+# skill.english.name.generate.channel.id 一般在 Apollo 配置，本地未配则跳过生成并保留临时标题
+conversation:
+  title:
+    generate:
+      enabled: true
+      seed-max-chars: 500
+      wait-row-retries: 10
+      wait-row-interval-ms: 50
+
+# OpenClaw 用户实例 binding / heartbeat / ready Redis 存活天数（生产由 Apollo application 覆盖）
+openclaw:
+  binding:
+    cache-ttl-days: 5
+
+# 智农通 OpenClaw 通道（本地联调默认值，生产由 Apollo 覆盖）
+znt:
+  channel:
+    aisiclaw:
+      human-code: ${ZNT_AISICLAW_HUMAN_CODE:dh02026042114360001}
+    push:
+      token: ${ZNT_PUSH_TOKEN:dev-znt-push-token}
+    push-dedupe-ttl-seconds: 86400
+
+# 首页功能分类扩展绑定：全库去重列表 Redis TTL（秒），可由 Apollo 覆盖
+digital:
+  homepage-function-binding:
+    distinct-redis-ttl-seconds: 600
+
+# 外部系统 JWT：仅验签 + exp（公钥放 resources/jwt/<环境>/public.pem，勿提交私钥）
+jwt:
+  external:
+    # 有路径则优先读文件/classpath；与 public-key-pem 二选一可留空其一
+    public-key-pem-path: ${JWT_PUBLIC_KEY_PEM_PATH:classpath:jwt/${JWT_KEY_ENV:${spring.profiles.active:dev}}/public.pem}
+    public-key-pem: ${JWT_PUBLIC_KEY_PEM:}
+    # 公钥是否被 Base64 包裹
+    public-key-pem-base64-wrapped: ${JWT_PUBLIC_KEY_PEM_BASE64:false}
+    # 时间误差容忍秒数（防时钟偏差 jwt签发时间和过期时间）
+    clock-skew-seconds: ${JWT_CLOCK_SKEW_SECONDS:60}
+
+# 敏感词拦截（可由 Apollo application 覆盖）
+#
+# ---------- 定时任务（Redis ZSet + Stream，见 doc/2026-04-15 定时任务方案）----------
+# 前置条件：
+#   1. 执行建表：doc/sql/2026-04-23-schedule-core-tables.sql
+#   2. Redis 可连；键前缀与方案一致：chatbot:schedule:delayed、chatbot:schedule:ready:stream、chatbot:schedule:ready:list
+# 行为说明：
+#   - enabled=false：不跑调度线程（不摘取 ZSet、不 XREADGROUP、Outbox 不重放）；仍可调创建任务 API 落库，但到期不会执行
+#   - enabled=true：DelayedScanJob 周期把到期实例从 delayed 迁入 ready 队列并 DB 标 READY；ScheduleStreamWorkerJob 消费 ready 队列并 CAS 执行
+#   - ready-queue-mode=stream：使用 Redis Stream（需 Redis 5+）
+#   - ready-queue-mode=list：使用 Redis List 兼容模式（适配 Redis 3.2）
+# 配置项：前缀 chatbot.schedule，支持 Apollo application 覆盖；kebab-case 对应 ScheduleProperties 驼峰字段
+chatbot:
+  debug:
+    # 生产默认关闭调试控制器与测试回调入口
+    test-controller:
+      enabled: false
+    async-callback-test:
+      enabled: false
+  async:
+    core-pool-size: 100
+    max-pool-size: 500
+    queue-capacity: 99999
+    keep-alive-seconds: 60
+    thread-name-prefix: async-service-
+    allow-core-thread-timeout: false
+  monitor:
+    async-executor:
+      enabled: false
+      log-interval-ms: 30000
+      queue-warn-ratio: 0.80
+      active-warn-ratio: 0.90
+  llm:
+    kimi:
+      # Kimi/Moonshot API Key：生产通过 Apollo 或环境变量 KIMI_API_KEY 注入，禁止明文提交
+      api-key: ""
+  schedule:
+    enabled: true
+    # ready 队列模式：stream/list。Redis 3.2 环境请设为 list。
+    ready-queue-mode: list
+    # 单次调度从 delayed 最多摘取条数（Lua ZRANGEBYSCORE 的 LIMIT）
+    dispatch-batch-size: 50
+    # Worker 每次 XREADGROUP 阻塞等待上限（毫秒）
+    worker-block-ms: 200
+    # 单次最多读取的 Stream 条数
+    worker-read-count: 5
+    # 创建任务未带 tenant 时的默认租户标识
+    default-tenant: default
+    # 无技能且 MANUAL 创建、实例/定义均未带 digital_human_code 时的兜底数字人编码（宜生产配置）
+    default-digital-human-code: ""
+    # 多执行人错位：default-seconds 为同批次总跨度（秒），按人数均分步进间隔
+    executor-stagger:
+      default-seconds: 30          # 批次总跨度默认值（非单人步进间隔）
+      max-span-seconds: 600        # 单批次总跨度上限（10 分钟）
+      max-interval-seconds: 120    # 相邻两人最小步进间隔上限（二人时步进=总跨度）
+    # 执行时 STS 换票（默认关闭；生产经 Apollo 覆盖 enabled/menu-id 等，见 2026-06-18 定时任务升级方案 §5.5）
+    dataset-token:
+      enabled: true                    # 总开关；true 时执行前 STS 换票写入 msgInput.datasetToken
+      host: pdpi.i.t.nxin.com            # 测试：pdpi.i.t.nxin.com
+      scheme: http
+      connect-timeout-ms: 3000
+      read-timeout-ms: 5000
+      menu-id: "2604291636446306701"   # 全局默认 menu_id
+      api-key: ""                      # STS X-API-Key，生产经 Apollo 配置（勿提交密钥）
+      refresh-ahead-seconds: 300
+      cache-enabled: true
+    # 以下间隔仅控制各 @Scheduled 定时间隔（毫秒），与业务批大小无直接绑定
+    dispatch-fixed-delay-ms: 500
+    worker-fixed-delay-ms: 200
+    outbox-fixed-delay-ms: 10000
+  sensitive:
+    # 命中敏感词时的固定“模仿回复”
+    reply: "抱歉，您的消息包含敏感内容，已为您拦截。"
+    # 敏感词列表（简单包含匹配）
+    words: []
+  # Engram Soul/Memory（仅生产启用；Apollo chatbot.engram.* 覆盖）
+  engram:
+    enabled: false
+    backend: engram                  # engram | ai-brain（迁移见 docs/sdd/engram/design/2026-07-06-*）
+    base-url: ""                    # backend=engram：https://engram.nxin.com
+    ai-brain-base-url: ""           # backend=ai-brain：https://ace.nxin.com
+    connect-timeout-ms: 2000
+    read-timeout-ms: 3000
+    write-timeout-ms: 15000
+    recall:
+      k: 8
+      fetch-soul-snapshot: true
+      min-score: 0.3
+      include-history: false
+    commit:
+      reflect: true
+      timeout-ms: 15000
+    ai-brain:
+      source-system-zxh2: chatbot-zxh2
+      source-system-openclaw: chatbot-openclaw
+      soul-prompt-block-keys:
+        - behavior_rules
+    cache:
+      user-ttl-days: 30
+    channel:
+      zxh2-enabled: true
+      openclaw-enabled: true
+
+  # SSE 心跳：长静默期保活，避免代理默认 read timeout（常见 60s）断连
+  sse:
+    heartbeat:
+      enabled: true
+      interval-ms: 25000
+      log-active-threshold: 0
+
+# im-hook.host、im-manage.host 等域名由 Apollo 覆盖；回调/im-delivery 路径见 IMHookProperties 常量
