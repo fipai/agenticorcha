@@ -1,0 +1,71 @@
+# AgenticOrcha Agent Framework - Unified Requirements
+
+# HTTP API
+fastapi>=0.115.0
+starlette>=0.40.0
+uvicorn>=0.30.0
+httpx>=0.27.0
+aiohttp>=3.9.0
+requests>=2.31.0
+starlette>=0.40.0
+
+# Config
+python-dotenv>=1.0.0
+PyYAML>=6.0
+
+# Data validation
+pydantic>=2.0.0
+
+# Skill route fuzzy matching
+rapidfuzz>=3.0.0
+
+# PostgreSQL
+asyncpg>=0.30.0
+psycopg[binary]>=3.1.0
+psycopg-pool>=3.2.0
+sqlalchemy>=2.0.0
+sqlmodel>=0.0.22
+
+# LangGraph
+langgraph>=0.2.0
+langgraph-checkpoint-postgres>=3.1.0
+langgraph-checkpoint-sqlite>=3.1.0
+langchain>=0.3.0
+langchain-core>=0.3.0
+langchain-openai>=0.2.0
+
+# Redis
+redis>=5.0.0
+
+# Deepagents
+# deepagents @ git+https://github.com/deepagents/deepagents.git
+
+# LLM providers
+openai>=1.0.0
+
+# DI / sandbox utilities
+punq>=0.7.0
+wcmatch>=8.5.0
+
+# Document parsing (agent tools)
+python-docx>=1.1.0
+python-pptx>=0.6.23
+pypdf>=4.0.0
+pdfplumber>=0.10.0
+
+# MongoDB (legacy checkpoint)
+pymongo>=4.6.0
+bson>=0.5.10
+
+# Image
+Pillow>=10.0.0
+
+# 七牛云对象存储
+qiniu>=7.13.0
+
+# Misc
+certifi>=2024.0.0
+
+# Utilities
+tiktoken>=0.7.0
+jinja2>=3.1.0

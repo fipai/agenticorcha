@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgenticOrcha Agent 前端调用示例</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background: #f5f5f5; }
+  h1 { color: #333; margin-bottom: 20px; }
+  h2 { color: #555; margin: 20px 0 10px; font-size: 16px; }
+  .card { background: white; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .endpoint { background: #f8f8f8; padding: 12px; border-radius: 4px; font-family: monospace; font-size: 13px; margin-bottom: 15px; }
+  .method { display: inline-block; padding: 2px 8px; border-radius: 3px; font-weight: bold; margin-right: 8px; }
+  .post { background: #61affe; color: white; }
+  .get { background: #49cc90; color: white; }
+  .form-group { margin-bottom: 15px; }
+  label { display: block; font-weight: 500; margin-bottom: 5px; color: #333; }
+  textarea, input, select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; }
+  textarea { height: 120px; font-family: inherit; resize: vertical; }
+  button { background: #4a90d9; color: white; border: none; padding: 10px 24px; border-radius: 4px; cursor: pointer; font-size: 14px; margin-right: 10px; }
+  button:hover { background: #3a7fc4; }
+  button:disabled { background: #ccc; cursor: not-allowed; }
+  button.stop { background: #d94a4a; }
+  button.stop:hover { background: #c43c3c; }
+  #messages { background: #fafafa; border: 1px solid #eee; border-radius: 4px; height: 400px; overflow-y: auto; padding: 15px; font-family: monospace; font-size: 13px; }
+  .msg { margin-bottom: 10px; padding: 8px 12px; border-radius: 4px; white-space: pre-wrap; word-break: break-all; }
+  .msg.user { background: #e3f2fd; border-left: 3px solid #2196f3; }
+  .msg.assistant { background: #f3e5f5; border-left: 3px solid #9c27b0; }
+  .msg.event { background: #fff3e0; border-left: 3px solid #ff9800; font-size: 12px; }
+  .msg.error { background: #ffebee; border-left: 3px solid #f44336; }
+  .msg.system { background: #e8f5e9; border-left: 3px solid #4caf50; font-size: 12px; }
+  .status { padding: 8px 12px; border-radius: 4px; margin-top: 10px; font-size: 13px; }
+  .status.connected { background: #e8f5e9; color: #2e7d32; }
+  .status.disconnected { background: #ffebee; color: #c62828; }
+  pre { background: #2d2d2d; color: #f8f8f2; padding: 15px; border-radius: 4px; overflow-x: auto; font-size: 12px; line-height: 1.5; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 15px; }
+  .tab { padding: 8px 16px; background: #eee; border: none; border-radius: 4px 4px 0 0; cursor: pointer; font-size: 13px; }
+  .tab.active { background: #4a90d9; color: white; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+</style>
+</head>
+<body>
+
+<h1>AgenticOrcha Agent 前端调用示例</h1>
+
+<div class="card">
+  <h2>服务状态</h2>
+  <div style="display: flex; gap: 20px;">
+    <div>
+      <span style="font-weight: 500;">Unified Gateway</span>
+      <span id="status-9998" style="color: #999;">检测中...</span>
+    </div>
+    <div>
+      <span style="font-weight: 500;">Agent Gateway</span>
+      <span id="status-8080" style="color: #999;">检测中...</span>
+    </div>
+    <div>
+      <span style="font-weight: 500;">DirectLLM</span>
+      <span id="status-7998" style="color: #999;">检测中...</span>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>选择接口</h2>
+  <div class="tabs">
+    <button class="tab active" data-tab="tab-unified">Unified Gateway /api/v1/chat</button>
+    <button class="tab" data-tab="tab-agent">Agent /api/chat</button>
+    <button class="tab" data-tab="tab-partner">Partner /api/partner/chat</button>
+    <button class="tab" data-tab="tab-directllm">DirectLLM /fast_direct_llm</button>
+  </div>
+
+  <div id="tab-unified" class="tab-content active">
+    <div class="endpoint"><span class="method post">POST</span> http://localhost:9998/api/v1/chat</div>
+    <div class="form-group">
+      <label>conversation_id</label>
+      <input type="text" id="unified-conv-id" value="conv-demo-001">
+    </div>
+    <div class="form-group">
+      <label>user_id</label>
+      <input type="number" id="unified-user-id" value="123">
+    </div>
+    <div class="form-group">
+      <label>group_id</label>
+      <input type="number" id="unified-group-id" value="456">
+    </div>
+    <div class="form-group">
+      <label>enterprise_id</label>
+      <input type="number" id="unified-enterprise-id" value="789">
+    </div>
+    <div class="form-group">
+      <label>消息内容</label>
+      <textarea id="unified-message">帮我搜索一下母猪存栏数据</textarea>
+    </div>
+    <button id="btn-unified" onclick="callUnified()">发送</button>
+    <button class="stop" onclick="stopStream()">停止</button>
+  </div>
+
+  <div id="tab-agent" class="tab-content">
+    <div class="endpoint"><span class="method post">POST</span> http://localhost:8080/api/chat</div>
+    <div class="form-group">
+      <label>user_id</label>
+      <input type="text" id="agent-user-id" value="user-123">
+    </div>
+    <div class="form-group">
+      <label>session_id</label>
+      <input type="text" id="agent-session-id" value="sess-456">
+    </div>
+    <div class="form-group">
+      <label>model_id</label>
+      <input type="text" id="agent-model-id" value="default">
+    </div>
+    <div class="form-group">
+      <label>owned_skills (逗号分隔)</label>
+      <input type="text" id="agent-skills" value="fast-search,generate-charts">
+    </div>
+    <div class="form-group">
+      <label>消息内容</label>
+      <textarea id="agent-message">你好，请介绍一下自己</textarea>
+    </div>
+    <button id="btn-agent" onclick="callAgent()">发送</button>
+    <button class="stop" onclick="stopStream()">停止</button>
+  </div>
+
+  <div id="tab-partner" class="tab-content">
+    <div class="endpoint"><span class="method post">POST</span> http://localhost:8080/api/partner/chat</div>
+    <div class="form-group">
+      <label>conversation_id</label>
+      <input type="text" id="partner-conv-id" value="conv-partner-001">
+    </div>
+    <div class="form-group">
+      <label>userId</label>
+      <input type="text" id="partner-user-id" value="2411238">
+    </div>
+    <div class="form-group">
+      <label>enterpriseId</label>
+      <input type="text" id="partner-enterprise-id" value="866472692097073">
+    </div>
+    <div class="form-group">
+      <label>groupId</label>
+      <input type="text" id="partner-group-id" value="957088881000000">
+    </div>
+    <div class="form-group">
+      <label>model_name</label>
+      <input type="text" id="partner-model" value="deepseek-v4-flash">
+    </div>
+    <div class="form-group">
+      <label>消息内容</label>
+      <textarea id="partner-message">你好</textarea>
+    </div>
+    <button id="btn-partner" onclick="callPartner()">发送</button>
+    <button class="stop" onclick="stopStream()">停止</button>
+  </div>
+
+  <div id="tab-directllm" class="tab-content">
+    <div class="endpoint"><span class="method post">POST</span> http://localhost:7998/fast_direct_llm</div>
+    <div class="form-group">
+      <label>conversation_id</label>
+      <input type="text" id="cv2-conv-id" value="conv-cv2-001">
+    </div>
+    <div class="form-group">
+      <label>feedback_id</label>
+      <input type="text" id="cv2-feedback-id" value="feedback-001">
+    </div>
+    <div class="form-group">
+      <label>user_id</label>
+      <input type="number" id="cv2-user-id" value="123">
+    </div>
+    <div class="form-group">
+      <label>llm_name</label>
+      <input type="text" id="cv2-llm" value="deepseek-v4">
+    </div>
+    <div class="form-group">
+      <label>role_settings</label>
+      <input type="text" id="cv2-role" value="你是一个专业的农业助手">
+    </div>
+    <div class="form-group">
+      <label>消息内容</label>
+      <textarea id="cv2-message">帮我生成一个母猪存栏的图表</textarea>
+    </div>
+    <button id="btn-dllm" onclick="callDirectLLM()">发送</button>
+    <button class="stop" onclick="stopStream()">停止</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>对话输出</h2>
+  <div id="messages"></div>
+  <div id="stream-status" class="status disconnected">未连接</div>
+</div>
+
+<div class="card">
+  <h2>核心调用代码</h2>
+<pre>// SSE 流式请求核心代码
+const response = await fetch(url, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(payload)
+});
+
+const reader = response.body.getReader();
+const decoder = new TextDecoder();
+
+while (true) {
+  const { done, value } = await reader.read();
+  if (done) break;
+
+  const chunk = decoder.decode(value);
+  // 按双换行分割 SSE 事件
+  const events = chunk.split('\n\n');
+
+  for (const event of events) {
+    if (event.startsWith('data: ')) {
+      const data = JSON.parse(event.slice(6));
+      // 根据 event.type 处理不同消息
+      console.log(data);
+    }
+  }
+}</pre>
+</div>
+
+<script>
+// 全局变量
+let currentController = null;
+const messagesDiv = document.getElementById('messages');
+
+// 页面加载时检测服务状态
+document.addEventListener('DOMContentLoaded', () => {
+  checkService('9998', 'status-9998', 'http://localhost:9998/health');
+  checkService('8080', 'status-8080', 'http://localhost:8080/healthz');
+  checkService('7998', 'status-7998', 'http://localhost:7998/health');
+
+  // Tab 切换
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.tab).classList.add('active');
+    });
+  });
+});
+
+async function checkService(port, elementId, url) {
+  try {
+    const resp = await fetch(url);
+    if (resp.ok) {
+      document.getElementById(elementId).textContent = '✅ 在线';
+      document.getElementById(elementId).style.color = '#2e7d32';
+    } else {
+      document.getElementById(elementId).textContent = '❌ 离线';
+      document.getElementById(elementId).style.color = '#c62828';
+    }
+  } catch (e) {
+    document.getElementById(elementId).textContent = '❌ 无法连接';
+    document.getElementById(elementId).style.color = '#c62828';
+  }
+}
+
+function addMessage(type, content) {
+  const div = document.createElement('div');
+  div.className = `msg ${type}`;
+  div.textContent = typeof content === 'object' ? JSON.stringify(content, null, 2) : content;
+  messagesDiv.appendChild(div);
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+
+function updateStatus(connected, text) {
+  const status = document.getElementById('stream-status');
+  status.textContent = text;
+  status.className = `status ${connected ? 'connected' : 'disconnected'}`;
+}
+
+// SSE 解析核心函数
+async function streamSSE(url, payload, eventHandlers) {
+  // 中断之前的请求
+  if (currentController) {
+    currentController.abort();
+  }
+  currentController = new AbortController();
+
+  messagesDiv.innerHTML = '';
+  updateStatus(true, '连接中...');
+
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: currentController.signal
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    }
+
+    updateStatus(true, '接收数据中...');
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+
+      // 按双换行分割 SSE 事件
+      const events = buffer.split('\n\n');
+      // 保留最后不完整的部分
+      buffer = events.pop() || '';
+
+      for (const event of events) {
+        if (event.startsWith('data: ')) {
+          try {
+            const data = JSON.parse(event.slice(6));
+            if (eventHandlers.onMessage) {
+              eventHandlers.onMessage(data);
+            }
+          } catch (e) {
+            console.warn('JSON解析失败:', e, event);
+          }
+        } else if (event.trim()) {
+          if (eventHandlers.onRaw) {
+            eventHandlers.onRaw(event);
+          }
+        }
+      }
+    }
+
+    updateStatus(false, '连接已关闭');
+  } catch (e) {
+    if (e.name === 'AbortError') {
+      updateStatus(false, '已停止');
+    } else {
+      updateStatus(false, '错误: ' + e.message);
+      addMessage('error', e.message);
+    }
+  } finally {
+    currentController = null;
+  }
+}
+
+// 停止流式请求
+function stopStream() {
+  if (currentController) {
+    currentController.abort();
+    addMessage('system', '已发送停止信号');
+  }
+}
+
+// ============ Unified Gateway ============
+function callUnified() {
+  const payload = {
+    conversation_id: document.getElementById('unified-conv-id').value,
+    user_chats: [{
+      role: 'user',
+      content: document.getElementById('unified-message').value
+    }],
+    env: {
+      user_id: parseInt(document.getElementById('unified-user-id').value),
+      group_id: parseInt(document.getElementById('unified-group-id').value),
+      enterprise_id: parseInt(document.getElementById('unified-enterprise-id').value),
+      pig_farm_id: 0
+    }
+  };
+
+  addMessage('user', payload.user_chats[0].content);
+  addMessage('system', '→ POST /api/v1/chat\n' + JSON.stringify(payload, null, 2));
+
+  streamSSE('http://localhost:9998/api/v1/chat', payload, {
+    onMessage: (data) => {
+      addMessage('event', data);
+      // 通用处理
+      if (data.content) {
+        addMessage('assistant', data.content);
+      }
+    }
+  });
+}
+
+// ============ Agent Gateway ============
+function callAgent() {
+  const payload = {
+    user_id: document.getElementById('agent-user-id').value,
+    session_id: document.getElementById('agent-session-id').value,
+    message: document.getElementById('agent-message').value,
+    model_id: document.getElementById('agent-model-id').value,
+    owned_skills: document.getElementById('agent-skills').value.split(',').map(s => s.trim()),
+    selected_skills: [],
+    debug: false,
+    image_urls: []
+  };
+
+  addMessage('user', payload.message);
+  addMessage('system', '→ POST /api/chat\n' + JSON.stringify(payload, null, 2));
+
+  streamSSE('http://localhost:8080/api/chat', payload, {
+    onMessage: (data) => {
+      // Agent /api/chat 的事件格式: {event, payload}
+      if (data.event === 'done') {
+        addMessage('system', `会话结束，exit_code: ${data.exit_code}`);
+      } else if (data.event === 'error') {
+        addMessage('error', data.payload);
+      } else {
+        addMessage('event', data);
+        if (data.payload) {
+          addMessage('assistant', data.payload);
+        }
+      }
+    }
+  });
+}
+
+// ============ Partner API ============
+function callPartner() {
+  const payload = {
+    conversation_id: document.getElementById('partner-conv-id').value,
+    feedback_id: 'feedback-' + Date.now(),
+    env: {
+      userId: document.getElementById('partner-user-id').value,
+      enterpriseId: document.getElementById('partner-enterprise-id').value,
+      groupId: document.getElementById('partner-group-id').value,
+      pigFarmId: '2303291656260000076'
+    },
+    user_chats: [{
+      role: 'user',
+      content: document.getElementById('partner-message').value,
+      fileUrl: null,
+      fileType: null
+    }],
+    agent_data: {
+      role_name: 'Assistant',
+      role_settings: '你是一个农业助手',
+      model_type: '1',
+      model_name: document.getElementById('partner-model').value
+    },
+    general_skills_info: [{
+      name: 'fast-search',
+      name_cn: '快速搜索',
+      owner_type: 1,
+      owner_id: '0',
+      version_type: 2
+    }],
+    at_general_skill_info: {
+      name: 'fast-search'
+    },
+    ext_config: {
+      system_id: '20'
+    },
+    zsk_knowledge: {
+      knowledge_base_ids: []
+    },
+    debug: false
+  };
+
+  addMessage('user', payload.user_chats[0].content);
+  addMessage('system', '→ POST /api/partner/chat\n' + JSON.stringify(payload, null, 2));
+
+  streamSSE('http://localhost:8080/api/partner/chat', payload, {
+    onMessage: (data) => {
+      // Partner API 事件格式: {type, content, content_type, ...}
+      addMessage('event', data);
+      if (data.type === 'generating' && data.content) {
+        addMessage('assistant', data.content);
+      } else if (data.type === 'end') {
+        addMessage('system', `会话结束，总token: ${JSON.stringify(data.token_total)}`);
+      }
+    }
+  });
+}
+
+// ============ DirectLLM ============
+function callDirectLLM() {
+  const payload = {
+    conversation_id: document.getElementById('cv2-conv-id').value,
+    feedback_id: document.getElementById('cv2-feedback-id').value,
+    agent_data: {
+      role_name: '数字人助手',
+      role_settings: document.getElementById('cv2-role').value,
+      llm_name: document.getElementById('cv2-llm').value,
+      temperature: '0.7'
+    },
+    env: {
+      user_id: parseInt(document.getElementById('cv2-user-id').value),
+      enterprise_id: 456,
+      group_id: 789,
+      device_id: '327943460860391424'
+    },
+    user_chats: [{
+      role: 'user',
+      content: document.getElementById('cv2-message').value,
+      dataset_token: ''
+    }],
+    knowledge_base: [],
+    zsk_knowledge: {
+      knowledge_base_ids: [],
+      knowledge_ids: []
+    },
+    langflow: [],
+    knowledge_base_type: 2
+  };
+
+  addMessage('user', payload.user_chats[0].content);
+  addMessage('system', '→ POST /fast_direct_llm\n' + JSON.stringify(payload, null, 2));
+
+  streamSSE('http://localhost:7998/fast_direct_llm', payload, {
+    onMessage: (data) => {
+      // DirectLLM 事件格式: {type, content, content_type, ...}
+      addMessage('event', data);
+      if (data.type === 'generating' && data.content) {
+        addMessage('assistant', data.content);
+      } else if (data.type === 'caption' && data.content) {
+        addMessage('assistant', '[字幕] ' + data.content);
+      } else if (data.type === 'end') {
+        addMessage('system', '会话结束');
+      }
+    }
+  });
+}
+</script>
+
+</body>
+</html>

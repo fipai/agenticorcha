@@ -1,0 +1,24 @@
+# 独立 PostgreSQL，通过 external network 接入主 compose 的 agenticorcha-net。
+# 启动顺序：
+#   1. cd docker && docker compose up -d        # 创建 agenticorcha-net
+#   2. cd docker/postgres && docker compose up -d
+services:
+  postgres:
+    image: postgres:16
+    container_name: agenticorcha-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: test123
+      POSTGRES_DB: testdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data
+    networks:
+      - agenticorcha-net
+
+networks:
+  agenticorcha-net:
+    external: true
+    name: agenticorcha-net

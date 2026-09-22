@@ -1,0 +1,21 @@
+version: 1
+formatters:
+  json:
+    format: '{"time":"%(asctime)s","level":"%(levelname)s","logger":"%(name)s","file":"%(filename)s","func":"%(funcName)s","line":%(lineno)d,"message":"%(message)s"}'
+handlers:
+  file:
+    class: logging.handlers.TimedRotatingFileHandler
+    formatter: json
+    filename: unified_runtime.log
+    when: midnight
+    interval: 1
+    backupCount: 7
+    encoding: utf-8
+  console:
+    class: logging.StreamHandler
+    formatter: json
+    stream: ext://sys.stdout
+root:
+  level: INFO
+  handlers: [file, console]
+  propagate: no

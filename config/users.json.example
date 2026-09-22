@@ -1,0 +1,14 @@
+{
+  "bob": {
+    "display_name": "Bob（仅搜索）",
+    "owned_skills": ["fast-search"]
+  },
+  "alice": {
+    "display_name": "Alice（图表+上传）",
+    "owned_skills": ["generate-charts-skills", "upload"]
+  },
+  "admin": {
+    "display_name": "管理员",
+    "owned_skills": ["generate-charts-skills", "upload", "fast-search", "ppt-image-generation", "context-html-report"]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "_note": "复制为 config/models.json 后填写。以下划线开头的键会被忽略。可将 api_key 改为 api_key_env 从环境变量读取。真实密钥文件已被 git 忽略，勿提交入库。",
+  "default": {
+    "display_name": "Default",
+    "base_url": "http://localhost:8000/v1",
+    "model": "your-model",
+    "api_key": "not-needed",
+    "system_messages_at_start_only": true,
+    "context_window_tokens": 500000,
+    "compression_threshold_ratio": 0.95,
+    "compression_recent_turns": 5,
+    "compression_summary_max_chars": 300,
+    "max_consecutive_tool_failures": 10
+  },
+  "aicore": {
+    "display_name": "AICore",
+    "base_url": "https://aicore.t.nxin.com/v2",
+    "model": "deepseek-v4-flash",
+    "api_key": "placeholder",
+    "channel": "aicore",
+    "thinking": {"type": "disabled"},
+    "reasoning_effort": "high",
+    "system_messages_at_start_only": true,
+    "context_window_tokens": 500000,
+    "compression_threshold_ratio": 0.95,
+    "compression_recent_turns": 5,
+    "compression_summary_max_chars": 300,
+    "max_consecutive_tool_failures": 10
+  }
+}

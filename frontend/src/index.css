@@ -1,0 +1,133 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary: #F97316;
+  --primary-hover: #EA580C;
+  --primary-light: #FFF7ED;
+  --primary-border: #FED7AA;
+  --sidebar-width: 240px;
+  --sidebar-collapsed: 64px;
+  --bg-page: #F8FAFC;
+  --bg-card: #FFFFFF;
+  --text-main: #1E293B;
+  --text-secondary: #64748B;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: var(--bg-page);
+  color: var(--text-main);
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* 滚动条样式 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* 动画 */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideInFromRight {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slideInFromTop {
+  from { transform: translateY(-10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.animate-in {
+  animation: fadeIn 0.2s ease-out;
+}
+
+.slide-in-from-right {
+  animation: slideInFromRight 0.3s ease-out;
+}
+
+.slide-in-from-top-2 {
+  animation: slideInFromTop 0.15s ease-out;
+}
+
+/* 响应式布局 */
+@media (max-width: 768px) {
+  /* 移动端侧边栏默认隐藏 */
+  .main-content {
+    margin-left: 0 !important;
+  }
+
+  /* 移动端调整网格 */
+  .agent-grid {
+    grid-cols: repeat(auto-fill, minmax(140px, 1fr)) !important;
+  }
+
+  .resource-grid {
+    grid-cols: 1fr !important;
+  }
+
+  /* 移动端输入框 */
+  .chat-input-area .bottom-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .chat-input-area .bottom-row .send-btn {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  /* 移动端筛选栏 */
+  .filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-bar .search-wrapper {
+    min-width: auto;
+  }
+
+  /* 移动端列表项 */
+  .list-item {
+    flex-wrap: wrap;
+  }
+
+  .list-item .meta {
+    width: 100%;
+    margin-top: 0.5rem;
+    justify-content: flex-start;
+  }
+}
+
+/* 平板适配 */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .agent-grid {
+    grid-cols: repeat(auto-fill, minmax(160px, 1fr));
+  }
+}

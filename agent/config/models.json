@@ -1,0 +1,14 @@
+{
+  "default": {
+    "display_name": "DeepSeek Chat",
+    "base_url": "https://api.deepseek.com/v1",
+    "model": "deepseek-chat",
+    "api_key_env": "LOCAL_MODEL_API_KEY",
+    "channel": "",
+    "context_window_tokens": 64000,
+    "compression_threshold_ratio": 0.95,
+    "compression_recent_turns": 5,
+    "compression_summary_max_chars": 300,
+    "max_consecutive_tool_failures": 10
+  }
+}

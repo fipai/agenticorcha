@@ -1,0 +1,260 @@
+"""Seed 数据 — 把当前 hardcoded mock 搬进 SQLite。
+
+idempotent：每次执行会先清表再填，避免重复。
+"""
+
+from __future__ import annotations
+
+from datetime import datetime
+
+from .database import init_db, session_scope
+from .models import (
+    Agent,
+    Artifact,
+    LlmConfig,
+    Message,
+    Notification,
+    Resource,
+    Session,
+    Skill,
+    SkillBinding,
+    Task,
+    Trigger,
+    User,
+)
+
+
+def _dt(s: str) -> datetime:
+    """解析 'YYYY-MM-DD HH:MM' 字符串为 naive datetime。"""
+    return datetime.strptime(s, "%Y-%m-%d %H:%M")
+
+
+def seed_all(*, force: bool = True) -> None:
+    """填充全部 10 张表。
+
+    Args:
+        force: True 时先清表（idempotent），False 时跳过已有的表
+    """
+    init_db()
+
+    with session_scope() as s:
+        if force:
+            # 按外键反序清（避免 cascade 不全导致失败）
+            for cls in (
+                SkillBinding, Trigger, Notification, Task, Artifact,
+                LlmConfig, Resource, Skill, Agent, User,
+            ):
+                s.query(cls).delete()
+            s.commit()
+
+        # ── users ────────────────────────────────────────────────
+        s.add_all([
+            User(
+                id=1,
+                username="admin",
+                display_name="管理员",
+                email="admin@nongxin.local",
+                role="admin",
+                avatar="fa-user-shield",
+                avatar_color="#7C3AED",
+            ),
+            User(
+                id=2,
+                username="analyst",
+                display_name="数据分析师",
+                email="analyst@nongxin.local",
+                role="user",
+                avatar="fa-user-tie",
+                avatar_color="#0EA5E9",
+            ),
+        ])
+
+        # ── agents ───────────────────────────────────────────────
+        # 与原 mock 颜色循环对应，前端期望 8 个
+        agent_data = [
+            ("销售分析",     "从历史订单和区域数据中挖掘销售趋势，自动生成图表与解读", "fa-chart-line",     "#FEF3C7", "#D97706", "数据查询"),
+            ("财报解读",     "上传财务报表，自动解读关键指标并回答您的问题",        "fa-file-invoice-dollar", "#E0F2FE", "#0EA5E9", "财务分析"),
+            ("周报生成",     "自动生成周报 PPT/Word，支持自定义模板",                  "fa-file-powerpoint", "#FEF2F2", "#DC2626", "内容生成"),
+            ("智能客服",     "7x24 自动应答，处理常见问题并升级复杂工单",              "fa-headset",      "#FCE7F3", "#DB2777", "客户服务"),
+            ("运维助手",     "日志检索 + 异常排查 + 故障恢复建议",                     "fa-server",       "#E0E7FF", "#4F46E5", "运维支持"),
+            ("舆情分析",     "实时抓取公开舆情并按情感分类，输出风险评级",              "fa-bullhorn",     "#F5F3FF", "#7C3AED", "市场分析"),
+            ("数据脱敏",     "识别敏感字段，按规则脱敏，输出脱敏报告",                  "fa-shield-alt",   "#ECFDF5", "#059669", "数据治理"),
+            ("竞品监控",     "竞品价格/活动/上新监控，每日推送差异摘要",                "fa-binoculars",   "#FFF7ED", "#F97316", "市场分析"),
+        ]
+        for i, (name, desc, icon, bg, color, cat) in enumerate(agent_data, start=1):
+            s.add(Agent(
+                id=i, name=name, description=desc, icon=icon, bg=bg, color=color,
+                status="active", category=cat, sort_order=i,
+            ))
+
+        # ── skills ───────────────────────────────────────────────
+        skill_data = [
+            ("fast-search",   "快速搜索",     "从知识库快速检索相关内容，支持全文搜索和语义匹配", "fa-search",       "#FEF3C7", "#D97706",  6, "数据查询"),
+            ("sql-query",     "SQL 查询",    "从数据集中查询结构化数据，支持复杂 SQL 语句",       "fa-database",     "#E0F2FE", "#0EA5E9",  5, "数据查询"),
+            ("weekly-report", "周报生成",    "自动生成周报 PPT/Word，支持自定义模板",            "fa-file-powerpoint", "#FEF2F2", "#DC2626", 4, "内容生成"),
+            ("chart-maker",   "图表绘制",    "自然语言描述生成 ECharts 图表，支持 12 种图",       "fa-chart-bar",    "#FCE7F3", "#DB2777",  9, "可视化"),
+            ("kb-rag",        "知识库问答",  "基于 RAGFlow/ZSK 的检索增强问答",                 "fa-book-open",    "#E0E7FF", "#4F46E5",  7, "数据查询"),
+            ("doc-summary",   "文档摘要",    "PDF/Word 长文档一键摘要，支持自定义长度",          "fa-file-alt",     "#F5F3FF", "#7C3AED",  3, "内容生成"),
+            ("email-draft",   "邮件起草",    "按场景自动起草邮件，支持中英双语",                  "fa-envelope",     "#FFF7ED", "#F97316",  2, "办公"),
+            ("image-vision",  "图像识别",    "识别图片中的实体/文字/表格，输出结构化 JSON",       "fa-eye",          "#ECFDF5", "#059669",  1, "多模态"),
+        ]
+        for i, (name, name_cn, desc, icon, bg, color, usage, cat) in enumerate(skill_data, start=1):
+            s.add(Skill(
+                id=i, name=name, name_cn=name_cn, description=desc,
+                icon=icon, bg=bg, color=color,
+                usage_count=usage, category=cat, status="active",
+            ))
+
+        # ── skill_bindings（agent ↔ skill 多对多）──────────────────────
+        # 设计原则：每个 agent 绑 2~3 个核心技能，匹配其业务场景。
+        # 注意：dev 阶段 unified /api/v1/skills 走「首个 binding 胜出」策略
+        # （详见 unified_main._serialize_skill 调用处注释），因此每个 skill
+        # 的首个绑定 agent 应是该 skill 最相关的 agent。
+        binding_data = [
+            # agent_id, skill_id
+            (1, 1), (1, 2), (1, 4),     # 销售分析 → fast-search + sql-query + chart-maker
+            (3, 6),                     # doc-summary 周报最常用（首个 binding 给 agent 3）
+            (3, 3), (3, 7),             # 周报生成 → weekly-report + email-draft
+            (2, 5), (2, 2), (2, 6),     # 财报解读 → kb-rag + sql-query + doc-summary
+            (4, 5), (4, 1),             # 智能客服 → kb-rag（首个）+ fast-search
+            (5, 1), (5, 2),             # 运维助手 → fast-search + sql-query
+            (6, 8), (6, 5), (6, 1),     # 舆情分析 → image-vision（首个）+ kb-rag + fast-search
+            (7, 1),                     # 数据脱敏 → fast-search
+            (8, 4), (8, 2),             # 竞品监控 → chart-maker（首个）+ sql-query
+        ]
+        s.add_all([
+            SkillBinding(agent_id=aid, skill_id=sid)
+            for aid, sid in binding_data
+        ])
+
+        # ── resources ────────────────────────────────────────────
+        resources = [
+            ("kb", "产品手册 v2.1",  "PDF · 15页 · 更新于2026-07-20"),
+            ("kb", "销售数据",      "Excel · 12MB · 更新于2026-07-22"),
+            ("kb", "竞品分析报告",  "PDF · 8页 · 更新于2026-07-18"),
+            ("ds", "2026年销售明细", "50万行 · 2026年度"),
+            ("ds", "客户信息表",    "12万行 · 含联系方式"),
+            ("ds", "产品库存数据",  "实时更新"),
+            ("metric", "GMV 总成交额",  "环比 +12.5%"),
+            ("metric", "转化率",       "3.8% · 较上月提升0.2%"),
+            ("metric", "客单价",       "¥2,350 · 稳定"),
+        ]
+        for i, (typ, title, meta) in enumerate(resources, start=1):
+            s.add(Resource(id=i, type=typ, title=title, meta=meta))
+
+        # ── sessions（mock 历史会话）─────────────────────────────────
+        session_data = [
+            ("生成上周销售周报",   "销售分析", "completed", 1, "2026-07-22 14:30"),
+            ("华东区域异常分析",   "销售分析", "completed", 1, "2026-07-22 10:15"),
+            ("对比去年同比数据",   "财报解读", "completed", 1, "2026-07-21 16:45"),
+            ("客服咨询-退货流程",  "客服助手", "pending",   2, "2026-07-21 09:20"),
+            ("服务器日志排查",     "运维助手", "completed", 1, "2026-07-20 18:00"),
+        ]
+        for i, (title, agent, status, user_id, ts) in enumerate(session_data, start=1):
+            dt = _dt(ts)
+            s.add(Session(
+                id=f"sess-{i:04d}",
+                title=title,
+                agent_name=agent,
+                status=status,
+                user_id=user_id,
+                created_at=dt,
+                last_message_at=dt,
+            ))
+
+        # ── tasks ─────────────────────────────────────────────────
+        task_data = [
+            ("auto",   "每日销售日报",     "每天 09:00 自动生成",     "启用",     "每日 09:00"),
+            ("auto",   "周度竞品分析",     "每周一 08:00 自动抓取",   "待执行",   "每周一 08:00"),
+            ("auto",   "月度财报生成",     "每月1日 07:00 生成",      "已暂停",   "每月1日 07:00"),
+            ("review", "新Agent发布审核",  "「竞品分析助手」v3.2 待审核", "待审核", "提交于 2026-07-22"),
+            ("review", "数据脱敏申请",     "销售数据集申请脱敏处理",  "处理中",   "申请于 2026-07-21"),
+            ("review", "技能上线审批",     "新技能「舆情分析」待审批", "待审核",   "提交于 2026-07-20"),
+        ]
+        for i, (typ, name, desc, status, sched) in enumerate(task_data, start=1):
+            s.add(Task(
+                id=i, type=typ, name=name, description=desc,
+                status=status, schedule=sched,
+            ))
+
+        # ── notifications ─────────────────────────────────────────
+        notif_data = [
+            ("销售周报生成完成",   "Agent 已生成本周销售周报，请前往产出物查看。",
+                "10分钟前", False, "fa-check-circle",        "#10B981"),
+            ("模型调用超时告警",   "Agent「客服助手」在 12:30 调用模型超时，请检查模型网关状态。",
+                "1小时前",   False, "fa-exclamation-triangle", "#D97706"),
+            ("新版本发布通知",     "Agent「竞品分析助手」v3.2 已成功发布，灰度比例 10%。",
+                "昨天",      False, "fa-info-circle",         "#3B82F6"),
+            ("系统升级完成",       "平台已升级至 v2.1，新增多Agent协作能力。",
+                "2天前",     True,  "fa-check-circle",        "#10B981"),
+        ]
+        for i, (title, desc, time_lbl, read, icon, color) in enumerate(notif_data, start=1):
+            s.add(Notification(
+                id=i, title=title, description=desc, time_label=time_lbl,
+                read=read, icon=icon, color=color,
+            ))
+
+        # ── triggers（真实 trigger 数据，替代 Notification 临时方案）───────────
+        # 与 agent 联动：schedule 触发后调对应 agent 执行任务
+        trigger_data = [
+            # name, type, schedule, agent_id, enabled
+            ("销售周报生成",   "schedule", "0 9 * * MON",    1, True),   # 每周一 09:00 → 销售分析
+            ("月度财报推送",   "schedule", "0 8 1 * *",     2, True),   # 每月1日 08:00 → 财报解读
+            ("每日销售日报",   "schedule", "0 18 * * *",    1, True),   # 每天 18:00 → 销售分析
+            ("客服工单升级",   "event",    "ticket.escalated", 4, True),  # 事件触发 → 智能客服
+            ("舆情风险预警",   "event",    "sentiment.negative", 6, True), # 情感负面事件 → 舆情分析
+            ("竞品价格监控",   "schedule", "0 6 * * *",      8, False), # 每天 06:00 → 竞品监控（已暂停）
+            ("周报自动起草",   "schedule", "0 17 * * FRI",   3, True),  # 每周五 17:00 → 周报生成
+        ]
+        s.add_all([
+            Trigger(
+                id=i + 1,  # 从 2 开始（避开 notification 旧占位 id=1）
+                name=name, type=typ, schedule=sched,
+                agent_id=aid, enabled=en,
+            )
+            for i, (name, typ, sched, aid, en) in enumerate(trigger_data)
+        ])
+
+        # ── artifacts ─────────────────────────────────────────────
+        artifacts = [
+            ("华东区销售周报.pptx",   "文档", "2026-07-22 14:35", "fa-file-powerpoint", "#EF4444"),
+            ("华南区销售周报.pdf",    "文档", "2026-07-22 14:36", "fa-file-pdf",        "#EF4444"),
+            ("销售数据明细.xlsx",    "报表", "2026-07-22 14:40", "fa-file-excel",      "#16A34A"),
+            ("月度看板报表",         "看板", "2026-07-21 17:00", "fa-chart-bar",       "#3B82F6"),
+            ("竞品分析报告.docx",    "文档", "2026-07-20 11:20", "fa-file-word",       "#2563EB"),
+        ]
+        for i, (title, typ, time_lbl, icon, color) in enumerate(artifacts, start=1):
+            s.add(Artifact(
+                id=i, title=title, type=typ, time_label=time_lbl,
+                icon=icon, color=color,
+            ))
+
+        # ── llm_configs ───────────────────────────────────────────
+        s.add(LlmConfig(
+            id=1,
+            model_id="default",
+            display_name="Default (env)",
+            base_url="http://localhost:8000/v1",
+            model_name="your-model-name",
+            api_key="missing_or_placeholder",
+            is_default=True,
+        ))
+        s.add(LlmConfig(
+            id=2,
+            model_id="deepseek-v4-flash",
+            display_name="DeepSeek V4 Flash (thinking)",
+            base_url="",
+            model_name="deepseek-v4-flash",
+            api_key="",
+        ))
+
+        s.commit()
+
+
+if __name__ == "__main__":
+    import os
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    seed_all(force=True)
+    print("[db] Seed 完成: data/dev.db")

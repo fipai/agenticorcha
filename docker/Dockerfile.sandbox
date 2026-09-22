@@ -1,0 +1,24 @@
+# Sandbox base image for execd / agent services.
+# Python packages live in the mounted /python-lib/venv volume; this image
+# only provides system libraries required by WeasyPrint PDF rendering and
+# common chart/report tooling.
+
+FROM python:3.13-slim
+
+# Docker daemon / host proxy can break apt inside build; clear for this layer.
+ENV http_proxy="" https_proxy="" HTTP_PROXY="" HTTPS_PROXY="" \
+    no_proxy="" NO_PROXY=""
+
+RUN rm -f /etc/apt/apt.conf.d/*proxy* \
+    && apt-get -o Acquire::http::Proxy=false -o Acquire::https::Proxy=false update \
+    && apt-get -o Acquire::http::Proxy=false -o Acquire::https::Proxy=false install -y --no-install-recommends \
+        fontconfig \
+        fonts-noto-cjk \
+        libffi8 \
+        libgdk-pixbuf-2.0-0 \
+        libpango-1.0-0 \
+        libpangocairo-1.0-0 \
+        shared-mime-info \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /workspace

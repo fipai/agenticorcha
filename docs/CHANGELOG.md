@@ -1,0 +1,267 @@
+# AgenticOrchaConsole ↔ AgenticOrcha 集成变更日志
+
+> 本文档记录 2026-08-30 ~ 2026-09-01 期间 Console 与 Unified Gateway 联调的所有改动。
+> 重启电脑后照这份文档恢复现场。
+
+---
+
+## 0. 当前 dev 进程矩阵
+
+| 端口 | 服务 | 启动方式 | 备注 |
+|---|---|---|---|
+| **9998** | Unified Gateway（python3.11） | `cd /Users/admin/Documents/Developer/AI_Dev/fip_platform/02AgenticOrcha && PYTHONPATH=".:gateway:shared:entity:config:utils:nlp:digital_human:llm_tools:workflow/direct_llm:workflow/langgraph:dify:db" .venv311/bin/python -m uvicorn gateway.unified_main:app --host 0.0.0.0 --port 9998` | 主数据接口（含所有 list/detail/binding/trigger CRUD） |
+| **8081** | Agent Gateway（python3.11） | 同上目录，`PYTHONPATH=... GATEWAY_PORT=8081 LOCAL_MODEL_API_KEY=sk-placeholder SANDBOX_MODE=local SANDBOX_BASE_URL=http://localhost:44772 SANDBOX_ACCESS_TOKEN=dev .venv311/bin/uvicorn agent.agent_gateway:app --host 0.0.0.0 --port 8081` | 单 Agent 对话链路；**无** `/api/agents` 路由 |
+| **8088** | AgenticOrchaConsole（Java JDK21） | `JAVA21=/Users/admin/.gradle/jdks/eclipse_adoptium-21-aarch64-os_x/jdk-21.0.12.1+1/Contents/Home/bin/java && $JAVA21 -jar /Users/admin/Documents/Developer/AI_Dev/fip_platform/02AgentOrchaConsole/agenticorcha-console-web/build/libs/agenticorcha-console-web.jar` | 配置后台；**单 unified 架构**走 :9998 |
+
+**端口冲突已修复**：Console 从 :8081 改 :8088（A3 修复，2026-08-30）。
+
+---
+
+## 1. 第一批（2026-08-30）：List 端点裸数组 + 双套字段对齐
+
+### 1.1 问题
+
+- Console 的 `Fip*Client` 用 `rest.getForObject(url, List.class)`，期望裸数组
+- AgenticOrcha 原实现返回 `{items, total, page, page_size}` 包装体 → `ClassCastException`
+- 同时字段命名与 Console 的 `*Service.to*Dto` 不匹配（`id` vs `agent_id`、缺 `owner_type`/`description` 等）
+
+### 1.2 修改
+
+**`gateway/unified_main.py`**
+
+- 加 `_normalize_pagination(page, page_size)` + `_paginated_payload()` + `_maybe_paginate()` helper
+- 12 个 list 端点默认返回裸数组，opt-in `?paginated=true` 拿包装体
+- session detail 改 404（之前 200 + error body 误导调用方）
+
+`_serialize_*` 加双套字段：
+
+| 实体 | 前端字段 | Console 字段（新增） |
+|---|---|---|
+| Agent | `id/name/desc/icon/bg/color/status/category` | `agent_id/description/owner_type=2/owner_id="0"/version_type=2/AGENT_IDENTITY_NAME="AgenticOrcha"/paused/disabled/updated_at` |
+| Skill | `id/name/name_cn/description/type/category/icon/bg/color/usage/status` | `skill_id/display_name/version/author/binding_count/created_at/updated_at/agent_id` |
+| Dataset/Knowledge | Resource 派生 + 按 `type` 分支 | `dataset_id/format/version/size_bytes/status` vs `knowledge_id/description/dataset_ids/index_config/retrieval` |
+| Trigger | Notification 派生 | `trigger_id/name/schedule/agent_id/enabled/created_at/updated_at` |
+| Session | `id/title/time/agent/status` | （无新增字段，session 不在 Console DTO） |
+
+`_fmt_iso(dt)` helper 给 Console `Instant.parse()` 用。
+
+### 1.3 验证
+
+```
+GET /api/v1/agents → list[8]，含 agent_id/description/owner_type/AGENT_IDENTITY_NAME/paused/disabled/updated_at
+GET /api/v1/skills → list[8]，含 skill_id/type/display_name/version/author/binding_count/created_at/updated_at
+GET /api/v1/datasets → list[3]，含 dataset_id/format/version/size_bytes/status
+GET /api/v1/knowledge → list[3]，含 knowledge_id/description/dataset_ids/index_config/retrieval
+GET /api/v1/triggers → list[4]，含 trigger_id/name/schedule/agent_id/enabled
+```
+
+---
+
+## 2. 第二批（2026-08-30）：鉴权中间件 + JWT
+
+### 2.1 修改 `gateway/unified_main.py`
+
+`_AuthMiddleware` 鉴权顺序：**JWT** (`Authorization: Bearer <jwt>`, HS256 用 `OAUTH2_HS_SECRET` / RS256 用 `OAUTH2_JWKS_URI`) → **dev fallback** (`X-Internal-Token: <AGENTICORCHA_FIP_API_TOKEN>`, `secrets.compare_digest` 常量时间比较) → **匿名放行** (`AUTH_REQUIRED=false`) 或 **401 拒绝** (`AUTH_REQUIRED=true`)。
+
+### 2.2 修 bug
+
+- `dify/api/dify_conversation.py:12` 缺包路径 `from dify_session_graph import` → `from dify.dify_session_graph import`，启动时间 125s → 2s
+- Trigger serializer 500：`Notification` 无 `body`/`type` 字段，改 `getattr(n, "description", "")` + `getattr(n, "icon", "")`
+
+---
+
+## 3. 第三批（2026-08-30）：Console 配置对齐
+
+### 3.1 文件改动
+
+**`/Users/admin/Documents/Developer/AI_Dev/fip_platform/02AgenticOrcha/.env.local`**
+- 新增 `AGENTICORCHA_FIP_API_TOKEN=dev-internal-123`
+
+**`/Users/admin/nxdata/chatbot-service/chatbot-service-develop/agenticorcha-console-web/src/main/resources/application-dev.yml`**
+（历史备份路径，不再迭代）
+- `agenticorcha.fip.api-token: dev-internal-123`
+
+**`/Users/admin/Documents/Developer/AI_Dev/fip_platform/02AgentOrchaConsole/agenticorcha-console-web/src/main/resources/application-dev.yml`**
+（**主路径 / 构建用**，`com.fip.agenticorcha.console` 包）
+- `agenticorcha.fip.api-token: ${AGENTICORCHA_FIP_API_TOKEN:dev-internal-123}`（环境变量可覆盖）
+
+**两份 `application.yml`（两套路径均改）**：
+- `server.port: ${SERVER_PORT:8088}`（从 :8081 改 :8088，解决 A3 端口冲突）
+- `agenticorcha.fip.agent-base-url: ${FIP_AGENT_BASE_URL:http://localhost:9998}`（从 :8081 改 :9998，单 unified 架构）
+- `mock.enabled` 默认 `true` + `auth.mode` 默认 `MOCK`（CAS 已裁剪，2026-09-01）
+- Resilience4j circuit-breaker 增加 `ignore-exceptions: HttpClientErrorException/HttpStatusException`（4xx 不计入熔断失败）
+
+### 3.2 ⚠️ 双 Console 源码路径
+
+```
+主路径（构建用）：/Users/admin/Documents/Developer/AI_Dev/fip_platform/02AgentOrchaConsole/agenticorcha-console-web
+  包名：com.fip.agenticorcha.console
+历史备份：/Users/admin/nxdata/chatbot-service/chatbot-service-develop/agenticorcha-console-web
+  包名：com.nxin.agenticorcha.console
+```
+
+**改配置必须改主路径**，否则运行的 jar 不生效。
+
+---
+
+## 4. 第四批（2026-08-30）：P0-B1 Skill agent_id 占位
+
+### 4.1 问题
+
+Console `AgentService.filterSkillsForAgent`（line 172~185）读 `raw.get("agent_id")`，unified skill 序列化无此字段 → `AgentDetailDto.skills` 永远空数组。
+
+### 4.2 修改 `gateway/unified_main.py`
+
+`_serialize_skill` 新增 `"agent_id": ""` 占位（无真 binding 表前的临时方案）。
+
+---
+
+## 5. 第五批（2026-08-31）：3-process e2e 全链路打通
+
+### 5.1 关键发现
+
+- Console 的 `FipAgentClient` 调用 `/api/agents`（无 v1）、`/api/agents/{id}`
+- Console 的 `FipSessionClient` 调用 `/api/sessions`、`/api/sessions/detail?sessionId=X`
+- Agent Gateway (:8081) **不暴露** `/api/agents` → Console 永远 404
+
+### 5.2 解法（dev 单 unified 架构）
+
+Console `application-dev.yml` 加 `agenticorcha.fip.agent-base-url: http://localhost:9998`，所有 GET 走 unified。
+
+### 5.3 e2e 验证（C-E2E-1 ~11）
+
+```
+GET /api/v1/agents → PageResponse{items:[AgentDto]} 总 8 条
+GET /api/v1/skills → bindingCount/displayName/version 全部就位
+GET /api/v1/datasets/knowledge/triggers → format/sizeBytes/datasetIds[]/schedule/enabled
+GET /api/v1/agents/{id}/detail → {agent, skills:[], versions:[]}
+```
+
+---
+
+## 6. 第六批（2026-09-01）：真实 Binding + Trigger ORM
+
+### 6.1 新增 ORM（`db/models.py`）
+
+```python
+class SkillBinding(Base):
+    __tablename__ = "skill_bindings"
+    id: Mapped[int]
+    agent_id: Mapped[int] = mapped_column(ForeignKey("agents.id", ondelete="CASCADE"))
+    skill_id: Mapped[int] = mapped_column(ForeignKey("skills.id", ondelete="CASCADE"))
+    created_at: Mapped[datetime]
+    # 唯一索引：(agent_id, skill_id)
+
+class Trigger(Base):
+    __tablename__ = "triggers"
+    id / name / type / schedule / agent_id (FK agents, nullable)
+    enabled / created_at / updated_at (auto onupdate)
+```
+
+### 6.2 seed 数据（`db/seed.py`）
+
+- **19 skill bindings**（8 agents × 2~3 skills），首个 binding agent 决定 skill 显示归属
+- **7 triggers**（5 schedule + 2 event，含 cron 表达式）
+
+binding 示例：
+```
+(1, 1), (1, 2), (1, 4),       # 销售分析 → fast-search + sql-query + chart-maker
+(3, 6),                       # doc-summary 周报最常用（首个 binding 给 agent 3）
+(3, 3), (3, 7),               # 周报生成 → weekly-report + email-draft
+(2, 5), (2, 2), (2, 6),       # 财报解读 → kb-rag + sql-query + doc-summary
+...
+```
+
+### 6.3 新增端点（`gateway/unified_main.py`）
+
+```
+GET    /api/v1/agents/{id}/skills           # 列出绑定 skill（带 agent_id）
+POST   /api/v1/agents/{id}/skills           # 绑定（body={skill_id}，已存在则幂等返回 created=false）
+DELETE /api/v1/agents/{id}/skills/{skill_id} # 解绑
+GET    /api/v1/skills?agent_id=N            # 过滤模式（agent_id 全填 N）
+POST   /api/v1/triggers                     # 创建
+PUT    /api/v1/triggers/{id}                # 更新
+DELETE /api/v1/triggers/{id}                # 删除
+GET    /api/v1/triggers?agent_id=N          # 按 agent 过滤
+```
+
+### 6.4 新增 legacy alias（`gateway/unified_main.py`）
+
+Console 实际调用的路径（**不带 v1**）：
+
+```
+/api/agents                          → list_agents_legacy_alias
+/api/agents/{agent_id}                → get_agent_legacy_alias
+/api/sessions                         → list_sessions_legacy_alias
+/api/sessions/detail?sessionId=X      → get_session_detail_legacy_alias
+/api/sessions/{conv_id}               → get_session_legacy_alias
+```
+
+### 6.5 `_serialize_*` 改动
+
+- `_serialize_skill(s, *, agent_id=None)`：新增可选 `agent_id` kwarg
+- `_serialize_trigger` 完全改用 Trigger 模型，移除 Notification 派生路径
+- `/api/v1/skills` 列表端点：每条 skill 取首个 binding 的 agent_id 填入
+
+### 6.6 ⚠️ dev 已知限制：首个 binding 胜出
+
+shared skill（如 fast-search 被 5 个 agent 共享）只有首个 binding 的 agent 看到。Console `filterSkillsForAgent` 走「读 `skill.agent_id` 字符串等于 agentId」路径。
+
+实测：
+| Agent | 应有 skills | 实测 | 原因 |
+|---|---|---|---|
+| 1 销售分析 | fast-search / sql-query / chart-maker | 3/3 ✓ | 唯一归属 |
+| 3 周报生成 | weekly-report / doc-summary / email-draft | 3/3 ✓ | doc-summary 首个 binding 给 3 |
+| 2 财报解读 | kb-rag / sql-query / doc-summary | 1/3 | sql-query/doc-summary 被 1/3 抢走 |
+| 6 舆情分析 | image-vision / kb-rag / fast-search | 1/3 | kb-rag/fast-search 被 2/1 抢走 |
+| 4/5/7/8 | 混合 | 0 | 全部 shared skill 首个 binding 都给了别人 |
+
+**生产修复方向**：Console 改读 `agent_ids[]` 列表字段（多对多语义）。等 JWT 那边的另一个 agent 接入后一起改 filter 逻辑。
+
+---
+
+## 7. 验证命令（重启后跑一遍）
+
+```bash
+# 1. 进程检查
+lsof -i :9998 -i :8081 -i :8088 | grep LISTEN
+
+# 2. unified 健康
+curl -s http://localhost:9998/health
+
+# 3. 关键端点
+curl -s http://localhost:9998/api/v1/agents | python3 -m json.tool | head -5
+curl -s http://localhost:9998/api/v1/skills | python3 -c "import json,sys; arr=json.load(sys.stdin); [print(f'{s[\"name_cn\"]} agent_id={s[\"agent_id\"]}') for s in arr]"
+curl -s http://localhost:9998/api/v1/triggers | python3 -c "import json,sys; print(f'triggers: {len(json.load(sys.stdin))}')"
+
+# 4. Console 透传
+curl -s http://localhost:8088/api/v1/agents/1/detail | python3 -c "
+import json, sys
+d = json.load(sys.stdin)
+print(f'agent: {d[\"agent\"][\"name\"]}, skills: {[s[\"name\"] for s in d[\"skills\"]]}')"
+```
+
+预期输出：
+- 销售分析 → `[fast-search, sql-query, chart-maker]`
+- 周报生成 → `[weekly-report, doc-summary, email-draft]`
+- triggers: 7
+
+---
+
+## 8. 未完成项（下次开机做）
+
+1. **Console `filterSkillsForAgent` 改为 `agent_ids[]` 匹配**（修 #6.6 限制）
+2. **JWT 端到端实测**（另一个 agent 完成了，等对接）
+3. **生产 `fip.agent-base-url` 修复** — 已完成（默认 :9998）
+4. **生产 PG 部署** — 当前 dev SQLite，生产需替换 `DATABASE_URL=postgresql+psycopg://...`
+5. **Skill-Agent binding 表 + Trigger 表 PG 迁移** — 当前仅 SQLite，PG 端需手动 `CREATE TABLE`
+
+---
+
+## 9. 文档索引
+
+| 主题 | 文档 |
+|---|---|
+| 集成契约 | `docs/AGENTICORCHA-CONSOLE-INTEGRATION-CONTRACT.md` |
+| 整体架构 | `docs/architecture.md` §5.1 / §14 |
+| 本次变更 | `docs/CHANGELOG.md`（本文） |
