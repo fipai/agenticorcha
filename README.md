@@ -1,149 +1,138 @@
-# AgenticOrcha Agent Framework — Merged
+# AgenticOrcha — 智能体编排与运营一体化平台
 
-> AgenticOrcha·智能体中台 - 前后端分离架构
+> 2026-09 合并后版本: 原 `02AgenticOrcha` (用户面 + Python 网关) +
+> 原 `02AgentOrchaConsole` (运营控制台 + Java 后端) 现在是 **一个 git 仓库、
+> 一套部署、对外一个产品 AgenticOrcha**。
 
-## 项目状态
+## 一句话定位
 
-| 模块 | 状态 | 说明 |
-|------|------|------|
-| 前端 | ✅ 完成 | React 18 + Vite + Tailwind CSS |
-| 后端 API | ✅ 完成 | FastAPI + SSE 流式响应 |
-| Mock 数据 | ✅ 完成 | 开发环境无需外部依赖 |
+AgenticOrcha = **用户面对话平台** + **运营控制台** + **LLM 智能体执行**,
+通过 nginx 单域 + cookie SSO 整合;前端两个独立 SPA (Vite + React),
+后端两个独立运行时 (Python gateway + Java Spring Boot)。
 
-## 快速开始
+## 用户视角
 
-### 1. 启动后端服务
+| URL | 路径 | 内容 |
+|---|---|---|
+| `https://orcha.fipai.cn/` | `/` | 用户面对话 SPA: 跟智能体对话 / 管理会话 / 智能体市场 |
+| `https://orcha.fipai.cn/admin/` | `/admin/` | 运营控制台 SPA: 智能体构建 / 执行监控 / 平台管理 |
+| `https://console.fipai.cn/` | (过渡期 301) | → 跳 `orcha.fipai.cn/admin/` |
+
+## 开发者视角
+
+### 目录结构
+
+```
+02AgenticOrcha/                      ← 本仓库 (合并后)
+├── gateway/                         ← Python Starlette 网关 :9998
+├── frontend/                        ← 用户面 SPA (Vite + React)
+│   └── src/{App.jsx, components/, pages/, services/, stores/}
+├── console-backend/                 ← Java Spring Boot 控制台后端 :8088
+│   ├── common/ core/ contracts/
+│   └── agenticorcha-console-web/    ← 主 module
+├── console-frontend/                ← 控制台 SPA (Vite + React, M2 新建)
+│   └── src/{App.jsx, components/, pages/, services/, stores/}
+├── deploy/
+│   ├── nginx/                       ← nginx conf (M3 单域分流)
+│   │   ├── orcha.fipai.cn.conf      ← 主入口 (/api /admin/api 全部在这)
+│   │   └── console.fipai.cn.conf    ← 过渡期 301 redirect
+│   └── systemd/                     ← 3 个 service unit (M4 整合)
+│       ├── orcha-gateway.service
+│       ├── orcha-direct-llm.service
+│       ├── fipai-console.service
+│       └── README.md
+├── agent/ workflow/ nlp/ llm_tools/ dify/ ...   ← orcha 业务代码
+├── docs/
+│   ├── architecture.md              ← 老: orcha 内部架构 (保留)
+│   ├── architecture-product.md      ← 新: 合并后产品架构 (M5)
+│   └── ...其他设计文档
+└── README.md                        ← 本文件
+```
+
+### 本地开发
 
 ```bash
+# 1) Python gateway
 source .venv311/bin/activate
 bash start.sh dev
+#  → :9998 (Unified Gateway)
+
+# 2) 用户面前端
+cd frontend && pnpm install --ignore-workspace && pnpm dev
+#  → http://localhost:3000 (proxy /api → :9998)
+
+# 3) Java 控制台后端
+cd console-backend
+./gradlew :agenticorcha-console-web:bootRun
+#  → :8088
+
+# 4) 控制台前端
+cd console-frontend && pnpm install --ignore-workspace && pnpm dev
+#  → http://localhost:3001 (proxy /api → :8088)
 ```
 
-服务端口：
-- Unified Gateway: `http://localhost:9998`
-- Agent Gateway: `http://localhost:8080`
-- DirectLLM: `http://localhost:7998`
+鉴权: 浏览器 `fip_access_token=...; Domain=.fipai.cn` cookie 在 4 个本地
+service 间自动共享(本地 dev: 手动从 ECS 拉个 cookie 灌进浏览器或临时 mock)。
 
-### 2. 启动前端
+### 生产部署
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+详见 [`deploy/nginx/orcha.fipai.cn.conf`](deploy/nginx/orcha.fipai.cn.conf) +
+[`deploy/systemd/README.md`](deploy/systemd/README.md)。
 
-访问 **http://localhost:3000**
-
-## 架构
+## 架构图(精简版)
 
 ```
-                    ┌─────────────────────────┐
-                    │   Frontend (React)       │
-                    │   localhost:3000         │
-                    └───────────┬─────────────┘
-                                │
-      ┌─────────────────────────┼─────────────────────────┐
-      │                         │                         │
-      ▼                         ▼                         ▼
-┌─────────────┐      ┌──────────────────┐      ┌──────────────┐
-│ Unified     │      │  Agent          │      │ DirectLLM    │
-│ Gateway     │      │  Gateway        │      │ Workflow     │
-│ :9998       │      │  :8080          │      │ :7998        │
-│ /api/v1/*   │      │  /api/chat      │      │ /fast_direct_llm
-└─────────────┘      └──────────────────┘      └─────────────┘
+                browser (orcha.fipai.cn)
+                          │
+                          ▼
+                ┌─────────────────────┐
+                │   nginx (443)       │ ← M3 单域
+                └─────────────────────┘
+                  │     │      │       │
+       /          │  /api/  /admin/  /admin/api/
+       ▼          ▼      │       │       │
+    ┌────────┐ ┌────────────┐ ┌──────────┐ ┌──────────────┐
+    │ 用户面 │ │ orcha-     │ │ 控制面   │ │ fipai-console│
+    │ SPA    │ │ gateway    │ │ SPA      │ │ (Java :8088) │
+    │ :dist/ │ │ (Python    │ │ :dist/   │ │              │
+    │ /orcha/│ │  :9998)    │ │ /console/│ │              │
+    └────────┘ └────────────┘ └──────────┘ └──────────────┘
+                  │      ▲
+                  ▼      │
+              ┌────────────┐
+              │ orcha-     │
+              │ direct-llm │
+              │ (:7998)    │
+              └────────────┘
 ```
 
-## 主要功能
+详细架构 + cookie SSO 流程 + service 依赖: [`docs/architecture-product.md`](docs/architecture-product.md)
 
-- [x] 智能对话（流式 SSE）
-- [x] 技能/资源选择
-- [x] 智能体列表
-- [x] 历史会话
-- [x] 产出物管理
-- [x] 任务中心
-- [x] 通知中心
-- [x] 登录认证
-- [x] 服务状态监控
-- [x] Mock 数据支持
+## 产品命名
 
-## 文档
+- **AgenticOrcha** = 对外产品名 (统一)
+- **用户面** (orcha.fipai.cn) = 跟智能体对话
+- **运营控制台** (orcha.fipai.cn/admin/) = 智能体构建 / 监控 / 管理
 
-- [前端集成文档](docs/FRONTEND_INTEGRATION.md)
-- [后端接口文档](docs/INTEGRATION.md)
-- [架构审查报告](docs/REVIEW.md)
+之前分两个 git 仓库:
+- ❌ `02AgenticOrcha` (用户面 + gateway + Python 前端)
+- ❌ `02AgentOrchaConsole` (控制台 + Java 后端 + 单 HTML 前端)
 
-## 目录结构
+合并后:
+- ✅ 单一仓库, 一个 README, 一套部署, 一个产品
 
-```
-agenticorcha/
-├── frontend/                    # React 前端
-│   ├── src/
-│   │   ├── components/       # UI 组件
-│   │   ├── pages/            # 页面 (9个)
-│   │   ├── hooks/            # 数据获取 Hooks
-│   │   ├── services/         # API 服务层
-│   │   └── stores/           # Zustand 状态管理
-├── gateway/                   # Unified Gateway (:9998)
-│   ├── unified_main.py        # FastAPI 入口
-│   └── skill_handle/          # 技能查询
-├── agent/                      # Agent Gateway (:8080)
-│   └── agent_gateway.py        # FastAPI 入口
-├── workflow/direct_llm/          # DirectLLM (:7998)
-│   └── main.py
-└── docs/                       # 文档
-│   ├── aicore_channel.py      # AICore 动态鉴权
-│   ├── session_checkpointer.py # SQLite/PG checkpointer
-│   ├── skill_selection.py      # 技能选择
-│   ├── local_command_sandbox.py # execd 沙箱封装
-│   └── sandbox/                # 沙箱后端
-├── workflow/                    # 工作流引擎
-│   ├── direct_llm/             # DirectLLM 7步流程
-│   │   ├── direct_llm.py
-│   │   ├── api/              # 知识检索、LangFlow
-│   │   └── llm/              # LLM 工厂
-│   └── langgraph/             # LangGraph 节点化
-│       ├── base_graph.py
-│       └── nodes/             # 图节点
-├── dify/                       # Dify 集成
-│   ├── dify_gateway.py        # 协议适配
-│   └── dify_session_graph.py  # 会话状态
-└── shared/                     # 共享组件
-    ├── pg_db_util.py          # PG 连接池
-    ├── llm_util.py            # LLM 调用
-    └── checkpoint_pg_logging.py # 检查点日志
-```
+## 路线图
 
-## Environment Variables
+| 阶段 | 状态 | 内容 |
+|---|---|---|
+| M1 git 合并 | ✅ | 两个仓库 → 一棵树, 历史保留 |
+| M2 Console 前端 React 化 | ✅ | 单 HTML → Vite + React + 27 路由 |
+| M3 nginx 单域 | ✅ | `/api/` + `/admin/api/` + `/admin/` 路由分流 |
+| M4 systemd 整合 | ✅ | 3 个 unit + `Wants=` 软依赖 + hardening 对齐 |
+| M5 文档统一 | ✅ | README 重写 + 新增 architecture-product.md |
+| M6 部署 + 浏览器验收 | ⏳ | Console Vite dist 上线 + 全链路验证 |
 
-| Variable | Values | Default | Description |
-|----------|--------|---------|-------------|
-| `GATEWAY_MODE` | full/agent-only/workflow-only | full | 部署模式 |
-| `ENABLE_FRONT_PROXY` | true/false | false | 启用前置代理 |
-| `WORKFLOW_ENGINE` | directllm/langgraph/dify | directllm | 工作流引擎 |
-| `CHECKPOINT_BACKEND` | sqlite/postgres/memory | sqlite | 会话存储 |
-
-## Quick Start
-
-### Full Stack
-```bash
-pip install -r requirements.txt
-uvicorn gateway.main:app --host 0.0.0.0 --port 9998
-```
-
-### Agent Only
-```bash
-GATEWAY_MODE=agent-only uvicorn agent.agent_gateway:app --port 8080
-```
-
-### Workflow Only
-```bash
-GATEWAY_MODE=workflow-only WORKFLOW_ENGINE=directllm uvicorn workflow.direct_llm.main:app --port 7998
-```
-
-## Source Branches
-
-This merged codebase combines contributions from:
-- `agenticorcha-dev` — Front proxy, graceful shutdown, AICore
-- `agenticorcha-master` — Unified gateway, direct_llm
-- `agenticorcha-feat-dify-integration` — Dify integration
-- `agenticorcha-feature-workflow-runtime` — LangGraph workflow
+跨会话 / 后续:
+- Console 27 个占位 page → 真实数据接入
+- DataCognis SPA 化 (React + Vite, 跨多个会话)
+- DecisionOps 决策编排 + 人工审核 (产品级重构)
