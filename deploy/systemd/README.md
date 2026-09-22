@@ -54,12 +54,24 @@ for u in orcha-gateway orcha-direct-llm fipai-console; do
 done
 systemctl daemon-reload
 
-# 3. 重启 (按依赖顺序)
+# 3. ⚠️ 一次性 chown (M6 新 unit 用 wangsheng 跑,但 /opt/orcha 原是 root:root)
+# Python 写 /opt/orcha/unified_runtime.log 需要 wangsheng 可写
+chown -R wangsheng:wangsheng /opt/orcha/
+
+# 4. 杀掉旧的遗留进程 (避免 9998/7998 被旧进程占着新 unit 启动失败)
+pkill -9 -f 'gateway.unified_main' 2>/dev/null || true
+pkill -9 -f 'workflow.direct_llm.main' 2>/dev/null || true
+systemctl reset-failed orcha-gateway.service orcha-direct-llm.service fipai-console.service
+
+# 5. 重启 (按依赖顺序)
 systemctl restart orcha-gateway.service
 systemctl restart orcha-direct-llm.service
 systemctl restart fipai-console.service
 
-# 4. 验证
+# 6. 验证
+for p in /api/v1/me /health; do
+  curl -s -o /dev/null -w "$p %{http_code}\n" http://127.0.0.1:9998$p
+done
 systemctl status orcha-gateway.service orcha-direct-llm.service fipai-console.service --no-pager
 REMOTE
 ```
@@ -76,3 +88,6 @@ REMOTE
 
 - orcha-direct-llm 当前不在 ECS 上跑 `InternalTokenInterceptor` 鉴权(它直接接受流量),M4 不动。
 - 老 `fipai-gateway.service` / `fipai-runtime.service` / `fipai-middleware.service` 是上一代遗留,M5 重构阶段逐步退役。
+- **ProtectSystem=strict + ReadWritePaths**(orcha-gateway/direct-llm): M4 hardening 把整个文件系统变只读,Python 写 `unified_runtime.log` 会失败 → 必须显式列 `/opt/orcha /opt/orcha/logs /var/log` 为可写。
+- **chown /opt/orcha**: 新 unit 用 `User=wangsheng`,但 `/opt/orcha` 历史是 root:root,首装时需要 `chown -R wangsheng:wangsheng /opt/orcha/`。否则 Python 启动会报 `Unable to configure handler 'file'`。
+- **EnvironmentFile 格式**: `/opt/orcha/runtime.env` 用的是 `export X=Y` 格式,systemd 不识别(`Ignoring invalid environment assignment`),但 `launch-orcha.sh` 内部也做了 export,所以关键 env 仍在。如果改用 systemd 的 EnvironmentFile,要把 `export ` 前缀去掉。
