@@ -1,0 +1,58 @@
+/**
+ * Console API 客户端 — 与主前端 services/apiService.js 对齐模式,但更精简.
+ * Console 不需要 SSE / chat 类接口,只用普通 JSON CRUD.
+ *
+ * Cookie SSO: 浏览器自动带 fip_access_token (Domain=.fipai.cn),Java
+ * JwtAuthFilter 解析后填 SecurityContext. 前端不读 cookie, 不拼 Authorization.
+ */
+
+const BASE = import.meta.env.DEV ? '' : ''
+
+async function request(method, path, body) {
+  const opts = {
+    method,
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+  }
+  if (body !== undefined) opts.body = JSON.stringify(body)
+  const res = await fetch(BASE + path, opts)
+  const ct = res.headers.get('content-type') || ''
+  if (res.status === 401) {
+    // 未登录 → 跳 home 登录
+    const ret = encodeURIComponent(window.location.origin + '/admin/')
+    window.location.href = 'https://home.fipai.cn/login?redirect=' + ret
+    throw new Error('unauthorized')
+  }
+  if (!res.ok) {
+    let detail = ''
+    try {
+      const j = await res.json()
+      detail = j.errorMessage || j.message || ''
+    } catch (_) {}
+    throw new Error(detail || `HTTP ${res.status}`)
+  }
+  if (ct.includes('application/json')) return res.json()
+  return res.text()
+}
+
+export const api = {
+  get:    (path)       => request('GET',    path),
+  post:   (path, body) => request('POST',   path, body),
+  put:    (path, body) => request('PUT',    path, body),
+  del:    (path)       => request('DELETE', path),
+  // 分页: 兼容 page/pageSize 返回 items[] 或裸数组
+  list: async (path) => {
+    const sep = path.includes('?') ? '&' : '?'
+    const r = await request('GET', `${path}${sep}page=1&pageSize=50`)
+    return Array.isArray(r) ? r : (r.items || [])
+  },
+}
+
+/**
+ * 取当前用户身份 — 与 ops / cognis / orcha / Console 4 个产品同一行为契约.
+ * 401 → 跳 home.fipai.cn/login?redirect=<current>.
+ */
+export async function fetchMe() {
+  const me = await api.get('/api/v1/me')
+  return me && me.authenticated ? me : null
+}
