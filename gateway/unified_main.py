@@ -407,13 +407,9 @@ class _AuthMiddleware(BaseHTTPMiddleware):
 import secrets  # noqa: E402  放在 _AuthMiddleware 后以满足 M-W 顺序
 
 app.add_middleware(_AuthMiddleware)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+from utils.cors_config import install_cors  # noqa: E402
+
+install_cors(app, allow_credentials=False)
 
 
 # ── 写接口鉴权：X-Internal-Token（AgenticOrchaConsole 调用入口）─────────

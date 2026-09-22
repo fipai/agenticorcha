@@ -630,13 +630,9 @@ def create_app(
 
     # CORS 加到 token 中间件之后（最外层），让浏览器对 /healthz 等端点的
     # 预检 OPTIONS 先通过，避免 ServiceStatus 把 Agent 误判为 down。
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=["*"],
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
+    from utils.cors_config import install_cors  # noqa: E402
+
+    install_cors(app, allow_credentials=False)
 
     @app.get("/healthz")
     async def healthz() -> dict[str, bool]:
@@ -742,7 +738,13 @@ def create_app(
 
     @app.post("/api/admin/reload-config")
     def reload_config(request: Request) -> dict[str, object]:
-        """Reload ``users.json`` when present; always refresh skill catalog and agents."""
+        """Reload ``users.json`` when present; always refresh skill catalog and agents.
+
+        Audit 2026-09-23 P4: this endpoint had no auth check at all.
+        Added the same _require_internal_admin guard that the /drain/*
+        endpoints use — Bearer token from INTERNAL_ADMIN_TOKEN_ENV.
+        """
+        _require_internal_admin(request)
         pool = _agent_pool(request)
         cleared = pool.reload_agents()
         skills = _skill_catalog(request)

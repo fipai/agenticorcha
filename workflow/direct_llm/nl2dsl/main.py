@@ -31,13 +31,9 @@ NODE_LABELS = {
 
 app = FastAPI(title="NL2DSL Query Agent")
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+from utils.cors_config import install_cors  # noqa: E402
+
+install_cors(app, allow_credentials=False)
 
 graph: CompiledStateGraph = QueryAgentGraph().build()
 
