@@ -27,10 +27,11 @@ export default function AvatarMenu() {
     let cancelled = false
     // Phase 5 (Plan B): _AuthMiddleware 已在 Phase 5.A 加 cookie→header,
     // 这里直接调 /api/v1/me, 浏览器自动带 fip_access_token cookie.
+    // M6.6+: fetchCurrentUser 失败 fallback 返回空对象 {name:'', id:'', isAdmin:false},
+    // 这里用 name && id 双判 — 匿名态视为未登录.
     fetchCurrentUser().then(u => {
       if (cancelled) return
-      // fetchCurrentUser 失败 fallback 到 name:'未登录', 视为未登录
-      if (u && u.name !== '未登录') setUser(u)
+      if (u && u.name && u.id) setUser(u)
       else setUser(null)
     })
     return () => { cancelled = true }
@@ -95,7 +96,7 @@ export default function AvatarMenu() {
                 <div className="text-xs text-slate-500 truncate">{user.email || '未提供邮箱'}</div>
               </div>
               <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">
-                {user.role}
+                {user.isAdmin ? '管理员' : (user.platformRoles?.[0] || '成员')}
               </span>
             </div>
           </div>

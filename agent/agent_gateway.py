@@ -110,6 +110,68 @@ def chat_thread_id(
     return format_chat_thread_id(user_id, session_id, checkpointer=checkpointer)
 
 
+def _is_mock_chat_enabled() -> bool:
+    """M6.6+ Mock 旁路开关 — 给 LOCAL_MODEL_API_KEY 缺失场景用.
+
+    启用条件 (任一):
+      - 环境变量 ``MOCK_CHAT`` ∈ ``{'1', 'true', 'yes', 'on'}``
+      - ``MOCK_CHAT_ALLOW_EMPTY=1`` 且 ``LOCAL_MODEL_API_KEY`` 为空
+        (audit agent 清空 keys 后, ECS 默认行为)
+    """
+    flag = (os.environ.get("MOCK_CHAT") or "").strip().lower()
+    if flag in {"1", "true", "yes", "on"}:
+        return True
+    if (os.environ.get("MOCK_CHAT_ALLOW_EMPTY") or "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }:
+        if not (os.environ.get("LOCAL_MODEL_API_KEY") or "").strip():
+            return True
+    return False
+
+
+async def _mock_chat_sse(user_message: str) -> AsyncIterator[str]:
+    """M6.6+ Mock SSE 帧序列, 不调 LLM. 让前端看到 chat 流程跑通.
+
+    帧协议跟真实 chat 一致:
+      data: {"event": "start", ...}
+      data: {"event": "text", "payload": "...", ...}
+      data: {"event": "done", "exit_code": 0, ...}
+    """
+    reply = (
+        "⚠️ **MOCK MODE** — 当前没有配置 LLM API key.\n\n"
+        f"你说: 「{user_message[:200]}」\n\n"
+        "要让 chat 真调用 LLM, 请:\n"
+        "1. 用 sops 加密 LOCAL_MODEL_API_KEY (deploy/secrets/README.md)\n"
+        "2. 推到 ECS /opt/orcha/deploy/secrets/secrets.enc.env\n"
+        "3. 把 /etc/orcha/age.key 放好 (mode 600 root)\n"
+        "4. `systemctl restart orcha-gateway.service orcha-direct-llm.service`\n\n"
+        "短期应急: `export MOCK_CHAT=0` (留空也行) 让启动日志提示切回 real LLM。"
+    )
+    yield format_sse_data("start", "", session_id="mock-session")
+    # 拆成多 token 模拟流式 (前端 onMessage 期望增量)
+    for chunk in _split_text_for_stream(reply, chunk_size=12):
+        yield format_sse_data("text", chunk)
+        await asyncio.sleep(0.04)
+    yield format_sse_data("done", "", exit_code=0, mock=True)
+
+
+def _split_text_for_stream(text: str, *, chunk_size: int = 12) -> list[str]:
+    """按字符拆分, 优先在标点 / 换行处分块, 避免把词拆碎."""
+    chunks: list[str] = []
+    buf = ""
+    for ch in text:
+        buf += ch
+        if len(buf) >= chunk_size and ch in "。.!?,;\n ":
+            chunks.append(buf)
+            buf = ""
+    if buf:
+        chunks.append(buf)
+    return chunks
+
+
 def _configured_api_token() -> str:
     """Return the optional shared API token for gateway endpoints."""
     return os.environ.get(API_TOKEN_ENV, "").strip()
@@ -969,6 +1031,23 @@ def create_app(
 
     @app.post("/api/chat")
     async def chat(request: Request, body: ChatRequest) -> StreamingResponse:
+        # M6.6+ Mock 旁路: 审计 agent 清空 API_KEY 后, ECS 上 LOCAL_MODEL_API_KEY
+        # 为空, LLM 调用 401, 整个 chat 链路挂掉. 启用 MOCK_CHAT=1 (或 LOCAL_MODEL_API_KEY
+        # 为空且 MOCK_CHAT_ALLOW_EMPTY=1) 时, 跳过 stream_agent, 直接 SSE 流一段固定
+        # 提示, 让用户至少能看见 chat 路由活、对话流跑通, 不是无声失败.
+        # 注意: 这不是 "production ok", 只是 dev / 应急 — 真要 LLM 调用就把 MOCK_CHAT 翻 false
+        # 并 sops 加密塞回 LOCAL_MODEL_API_KEY (见 deploy/secrets/README.md).
+        if _is_mock_chat_enabled():
+            return StreamingResponse(
+                _mock_chat_sse(body.message),
+                media_type="text/event-stream",
+                headers={
+                    "Cache-Control": "no-cache",
+                    "Connection": "keep-alive",
+                    "X-Accel-Buffering": "no",
+                },
+            )
+
         try:
             raw_body = await request.json()
         except Exception:

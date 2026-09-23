@@ -142,11 +142,25 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     }
 
     private static String extractBearer(HttpServletRequest request) {
+        // Phase 5.A: 跨子域 cookie SSO. 07Account 已经在 Set-Cookie 里下发了
+        // fip_access_token=...; Domain=.fipai.cn, 浏览器自动带, 但 Java Servlet
+        // 不会自动把 cookie 转成 Authorization header. 跟 Python 那边的
+        // _AuthMiddleware (gateway/unified_main.py:327-340) 对齐: header 缺失时
+        // 回退到 cookie, 后续 JwtDecoder / validateBusinessClaims 不变.
+        // 不动 Authorization header 优先级 — header 优先于 cookie.
         String header = request.getHeader("Authorization");
-        if (header == null || !header.regionMatches(true, 0, "Bearer ", 0, 7)) {
-            return null;
+        if (header != null && header.regionMatches(true, 0, "Bearer ", 0, 7)) {
+            String token = header.substring(7).trim();
+            if (!token.isEmpty()) return token;
         }
-        String token = header.substring(7).trim();
-        return token.isEmpty() ? null : token;
+        if (request.getCookies() != null) {
+            for (jakarta.servlet.http.Cookie c : request.getCookies()) {
+                if ("fip_access_token".equals(c.getName())) {
+                    String v = c.getValue();
+                    return (v == null || v.isEmpty()) ? null : v;
+                }
+            }
+        }
+        return null;
     }
 }

@@ -54,6 +54,10 @@ async function post(endpoint, body) {
  * 获取当前用户信息
  * 调 /api/v1/me(由 unified gateway 提供),从 JWT claim 读真实姓名/邮箱/头像。
  * 失败时 fallback 到 mock,保持旧逻辑不报错。
+ *
+ * 注意: 不在这里硬编码 "飞谱公司" / "平台管理员" — 这些是供应商 / 角色标签,
+ * 必须从后端拿 (tenant API / platform_roles). Mock fallback 只放中性空值,
+ * 由 UI 层判断是否渲染对应区域 (Sidebar 根据 isAdmin 决定是否显示 /admin 入口)。
  */
 export async function fetchCurrentUser() {
   try {
@@ -69,18 +73,23 @@ export async function fetchCurrentUser() {
       username: d.username || 'user',
       name: d.display_name || d.name || d.username || '用户',
       email: d.email || '',
-      role: roles.includes('platform_admin') ? '平台管理员' : '成员',
-      company: '飞谱公司',  // TODO: 后续从 tenant API 拉真实公司名
+      // 平台角色 (e.g., "platform_admin"), UI 层按需展示, 不在这里翻成中文标签
+      platformRoles: roles,
+      isAdmin: roles.includes('platform_admin'),
+      // tenant_id 是真实值 (不再硬编码 "飞谱公司"); UI 用它做展示或 fetch tenant name
+      tenantId: d.tenant_id || '',
       avatar: d.avatar_url || null,
     }
   } catch (e) {
-    console.warn('[fetchCurrentUser] fallback to mock', e)
+    console.warn('[fetchCurrentUser] fallback to empty user', e)
     return {
-      id: '0',
-      username: 'guest',
-      name: '未登录',
-      role: '访客',
-      company: '',
+      id: '',
+      username: '',
+      name: '',
+      email: '',
+      platformRoles: [],
+      isAdmin: false,
+      tenantId: '',
       avatar: null,
     }
   }

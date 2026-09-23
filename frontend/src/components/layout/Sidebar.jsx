@@ -82,18 +82,46 @@ function Sidebar() {
         )}
       </nav>
 
-      {/* User Area */}
+      {/* User Area — M6.6+ 重构: 不再硬编码 张三/飞谱公司/管理员.
+          仅当真实身份存在时显示头像 + 姓名;
+          平台管理员额外看到 /admin 控制台入口. */}
       <div className="h-16 px-5 border-t border-slate-100 flex items-center gap-3 shrink-0">
-        <div className="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-sm font-semibold text-slate-500 shrink-0">
-          {getInitials(user?.name)}
-        </div>
-        {!collapsed && (
-          <div className="overflow-hidden">
-            <div className="text-sm font-medium truncate">{user?.name || '用户'}</div>
-            <div className="text-xs text-slate-500 truncate">
-              {user?.company || ''} {user?.role ? `· ${user.role}` : ''}
+        {user?.name ? (
+          <>
+            <div className="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-sm font-semibold text-slate-500 shrink-0">
+              {getInitials(user.name)}
             </div>
-          </div>
+            {!collapsed && (
+              <div className="overflow-hidden flex-1 min-w-0">
+                <div className="text-sm font-medium truncate">{user.name}</div>
+                <div className="text-xs text-slate-500 truncate">
+                  {user.email || user.username || ''}
+                </div>
+              </div>
+            )}
+            {!collapsed && user.isAdmin && (
+              <a
+                href="/admin/"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="运营控制台"
+                className="ml-auto shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-brand-700 bg-brand-50 hover:bg-brand-100 transition-colors"
+              >
+                <i className="fas fa-shield-halved" />
+                <span>控制台</span>
+              </a>
+            )}
+          </>
+        ) : (
+          // 未登录: 仅 collapsed 状态显示占位 avatar, 展开态跳统一登录页
+          !collapsed && (
+            <a
+              href="https://home.fipai.cn/login?redirect=/"
+              className="text-xs text-slate-500 hover:text-brand-600 truncate"
+            >
+              登录 →
+            </a>
+          )
         )}
       </div>
     </aside>
