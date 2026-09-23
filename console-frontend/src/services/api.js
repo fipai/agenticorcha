@@ -18,8 +18,11 @@ async function request(method, path, body) {
   const res = await fetch(BASE + path, opts)
   const ct = res.headers.get('content-type') || ''
   if (res.status === 401) {
-    // 未登录 → 跳 home 登录
-    const ret = encodeURIComponent(window.location.origin + '/admin/')
+    // 未登录 → 跳 home 登录。保留当前完整 URL (pathname + search + hash),
+    // 不要硬编码 /admin/,否则从 /admin/dashboard/overview 跳走会丢子路径。
+    const ret = encodeURIComponent(
+      window.location.pathname + window.location.search + window.location.hash,
+    )
     window.location.href = 'https://home.fipai.cn/login?redirect=' + ret
     throw new Error('unauthorized')
   }
