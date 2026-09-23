@@ -1,0 +1,26 @@
+# pre-commit 配置 — gitleaks 拦密钥
+#
+# 安装:
+#   pip install pre-commit
+#   pre-commit install
+#
+# 手动跑全部 hooks:
+#   pre-commit run --all-files
+#
+# 只跑 gitleaks:
+#   gitleaks detect --source . --config .gitleaks.toml --verbose
+#
+# 跳过 hook (应急):
+#   git commit --no-verify -m "fix: emergency"
+
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.18.4
+    hooks:
+      - id: gitleaks
+        name: gitleaks (detect secrets)
+        description: 扫 .env / .py / .sh / .js / .ts / .yml 等里的 API key / token / JWT claim
+        entry: gitleaks protect --staged --redact --config .gitleaks.toml
+        language: system
+        pass_filenames: false
+        require_serial: true

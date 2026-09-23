@@ -1,0 +1,85 @@
+# gitleaks config — 防密钥泄漏
+# 安装: brew install gitleaks (macOS) / apt install gitleaks (Linux)
+# 手动跑: gitleaks detect --source . --verbose
+# CI: .github/workflows/secrets-scan.yml (下一步加)
+#
+# 历史: 2026-09-23 审计 agent 主动清空了 runtime.env 里的 API_KEY,
+#       因为本地脚本 hardcoded 了 endpoint (DeepSeek / Azure / Dify 等)
+#       + API key 出现在 .env.dev 占位里。本配置防止回归。
+
+title = "AgenticOrcha — secret scan"
+
+# 允许的"假 key" 模式 (单测 / 示例代码 / 配置占位)
+[allowlist]
+description = "允许的占位 + 示例 key"
+paths = [
+  '''.env.example$''',
+  '''\.env\.dev$''',       # .env.dev 是占位, 允许空 API_KEY=
+  '''docs/.*\.md$''',      # 文档里出现 KEY=xxx 是说明用
+  '''deploy/systemd/README\.md$''',
+  '''secrets/README\.md$''',
+  '''tests/.*''',          # 测试用例
+]
+regexes = [
+  '''REPLACE_ME''',
+  '''<.*>''',             # 占位符 <API_KEY>
+  '''\$\{.*:-?\}''',      # shell 默认值 ${VAR:-}
+  '''example\.com''',
+  '''sk-test''',
+  '''placeholder''',
+  '''REDACTED''',
+]
+
+# 自定义规则: 中国云厂商的 token 模式 (主流规则漏的)
+[[rules]]
+id = "aliyun-access-key"
+description = "Aliyun AccessKey ID"
+regex = '''(?i)\b((?:LTAI|AKID)[a-zA-Z0-9]{12,20})\b'''
+tags = ["secret", "aliyun"]
+
+[[rules]]
+id = "tencent-secret-key"
+description = "Tencent Cloud SecretKey"
+regex = '''(?i)\b(Sk|AKID)[a-zA-Z0-9]{32,40}\b'''
+tags = ["secret", "tencent"]
+
+[[rules]]
+id = "fip-internal-token"
+description = "FIP 内部 token (AGENTICORCHA_FIP_API_TOKEN / INTERNAL_ADMIN)"
+regex = '''(?i)(AGENTICORCHA_FIP_API_TOKEN|AGENTICORCHA_INTERNAL_ADMIN_TOKEN)\s*=\s*['\"]?([A-Za-z0-9_\-]{16,})['\"]?'''
+tags = ["secret", "fip"]
+
+[[rules]]
+id = "deepseek-key"
+description = "DeepSeek API key"
+regex = '''(?i)sk-[a-f0-9]{32,}'''
+tags = ["secret", "llm"]
+
+[[rules]]
+id = "openai-style-key"
+description = "OpenAI/Anthropic style key"
+regex = '''(?i)(sk-(?:proj-)?|ant-)[A-Za-z0-9_\-]{20,}'''
+tags = ["secret", "llm"]
+
+[[rules]]
+id = "jwt-secret"
+description = "JWT signing secret (HMAC) in config"
+regex = '''(?i)(jwt[_-]?secret|secret[_-]?key)\s*[:=]\s*['\"]([A-Za-z0-9_\-+/=]{32,})['\"]'''
+tags = ["secret", "jwt"]
+
+# 通用规则 (gitleaks 默认已经覆盖大部分, 这里只补漏)
+[[rules]]
+id = "fip-jwt-claim-leak"
+description = "FIP JWT 真实 claim (含真名 / email)"
+# 这个规则不能误报文档, 所以只匹配被引号包围的真实姓名/邮箱模式
+regex = '''(?i)(name|display_name|email)\s*[:=]\s*['\"]([A-Z][a-z]+ [A-Z][a-z]+|.+@.+\..+)['\"]'''
+tags = ["pii", "fip"]
+[rules.allowlist]
+regexes = [
+  '''placeholder''',
+  '''example\.com''',
+  '''REPLACE_ME''',
+  '''Smoke Test''',     # 测试 fixture
+  '''张三''',            # 测试 fixture
+  '''张明远''',
+]

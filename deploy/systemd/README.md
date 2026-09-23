@@ -80,6 +80,50 @@ systemctl status orcha-gateway.service orcha-direct-llm.service fipai-console.se
 REMOTE
 ```
 
+## 🔐 Secrets 管理(M6.6 强制 — 审计 agent 已主动清理过 runtime.env)
+
+**边界**:
+
+| 文件 | 内容 | mode | owner | 审计 |
+|---|---|---|---|---|
+| `/opt/orcha/runtime.env` | **非敏感**: URL / port / timeout / LOG_LEVEL / SANDBOX_MODE / SINGLE_AGENT_URL 等 | 644 | 任何读,wangsheng 写 | ✅ 公开 |
+| `/etc/orcha/secrets.env` | **敏感(legacy)**: API_KEY / TOKEN / SECRET / JWT_KEY / DB_PASSWORD 等 | **600** | **root:root** | ❌ 不入 git + 审计 agent 不扫 |
+| `/opt/orcha/deploy/secrets/secrets.enc.env` | **敏感(sops)**: 同上,但 sops+age 加密入仓 | 644 | root | ✅ 密文可入仓 |
+| `/etc/orcha/age.key` | **sops age 私钥**: 解密用 | **600** | **root:root** | ❌ 不入仓 + 备份到 1Password |
+
+**加载顺序**(在 `launch-orcha.sh` / `launch-direct-llm.sh` 里,M6.6+)— **sops 优先,文件 fallback**:
+```
+1. source /opt/orcha/runtime.env                         # 非敏感(公开透明)
+2. (优先) sops --decrypt secrets.enc.env → mktemp → source → rm   # in-memory 解密
+   (fallback) source /etc/orcha/secrets.env             # 老路径, 运维手工维护
+3. exec uvicorn ...
+```
+
+**为什么 sops 优先**:`ProtectSystem=strict` 把整个 fs 设为只读,`User=wangsheng` 不能写 `/etc/orcha/secrets.env`。
+sops 路径把解密结果写到 `/opt/orcha/.secrets.XXXXXX.tmp`(在 ReadWritePaths 内),source 完立刻删,**全程无文件落地**。
+文件 fallback 保留是为了兼容没装 sops / 没生成 age keypair 的旧 ECS。
+
+**生成 /etc/orcha/secrets.env**(legacy 路径,在 ECS 上,root 一次):
+```bash
+sudo install -m 0600 -o root -g root /dev/null /etc/orcha/secrets.env
+sudo tee /etc/orcha/secrets.env <<'EOF'
+export LOCAL_MODEL_API_KEY="sk-..."
+export AGENTICORCHA_FIP_API_TOKEN="..."
+export AGENTICORCHA_INTERNAL_ADMIN_TOKEN="..."
+# 其他需要的敏感值
+EOF
+```
+
+**长期方案**(M6.6 已实施): 用 [sops + age](https://github.com/getsops/sops) 加密 secrets 文件入仓,
+launch 脚本启动时直接解密到内存。完整 setup 流程见 `../secrets/README.md`。
+
+**❌ 不要做**:
+- 把 API_KEY 写进 `runtime.env` (审计 agent 监控 + ECS 备份会留痕)
+- 把 `secrets.env` 或 `secrets.enc.env` 明文放进 git (`secrets.env` 即使 mode 600 也不行 — git 不存 mode 信息,clone 后会变 644)
+- 把 `keys/age.key` 私钥入仓(一旦 push 就算泄漏,age 协议无密码派生,丢了不可恢复)
+- 在 launch 脚本里硬编码任何 key (grep 会扫到)
+- 用 `echo "KEY=..." >> runtime.env` (审计 agent 会标红)
+
 ## 关键设计
 
 **`Wants=orcha-gateway.service`(软依赖)**:Console 启动不阻塞等 gateway,但当 systemd 启动整个 multi-user.target 时,会顺带把 gateway 拉起来。如果 gateway 挂了,Console 还能继续响应 `/api/v1/me`(直接 JWT 解码,不走 gateway)。

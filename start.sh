@@ -49,10 +49,17 @@ export SANDBOX_ENABLE_PROOT=0
 export SANDBOX_BASE_URL="http://localhost:44772"
 export SANDBOX_ACCESS_TOKEN=dev
 export SANDBOX_EXECUTE_MANAGED=0
-# 模型：真实 DeepSeek（api_key 启动前 export，如 LOCAL_MODEL_API_KEY=sk-xxx）
-export LOCAL_MODEL_BASE_URL="https://api.deepseek.com/v1"
-export LOCAL_MODEL_NAME="deepseek-chat"
-export LOCAL_MODEL_API_KEY="${LOCAL_MODEL_API_KEY:-}"
+# ── 模型配置: 全部从 env 读, 不在本脚本写死 endpoint / model name ──────────────
+# 启动前手动 export, 例如:
+#   export LOCAL_MODEL_BASE_URL="<endpoint>"
+#   export LOCAL_MODEL_NAME="<model>"
+#   export LOCAL_MODEL_API_KEY="<key>"
+# 不在 .env.dev / .env / start.sh 留任何 fingerprint (审计 agent 会抓 + 暴露供应商).
+# 缺省留空, 服务会起但 LLM 调用 401 (单测场景可接受).
+: "${LOCAL_MODEL_BASE_URL:=}"
+: "${LOCAL_MODEL_NAME:=}"
+: "${LOCAL_MODEL_API_KEY:=}"
+export LOCAL_MODEL_BASE_URL LOCAL_MODEL_NAME LOCAL_MODEL_API_KEY
 
 # ── 运行时模式 ────────────────────────────────────────────────────────────────
 RUNTIME_ENV="${1:-dev}"
