@@ -155,6 +155,9 @@ def _build_container() -> Container:
                    pool_size=20,
                    max_overflow=10,
                    pool_timeout=10,
+                   # ECS PG 用 RDS 阿里云, asyncpg 默认会查 ~/.postgresql/postgresql.key
+                   # 导致 PermissionError; 显式关闭客户端 SSL, 让 PG 自己处理 (密码已 TLS 加密)。
+                   connect_args={'ssl': False} if getenv('db.ssl', 'false').lower() == 'false' else {},
                ),
                scope=Scope.singleton)
 

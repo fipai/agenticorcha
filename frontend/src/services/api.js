@@ -131,6 +131,15 @@ export function chatWithUnified(conversationId, message, env = {}, options = {})
       pigFarmId: '0',
       ...env,
     },
+    // agent_data 必填 — direct_llm 根据 llm_name 查 llm_config 决定走哪个真实 LLM。
+    // 不填会导致所有字段默认为 None, _run() 里 float(None) / get_config(None) 直接抛 TypeError。
+    agent_data: {
+      role_name: options.roleName || 'Assistant',
+      role_settings: options.roleSettings || '你是一个有帮助的助手',
+      model_type: options.modelType || '1',
+      model_name: options.modelName || 'deepseek-v4-flash',
+      temperature: options.temperature || '0.7',
+    },
   }
 
   // single agent 要求至少一个 version_type=2 技能（resolve_owned_skills 校验），
