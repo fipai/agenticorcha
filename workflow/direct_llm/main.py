@@ -51,6 +51,12 @@ from .store import DbMessageStore, MessageStore
 from .utils import HttpClient
 
 
+# 标记类 — 仅用于 punq IoC 容器区分 SQLite（gateway data/dev.db.llm_configs）
+# 和 AsyncEngine（PG datacognis，存 chat_msg/chat_log）。
+class LlmConfigEngine:  # noqa: D401 — marker class, no behavior
+    """LlmConfig 仓储的数据库引擎（指向 gateway 共享的 SQLite）。"""
+
+
 def _safe_dump(obj) -> str:
     """model_dump_json() that tolerates None and other non-pydantic values."""
     if obj is None:
@@ -176,6 +182,24 @@ def _build_container() -> Container:
                scope=Scope.singleton)
 
     c.register(LlmRepository)
+
+    # ── LlmConfigEngine：与 gateway 共享 data/dev.db.llm_configs ──────────────
+    # 路径优先级：
+    #   1) env LLM_DB_PATH — ECS 上指向 /opt/orcha/data/dev.db
+    #   2) 相对仓库根 — 本地开发 (BASE_DIR / 'data' / 'dev.db')
+    llm_db_path = getenv('LLM_DB_PATH') or str(BASE_DIR / 'data' / 'dev.db')
+    c.register(LlmConfigEngine,
+               instance=create_async_engine(
+                   f'sqlite+aiosqlite:///{llm_db_path}',
+                   pool_pre_ping=True,
+                   pool_recycle=3600,
+                   connect_args={'check_same_thread': False},
+               ),
+               scope=Scope.singleton)
+    # LlmRepository 用 LlmConfigEngine 而非主 AsyncEngine（PG），因此显式 factory：
+    c.register(LlmRepository,
+               factory=lambda: LlmRepository(c.resolve(LlmConfigEngine)),
+               scope=Scope.singleton)
 
     c.register(KnowledgeRetriever,
                factory=lambda: KnowledgeRetriever(

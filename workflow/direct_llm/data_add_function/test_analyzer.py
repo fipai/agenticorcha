@@ -48,27 +48,20 @@ logger = logging.getLogger(__name__)
 
 
 def _build_llm_config() -> LlmConfig:
-    """从环境变量构造 LlmConfig（不依赖数据库）。
+    """从环境变量构造 LlmConfig（不依赖数据库，与 gateway schema 对齐）。
 
-    默认使用内网 qwen35-122b 服务（OpenAI-compatible，type=3/Qwen）。
+    默认使用内网 qwen35-122b 服务（OpenAI-compatible，type 由 base_url 自动推断）。
     可通过 TEST_LLM_* 环境变量覆盖。
-    type 映射：1=Azure ChatGPT, 3=Qwen, 5=DeepSeek（参见 LlmFactory）
     """
     return LlmConfig(
         id=0,
-        type=int(os.getenv('TEST_LLM_TYPE', '3')),
-        name=os.getenv('TEST_LLM_NAME', 'qwen35-122b'),
-        endpoint=os.getenv('TEST_LLM_ENDPOINT', 'http://10.212.70.23:8080/v1'),
-        key=os.getenv('TEST_LLM_KEY', '5fb548e7-bc8e-4f62-873e-29a48b8d1320'),
-        llm_name=os.getenv('TEST_LLM_MODEL', 'qwen35-122b-a10b'),
-        llm_version=os.getenv('TEST_LLM_VERSION', ''),
-        encoding_name=os.getenv('TEST_LLM_ENCODING', 'cl100k_base'),
-        max_tokens=int(os.getenv('TEST_LLM_MAX_TOKENS', '8192')),
-        max_response_token=int(os.getenv('TEST_LLM_MAX_RESP', '4096')),
-        token_per_msg=4,
-        replay_token=3,
-        create_time=datetime.now(),
-        update_time=datetime.now(),
+        model_id=os.getenv('TEST_LLM_NAME', 'qwen35-122b'),
+        display_name='Test qwen35-122b',
+        base_url=os.getenv('TEST_LLM_ENDPOINT', 'http://10.212.70.23:8080/v1'),
+        model_name=os.getenv('TEST_LLM_MODEL', 'qwen35-122b-a10b'),
+        api_key=os.getenv('TEST_LLM_KEY', '5fb548e7-bc8e-4f62-873e-29a48b8d1320'),
+        is_default=False,
+        created_at=datetime.now(),
     )
 
 
