@@ -35,7 +35,10 @@ public record UserPrincipal(
         Set<String> roles,
         Set<String> platformRoles,
         Set<String> productScopes,
-        String source) {
+        String source,
+        String name,
+        String email,
+        String avatarUrl) {
 
     public static final String SOURCE_JWT = "JWT";
     public static final String SOURCE_MOCK = "MOCK";
@@ -44,6 +47,9 @@ public record UserPrincipal(
         roles = roles != null ? Set.copyOf(roles) : Set.of();
         platformRoles = platformRoles != null ? Set.copyOf(platformRoles) : Set.of();
         productScopes = productScopes != null ? Set.copyOf(productScopes) : Set.of();
+        name = name == null ? "" : name;
+        email = email == null ? "" : email;
+        avatarUrl = avatarUrl == null ? "" : avatarUrl;
     }
 
     /**
@@ -59,7 +65,10 @@ public record UserPrincipal(
                 filteredSet(jwt.getClaimAsStringList("roles")),
                 filteredSet(jwt.getClaimAsStringList("platform_roles")),
                 filteredSet(jwt.getClaimAsStringList("product_scopes")),
-                SOURCE_JWT);
+                SOURCE_JWT,
+                jwt.getClaimAsString("name"),
+                jwt.getClaimAsString("email"),
+                jwt.getClaimAsString("avatar_url"));
     }
 
     /**
@@ -75,7 +84,10 @@ public record UserPrincipal(
                 Set.of("admin"),
                 Set.of("platform_admin"),
                 Set.of("agenticorcha"),
-                SOURCE_MOCK);
+                SOURCE_MOCK,
+                safe,
+                "",
+                "");
     }
 
     public Collection<GrantedAuthority> authorities() {
