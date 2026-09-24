@@ -4,9 +4,14 @@
  *
  * Cookie SSO: 浏览器自动带 fip_access_token (Domain=.fipai.cn),Java
  * JwtAuthFilter 解析后填 SecurityContext. 前端不读 cookie, 不拼 Authorization.
+ *
+ * prod BASE 必须是 '/admin' — console SPA 跟 orcha SPA 共享 orcha.fipai.cn 同源,
+ * nginx 把 /api/* 转到 orcha gateway (:9998), /admin/api/* 才转到 Java console
+ * (:8088). 不加 /admin 前缀的话 fetchMe 会 hit orcha 的 /api/v1/me — 那个
+ * endpoint 返回的 me schema 没 authenticated 字段, RequireAuth 误判未登录跳走。
  */
 
-const BASE = import.meta.env.DEV ? '' : ''
+const BASE = import.meta.env.DEV ? '' : '/admin'
 
 async function request(method, path, body) {
   const opts = {
