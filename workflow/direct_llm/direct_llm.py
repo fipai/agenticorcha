@@ -407,7 +407,7 @@ class DirectLLM:
         )
 
         llm_config = await self.llm_repository.get_config(request.agent_data.llm_name)
-        deepseek_config = await self.llm_repository.get_config('deepseek-v4-flash')
+        deepseek_config = await self.llm_repository.get_default()
         if llm_config is None:
             yield self._sse_generating(request, conversation_id, '模型未配置，请联系管理员')
             return

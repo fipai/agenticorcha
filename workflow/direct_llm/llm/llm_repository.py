@@ -25,16 +25,11 @@ class LlmRepository:
 
         首次调用时从 llm_configs 表全量加载到内存缓存。
         """
-        if len(self.cache) == 0:
-            async with AsyncSession(self.engine) as session:
-                result = await session.execute(select(LlmConfig))
-                for row in result:
-                    conf = row[0]
-                    self.cache[conf.model_id] = conf
+        cache = await self._load_if_empty()
         if isinstance(key, str):
-            return self.cache.get(key)
+            return cache.get(key)
         else:
-            for conf in self.cache.values():
+            for conf in cache.values():
                 if conf.id == key:
                     return conf
             return None
@@ -42,3 +37,19 @@ class LlmRepository:
     async def reload(self) -> None:
         """强制清空缓存（Console 改了配置后调用，下次 get_config 会重新加载）。"""
         self.cache.clear()
+
+    async def get_default(self) -> Optional[LlmConfig]:
+        """获取 is_default=1 的 LLM 配置（深度思考等"未指定 model"路径用）。"""
+        for conf in (await self._load_if_empty()).values():
+            if conf.is_default:
+                return conf
+        return None
+
+    async def _load_if_empty(self) -> Dict[str, "LlmConfig"]:
+        if len(self.cache) == 0:
+            async with AsyncSession(self.engine) as session:
+                result = await session.execute(select(LlmConfig))
+                for row in result:
+                    conf = row[0]
+                    self.cache[conf.model_id] = conf
+        return self.cache
