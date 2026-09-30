@@ -23,10 +23,12 @@ async function request(method, path, body) {
   const res = await fetch(BASE + path, opts)
   const ct = res.headers.get('content-type') || ''
   if (res.status === 401) {
-    // 未登录 → 跳 home 登录。保留当前完整 URL (pathname + search + hash),
-    // 不要硬编码 /admin/,否则从 /admin/dashboard/overview 跳走会丢子路径。
+    // 未登录 → 跳 home 登录。保留当前完整 URL (origin + pathname + search + hash),
+    // 否则 home 端收不到 origin,无法跳回 orcha.fipai.cn (实测: datacognis 通,
+    // orcha 不通就是因为缺 origin)。不要硬编码 /admin/,否则从 /admin/dashboard/overview
+    // 跳走会丢子路径。
     const ret = encodeURIComponent(
-      window.location.pathname + window.location.search + window.location.hash,
+      window.location.origin + window.location.pathname + window.location.search + window.location.hash,
     )
     window.location.href = 'https://home.fipai.cn/login?redirect=' + ret
     throw new Error('unauthorized')
