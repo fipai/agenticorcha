@@ -1,0 +1,17 @@
+{
+  "name": "agenticorcha-e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Playwright Browser E2E for AgenticOrcha (C-E2E 11 case)",
+  "scripts": {
+    "test": "playwright test",
+    "test:01": "playwright test specs/C-E2E-01",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report",
+    "install-browsers": "playwright install chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0"
+  }
+}

@@ -38,6 +38,16 @@ frontend/dist/
 frontend/.vite/
 frontend/.cache/
 
+# Console frontend
+console-frontend/node_modules/
+console-frontend/dist/
+console-frontend/.vite/
+
+# E2E (Playwright)
+e2e/node_modules/
+e2e/test-results/
+e2e/playwright-report/
+
 # IDE
 .vscode/
 .idea/

@@ -1669,6 +1669,89 @@ dist/2026-10-07-e675bf3/
 
 ---
 
+## 29. P2-B.3 — Playwright 选型 + E2E 脚手架 (2026-10-07)
+
+### 29.1 决策
+
+C-E2E 11 条 case 从"curl + 手动"扩到"Playwright 自动化"。
+**选型理由**:
+
+| 维度 | Playwright | Cypress |
+|---|---|---|
+| TS 一等公民 | ✅ | ⚠️ 转译 |
+| 多浏览器 / 多 origin | ✅ chromium/firefox/webkit | ⚠️ 单 origin |
+| API + UI 混测 | ✅ `request` fixture | ❌ 需插件 |
+| Cookie SSO 跨子域 | ✅ context.addCookies | ⚠️ 受限 |
+| 学习成本 | 中(API 文档厚) | 低 |
+
+选 **Playwright**。
+
+### 29.2 脚手架结构
+
+```
+e2e/
+├── package.json              # @playwright/test 1.48
+├── playwright.config.ts      # 4 baseURL(USER_API/ADMIN_API/USER_SPA/ADMIN_SPA)+ chromium project
+├── .gitignore                  # test-results/ + playwright-report/ + node_modules/
+├── README.md                 # 跑测说明 / 环境变量 / 当前覆盖
+├── fixtures/
+│   └── helpers.ts            # URLs + fetchMe + authHeaders(共享鉴权)
+└── specs/
+    ├── C-E2E-01-health.spec.ts          ✅ API 完成
+    ├── C-E2E-02-cookie-sso.spec.ts      ✅ API 完成 + PROD stub
+    ├── C-E2E-03-agents-list.spec.ts     ✅ API 完成 + UI TODO
+    ├── C-E2E-04-agent-crud.spec.ts      ✅ API 完成(create/edit/publish/verify)
+    ├── C-E2E-05-skill-binding.spec.ts   ✅ API 完成 + UI TODO
+    ├── C-E2E-06-chat-token.spec.ts      ✅ API 完成(SSE + tokenUsage)
+    ├── C-E2E-07-cross-domain-sso.spec.ts   ⚠️ PROD=1 才跑
+    ├── C-E2E-08-runtime-logs.spec.ts     ✅ API 完成 + UI TODO
+    ├── C-E2E-09-eval-optimize.spec.ts    ✅ API 完成(5s 完成检查)
+    ├── C-E2E-10-multi-tenant.spec.ts    ✅ API 完成(tenant A/B)
+    └── C-E2E-11-dr-restore.spec.ts      ⚠️ ECS_SSH 才跑
+```
+
+**总计 11 个 spec 文件 / 38 个 test / 全部能编译 + 列出来。**
+
+### 29.3 工具链验证
+
+```bash
+$ cd e2e && npm install
+added 3 packages in 4s
+
+$ npx playwright test --list
+Total: 38 tests in 11 files
+```
+
+Playwright 浏览器二进制没装(`~200MB`),`npx playwright install chromium` 是首次必跑一步(README 已标注)。
+
+### 29.4 关键设计选择
+
+| 选择 | 原因 |
+|---|---|
+| `e2e/` 独立 `package.json` | 不污染 SPAs 的 pnpm 工作区;`npm install` 一次到位 |
+| baseURL 默认 `userApi` + `URLs` 常量 | 4 服务 URL 不散落硬编码;切 prod 只改 env |
+| `authHeaders()` 共享 helper | 避免每个 spec 重复写 `X-Internal-Token` |
+| `test.skip(!isProd)` 守卫跨域 / DR case | 默认本地能跑全 9 条;PROD/ECS 配置后才跑另外 2 条 |
+| `test.skip` UI case(浏览器 SPA) | C-E2E-9 之前不进 dev 依赖;后续 B.4 阶段填充 |
+| `trace: 'retain-on-failure'` | 失败用例保留 trace,本地排查用 |
+
+### 29.5 范围之外(留给 P2-B.4)
+
+- 9 条已搭好的 spec 中 UI 部分(浏览器跑 SPA)— 需 dev 起前端
+- `test.skip` 占位的 TODO 全部接通,每个 spec 跑通全部断言
+- CI 接入(GitHub Actions / Jenkins)— 需 ECS runner 或自托管
+- 视觉回归 / 加载性能 / 跨浏览器 — 后续 P3
+
+### 29.6 后续路径
+
+| Phase | 内容 |
+|---|---|
+| **P2-B.4** | 把 9 条 spec 中 `test.skip` 的 UI 部分接通;DR 用 ssh 命令 stub |
+| **P2-B.5** | ECS 部署 + 4 路径 curl 验证(`release-deploy.sh` 上线) |
+| **P2-B.6** | 浏览器 e2e 11 条全过(`PROD=1 pnpm test` 远程) |
+
+---
+
 ## 9. 文档索引
 
 | 主题 | 文档 |

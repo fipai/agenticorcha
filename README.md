@@ -79,6 +79,19 @@ service 间自动共享(本地 dev: 手动从 ECS 拉个 cookie 灌进浏览器�
 详见 [`deploy/nginx/orcha.fipai.cn.conf`](deploy/nginx/orcha.fipai.cn.conf) +
 [`deploy/systemd/README.md`](deploy/systemd/README.md)。
 
+### 浏览器 E2E
+
+11 条 [`C-E2E`](docs/C-E2E.md) 用例已转成 Playwright 自动化:
+
+```bash
+cd e2e
+npm install
+npx playwright install chromium
+npm test
+```
+
+详见 [`e2e/README.md`](e2e/README.md)。
+
 ## 架构图(精简版)
 
 ```
