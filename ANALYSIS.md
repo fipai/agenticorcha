@@ -1,0 +1,257 @@
+# AgenticOrcha — 前瞻性分析(2026-10-06)
+
+> 目的:把仓库当前状态、债务、推荐优先级一次性盘点,作为后续接手 + 路线决策的依据。
+>
+> 与既有文档关系:本文不重复 [README.md](README.md)(产品定位)、[HANDOVER.md](docs/HANDOVER.md)(运维/职责边界)、
+> [project-roadmap.md](docs/project-roadmap.md)(阶段划分)、[architecture-product.md](docs/architecture-product.md)(合并后架构)。
+> 本文档补充"现在到底是什么样、能从哪里继续打磨"的判断。
+
+---
+
+## 1. 一句话现状
+
+AgenticOrcha = **用户面对话 SPA** + **运营控制台 SPA** + **Python gateway** (Starlette, `:9998`)
++ **Java console-backend** (Spring Boot, `:8088`),通过 `orcha.fipai.cn` 单域 nginx + cookie SSO
+整合。沙箱采用"单 execd + proot 多租户隔离"的 Phase 1 形态;Phase 0-2 已完成,Phase 3 (K8s per-user)
+未启动,Phase 4 (静态扫描等) 仅留 TODO。
+
+M1-M5(2026-09 合并期)全部 ✅;M6 部署 + 浏览器验收 ⏳;后续 backlog 见 §4。
+
+---
+
+## 2. 仓库结构与职责
+
+```
+02AgenticOrcha/                                ← 一树 = 一产品(2026-09 合并后)
+├── gateway/                    ← Python Starlette 统一网关 :9998
+│   └── unified_main.py         ★ 唯一对外入口;12 个 list 端点(裸数组 / 包装体双模式)+ 鉴权双层(JWT/dev)
+├── agent/                      ← Agent 运行时
+│   ├── agent_gateway.py        ★ /api/chat、/api/partner/chat、/files、drain
+│   ├── agent_factory.py         ★  create_deep_agent + 按 model_id 缓存
+│   ├── agent_stream.py           ★  流式跑图、注入 request scope、压缩、token 统计
+│   ├── local_command_sandbox.py  ★  execd HTTP + proot 包装 + execute_managed
+│   ├── session_checkpointer.py   ★  memory / sqlite / postgres 工厂
+│   ├── filtered_skills_middleware.py  按 owned_skills 注入元数据
+│   ├── system_prompt_middleware.py / tool_description_middleware.py / tool_time_footer_middleware.py
+│   ├── skill_access.py / skill_selection.py / skill_paths.py / skill_catalog.py / skill_callback.py
+│   ├── history_system_prompt.py / compact_todo_list.py / output_guard.py / guarded_filesystem.py
+│   ├── session_history.py / partner_request.py / partner_sse.py / partner_sandbox.py / file_deploy.py
+│   └── aicore_channel.py / model_config.py / user_registry.py / gateway_config.py / local_execd.py / local_model.py
+├── workflow/                   ← DirectLLM 引擎 :7998 + LangGraph 节点(部分)
+├── dify/                       ← dify 适配器(会话图)
+├── nlp/  llm_tools/  digital_human/  shared/  entity/  config/  utils/  db/  api/  scripts/
+├── system_skill/               ← 平台技能源码树(运行时挂载到 `/app/skills`)
+├── frontend/                   ← 用户面 SPA (Vite + React)
+├── console-backend/            ← 运营控制台 Java 后端 :8088(包名 `com.fip.agenticorcha.console`)
+│   └── agenticorcha-console-web/src/main/java/com/fip/agenticorcha/console/
+│       ├── api/                ← Fip*Client HTTP 调用 + Service/Dto
+│       ├── web/  controller/
+│       └── integration/  common/  config/
+├── console-frontend/           ← 控制台 SPA (Vite + React, 27 占位 page 已 React 化)
+├── deploy/
+│   ├── nginx/{orcha,console}.fipai.cn.conf
+│   └── systemd/{orcha-gateway,orcha-direct-llm,fipai-console}.service + README
+└── docs/                        ← 14 个设计/集成/HANDOVER 文档
+```
+
+**标注 ★ 的是关键模块**(改这些影响最大):gateway/unified_main.py(对外契约)、agent/agent_gateway.py(对话入口)、
+agent/agent_factory.py(模型与沙箱装配)、agent/local_command_sandbox.py(沙箱契约)、agent/session_checkpointer.py(持久化铁律)。
+
+---
+
+## 3. 当前健康度
+
+### 3.1 健康的地方
+
+| 项 | 状态 | 备注 |
+|---|---|---|
+| 鉴权中间件 | ✅ | JWT (`OAUTH2_HS_SECRET/RS256` + JWKS) → dev fallback (`X-Internal-Token`, `secrets.compare_digest`) → 401/匿名 |
+| 12 个 list 端点 | ✅ | 默认裸数组 + `?paginated=true` 拿包装体;`session detail` 改 404 而非误导 200 |
+| 双套字段对齐 | ✅ | Agent/Skill/Dataset/Knowledge/Trigger 序列化同时输出用户面字段 + Console `agent_id/owner_type/version_type` 等 |
+| Skill 双 execd | ✅ | 执行只读 + `execd-skills-deploy` 可写;`POST /files` 路径分支 |
+| 是 production 是 proot 用户隔离 | ✅ | `build_proot_user_bind_args(user_id)` + 每请求 `agent_request_scope` 注入 |
+| 是生产是 SQLite / PostgreSQL 双 Checkpointer | ✅ | 工厂分支 + `AGENT_CHECKPOINT_BACKEND` 切换;SQLite 路径禁止删 |
+| 会话 SSE | ✅ | `[assistant]` `[tool_call:*]` `[tool_result:*]` + `[start/generating/caption/end]` |
+| 健康 / drain / restart | ✅ | `/healthz` `/readyz` `/gateway/status` `/gateway/observability` + `POST /api/admin/restart-agent` |
+| Cookie SSO | ✅ | `fip_access_token` 跨 4 service 共享;nginx 单域 + rewrite |
+| Console 路由 27 page 已 React 化 | ✅ | M2 完成 |
+
+### 3.2 已知债务
+
+#### D1 — Phase 1 三件工程余量(代码内有 TODO)
+| 债务 | 位置 | 现状 |
+|---|---|---|
+| **两用户 proot 隔离集成测试** | `test/test_proot_wrap.py` 仅单测包装逻辑,无并发 `test_proot_user_isolation.py` | 行为手动验证过,自动化集成测试未做 |
+| **`execute_managed.py` 下沉 execd** | `agent/sandbox_scripts/execute_managed.py` + `local_command_sandbox.py` | 性能问题:`SANDBOX_EXECUTE_MANAGED=0` 现网关闭;设计已写在 [execute-managed-execd.md](docs/execute-managed-execd.md) |
+| **按技能 `required_env_keys` 过滤透传 env** | `local_command_sandbox.py` 透传 `SANDBOX_ENVS` JSON + 平台 env,未按技能收窄 | 现状靠 owned / proot 白名单隔离,代码无 TODO;Partner / 后台测试都不需要这层 |
+
+#### D2 — CHANGELOG §8 未完成项(2026-09-01 标记)
+| 债务 | 位置 | 现状 |
+|---|---|---|
+| ~~**Console `filterSkillsForAgent` 改 `agent_ids[]` 匹配**~~ | ~~`agenticorcha-console-web/.../AgentService.filterSkillsForAgent:172~185`~~ | ✅ **2026-10-07 P0-A 修复**:gateway `_serialize_skill` 加 `agent_ids[]` 字段 + console SkillDto.agentIds + filter 改 contains;详见 CHANGELOG §6.7 |
+| **JWT 端到端实测** | 文档 | 另一个 agent JWT 接入完成前不能完整 e2e |
+| **Skill-Agent binding 表 + Trigger 表 PG 迁移** | `db/models.py` | 当前仅 SQLite,生产 PG 端需手动 `CREATE TABLE` |
+| **生产 PG 部署** | `DATABASE_URL` env | dev SQLite,生产需 `postgresql+psycopg://...` |
+| **`Console ↔ Orcha` 双源码路径** | `02AgenticOrchaConsole/agenticorcha-console-web` 主路径 + `~/nxdata/...` 历史备份(包名 `com.nxin`) | 改配置必须改主路径,否则 jar 不生效(老坑) |
+
+#### D3 — Console 27 占位 page → 真实数据接通
+- 现状:page 已 React 化,但仅前端壳 + 占位 mock,大量 endpoint 还是 hardcoded
+- 改造空间最大(类似 DataCognis Phase 12-23 后端接通系列)
+- 影响:运营控制台"能不能用"的决定性项
+
+#### D4 — Phase 4 平台增强
+| 项 | 状态 |
+|---|---|
+| Exec 前静态扫描 (allowlist / 禁止嵌套脚本) | 文档提了,代码无 |
+| 用户记忆 Redis (`memory:{user_id}`) | 文档提了,代码无 |
+| 可观测性 / 计费 / 限流 | 部分(已有 /gateway/observability + /api/admin/*),生产级还差 |
+| 热池 / 降低冷启动 | Phase 3 唤醒配合 |
+
+#### D5 — Phase 3 规模化多沙箱(K8s)
+- 设计已写在 [scaled-sandbox-design.md](docs/scaled-sandbox-design.md)
+- `SANDBOX_MODE` 工厂分支未实现;运行时固定 shared
+- 私有化部署不需要,公有云正式才需要
+- **当前私有化部署不要先上**
+
+#### D6 — REVIEW.md §六 标 "待处理" 的两项
+- SQLite → PostgreSQL checkpointer(实际 `AGENT_CHECKPOINT_BACKEND=postgres` 已支持,但生产需实跑验证)
+- `front_proxy` 与 `unified_main` 合并(实际是 M3 nginx 单域 + 双 9998/8088 已共存,职责清晰;不必合)
+
+---
+
+## 4. 路线建议(优先级 P0 → P2)
+
+### P0 — 短平快,1-2 天可做完
+
+#### P0-A 修 Console `filterSkillsForAgent` 共享 skill bug ✅ (2026-10-07)
+- 范围: `console-backend/.../AgentService.java:172~185` + 加 `SkillBinding` `agents[]` 序列化字段
+- 期望改动: ≤ 50 行 + 1 个 JUnit
+- 价值: 立刻修影响 6 个 agent 的 UI 显示完整;CHANGELOG §8.1
+- 风险: 需前端 React 拿到 `agents[]` 后改 filter;可能 SPA 端要同步改
+- **落地**: gateway `_serialize_skill` 加 `agent_ids[]` 参数 + console SkillDto.agentIds + filter contains;CHANGELOG §6.7 / ANALYSIS.md D2
+
+#### P0-B 两用户 proot 隔离集成测试
+- 范围: 新建 `test/test_proot_user_isolation.py`(参考 [PROJECT-ROADMAP §Phase 1 余量](docs/project-roadmap.md))
+- 期望改动: ≤ 80 行 Python(并发跑两 execd,验证 `/workspace` 与 `/tmp` 互不可见)
+- 价值: 覆盖"两个用户并发"能力的最后一块缺口;私有化部署的承诺
+- 风险: 测试需要真实 docker compose 起 sandbox 镜像;需在 CI 环境补 doc
+
+#### P0-C Phase 4 静态扫描(Exec 前 allowlist)
+- 范围: 在 `local_command_sandbox.py` 加 `SANDBOX_EXEC_PRE_SCAN=1` 开关,挡危险 shell(curl | bash、`rm -rf /`、`mkfs` 等)
+- 期望改动: ≤ 100 行 + 拒绝模式清单
+- 价值: 模型调出危险命令的安全护栏;Phase 4 第一个落地项
+- 风险: allowlist 维护成本 + 误杀(技能脚本可能用到的命令);先做"明确禁止"清单,不要做"白名单"
+
+### P1 — 1 周可做
+
+#### P1-A Skill-Agent binding 多对多(完整版)
+- 范围: Console `SkillBinding` 改多对多(join 表去重);Python 端 `agent_ids[]` 序列化
+- 期望改动: 中(改 3 张表 + 6 个 endpoint)
+- 价值: 修 P0-A 后剩下的 shared skill 完整 UI
+- 依赖: P0-A
+
+#### P1-B `execute_managed` 下沉 execd
+- 范围: 在 [opensandbox/execd](docs/HANDOVER.md) 加 `/command` 的输出管控(摘要 + 异常 stdout 拦截);Agent 侧移除 `execute_managed.py` 调用
+- 期望改动: 中(改 execd Go 代码 + Agent 侧减少 import)
+- 价值: 减少每条 execute 多一个 Python 子进程(性能);长期静态扫描的可观测入口
+- 风险: 改二进制;需要 execd 重建 + 灰度
+
+#### P1-C 按技能 `required_env_keys` 过滤透传 env
+- 范围: `skill_selection.py` 加 `required_env_keys` 校验;`local_command_sandbox.py` execute 时按当前技能收窄 `SANDBOX_ENVS`
+- 期望改动: 小(< 50 行 + 单测)
+- 价值: 沙箱 env 最小权限原则;防止 env 泄漏到不该有的技能
+
+### P2 — 1-2 周专项
+
+#### P2-A Console 27 占位 page 真实数据接通
+- 范围: 后端 API 通(类似 DataCognis Phase 12-23);前端调真接口 + loading/error/empty 态
+- 价值: 运营控制台能不能用的决定性项
+- 风险: 工作量大,需要专人对接
+
+#### P2-B M6 部署 + 浏览器验收
+- 范围: Console Vite dist 上线 → nginx reload → systemd unit 启停顺序验证 → 浏览器 e2e(C-E2E-1 ~ 11)
+- 价值: 合并成果的最终验收
+- 依赖: P2-A 大部分完成
+
+#### P2-C 生产 PG 部署 + Skill-Agent/Trigger PG schema 迁移
+- 范围: `docker/postgres/` compose 启 PG + Agent env 切 `AGENT_CHECKPOINT_BACKEND=postgres` + `alembic` 自动建表
+- 价值: dev → 生产关键一步
+
+### P3 — 战略不进(优先级低 / 收益有限)
+
+#### P3-A Phase 3 K8s per-user 沙箱
+- 当前私有化不需要;公有云正式再启动;设计已写好
+- 触发条件: 客户租户规模 > 50 或强合规要求进程级隔离
+
+#### P3-B Phase 4 用户记忆 Redis / 静态扫描下沉 / 可观测性升级
+- 长期增强,不影响主流程
+
+---
+
+## 5. 风险与依赖
+
+| 风险 | 影响 | 缓解 |
+|---|---|---|
+| 私有化部署退路:Phase 1 单沙箱资源上限 | 用户并发受限 | Phase 3 K8s 是远期备选;先做 P0-B 集成测试验证上限 |
+| 沙箱 `execute` 性能瓶颈(proot + execd) | 大 stdout + 高频调用 | P1-B execute_managed 下沉减少子进程;沙箱侧 stdout 截断 |
+| 技能二进制内嵌 API Key(fast-search / upload ldflags) | 内网信任模型;若被反编译可读 | 长期:运行时注入 / 按用户分发;短期:限制技能分发渠道 |
+| Console 双源码路径 | 改配置改错路径 | 只改 `02AgenticOrchaConsole/agenticorcha-console-web` 主路径;CI 加 lint 拒绝 `com.nxin` 包 |
+| SQLite checkpointer 误删 | 会话丢失铁律 | 加 CI:禁止删 `agent/session_checkpointer.py` sqlite 分支 |
+| Python 3.10 兼容性历史问题 | 已修复 28 个 `.py` 加 `from __future__ import annotations` | 加 ruff rule `UP006`(内置泛型)强制 |
+| `deepagents==0.6.11` 升级 | filesystem 工具 + SkillsMiddleware 回归 | 锁版本;升级走专门 PR + 回归测试 |
+
+---
+
+## 6. 不要在本仓库做的事(职责边界)
+
+| 不要做 | 为什么 |
+|---|---|
+| JWT 鉴权 / 解析 | 前置服务(Partner)负责;本仓库信任请求中的 `env.userId` |
+| 权益 / 购买 / 配额 | 前置服务;本仓库不感知 |
+| 意图识别 / 推荐 skill | 前置服务;不写 `SkillRoutingMiddleware` |
+| 删 SQLite checkpointer | 铁律;PG 永远并列分支 |
+| 按用户缓存 `LocalCommandSandbox` / 在实例上 `set_visible_skills` 后并发复用 | 必须每请求 `agent_request_scope`(详见 [HANDOVER §11](docs/HANDOVER.md)) |
+| 改 sandbox / middleware / filesystem 时只改 sync 不改 async | 线上默认走 `aread/aexecute/awrap_tool_call`;sync/async 必须成对改(`.cursor/rules/tool-sync-async.mdc`) |
+| 让模型重试 HTTP 4xx/5xx | 技能脚本应 stderr 打 `[ERROR]`,命令末尾加 `2>&1` |
+| 让产物 / stdout 带表情符号 | Windows 兼容 |
+| 在 prompt 里写业务身份 | 业务身份从 `/tmp/runtime/requests/req.json` 读 |
+
+---
+
+## 7. 接手第一周检查清单(快速版)
+
+1. 跑通 `bash start.sh dev` + `curl http://localhost:9998/health`(全栈启动验证)
+2. 跑 `.venv-cursor/bin/python -m unittest discover -s test`(注意不能 `python -m unittest test.xxx` 会冲突)
+3. 确认 `opensandbox/execd`、`opensandbox/proot`、`python-lib/`、`skills/`、`config/models.json`、`docker/.env` 都到位(gitignore,需运维拷一份)
+4. 看 [CHANGELOG §7 验证命令](docs/CHANGELOG.md):6 个 curl 预期输出对得上
+5. 看本文件 §3.2 D2:6 项未完成项是接手后第一周应优先挑的入口
+
+---
+
+## 8. 文档索引(按使用频率)
+
+| 何时读 | 文档 |
+|---|---|
+| 第一次接手 | [README.md](README.md) → [HANDOVER.md](docs/HANDOVER.md) |
+| 改 gateway 契约 / list 序列化 | [docs/CHANGELOG.md](docs/CHANGELOG.md) §1-6 + [AGENTICORCHA-CONSOLE-INTEGRATION-CONTRACT.md](docs/AGENTICORCHA-CONSOLE-INTEGRATION-CONTRACT.md) |
+| 合并后 nginx / SSO / systemd | [docs/architecture-product.md](docs/architecture-product.md) |
+| 沙箱编排(proot / 双 execd) | [docs/agent-exec-orchestrator-design.md](docs/agent-exec-orchestrator-design.md) |
+| 阶段规划 + Phase 3/4 入口 | [docs/project-roadmap.md](docs/project-roadmap.md) |
+| 技能治理 | [docs/skill-governance.md](docs/skill-governance.md) |
+| 重启 / drain | [docs/graceful-shutdown-gateway.md](docs/graceful-shutdown-gateway.md) |
+| K8s 多沙箱(战略不进) | [docs/scaled-sandbox-design.md](docs/scaled-sandbox-design.md) |
+| 大输出管控下沉 | [docs/execute-managed-execd.md](docs/execute-managed-execd.md) |
+| `req.json` 只读卷 | [docs/request-context-readonly.md](docs/request-context-readonly.md) |
+| 历史 code review | [REVIEW.md](REVIEW.md)(2026-08-18,大部分已修) |
+
+---
+
+## 9. 触发本文件更新的时机
+
+本文件是 forward-looking 分析,不是 status 快照(对照 DataCognis STATUS.md 是按 Phase 累积写的)。
+更新触发条件:
+
+- 完成 P0/P1 任一项后:把状态从"未做"改"已完成(YYYY-MM-DD)",引用 commit hash
+- Phase 3 K8s 真正启动时:加新章节
+- Console 27 page 真实数据接通达到 50% 时:加新章节
+- 主架构变更(如 Python 网关合并、Java 接入):重写 §2

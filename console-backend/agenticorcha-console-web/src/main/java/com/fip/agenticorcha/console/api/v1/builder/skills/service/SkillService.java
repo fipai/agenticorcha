@@ -109,7 +109,7 @@ public class SkillService {
     static SkillDto toSkillDto(Map<String, Object> raw) {
         if (raw == null || raw.isEmpty()) {
             return new SkillDto(null, null, null, null, "", null, null, 0,
-                    Instant.now(), Instant.now());
+                    Instant.now(), Instant.now(), Collections.emptyList());
         }
         Object idRaw = raw.get("skill_id");
         if (idRaw == null) idRaw = raw.get("id");
@@ -138,8 +138,43 @@ public class SkillService {
                 stringOrNull(raw.get("author")),
                 bindingCount,
                 createdAt,
-                updatedAt
+                updatedAt,
+                readAgentIds(raw)
         );
+    }
+
+    /**
+     * Phase P0-A — read the multi-binding agent_ids[] list.
+     *
+     * <p>Priority:
+     * <ol>
+     *   <li>{@code agent_ids[]} array (gateway Phase P0-A+, all bindings);</li>
+     *   <li>{@code agent_id} string fallback (legacy payload / single binding);</li>
+     *   <li>empty list when neither is present.</li>
+     * </ol>
+     * Items are normalized to trimmed non-blank strings; nulls are skipped.
+     */
+    static List<String> readAgentIds(Map<String, Object> raw) {
+        if (raw == null || raw.isEmpty()) {
+            return Collections.emptyList();
+        }
+        Object arr = raw.get("agent_ids");
+        if (arr instanceof List<?> list) {
+            List<String> out = new ArrayList<>(list.size());
+            for (Object v : list) {
+                if (v == null) continue;
+                String s = v.toString().trim();
+                if (!s.isEmpty()) out.add(s);
+            }
+            if (!out.isEmpty()) {
+                return out;
+            }
+        }
+        String single = stringOrNull(raw.get("agent_id"));
+        if (single != null && !single.isBlank()) {
+            return List.of(single.trim());
+        }
+        return Collections.emptyList();
     }
 
     private List<Map<String, Object>> safeListSkills() {

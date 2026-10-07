@@ -102,7 +102,8 @@ class TenantControllerWireMockTest {
         UserPrincipal owner = new UserPrincipal(
                 "alice", "alice", "default-tenant",
                 java.util.Set.of("owner"), java.util.Set.of("platform_admin"),
-                java.util.Set.of("agenticorcha"), "MOCK");
+                java.util.Set.of("agenticorcha"), "MOCK",
+                "Alice", "", "");
         UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
                 owner, "MOCK", owner.authorities());
         return SecurityMockMvcRequestPostProcessors.authentication(auth);

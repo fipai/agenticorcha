@@ -12,6 +12,7 @@ import com.fip.agenticorcha.console.common.page.PageRequest;
 import com.fip.agenticorcha.console.common.page.PageResponse;
 import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import com.fip.agenticorcha.console.integration.fip.FipAgentClient;
+import com.fip.agenticorcha.console.integration.fip.FipAgentConfigClient;
 import com.fip.agenticorcha.console.integration.fip.FipAgentWriteClient;
 import com.fip.agenticorcha.console.integration.fip.FipSkillClient;
 import lombok.RequiredArgsConstructor;
@@ -47,6 +48,7 @@ public class AgentService {
     private static final int DEFAULT_VERSION_TYPE = 2;
 
     private final FipAgentClient fipAgentClient;
+    private final FipAgentConfigClient fipAgentConfigClient;
     private final FipAgentWriteClient fipAgentWriteClient;
     private final FipSkillClient fipSkillClient;
 
@@ -170,6 +172,28 @@ public class AgentService {
         fipAgentWriteClient.deleteAgent(id);
     }
 
+    public Map<String, Object> getAgentConfig(UserPrincipal principal, String id) {
+        requireAgentId(id);
+        return fipAgentConfigClient.get(id);
+    }
+
+    public Map<String, Object> updateAgentConfig(
+            UserPrincipal principal, String id, Map<String, Object> body) {
+        requireAgentId(id);
+        return fipAgentConfigClient.update(id, body == null ? Collections.emptyMap() : body);
+    }
+
+    public Map<String, Object> publishAgent(UserPrincipal principal, String id) {
+        requireAgentId(id);
+        return fipAgentConfigClient.publish(id);
+    }
+
+    private static void requireAgentId(String id) {
+        if (id == null || id.isBlank()) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "agent id is required");
+        }
+    }
+
     // --- normalization ---
 
     /**
@@ -220,6 +244,15 @@ public class AgentService {
         );
     }
 
+    /**
+     * Filter the global skill list to skills bound to {@code agentId}.
+     *
+     * <p><b>Phase P0-A — 共享 skill 修复:</b> gateway 在 {@code agent_ids[]}
+     * 中返回 skill 的全部 binding;本方法改用 {@code contains} 匹配,
+     * shared skill(如 fast-search 被 5 个 agent 共享)在每个 agent 的
+     * detail 都能命中。{@code agent_ids[]} 缺失时回退到单 {@code agent_id}
+     * 字符串字段(legacy payload 向后兼容)。
+     */
     private static List<SkillRefDto> filterSkillsForAgent(
             List<Map<String, Object>> allSkills, String agentId) {
         if (allSkills == null || allSkills.isEmpty() || agentId == null) {
@@ -227,12 +260,31 @@ public class AgentService {
         }
         List<SkillRefDto> out = new ArrayList<>();
         for (Map<String, Object> raw : allSkills) {
-            Object aid = raw.get("agent_id");
-            if (aid != null && agentId.equals(aid.toString())) {
+            if (matchesAgent(raw, agentId)) {
                 out.add(toSkillRefDto(raw));
             }
         }
         return out;
+    }
+
+    /**
+     * Phase P0-A — extract agent binding list from a skill row, then
+     * check whether {@code agentId} is among them.
+     */
+    private static boolean matchesAgent(Map<String, Object> raw, String agentId) {
+        Object arr = raw.get("agent_ids");
+        if (arr instanceof List<?> list) {
+            for (Object v : list) {
+                if (v != null && agentId.equals(v.toString().trim())) {
+                    return true;
+                }
+            }
+        }
+        Object single = raw.get("agent_id");
+        if (single != null && agentId.equals(single.toString().trim())) {
+            return true;
+        }
+        return false;
     }
 
     private static OwnerType toOwnerType(Object raw) {

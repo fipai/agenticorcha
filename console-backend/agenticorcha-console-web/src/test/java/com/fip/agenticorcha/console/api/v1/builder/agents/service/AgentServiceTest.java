@@ -12,6 +12,7 @@ import com.fip.agenticorcha.console.common.page.PageRequest;
 import com.fip.agenticorcha.console.common.page.PageResponse;
 import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import com.fip.agenticorcha.console.integration.fip.FipAgentClient;
+import com.fip.agenticorcha.console.integration.fip.FipAgentConfigClient;
 import com.fip.agenticorcha.console.integration.fip.FipAgentWriteClient;
 import com.fip.agenticorcha.console.integration.fip.FipSkillClient;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,6 +37,7 @@ import static org.mockito.Mockito.when;
 class AgentServiceTest {
 
     private FipAgentClient fipAgentClient;
+    private FipAgentConfigClient fipAgentConfigClient;
     private FipAgentWriteClient fipAgentWriteClient;
     private FipSkillClient fipSkillClient;
     private AgentService service;
@@ -44,13 +46,16 @@ class AgentServiceTest {
     @BeforeEach
     void setUp() {
         fipAgentClient = mock(FipAgentClient.class);
+        fipAgentConfigClient = mock(FipAgentConfigClient.class);
         fipAgentWriteClient = mock(FipAgentWriteClient.class);
         fipSkillClient = mock(FipSkillClient.class);
-        service = new AgentService(fipAgentClient, fipAgentWriteClient, fipSkillClient);
+        service = new AgentService(fipAgentClient, fipAgentConfigClient,
+                fipAgentWriteClient, fipSkillClient);
         principal = new UserPrincipal(
                 "u-1", "alice", "tenant-1",
                 java.util.Set.of("admin"), java.util.Set.of("platform_admin"),
-                java.util.Set.of("agenticorcha"), "JWT");
+                java.util.Set.of("agenticorcha"), "JWT",
+                "Alice", "alice@example.com", "");
     }
 
     @Test
@@ -197,6 +202,99 @@ class AgentServiceTest {
         assertThat(skill.name()).isEqualTo("skill-a");
         assertThat(skill.displayName()).isEqualTo("Skill A");
         assertThat(detail.versions()).isEmpty();
+    }
+
+    /**
+     * Phase P0-A — 共享 skill 修复主测试场景。
+     *
+     * <p>gateway 现在对每个 skill 返回 {@code agent_ids[]} (所有 binding),
+     * {@code agent_id} 字段保留为第一个 binding 的 agent_id (legacy 向后兼容)。
+     * 共享 skill 被两个 agent 同时绑定时, 两个 agent 的 detail 都要能命中。
+     */
+    @Test
+    void getAgentDetailIncludesSharedSkillVisibleToBothAgents() {
+        when(fipAgentClient.getAgent("a1")).thenReturn(agentMap("a1"));
+
+        Map<String, Object> shared = new HashMap<>();
+        shared.put("name", "shared-fast-search");
+        shared.put("type", "tool");
+        shared.put("display_name", "Fast Search");
+        shared.put("agent_id", "a1");                    // legacy: 第一个 binding
+        shared.put("agent_ids", List.of("a1", "a2"));     // 所有 binding
+
+        Map<String, Object> onlyA2 = new HashMap<>();
+        onlyA2.put("name", "agent2-only");
+        onlyA2.put("agent_id", "a2");
+        onlyA2.put("agent_ids", List.of("a2"));
+
+        when(fipSkillClient.listSkills()).thenReturn(List.of(shared, onlyA2));
+
+        AgentDetailDto detail = service.getAgentDetail(principal, "a1");
+
+        assertThat(detail.skills()).hasSize(1);
+        assertThat(detail.skills().get(0).name()).isEqualTo("shared-fast-search");
+    }
+
+    @Test
+    void getAgentDetailSharedSkillAlsoVisibleFromSecondAgent() {
+        // 同一个 shared skill, 这次查 a2 的视图, 也要命中。
+        when(fipAgentClient.getAgent("a2")).thenReturn(agentMap("a2"));
+
+        Map<String, Object> shared = new HashMap<>();
+        shared.put("name", "shared-fast-search");
+        shared.put("agent_id", "a1");                    // legacy 字段错指向 a1
+        shared.put("agent_ids", List.of("a1", "a2"));     // 但 agent_ids 包含 a2
+
+        when(fipSkillClient.listSkills()).thenReturn(List.of(shared));
+
+        AgentDetailDto detail = service.getAgentDetail(principal, "a2");
+
+        assertThat(detail.skills()).hasSize(1);
+        assertThat(detail.skills().get(0).name()).isEqualTo("shared-fast-search");
+    }
+
+    /**
+     * Phase P0-A — 旧 payload 兼容: 没有 agent_ids[] 字段时, 仍用单 agent_id 匹配。
+     */
+    @Test
+    void getAgentDetailFallsBackToLegacyAgentIdWhenAgentIdsAbsent() {
+        when(fipAgentClient.getAgent("a1")).thenReturn(agentMap("a1"));
+
+        Map<String, Object> legacy = new HashMap<>();
+        legacy.put("name", "legacy-skill");
+        legacy.put("agent_id", "a1");
+        // 故意不放 agent_ids[]
+
+        Map<String, Object> other = new HashMap<>();
+        other.put("name", "other-skill");
+        other.put("agent_id", "a2");
+
+        when(fipSkillClient.listSkills()).thenReturn(List.of(legacy, other));
+
+        AgentDetailDto detail = service.getAgentDetail(principal, "a1");
+
+        assertThat(detail.skills()).hasSize(1);
+        assertThat(detail.skills().get(0).name()).isEqualTo("legacy-skill");
+    }
+
+    /**
+     * Phase P0-A — agent_ids=空 + agent_id=空 的 skill 既不算绑定任何 agent,
+     * 也不会被任意 agent 的 filter 选中(避免误把"未绑定" skill 显示到任一 agent)。
+     */
+    @Test
+    void getAgentDetailSkipsUnboundSkill() {
+        when(fipAgentClient.getAgent("a1")).thenReturn(agentMap("a1"));
+
+        Map<String, Object> unbound = new HashMap<>();
+        unbound.put("name", "orphan");
+        unbound.put("agent_id", "");
+        unbound.put("agent_ids", List.of());
+
+        when(fipSkillClient.listSkills()).thenReturn(List.of(unbound));
+
+        AgentDetailDto detail = service.getAgentDetail(principal, "a1");
+
+        assertThat(detail.skills()).isEmpty();
     }
 
     @Test

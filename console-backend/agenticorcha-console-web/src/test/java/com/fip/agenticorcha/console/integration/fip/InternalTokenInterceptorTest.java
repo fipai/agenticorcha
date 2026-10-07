@@ -32,7 +32,8 @@ class InternalTokenInterceptorTest {
     void setsAllHeadersWhenPrincipalAndTokenPresent() throws Exception {
         UserPrincipal principal = new UserPrincipal(
                 "u-42", "alice", "t-7",
-                Set.of("admin"), Set.of(), Set.of("agenticorcha"), "JWT");
+                Set.of("admin"), Set.of(), Set.of("agenticorcha"), "JWT",
+                "Alice", "", "");
         UsernamePasswordAuthenticationToken auth =
                 new UsernamePasswordAuthenticationToken(principal, null, principal.authorities());
         SecurityContextHolder.getContext().setAuthentication(auth);

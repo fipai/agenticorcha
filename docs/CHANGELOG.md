@@ -218,6 +218,26 @@ shared skill（如 fast-search 被 5 个 agent 共享）只有首个 binding 的
 
 **生产修复方向**：Console 改读 `agent_ids[]` 列表字段（多对多语义）。等 JWT 那边的另一个 agent 接入后一起改 filter 逻辑。
 
+### 6.7 (2026-10-07) P0-A 修复：共享 skill 多 binding 支持
+
+对应 `ANALYSIS.md` P0-A。改动：
+
+- **`gateway/unified_main.py`** `_serialize_skill(s, *, agent_id=None, agent_ids=None)`：
+  - 新增 `agent_ids: list[str] | None` kwarg，写入 JSON 字段 `agent_ids`；
+  - 旧 `agent_id` 字段保留为 `agent_ids[0]` 或空串（向后兼容既有 console / SPA 字段读取）；
+- **同文件 `/api/v1/skills` GET** (`list_skills_get`)：未传 `?agent_id` 时，预取本页 skill_ids 的所有 `_SkillBinding` 行，按 binding.id ASC 稳定顺序构建 `bindings_map: dict[skill_id, list[agent_id]]`，调用 `_serialize_skill(..., agent_ids=[...])`；
+- **同文件 `/api/v1/agents/{agent_id}/skills`**：`agent_ids=[str(agent_id)]`，与新字段一致；
+- **`console-backend/.../skills/dto/SkillDto.java`**：新增 `List<String> agentIds` 字段；
+- **`console-backend/.../skills/service/SkillService.java`** `toSkillDto`：调用 `readAgentIds(raw)` 优先读 `agent_ids[]`，空时回退 `agent_id` 单字符串，再空时返空 list；
+- **`console-backend/.../agents/service/AgentService.java`** `filterSkillsForAgent`：抽 `matchesAgent(raw, agentId)` helper，先查 `agent_ids[]` contains，再回退 `agent_id` equals。共享 skill 在每个 binding agent 的 detail 都能命中；
+- **`AgentServiceTest.java`**：4 个新 case：`getAgentDetailIncludesSharedSkillVisibleToBothAgents`、`getAgentDetailSharedSkillAlsoVisibleFromSecondAgent`、`getAgentDetailFallsBackToLegacyAgentIdWhenAgentIdsAbsent`、`getAgentDetailSkipsUnboundSkill`。
+
+**兼容**：旧 console payload 仍能用（`agent_id` 单字段路径保留）；新 payload 走 `agent_ids[]`。两路都在 `filterSkillsForAgent` 处理。
+
+**回归**：3 个 pre-existing test (InternalTokenInterceptorTest / PermissionControllerWireMockTest / TenantControllerWireMockTest) 的 `new UserPrincipal(...)` 调用因 UserPrincipal 扩字段(加 name/email/avatarUrl)曾编译失败，本 commit 一并修（3 行/文件，无业务改动）。
+
+**未完成项**：见 §8，§8.1 已勾掉。
+
 ---
 
 ## 7. 验证命令（重启后跑一遍）
@@ -250,7 +270,7 @@ print(f'agent: {d[\"agent\"][\"name\"]}, skills: {[s[\"name\"] for s in d[\"skil
 
 ## 8. 未完成项（下次开机做）
 
-1. **Console `filterSkillsForAgent` 改为 `agent_ids[]` 匹配**（修 #6.6 限制）
+1. ~~Console `filterSkillsForAgent` 改为 `agent_ids[]` 匹配~~(修 #6.6 限制)— ✅ §6.7 (2026-10-07)
 2. **JWT 端到端实测**（另一个 agent 完成了，等对接）
 3. **生产 `fip.agent-base-url` 修复** — 已完成（默认 :9998）
 4. **生产 PG 部署** — 当前 dev SQLite，生产需替换 `DATABASE_URL=postgresql+psycopg://...`
