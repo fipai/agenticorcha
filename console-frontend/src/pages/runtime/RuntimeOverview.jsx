@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { api } from '../../services/api'
+import { useApi } from '../../hooks/useApi'
+import { Loading } from '../../components/common/Loading'
+import { ErrorState } from '../../components/common/ErrorState'
 
 const TITLE = '🚀 执行总览'
 const DESC = '实时运行状态监控 — 实例 / QPS / 错误率 / 延迟 / 依赖健康'
@@ -44,24 +45,7 @@ function HealthRow({ check }) {
 }
 
 export default function RuntimeOverview() {
-  const [data, setData] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-
-  async function load() {
-    setLoading(true)
-    setError('')
-    try {
-      const r = await api.get('/api/v1/runtime/overview')
-      setData(r)
-    } catch (e) {
-      setError(String(e.message || e))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => { load() }, [])
+  const { data, loading, error, reload } = useApi('/api/v1/runtime/overview', [])
 
   const fmtPct = (n) => `${(n * 100).toFixed(2)}%`
   const fmtMs = (n) => `${n} ms`
@@ -85,13 +69,9 @@ export default function RuntimeOverview() {
       </div>
 
       {error ? (
-        <div className="bg-white rounded-xl border border-slate-200 px-6 py-8 text-center text-red-600 text-sm">
-          加载失败:{error}
-        </div>
+        <ErrorState error={`加载失败:${error}`} onRetry={reload} />
       ) : loading || !data ? (
-        <div className="bg-white rounded-xl border border-slate-200 px-6 py-12 text-center text-slate-400 text-sm">
-          加载中…
-        </div>
+        <Loading label="加载中…" className="bg-white rounded-xl border border-slate-200 px-6 py-12" />
       ) : (
         <>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">

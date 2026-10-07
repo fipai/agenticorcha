@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { api } from '../../services/api'
+import { useApi } from '../../hooks/useApi'
+import { Loading } from '../../components/common/Loading'
+import { ErrorState } from '../../components/common/ErrorState'
 
 const TITLE = '📊 平台指标'
 const DESC = '查看平台整体运营数据'
@@ -58,89 +59,75 @@ function TokenChart({ buckets = [] }) {
 }
 
 export default function DashboardOverview() {
-  const [data, setData] = useState(null)
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    api.get('/api/v1/dashboard/overview')
-      .then(setData)
-      .catch(e => setError(String(e.message || e)))
-  }, [])
-
-  if (error) {
-    return (
-      <div className="max-w-5xl">
-        <h1 className="text-xl font-bold mb-1">{TITLE}</h1>
-        <p className="text-slate-500 text-sm mb-6">{DESC}</p>
-        <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg p-4 text-sm">
-          加载失败：{error}
-        </div>
-      </div>
-    )
-  }
-  if (!data) {
-    return (
-      <div className="max-w-5xl">
-        <h1 className="text-xl font-bold mb-1">{TITLE}</h1>
-        <p className="text-slate-500 text-sm mb-6">{DESC}</p>
-        <div className="text-slate-400 text-sm py-10">加载中…</div>
-      </div>
-    )
-  }
+  const { data, loading, error, reload } = useApi('/api/v1/dashboard/overview')
 
   return (
     <div className="max-w-6xl space-y-6">
-      <div>
-        <h1 className="text-xl font-bold mb-1">{TITLE}</h1>
-        <p className="text-slate-500 text-sm">{DESC}</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-xl font-bold mb-1">{TITLE}</h1>
+          <p className="text-slate-500 text-sm">{DESC}</p>
+        </div>
+        <button onClick={reload} title="刷新"
+                className="px-3 py-1.5 text-slate-500 hover:text-brand-500 text-sm border border-slate-200 rounded-lg">
+          <i className="fa-solid fa-rotate mr-1" /> 刷新
+        </button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Kpi label="智能体总数"  value={data.agentTotal}       hint="租户内可见" />
-        <Kpi label="今日调用"    value={data.todayInvocations} hint="近 24h" />
-        <Kpi label="错误数(24h)" value={data.errorCount24h}    tone="red" hint="5xx + 业务异常" />
-        <Kpi label="Token 总量"  value={(data.tokenUsage7d || []).reduce((s, b) => s + (Number(b.tokens) || 0), 0).toLocaleString()} tone="slate" hint="近 7 天累计" />
-      </div>
-
-      <div className="bg-white rounded-xl border border-slate-200 p-5">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <div className="text-sm font-semibold text-slate-800">Token 用量趋势</div>
-            <div className="text-xs text-slate-500 mt-0.5">近 7 天</div>
+      {error ? (
+        <ErrorState error={`加载失败:${error}`} onRetry={reload} />
+      ) : loading || !data ? (
+        <Loading label="加载中…" className="bg-white rounded-xl border border-slate-200 px-6 py-12" />
+      ) : (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <Kpi label="智能体总数"  value={data.agentTotal}       hint="租户内可见" />
+            <Kpi label="今日调用"    value={data.todayInvocations} hint="近 24h" />
+            <Kpi label="错误数(24h)" value={data.errorCount24h}    tone="red" hint="5xx + 业务异常" />
+            <Kpi label="Token 总量"  value={(data.tokenUsage7d || []).reduce((s, b) => s + (Number(b.tokens) || 0), 0).toLocaleString()} tone="slate" hint="近 7 天累计" />
           </div>
-        </div>
-        <TokenChart buckets={data.tokenUsage7d || []} />
-      </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-        <div className="px-5 py-3 border-b border-slate-100 flex items-center justify-between">
-          <div className="text-sm font-semibold text-slate-800">最近活跃智能体</div>
-          <a href="/admin/builder/agents" className="text-xs text-brand-600 hover:underline">查看全部 →</a>
-        </div>
-        <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-slate-500 text-xs uppercase">
-            <tr>
-              <th className="text-left px-5 py-2 font-medium">名称</th>
-              <th className="text-left px-5 py-2 font-medium">描述</th>
-              <th className="text-left px-5 py-2 font-medium">状态</th>
-              <th className="text-left px-5 py-2 font-medium">更新时间</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {(data.recentAgents || []).map(a => (
-              <tr key={a.id} className="hover:bg-slate-50">
-                <td className="px-5 py-3 font-medium text-slate-800">{a.name}</td>
-                <td className="px-5 py-3 text-slate-500 truncate max-w-md">{a.description}</td>
-                <td className="px-5 py-3"><StatusBadge status={a.status} /></td>
-                <td className="px-5 py-3 text-slate-500 text-xs">{(a.updatedAt || '').replace('T', ' ').slice(0, 16)}</td>
-              </tr>
-            ))}
-            {(data.recentAgents || []).length === 0 && (
-              <tr><td colSpan="4" className="px-5 py-8 text-center text-slate-400">暂无智能体</td></tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+          <div className="bg-white rounded-xl border border-slate-200 p-5">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <div className="text-sm font-semibold text-slate-800">Token 用量趋势</div>
+                <div className="text-xs text-slate-500 mt-0.5">近 7 天</div>
+              </div>
+            </div>
+            <TokenChart buckets={data.tokenUsage7d || []} />
+          </div>
+
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div className="px-5 py-3 border-b border-slate-100 flex items-center justify-between">
+              <div className="text-sm font-semibold text-slate-800">最近活跃智能体</div>
+              <a href="/admin/builder/agents" className="text-xs text-brand-600 hover:underline">查看全部 →</a>
+            </div>
+            <table className="w-full text-sm">
+              <thead className="bg-slate-50 text-slate-500 text-xs uppercase">
+                <tr>
+                  <th className="text-left px-5 py-2 font-medium">名称</th>
+                  <th className="text-left px-5 py-2 font-medium">描述</th>
+                  <th className="text-left px-5 py-2 font-medium">状态</th>
+                  <th className="text-left px-5 py-2 font-medium">更新时间</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {(data.recentAgents || []).map(a => (
+                  <tr key={a.id} className="hover:bg-slate-50">
+                    <td className="px-5 py-3 font-medium text-slate-800">{a.name}</td>
+                    <td className="px-5 py-3 text-slate-500 truncate max-w-md">{a.description}</td>
+                    <td className="px-5 py-3"><StatusBadge status={a.status} /></td>
+                    <td className="px-5 py-3 text-slate-500 text-xs">{(a.updatedAt || '').replace('T', ' ').slice(0, 16)}</td>
+                  </tr>
+                ))}
+                {(data.recentAgents || []).length === 0 && (
+                  <tr><td colSpan="4" className="px-5 py-8 text-center text-slate-400">暂无智能体</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
     </div>
   )
 }

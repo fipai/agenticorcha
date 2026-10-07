@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react'
-import { api } from '../../services/api'
+import { useState, useMemo } from 'react'
+import { useApi } from '../../hooks/useApi'
+import { Loading } from '../../components/common/Loading'
+import { ErrorState } from '../../components/common/ErrorState'
 
 const TITLE = '📋 操作日志'
 const DESC = '审计日志 — 独立 audit_log 表(append-only),所有写接口自动落地'
@@ -20,32 +22,22 @@ const SOURCE_COLOR = {
 }
 
 export default function Audit() {
-  const [items, setItems] = useState([])
-  const [total, setTotal] = useState(0)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
   const [keyword, setKeyword] = useState('')
   const [actionFilter, setActionFilter] = useState('')
   const [days, setDays] = useState(7)
   const [limit, setLimit] = useState(200)
 
-  async function load() {
-    setLoading(true)
-    setError('')
-    try {
-      const qs = new URLSearchParams({ limit: String(limit), days: String(days) })
-      if (actionFilter) qs.set('action', actionFilter)
-      const r = await api.get(`/api/v1/audit/logs?${qs}`)
-      setItems(r.items || [])
-      setTotal(r.total || 0)
-    } catch (e) {
-      setError(String(e.message || e))
-    } finally {
-      setLoading(false)
-    }
-  }
+  const path = useMemo(() => {
+    const qs = new URLSearchParams({ limit: String(limit), days: String(days) })
+    if (actionFilter) qs.set('action', actionFilter)
+    return `/api/v1/audit/logs?${qs}`
+  }, [days, limit, actionFilter])
 
-  useEffect(() => { load() }, [days, limit, actionFilter])
+  const { data, loading, error, reload } = useApi(path, [path])
+  const items = data?.items || []
+  const total = data?.total || 0
+
+  function load() { reload() }
 
   const filtered = items.filter(it => {
     if (!keyword) return true
@@ -108,9 +100,9 @@ export default function Audit() {
         </div>
 
         {error ? (
-          <div className="px-5 py-8 text-center text-red-600 text-sm">加载失败:{error}</div>
+          <div className="px-5 py-4"><ErrorState error={`加载失败:${error}`} onRetry={reload} /></div>
         ) : loading ? (
-          <div className="px-5 py-12 text-center text-slate-400 text-sm">加载中…</div>
+          <Loading className="px-5 py-12" />
         ) : (
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-slate-500 text-xs uppercase">

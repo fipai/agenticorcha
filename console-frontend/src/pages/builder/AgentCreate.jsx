@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../../services/api'
+import { InlineMessage } from '../../components/common/InlineMessage'
 
 const TITLE = '✨ 创建智能体'
 const DESC = '填写名称和描述即可快速创建'
@@ -30,7 +31,8 @@ export default function AgentCreate() {
         identity: form.identity,
         ownerType: form.ownerType,
       })
-      nav('/admin/builder/agents', { state: { created: created?.id } })
+      const createdId = created?.id || created?.agentId
+      nav(createdId ? `/admin/builder/agents/${createdId}` : '/admin/builder/agents')
     } catch (e) {
       setError(String(e.message || e))
     } finally {
@@ -85,11 +87,7 @@ export default function AgentCreate() {
           </div>
         </div>
 
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg px-3 py-2 text-sm">
-            提交失败：{error}
-          </div>
-        )}
+        {error && <InlineMessage kind="error">提交失败:{error}</InlineMessage>}
 
         <div className="flex items-center justify-end gap-3 pt-2">
           <button type="button" onClick={() => nav('/admin/builder/agents')}

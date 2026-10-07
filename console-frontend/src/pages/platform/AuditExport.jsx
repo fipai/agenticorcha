@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from '../../services/api'
+import { InlineMessage } from '../../components/common/InlineMessage'
 
 const TITLE = '📤 日志导出'
 const DESC = '导出审计 / 运行日志 — CSV / JSON 格式,支持时间窗与来源筛选(P2-2 后端导出)'
@@ -17,10 +18,12 @@ export default function AuditExport() {
   const [limit, setLimit] = useState(50000)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
+  const [msgKind, setMsgKind] = useState('info')
 
   async function run() {
     setBusy(true)
     setMsg('')
+    setMsgKind('info')
     try {
       // P2-2: 大数据量走后端导出 endpoint,服务端流式生成 CSV/JSON,
       // 避免前端 fetch 5w 行再 encode 卡顿。
@@ -31,8 +34,10 @@ export default function AuditExport() {
       const filename = `${source}-${days ? days + 'd' : 'all'}-${stamp}.${format}`
       downloadBlob(blob, filename)
       setMsg(`✅ 已导出 ${source} 数据(最大 ${limit} 行)到下载目录`)
+      setMsgKind('success')
     } catch (e) {
       setMsg(`❌ 导出失败:${e.message || e}`)
+      setMsgKind('error')
     } finally {
       setBusy(false)
     }
@@ -110,11 +115,7 @@ export default function AuditExport() {
           </button>
         </div>
 
-        {msg && (
-          <div className="text-sm text-slate-700 bg-slate-50 px-3 py-2 rounded-lg">
-            {msg}
-          </div>
-        )}
+        {msg && <InlineMessage kind={msgKind}>{msg}</InlineMessage>}
       </div>
 
       <div className="text-xs text-slate-400 px-1">

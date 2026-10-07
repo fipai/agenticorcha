@@ -1,5 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { api } from '../../services/api'
+import { useApi } from '../../hooks/useApi'
+import { Loading } from '../../components/common/Loading'
+import { InlineMessage } from '../../components/common/InlineMessage'
 
 const TITLE = '📈 效果优化'
 const DESC = '基于 eval harness 跑分 + 启发式规则给出改进建议(P2-8)'
@@ -11,31 +14,23 @@ const SEV = {
 }
 
 export default function Optimize() {
-  const [skills, setSkills] = useState([])
-  const [agents, setAgents] = useState([])
-  const [sessions, setSessions] = useState([])
-  const [evalRuns, setEvalRuns] = useState([])
-  const [loading, setLoading] = useState(true)
   const [running, setRunning] = useState(false)
   const [msg, setMsg] = useState('')
+  const [msgKind, setMsgKind] = useState('info')
 
-  async function load() {
-    setLoading(true)
-    try {
-      const [s, a, sess, ev] = await Promise.all([
-        api.get('/api/v1/skills?page=1&pageSize=100'),
-        api.get('/api/v1/agents?page=1&pageSize=100'),
-        api.get('/api/v1/sessions?page=1&pageSize=100'),
-        api.get('/api/v1/eval/runs?limit=50'),
-      ])
-      setSkills(Array.isArray(s) ? s : (s?.items || []))
-      setAgents(Array.isArray(a) ? a : (a?.items || []))
-      setSessions(Array.isArray(sess) ? sess : (sess?.items || []))
-      setEvalRuns(ev.items || [])
-    } catch {} finally { setLoading(false) }
-  }
+  const { data: skillsData, loading: skLoading, reload: skReload } = useApi('/api/v1/skills?page=1&pageSize=100', [])
+  const { data: agentsData, loading: agLoading, reload: agReload } = useApi('/api/v1/agents?page=1&pageSize=100', [])
+  const { data: sessionsData, loading: sessLoading, reload: sessReload } = useApi('/api/v1/sessions?page=1&pageSize=100', [])
+  const { data: evalData, loading: evLoading, reload: evReload } = useApi('/api/v1/eval/runs?limit=50', [])
 
-  useEffect(() => { load() }, [])
+  const loading = skLoading || agLoading || sessLoading || evLoading
+  const skills = Array.isArray(skillsData) ? skillsData : (skillsData?.items || [])
+  const agents = Array.isArray(agentsData) ? agentsData : (agentsData?.items || [])
+  const sessions = Array.isArray(sessionsData) ? sessionsData : (sessionsData?.items || [])
+  const evalRuns = evalData?.items || []
+
+  function load() { skReload(); agReload(); sessReload(); evReload() }
+  function setMsgWith(kind, text) { setMsg(text); setMsgKind(kind) }
 
   // 派生建议
   const suggestions = []
@@ -128,9 +123,11 @@ export default function Optimize() {
         triggeredBy: 'console-optimize',
       })
       setMsg(`✅ 已对 ${target.name} 跑完 quick eval`)
+      setMsgKind('success')
       await load()
     } catch (e) {
       setMsg(`❌ eval 失败:${e.message || e}`)
+      setMsgKind('error')
     } finally {
       setRunning(false)
     }
@@ -157,12 +154,10 @@ export default function Optimize() {
         </div>
       </div>
 
-      {msg && (
-        <div className="bg-sky-50 border border-sky-200 text-sky-800 rounded-lg px-4 py-2 text-sm">{msg}</div>
-      )}
+      {msg && <InlineMessage kind={msgKind}>{msg}</InlineMessage>}
 
       {loading && (
-        <div className="text-center text-slate-400 py-8 text-sm">加载中…</div>
+        <Loading className="text-center py-8" />
       )}
 
       {/* Eval runs 列表 */}

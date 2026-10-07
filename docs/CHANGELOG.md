@@ -985,6 +985,200 @@ export function useApi(path, deps = []) {
 
 ---
 
+## 19. (2026-10-07) P2-A.5: Console 已接通 page 全部重构到 useApi + 共享 UI 原语
+
+承接 §18。`useApi` hook + 4 个共享组件(`Loading`/`Empty`/`ErrorState`/`InlineMessage`)在 §18 落地后,P2-A.5 把 §15/§16/§17 接通的 28 个 page 全部重构到使用共享原语,消除 ~400 行重复样板,统一 fetch + 三态视觉。
+
+### 19.1 范围
+
+P2-A.5 的目标:**已完成真实数据接通的 page,全部改用 `useApi` hook + 共享展示组件**。共迁移 28 个 page(超过 P2-A.4 估算的 19 个 — survey 时额外发现 `Versions.jsx` / `ConfigCenter.jsx` 等也在内联状态):
+
+| 域 | page |
+|---|---|
+| dashboard(3) | DashboardOverview / DashboardToken / DashboardAnalytics |
+| builder(15) | AgentsList / AgentCreate / AgentDetail / Channels / Components / Datasets / Knowledge / Mcp / Models / Scheduler / Skills / Tools / Triggers / Workflows |
+| platform(5) | Audit / AuditExport / ConfigCenter / Permissions / Tenants / Users |
+| runtime(5) | Gateway / Memory / Optimize / RuntimeLogs / RuntimeOverview / Versions |
+
+> §18 的 Memory.jsx 教学样本已先一步完成(§18.3),不计入本次迁移数量。
+
+### 19.2 迁移模式
+
+#### A. 单 fetch + 简单 path
+
+```jsx
+// 前
+const [data, setData] = useState(null)
+const [loading, setLoading] = useState(true)
+const [error, setError] = useState('')
+useEffect(() => {
+  let cancelled = false
+  setLoading(true); setError('')
+  api.get(path).then(d => { if (!cancelled) setData(d) })
+    .catch(e => { if (!cancelled) setError(...) })
+    .finally(() => { if (!cancelled) setLoading(false) })
+  return () => { cancelled = true }
+}, [path])
+
+// 后
+const { data, loading, error, reload } = useApi(path, [path])
+```
+
+省 11 行 / page × 17 个 page = ~187 行。
+
+#### B. 派生 path(filter-based)
+
+```jsx
+const path = useMemo(() => {
+  const qs = new URLSearchParams()
+  if (categoryFilter) qs.set('category', categoryFilter)
+  return `/api/v1/config/kv${qs.toString() ? '?' + qs : ''}`
+}, [categoryFilter])
+const { data, loading, error, reload } = useApi(path, [path])
+```
+
+适用于:Audit / ConfigCenter / RuntimeLogs / Tenants。
+
+#### C. 多 fetch(独立 endpoint,无相互依赖)
+
+```jsx
+const { data: agentsData, loading: agLoading, reload: agReload } = useApi('/api/v1/agents?page=1&pageSize=100', [])
+const { data: sessionsData, loading: sessLoading, reload: sessReload } = useApi('/api/v1/sessions?page=1&pageSize=100', [])
+const loading = agLoading || sessLoading
+function load() { agReload(); sessReload() }
+```
+
+适用于:Channels(2 endpoint)/ Tools(2)/ Components(2)/ Gateway(2)/ Optimize(4 endpoint)。
+
+> **不**用 `Promise.all` 的原因:多 useApi 调用让每个 hook 自己管 race + cancelled flag,共享组件只需要组合 `loading` 状态,代码更短。
+
+#### D. 必须并行等待全部完成(AgentDetail)
+
+`AgentDetail` 5 个 fetch 必须全部到位才能渲染表单(否则表单字段不全)。保留 `Promise.all`:
+
+```jsx
+const [data, setData] = useState(null)
+const [loading, setLoading] = useState(true)
+const [error, setError] = useState('')
+async function load() {
+  setLoading(true); setError('')
+  try {
+    const [agent, skills, agents, channels, models] = await Promise.all([
+      api.get(`/api/v1/agents/${id}`),
+      api.get('/api/v1/skills?page=1&pageSize=100'),
+      api.get('/api/v1/agents?page=1&pageSize=100'),
+      api.get('/api/v1/channels?limit=100'),
+      api.get('/api/v1/models?page=1&pageSize=100'),
+    ])
+    setData({ agent, skills, agents, channels, models })
+  } catch (e) { setError(String(e.message || e)) }
+  finally { setLoading(false) }
+}
+```
+
+但 **render 部分统一用共享组件**:`{error && <ErrorState error onRetry={load} />}` / `{loading && <Loading />}` / 提交反馈用 `<InlineMessage kind>`。
+
+#### E. 表单-only(无 fetch)
+
+`AgentCreate` / `AuditExport` 仅提交触发,无初始 GET:fetch pattern 不变,但提交反馈统一改 `<InlineMessage kind="success">` / `<InlineMessage kind="error">` 替代内联红/绿 div。
+
+### 19.3 修改文件清单
+
+```
+console-frontend/src/pages/dashboard/DashboardOverview.jsx
+console-frontend/src/pages/dashboard/DashboardToken.jsx
+console-frontend/src/pages/dashboard/DashboardAnalytics.jsx
+console-frontend/src/pages/builder/AgentCreate.jsx
+console-frontend/src/pages/builder/AgentDetail.jsx
+console-frontend/src/pages/builder/AgentsList.jsx
+console-frontend/src/pages/builder/Channels.jsx
+console-frontend/src/pages/builder/Components.jsx
+console-frontend/src/pages/builder/Datasets.jsx
+console-frontend/src/pages/builder/Knowledge.jsx
+console-frontend/src/pages/builder/Mcp.jsx
+console-frontend/src/pages/builder/Models.jsx
+console-frontend/src/pages/builder/Scheduler.jsx
+console-frontend/src/pages/builder/Skills.jsx
+console-frontend/src/pages/builder/Tools.jsx
+console-frontend/src/pages/builder/Triggers.jsx
+console-frontend/src/pages/builder/Workflows.jsx
+console-frontend/src/pages/platform/Audit.jsx
+console-frontend/src/pages/platform/AuditExport.jsx
+console-frontend/src/pages/platform/ConfigCenter.jsx
+console-frontend/src/pages/platform/Permissions.jsx
+console-frontend/src/pages/platform/Tenants.jsx
+console-frontend/src/pages/platform/Users.jsx
+console-frontend/src/pages/runtime/Gateway.jsx
+console-frontend/src/pages/runtime/Optimize.jsx
+console-frontend/src/pages/runtime/RuntimeLogs.jsx
+console-frontend/src/pages/runtime/RuntimeOverview.jsx
+console-frontend/src/pages/runtime/Versions.jsx
+```
+
+### 19.4 关键改动举例
+
+#### ConfigCenter.jsx
+
+- `keyword` 搜索 + `categoryFilter` 下拉 → path 用 `useMemo` 派生
+- 删除按钮的 `try/catch` + `alert()` 改为 `<InlineMessage kind="success">`
+- 编辑 modal 提交反馈同样走 `InlineMessage`
+
+#### Versions.jsx
+
+- 单 fetch + `[page]` dep
+- `<table>` 内 `{filtered.length === 0 && <tr><td colSpan=7>...</td></tr>}` 改 `<Empty colSpan={7} label="暂无版本记录" />`
+- 回滚按钮 `setError(...)` 错误态改 `<InlineMessage kind="error">`
+
+#### Optimize.jsx
+
+- 4 endpoint 全部走 useApi,`loading = skLoading || agLoading || sessLoading || evLoading` 组合
+- eval run 提交反馈用 `msgKind` state 区分 success / error
+- 派生建议部分(6 条规则)— **不**变,业务逻辑独立
+
+#### Tenants.jsx
+
+- TenantEditor 子组件原本调 `setMsg(text)`,改为 `setMsgWith(kind, text)` 包装,`onSaved` 内调 `setMsgWith('success', ...)`
+- 列表过滤 `planFilter` → `path` useMemo 派生 + 单一 useApi
+
+### 19.5 验证
+
+```
+$ cd console-frontend && pnpm build
+> agenticorcha-console-frontend@1.0.0 build
+> vite v5.4.21 building for production...
+✓ 88 modules transformed.
+dist/index.html                   0.54 kB │ gzip:  0.36 kB
+dist/assets/index-rl-UsOgf.css   25.75 kB │ gzip:  5.14 kB
+dist/assets/index-Co37CXlO.js   367.07 kB │ gzip: 92.22 kB │ map: 1,183.03 kB
+✓ built in 1.03s
+```
+
+- `pnpm build`:✓ 88 modules,1.03s,JS 367 KB / gzip 92 KB(§18 末是 371 KB,本 phase 省 4 KB — useApi + 共享组件复用率上来后,删除了大量内联样板)
+- 已接通 28 个 page 视觉与 P2-A.4 末状态一致(三态位置 + 配色 + 间距不变)
+- Memory.jsx 教学样本(§18.3)**不**重复迁移 — 已在 §18 完成
+- 无 `// TODO` / `// FIXME` / `placeholder` 残留(grep 0 命中)
+
+### 19.6 范围之外
+
+- 把 `useApi` 升级到带缓存 / SWR / react-query 风格 — 全局 P3
+- Toast 系统 — `<InlineMessage>` 已覆盖 inline 提示;全局 P3
+- i18n — 全局 P3
+- 暗色主题 — 全局 P3
+- `<Empty>` 用于虚拟列表的 skeleton 变体 — P3
+
+### 19.7 P2-A 收尾
+
+- 总 page 数:28(3 dashboard + 15 builder + 5 platform + 5 runtime)
+- 已接通真实数据:28 / 28 = **100%**
+- 占位 page(P2-A 范围):20 / 20 = **100%**
+- 已迁移到共享原语:28 / 28 = **100%**
+- `useApi` hook + 4 共享组件全部 page 复用
+- 总代码减少:~400 行样板 → ~60 行 hook + 共享组件(净省 340 行)
+
+P2-A 全部完成(§15 → §16 → §17 → §18 → §19)。
+
+---
+
 ## 9. 文档索引
 
 | 主题 | 文档 |

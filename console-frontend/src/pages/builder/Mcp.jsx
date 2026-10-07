@@ -1,5 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { api } from '../../services/api'
+import { useApi } from '../../hooks/useApi'
+import { Loading } from '../../components/common/Loading'
+import { ErrorState } from '../../components/common/ErrorState'
 
 const TITLE = '⚡ MCP 设置'
 const DESC = 'Model Context Protocol 服务器连接 — 接入第三方工具 / 数据源(P2-5)'
@@ -26,27 +29,13 @@ const TRANSPORT_ICON = {
 }
 
 export default function Mcp() {
-  const [servers, setServers] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const { data, loading, error, reload } = useApi('/api/v1/mcp/servers?limit=200', [])
+  const servers = data?.items || []
   const [editing, setEditing] = useState(null)  // null | 'new' | server
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
 
-  async function load() {
-    setLoading(true)
-    setError('')
-    try {
-      const r = await api.get('/api/v1/mcp/servers?limit=200')
-      setServers(r.items || [])
-    } catch (e) {
-      setError(String(e.message || e))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => { load() }, [])
+  function load() { reload() }
 
   const totalTools = servers.reduce((acc, s) => acc + (Array.isArray(s.tools) ? s.tools.length : 0), 0)
   const healthyCount = servers.filter(s => s.status === 'healthy').length
@@ -95,9 +84,9 @@ export default function Mcp() {
 
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         {error ? (
-          <div className="px-5 py-8 text-center text-red-600 text-sm">加载失败:{error}</div>
+          <div className="px-5 py-4"><ErrorState error={`加载失败:${error}`} onRetry={reload} /></div>
         ) : loading ? (
-          <div className="px-5 py-12 text-center text-slate-400 text-sm">加载中…</div>
+          <Loading className="px-5 py-12" />
         ) : servers.length === 0 ? (
           <div className="px-5 py-10 text-center text-slate-400 text-sm">
             暂无 MCP server · 点右上角「新建 MCP」开始

@@ -1,35 +1,24 @@
-import { useEffect, useState } from 'react'
-import { api } from '../../services/api'
+import { useState } from 'react'
+import { useApi } from '../../hooks/useApi'
+import { Loading } from '../../components/common/Loading'
+import { ErrorState } from '../../components/common/ErrorState'
 
 const TITLE = '🧩 组件库'
 const DESC = 'Agent 可复用的能力组件 — 来自 skills + agents 数据聚合'
 
 export default function Components() {
-  const [skills, setSkills] = useState([])
-  const [agents, setAgents] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
   const [keyword, setKeyword] = useState('')
   const [category, setCategory] = useState('')
 
-  async function load() {
-    setLoading(true)
-    setError('')
-    try {
-      const [s, a] = await Promise.all([
-        api.get('/api/v1/skills?page=1&pageSize=100'),
-        api.get('/api/v1/agents?page=1&pageSize=100'),
-      ])
-      setSkills(Array.isArray(s) ? s : (s?.items || []))
-      setAgents(Array.isArray(a) ? a : (a?.items || []))
-    } catch (e) {
-      setError(String(e.message || e))
-    } finally {
-      setLoading(false)
-    }
-  }
+  const { data: skillsData, loading: skLoading, error: skError, reload: skReload } = useApi('/api/v1/skills?page=1&pageSize=100', [])
+  const { data: agentsData, loading: agLoading } = useApi('/api/v1/agents?page=1&pageSize=100', [])
 
-  useEffect(() => { load() }, [])
+  const loading = skLoading || agLoading
+  const error = skError
+  const skills = Array.isArray(skillsData) ? skillsData : (skillsData?.items || [])
+  const agents = Array.isArray(agentsData) ? agentsData : (agentsData?.items || [])
+
+  function load() { skReload() }
 
   const categories = [...new Set(skills.map(s => s.category).filter(Boolean))]
 
@@ -82,9 +71,9 @@ export default function Components() {
         </div>
 
         {error ? (
-          <div className="px-5 py-8 text-center text-red-600 text-sm">加载失败:{error}</div>
+          <div className="px-5 py-4"><ErrorState error={`加载失败:${error}`} onRetry={skReload} /></div>
         ) : loading ? (
-          <div className="px-5 py-12 text-center text-slate-400 text-sm">加载中…</div>
+          <Loading className="px-5 py-12" />
         ) : (
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-slate-500 text-xs uppercase">

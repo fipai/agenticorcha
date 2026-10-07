@@ -1,34 +1,23 @@
-import { useEffect, useState } from 'react'
-import { api } from '../../services/api'
+import { useState } from 'react'
+import { useApi } from '../../hooks/useApi'
+import { Loading } from '../../components/common/Loading'
+import { ErrorState } from '../../components/common/ErrorState'
 
 const TITLE = '🔧 工具集成'
 const DESC = 'Agent 可调用的工具 — 来自 skills + resources 数据'
 
 export default function Tools() {
-  const [skills, setSkills] = useState([])
-  const [resources, setResources] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
   const [keyword, setKeyword] = useState('')
 
-  async function load() {
-    setLoading(true)
-    setError('')
-    try {
-      const [s, r] = await Promise.all([
-        api.get('/api/v1/skills?page=1&pageSize=100'),
-        api.get('/api/v1/resources?page=1&pageSize=100'),
-      ])
-      setSkills(Array.isArray(s) ? s : (s?.items || []))
-      setResources(Array.isArray(r) ? r : (r?.items || []))
-    } catch (e) {
-      setError(String(e.message || e))
-    } finally {
-      setLoading(false)
-    }
-  }
+  const { data: skillsData, loading: skLoading, error: skError, reload: skReload } = useApi('/api/v1/skills?page=1&pageSize=100', [])
+  const { data: resourcesData, loading: rLoading } = useApi('/api/v1/resources?page=1&pageSize=100', [])
 
-  useEffect(() => { load() }, [])
+  const loading = skLoading || rLoading
+  const error = skError
+  const skills = Array.isArray(skillsData) ? skillsData : (skillsData?.items || [])
+  const resources = Array.isArray(resourcesData) ? resourcesData : (resourcesData?.items || [])
+
+  function load() { skReload() }
 
   const filtered = keyword
     ? skills.filter(s => {
@@ -72,9 +61,9 @@ export default function Tools() {
         </div>
 
         {error ? (
-          <div className="px-5 py-8 text-center text-red-600 text-sm">加载失败:{error}</div>
+          <div className="px-5 py-4"><ErrorState error={`加载失败:${error}`} onRetry={skReload} /></div>
         ) : loading ? (
-          <div className="px-5 py-12 text-center text-slate-400 text-sm">加载中…</div>
+          <Loading className="px-5 py-12" />
         ) : (
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-slate-500 text-xs uppercase">

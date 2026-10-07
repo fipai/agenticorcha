@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react'
-import { api } from '../../services/api'
+import { useApi } from '../../hooks/useApi'
 
 const TITLE = '🔐 权限空间'
 const DESC = 'RBAC 角色 × 资源 权限矩阵 — 基于 users.roles + platform_scopes 派生'
@@ -32,15 +31,8 @@ function Check({ on }) {
 }
 
 export default function Permissions() {
-  const [users, setUsers] = useState([])
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    api.get('/api/v1/users?page=1&pageSize=200')
-      .then(r => setUsers(Array.isArray(r) ? r : (r?.items || [])))
-      .catch(() => {})
-      .finally(() => setLoading(false))
-  }, [])
+  const { data, loading } = useApi('/api/v1/users?page=1&pageSize=200', [])
+  const users = Array.isArray(data) ? data : (data?.items || [])
 
   const roleCounts = users.reduce((acc, u) => {
     const roles = Array.isArray(u.roles) ? u.roles : []

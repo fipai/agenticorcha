@@ -1,5 +1,8 @@
-import { useEffect, useState } from 'react'
-import { api } from '../../services/api'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useApi } from '../../hooks/useApi'
+import { Loading } from '../../components/common/Loading'
+import { ErrorState } from '../../components/common/ErrorState'
 
 const TITLE = '🤖 智能体列表'
 const DESC = '管理所有智能体'
@@ -17,27 +20,10 @@ function StatusBadge({ status }) {
 }
 
 export default function AgentsList() {
-  const [data, setData] = useState({ items: [], total: 0 })
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [keyword, setKeyword] = useState('')
   const [page, setPage] = useState(1)
   const pageSize = 20
-
-  async function load() {
-    setLoading(true)
-    setError('')
-    try {
-      const r = await api.get(`/api/v1/agents?page=${page}&pageSize=${pageSize}`)
-      setData(r || { items: [], total: 0 })
-    } catch (e) {
-      setError(String(e.message || e))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => { load() }, [page])
+  const { data, loading, error } = useApi(`/api/v1/agents?page=${page}&pageSize=${pageSize}`, [page])
+  const [keyword, setKeyword] = useState('')
 
   const filtered = keyword
     ? (data.items || []).filter(a =>
@@ -73,9 +59,9 @@ export default function AgentsList() {
         </div>
 
         {error ? (
-          <div className="px-5 py-8 text-center text-red-600 text-sm">加载失败：{error}</div>
+          <div className="px-5 py-4"><ErrorState error={`加载失败:${error}`} onRetry={() => setPage(p => p)} /></div>
         ) : loading ? (
-          <div className="px-5 py-12 text-center text-slate-400 text-sm">加载中…</div>
+          <Loading className="px-5 py-12" />
         ) : (
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-slate-500 text-xs uppercase">
@@ -89,8 +75,12 @@ export default function AgentsList() {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filtered.map(a => (
-                <tr key={a.id} className="hover:bg-slate-50">
-                  <td className="px-5 py-3 font-medium text-slate-800">{a.name}</td>
+                <tr key={a.id || a.agentId} className="hover:bg-slate-50">
+                  <td className="px-5 py-3 font-medium text-slate-800">
+                    <Link to={`/admin/builder/agents/${a.id || a.agentId}`} className="text-brand-700 hover:underline">
+                      {a.name}
+                    </Link>
+                  </td>
                   <td className="px-5 py-3 text-slate-500 truncate max-w-md">{a.description}</td>
                   <td className="px-5 py-3"><StatusBadge status={a.status} /></td>
                   <td className="px-5 py-3 text-slate-500 text-xs">{a.ownerType || '-'} / {a.ownerId || '-'}</td>

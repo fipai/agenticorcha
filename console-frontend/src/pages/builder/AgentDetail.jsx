@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../services/api'
+import { Loading } from '../../components/common/Loading'
+import { ErrorState } from '../../components/common/ErrorState'
+import { InlineMessage } from '../../components/common/InlineMessage'
 
 const EMPTY = {
   name: '',
@@ -158,7 +161,7 @@ export default function AgentDetail() {
     }
   }
 
-  if (loading) return <div className="text-sm text-slate-400">加载 Agent 配置中…</div>
+  if (loading) return <Loading label="加载 Agent 配置中…" />
 
   return (
     <div className="max-w-5xl space-y-5">
@@ -174,11 +177,8 @@ export default function AgentDetail() {
         </div>
       </div>
 
-      {(error || message) && (
-        <div className={`rounded-lg px-4 py-3 text-sm ${error ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`}>
-          {error || message}
-        </div>
-      )}
+      {error && <ErrorState error={error} />}
+      {message && !error && <InlineMessage kind="success">{message}</InlineMessage>}
 
       <section className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
         <div><h2 className="font-semibold">基础信息</h2><p className="text-xs text-slate-400 mt-1">定义用户看到的 Agent 身份。</p></div>

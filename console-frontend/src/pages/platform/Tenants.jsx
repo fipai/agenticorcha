@@ -1,5 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useState, useMemo } from 'react'
 import { api } from '../../services/api'
+import { useApi } from '../../hooks/useApi'
+import { Loading } from '../../components/common/Loading'
+import { ErrorState } from '../../components/common/ErrorState'
+import { InlineMessage } from '../../components/common/InlineMessage'
 
 const TITLE = '🏢 租户管理'
 const DESC = '独立 tenants 表 — 含 plan / 配额 / SSO 配置 / 计费联系人(P2-4)'
@@ -18,31 +22,24 @@ const STATUS_PALETTE = {
 }
 
 export default function Tenants() {
-  const [tenants, setTenants] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
   const [keyword, setKeyword] = useState('')
   const [planFilter, setPlanFilter] = useState('')
   const [editing, setEditing] = useState(null)  // null | 'new' | tenant object
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
+  const [msgKind, setMsgKind] = useState('info')
 
-  async function load() {
-    setLoading(true)
-    setError('')
-    try {
-      const qs = new URLSearchParams({ limit: '200' })
-      if (planFilter) qs.set('plan', planFilter)
-      const r = await api.get(`/api/v1/tenants?${qs}`)
-      setTenants(r.items || [])
-    } catch (e) {
-      setError(String(e.message || e))
-    } finally {
-      setLoading(false)
-    }
-  }
+  const path = useMemo(() => {
+    const qs = new URLSearchParams({ limit: '200' })
+    if (planFilter) qs.set('plan', planFilter)
+    return `/api/v1/tenants?${qs}`
+  }, [planFilter])
 
-  useEffect(() => { load() }, [planFilter])
+  const { data, loading, error, reload } = useApi(path, [path])
+  const tenants = data?.items || []
+
+  function load() { reload() }
+  function setMsgWith(kind, text) { setMsg(text); setMsgKind(kind) }
 
   const filtered = tenants.filter(t => {
     if (!keyword) return true
@@ -104,9 +101,9 @@ export default function Tenants() {
         </div>
 
         {error ? (
-          <div className="px-5 py-8 text-center text-red-600 text-sm">加载失败:{error}</div>
+          <div className="px-5 py-4"><ErrorState error={`加载失败:${error}`} onRetry={reload} /></div>
         ) : loading ? (
-          <div className="px-5 py-12 text-center text-slate-400 text-sm">加载中…</div>
+          <Loading className="px-5 py-12" />
         ) : (
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-slate-500 text-xs uppercase">
@@ -168,16 +165,14 @@ export default function Tenants() {
         )}
       </div>
 
-      {msg && (
-        <div className="bg-sky-50 border border-sky-200 text-sky-800 rounded-lg px-4 py-2 text-sm">{msg}</div>
-      )}
+      {msg && <InlineMessage kind={msgKind}>{msg}</InlineMessage>}
 
       {editing && (
         <TenantEditor tenant={editing === 'new' ? null : editing}
                       onClose={() => setEditing(null)}
                       onSaved={async () => { setEditing(null); await load() }}
                       setBusy={setBusy}
-                      setMsg={setMsg} />
+                      setMsg={setMsgWith} />
       )}
     </div>
   )

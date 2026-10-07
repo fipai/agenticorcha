@@ -1,5 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { api } from '../../services/api'
+import { useApi } from '../../hooks/useApi'
+import { Loading } from '../../components/common/Loading'
+import { ErrorState } from '../../components/common/ErrorState'
 
 const TITLE = '📚 知识库'
 const DESC = '管理知识库 — RAGFlow/ZSK 索引配置与检索参数'
@@ -11,9 +14,7 @@ const EMPTY_FORM = {
 }
 
 export default function Knowledge() {
-  const [data, setData] = useState({ items: [], total: 0 })
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const { data, loading, error, reload } = useApi('/api/v1/knowledge?page=1&pageSize=50', [])
   const [keyword, setKeyword] = useState('')
 
   const [modal, setModal] = useState(null)
@@ -21,20 +22,7 @@ export default function Knowledge() {
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
 
-  async function load() {
-    setLoading(true)
-    setError('')
-    try {
-      const r = await api.get('/api/v1/knowledge?page=1&pageSize=50')
-      setData(r || { items: [], total: 0 })
-    } catch (e) {
-      setError(String(e.message || e))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => { load() }, [])
+  function load() { reload() }
 
   const filtered = keyword
     ? (data.items || []).filter(k =>
@@ -138,9 +126,9 @@ export default function Knowledge() {
         </div>
 
         {error ? (
-          <div className="px-5 py-8 text-center text-red-600 text-sm">加载失败:{error}</div>
+          <div className="px-5 py-4"><ErrorState error={`加载失败:${error}`} onRetry={reload} /></div>
         ) : loading ? (
-          <div className="px-5 py-12 text-center text-slate-400 text-sm">加载中…</div>
+          <Loading className="px-5 py-12" />
         ) : (
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-slate-500 text-xs uppercase">

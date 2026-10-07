@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react'
-import { api } from '../../services/api'
+import { useState, useMemo } from 'react'
+import { useApi } from '../../hooks/useApi'
+import { Loading } from '../../components/common/Loading'
+import { ErrorState } from '../../components/common/ErrorState'
 
 const TITLE = '📋 运行记录'
 const DESC = '所有执行记录 — 来自 runtime_logs 表,支持按 level / agentId 过滤'
@@ -22,35 +24,27 @@ function isoMinusHours(h) {
 }
 
 export default function RuntimeLogs() {
-  const [data, setData] = useState({ items: [], total: 0 })
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
   const [hours, setHours] = useState(1)
   const [level, setLevel] = useState('')
   const [agentId, setAgentId] = useState('')
   const [expanded, setExpanded] = useState(null)
 
-  async function load() {
-    setLoading(true)
-    setError('')
-    try {
-      const params = new URLSearchParams()
-      params.set('from', isoMinusHours(hours))
-      params.set('to', new Date().toISOString())
-      if (level) params.set('level', level)
-      if (agentId.trim()) params.set('agentId', agentId.trim())
-      params.set('page', '1')
-      params.set('pageSize', '50')
-      const r = await api.get(`/api/v1/runtime/logs?${params.toString()}`)
-      setData(r || { items: [], total: 0 })
-    } catch (e) {
-      setError(String(e.message || e))
-    } finally {
-      setLoading(false)
-    }
-  }
+  const path = useMemo(() => {
+    const params = new URLSearchParams()
+    params.set('from', isoMinusHours(hours))
+    params.set('to', new Date().toISOString())
+    if (level) params.set('level', level)
+    if (agentId.trim()) params.set('agentId', agentId.trim())
+    params.set('page', '1')
+    params.set('pageSize', '50')
+    return `/api/v1/runtime/logs?${params.toString()}`
+  }, [hours, level, agentId])
 
-  useEffect(() => { load() }, [hours, level, agentId])
+  const { data, loading, error, reload } = useApi(path, [path])
+  const items = data?.items || []
+  const total = data?.total ?? 0
+
+  function load() { reload() }
 
   return (
     <div className="max-w-6xl space-y-4">
@@ -88,14 +82,14 @@ export default function RuntimeLogs() {
         <input type="text" value={agentId} onChange={e => setAgentId(e.target.value)}
                placeholder="例如:1"
                className="px-2 py-1 text-sm font-mono border border-slate-200 rounded-lg w-24" />
-        <div className="ml-auto text-xs text-slate-500">共 {data.total ?? 0} 条</div>
+        <div className="ml-auto text-xs text-slate-500">共 {total} 条</div>
       </div>
 
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         {error ? (
-          <div className="px-5 py-8 text-center text-red-600 text-sm">加载失败:{error}</div>
+          <div className="px-5 py-4"><ErrorState error={`加载失败:${error}`} onRetry={reload} /></div>
         ) : loading ? (
-          <div className="px-5 py-12 text-center text-slate-400 text-sm">加载中…</div>
+          <Loading className="px-5 py-12" />
         ) : (
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-slate-500 text-xs uppercase">
@@ -108,7 +102,7 @@ export default function RuntimeLogs() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {(data.items || []).map(log => {
+              {items.map(log => {
                 const isOpen = expanded === log.id
                 return (
                   <>
@@ -153,7 +147,7 @@ export default function RuntimeLogs() {
                   </>
                 )
               })}
-              {(data.items || []).length === 0 && (
+              {items.length === 0 && (
                 <tr><td colSpan="5" className="px-5 py-10 text-center text-slate-400">该时间窗内无日志</td></tr>
               )}
             </tbody>

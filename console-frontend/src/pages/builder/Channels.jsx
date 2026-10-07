@@ -1,5 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useState, useMemo } from 'react'
 import { api } from '../../services/api'
+import { useApi } from '../../hooks/useApi'
+import { Loading } from '../../components/common/Loading'
+import { ErrorState } from '../../components/common/ErrorState'
 
 const TITLE = '🔌 消息通道'
 const DESC = 'Agent 输出触达渠道 — webhook / email / slack / wecom / dingtalk(P2-6)'
@@ -29,36 +32,27 @@ const STATUS_ICON = {
 }
 
 export default function Channels() {
-  const [channels, setChannels] = useState([])
-  const [agents, setAgents] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
   const [keyword, setKeyword] = useState('')
   const [typeFilter, setTypeFilter] = useState('')
   const [editing, setEditing] = useState(null)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
 
-  async function load() {
-    setLoading(true)
-    setError('')
-    try {
-      const qs = new URLSearchParams({ limit: '200' })
-      if (typeFilter) qs.set('type', typeFilter)
-      const [c, a] = await Promise.all([
-        api.get(`/api/v1/channels?${qs}`),
-        api.get('/api/v1/agents?page=1&pageSize=100'),
-      ])
-      setChannels(c.items || [])
-      setAgents(Array.isArray(a) ? a : (a?.items || []))
-    } catch (e) {
-      setError(String(e.message || e))
-    } finally {
-      setLoading(false)
-    }
-  }
+  const channelsPath = useMemo(() => {
+    const qs = new URLSearchParams({ limit: '200' })
+    if (typeFilter) qs.set('type', typeFilter)
+    return `/api/v1/channels?${qs}`
+  }, [typeFilter])
 
-  useEffect(() => { load() }, [typeFilter])
+  const { data: channelsData, loading: chLoading, error: chError, reload: chReload } = useApi(channelsPath, [channelsPath])
+  const { data: agentsData, loading: agLoading } = useApi('/api/v1/agents?page=1&pageSize=100', [])
+
+  const loading = chLoading || agLoading
+  const error = chError
+  const channels = channelsData?.items || []
+  const agents = Array.isArray(agentsData) ? agentsData : (agentsData?.items || [])
+
+  function load() { chReload() }
 
   const filtered = channels.filter(c => {
     if (!keyword) return true
@@ -133,9 +127,9 @@ export default function Channels() {
         </div>
 
         {error ? (
-          <div className="px-5 py-8 text-center text-red-600 text-sm">加载失败:{error}</div>
+          <div className="px-5 py-4"><ErrorState error={`加载失败:${error}`} onRetry={chReload} /></div>
         ) : loading ? (
-          <div className="px-5 py-12 text-center text-slate-400 text-sm">加载中…</div>
+          <Loading className="px-5 py-12" />
         ) : filtered.length === 0 ? (
           <div className="px-5 py-10 text-center text-slate-400 text-sm">
             暂无通道 · 点右上角「新建通道」开始

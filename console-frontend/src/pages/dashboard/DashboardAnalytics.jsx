@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { api } from '../../services/api'
+import { useApi } from '../../hooks/useApi'
+import { Loading } from '../../components/common/Loading'
+import { ErrorState } from '../../components/common/ErrorState'
 
 const TITLE = '📈 业务分析'
 const DESC = 'DAU / 7日留存 / 转化率 / 30日调用曲线 — 直连 gateway 分析'
@@ -57,24 +58,7 @@ function TimeseriesChart({ buckets = [] }) {
 }
 
 export default function DashboardAnalytics() {
-  const [data, setData] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-
-  async function load() {
-    setLoading(true)
-    setError('')
-    try {
-      const r = await api.get('/api/v1/dashboard/analytics')
-      setData(r)
-    } catch (e) {
-      setError(String(e.message || e))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => { load() }, [])
+  const { data, loading, error, reload } = useApi('/api/v1/dashboard/analytics')
 
   return (
     <div className="max-w-6xl space-y-4">
@@ -83,20 +67,16 @@ export default function DashboardAnalytics() {
           <h1 className="text-xl font-bold mb-1">{TITLE}</h1>
           <p className="text-slate-500 text-sm">{DESC}</p>
         </div>
-        <button onClick={load} title="刷新"
+        <button onClick={reload} title="刷新"
                 className="px-3 py-1.5 text-slate-500 hover:text-brand-500 text-sm border border-slate-200 rounded-lg">
           <i className="fa-solid fa-rotate mr-1" /> 刷新
         </button>
       </div>
 
       {error ? (
-        <div className="bg-white rounded-xl border border-slate-200 px-6 py-8 text-center text-red-600 text-sm">
-          加载失败:{error}
-        </div>
+        <ErrorState error={`加载失败:${error}`} onRetry={reload} />
       ) : loading || !data ? (
-        <div className="bg-white rounded-xl border border-slate-200 px-6 py-12 text-center text-slate-400 text-sm">
-          加载中…
-        </div>
+        <Loading label="加载中…" className="bg-white rounded-xl border border-slate-200 px-6 py-12" />
       ) : (
         <>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">

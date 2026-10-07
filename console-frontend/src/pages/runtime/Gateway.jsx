@@ -1,35 +1,24 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { api } from '../../services/api'
+import { useApi } from '../../hooks/useApi'
+import { Loading } from '../../components/common/Loading'
+import { ErrorState } from '../../components/common/ErrorState'
 
 const TITLE = '🧭 路由网关'
 const DESC = 'unified → single_agent / direct_llm 路由状态 + drain 控制'
 
 export default function Gateway() {
-  const [drainStatus, setDrainStatus] = useState(null)
-  const [agents, setAgents] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  async function load() {
-    setLoading(true)
-    setError('')
-    try {
-      const [d, a] = await Promise.all([
-        api.get('/api/admin/drain/status').catch(e => ({ error: String(e.message || e) })),
-        api.get('/api/v1/agents?page=1&pageSize=50'),
-      ])
-      setDrainStatus(d && !d.error ? d : null)
-      if (d?.error) setError(d.error)
-      setAgents(Array.isArray(a) ? a : (a?.items || []))
-    } catch (e) {
-      setError(String(e.message || e))
-    } finally {
-      setLoading(false)
-    }
-  }
+  const { data: agentsData, loading: agLoading, reload: agReload } = useApi('/api/v1/agents?page=1&pageSize=50', [])
+  const { data: drainData, error: drainError, reload: drainReload } = useApi('/api/admin/drain/status', [])
 
-  useEffect(() => { load() }, [])
+  const loading = agLoading
+  const error = drainError ? String(drainError.message || drainError) : ''
+  const agents = Array.isArray(agentsData) ? agentsData : (agentsData?.items || [])
+  const drainStatus = drainData && !drainData?.error ? drainData : null
+
+  function load() { agReload(); drainReload() }
 
   async function drain(action) {
     if (!window.confirm(`确认${action === 'start' ? '开启' : '关闭'} drain?`)) return
@@ -106,7 +95,7 @@ export default function Gateway() {
             drain status 加载失败:{error}(需 X-Internal-Token)
           </div>
         ) : loading ? (
-          <div className="px-5 py-12 text-center text-slate-400 text-sm">加载中…</div>
+          <Loading className="px-5 py-12" />
         ) : (
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-slate-500 text-xs uppercase">

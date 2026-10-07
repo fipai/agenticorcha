@@ -1,6 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../../services/api'
+import { useApi } from '../../hooks/useApi'
+import { Loading } from '../../components/common/Loading'
+import { ErrorState } from '../../components/common/ErrorState'
 
 const TITLE = '📐 流程编排'
 const DESC = '可视化编排多步骤工作流'
@@ -12,28 +15,13 @@ function PublishedBadge({ published }) {
 }
 
 export default function Workflows() {
-  const [data, setData] = useState({ items: [], total: 0 })
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [keyword, setKeyword] = useState('')
   const [page, setPage] = useState(1)
   const pageSize = 20
+  const { data, loading, error, reload } = useApi(`/api/v1/workflows?page=${page}&pageSize=${pageSize}`, [page])
+  const [keyword, setKeyword] = useState('')
   const [selected, setSelected] = useState(null)
 
-  async function load() {
-    setLoading(true)
-    setError('')
-    try {
-      const r = await api.get(`/api/v1/workflows?page=${page}&pageSize=${pageSize}`)
-      setData(r || { items: [], total: 0 })
-    } catch (e) {
-      setError(String(e.message || e))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => { load() }, [page])
+  function load() { reload() }
 
   const filtered = keyword
     ? (data.items || []).filter(w =>
@@ -87,9 +75,9 @@ export default function Workflows() {
         </div>
 
         {error ? (
-          <div className="px-5 py-8 text-center text-red-600 text-sm">加载失败：{error}</div>
+          <div className="px-5 py-4"><ErrorState error={`加载失败:${error}`} onRetry={reload} /></div>
         ) : loading ? (
-          <div className="px-5 py-12 text-center text-slate-400 text-sm">加载中…</div>
+          <Loading className="px-5 py-12" />
         ) : (
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-slate-500 text-xs uppercase">
