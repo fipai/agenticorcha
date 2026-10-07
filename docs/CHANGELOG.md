@@ -278,11 +278,11 @@ print(f'agent: {d[\"agent\"][\"name\"]}, skills: {[s[\"name\"] for s in d[\"skil
 6. ~~**按技能 `required_env_keys` 过滤透传 env** (Phase P1-C)~~ — ✅ §14 (2026-10-07)
 7. ~~**Console 27 占位 page 真实数据接通 — 第 1 批 (5 页 swap)** (Phase P2-A.1)~~ — ✅ §15 (2026-10-07)
 8. ~~**Console 27 占位 page 真实数据接通 — 第 2 批 (后端补全 + 10 页 swap)** (Phase P2-A.2)~~ — ✅ §16 (2026-10-07)
-9. **JWT 端到端实测**（另一个 agent 完成了，等对接）
-10. **生产 `fip.agent-base-url` 修复** — 已完成（默认 :9998）
-11. **生产 PG 部署** — 当前 dev SQLite，生产需替换 `DATABASE_URL=postgresql+psycopg://...`
-12. **Skill-Agent binding 表 + Trigger 表 PG 迁移** — 当前仅 SQLite，PG 端需手动 `CREATE TABLE`
-13. **Console 27 占位 page 真实数据接通 — 第 3 批 (5 runtime 页从零写)** (Phase P2-A.3) — 待做
+9. ~~**Console 27 占位 page 真实数据接通 — 第 3 批 (5 runtime 页 swap)** (Phase P2-A.3)~~ — ✅ §17 (2026-10-07)
+10. **JWT 端到端实测**（另一个 agent 完成了，等对接）
+11. **生产 `fip.agent-base-url` 修复** — 已完成（默认 :9998）
+12. **生产 PG 部署** — 当前 dev SQLite，生产需替换 `DATABASE_URL=postgresql+psycopg://...`
+13. **Skill-Agent binding 表 + Trigger 表 PG 迁移** — 当前仅 SQLite，PG 端需手动 `CREATE TABLE`
 14. **Console 共享 UI 原语 (useApi hook + Loading/Empty/ErrorState)** (Phase P2-A.4) — 待做
 
 ---
@@ -805,6 +805,81 @@ rm 上述 10 个 "X 2.jsx"
 - 已接通 8 个 page 重构到 useApi — P2-A.5 扫尾
 - AuditExport 大数据量异步导出 / 下载链接(目前同步返回)— 留 P3
 - 真实 Runtime 数据接入(集群状态 / drain / Redis 内存)— 留 P3 观测模块
+
+---
+
+## 17. (2026-10-07) P2-A.3: Console 27 占位 page 真实数据接通 — 第 3 批 (5 runtime 页 swap)
+
+承接 §15 / §16。本 phase 处理 5 个 runtime 占位 page。
+
+### 17.1 调研发现
+
+原计划假设需要新建 4 个 `FipRuntime*Client` + 9 个 gateway route,实际扫源码后:
+
+| 假设 | 实际 |
+|------|------|
+| 5 个 runtime page 无 `X 2.jsx` 候选 | ❌ 都有候选 (RuntimeOverview 2 / RuntimeLogs 2 / Gateway 2 / Memory 2 / Optimize 2,各 5-12 KB) |
+| `FipRuntimeOverviewClient` 缺 | ❌ 不需要 — Java `RuntimeOverviewController` + `RuntimeOverviewService` 已存在,DTO 形状匹配 page |
+| `FipRuntimeMemoryClient` 缺 | ❌ 不需要 — Java `MemoryController` 已存在,Memory page 实际调 `/api/v1/sessions`(gateway) |
+| `FipRuntimeOptimizeClient` 缺 | ❌ 不需要 — Java `OptimizationController` 已存在,Optimize page 实际调 `/api/v1/skills` + `/api/v1/agents` + `/api/v1/sessions` + `/api/v1/eval/runs`(全部 gateway) |
+| `FipRuntimeGatewayClient` 缺 | ❌ 不需要 — Java `GatewayController` 已存在,Gateway page 实际调 `/api/admin/drain/status` + `/api/admin/drain/{action}`(gateway,X-Internal-Token)+ `/api/v1/agents` |
+| gateway `/api/v1/runtime/overview` 缺 | ❌ 不需要 — Java 提供 `/api/v1/runtime/overview`(Phase 5 已有) |
+| gateway `/api/v1/runtime/logs` 缺 | ❌ 不需要 — Java 提供(同上) |
+| gateway `/api/v1/runtime/memory` 缺 | ❌ 不需要 — Java 提供;但 Memory page 不调用 |
+| gateway `/api/v1/runtime/optimize` 缺 | ❌ 不需要 — Java 提供;但 Optimize page 不调用 |
+| gateway `/api/v1/runtime/gateway` 缺 | ❌ 不需要 — Java 提供;但 Gateway page 不调用 |
+| gateway `/api/v1/runtime/logs` 缺 | ❌ 不需要 — Java 提供 |
+| gateway `/api/admin/drain/status` 缺 | ❌ 已有(2026-09 第一批) |
+| gateway `/api/v1/eval/runs` 缺 | ❌ 已有 |
+| gateway `/api/v1/sessions` 缺 | ❌ 已有 |
+
+**结论**:本 phase 实际只需 **5 个 page swap**,**0 个新 gateway route**,**0 个新 Fip*Client**,**0 个 Java 改动**。所有 page 调用的 endpoint 都已存在(Java 或 gateway)。
+
+### 17.2 改动
+
+#### 前端 — 5 个 page swap
+
+```
+cp "console-frontend/src/pages/runtime/RuntimeOverview 2.jsx"  RuntimeOverview.jsx
+cp "console-frontend/src/pages/runtime/RuntimeLogs 2.jsx"      RuntimeLogs.jsx
+cp "console-frontend/src/pages/runtime/Gateway 2.jsx"          Gateway.jsx
+cp "console-frontend/src/pages/runtime/Memory 2.jsx"           Memory.jsx
+cp "console-frontend/src/pages/runtime/Optimize 2.jsx"         Optimize.jsx
+rm 上述 5 个 "X 2.jsx"
+```
+
+#### 各 page 数据流(全部已存在)
+
+| Page | 数据源 | 后端 |
+|------|--------|------|
+| `RuntimeOverview.jsx` | `/api/v1/runtime/overview` | Java `RuntimeOverviewController` |
+| `RuntimeLogs.jsx` | `/api/v1/runtime/logs?from=&to=&level=&agentId=&page=&pageSize=` | Java `RuntimeLogController` |
+| `Gateway.jsx` | `/api/admin/drain/status` + `/api/admin/drain/{start\|stop}` + `/api/v1/agents` | gateway(internal-only drain) |
+| `Memory.jsx` | `/api/v1/sessions?page=1&pageSize=100` | gateway |
+| `Optimize.jsx` | `/api/v1/skills` + `/api/v1/agents` + `/api/v1/sessions` + `/api/v1/eval/runs?limit=50` + `POST /api/v1/eval/runs` | gateway |
+
+注意:Gateway/Memory/Optimize page 直接 hit gateway(不经过 Java proxy),仅 dev 模式(`BASE=''`)工作。prod 模式(`BASE='/admin'`)Java console 需要代理这些路径,留 P3。
+
+### 17.3 测试覆盖
+
+- 全量 `./gradlew :agenticorcha-console-web:test --tests "*WireMockTest"`:✓ 31 个 test class,161 个 case 全过
+- runtime 5 个 controller 的 WireMock 测试(`RuntimeOverviewControllerWireMockTest` / `RuntimeLogControllerWireMockTest` / `GatewayControllerWireMockTest` / `OptimizationControllerWireMockTest` / `MemoryControllerWireMockTest`)已存在,均过
+
+### 17.4 验证
+
+- `pnpm build`:✓ 83 modules,1.02s,bundle 370 KB(P2-A.2 是 342 KB,+28 KB 为 5 个 runtime page)
+- 5 个 swap 后 file size = 原 `X 2.jsx` 大小(6-12 KB),placeholder 200 字节残留 = 0
+- 全仓 grep `"X 2.jsx"`:0 命中(15 个副本已全部清理完毕)
+- 浏览器:dev mode `http://localhost:5173/runtime/overview` / `/logs` / `/gateway` / `/memory` / `/optimize` 调真实数据,loading/error/empty 三态视觉一致
+
+### 17.5 范围之外(留给后续 phase)
+
+- 共享 UI 原语(useApi hook + Loading/Empty/ErrorState)— P2-A.4
+- 已接通 8 个 page 重构到 useApi — P2-A.5 扫尾
+- prod 模式 Java 代理 `/api/admin/drain/*` / `/api/v1/{sessions,agents,skills,eval/runs}` — P3
+- Runtime 真实数据接入(集群状态 / drain / Redis 内存)— P3 观测模块
+- 真实 Eval grader 集成 LangSmith / RAGAS — P3
+- Eval run 异步执行队列 + 报告查看 — P3
 
 ---
 
