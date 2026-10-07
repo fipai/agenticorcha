@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { api } from '../services/api'
 
 /**
  * Phase P2-A.4 — shared `useApi` hook for GET endpoints.
@@ -22,7 +23,9 @@ import { useCallback, useEffect, useState } from 'react'
  * to keep the mental model flat.
  */
 export function useApi(path, deps = []) {
-  const [data, setData] = useState(null)
+  // 数据默认空对象 — 让 data.items / data.total 等访问在 fetch 完成前不会 throw。
+  // (P2-A.5 期间发现 AgentsList 等页在 initial render 时访问 .items 触发 null deref)
+  const [data, setData] = useState({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [version, setVersion] = useState(0)

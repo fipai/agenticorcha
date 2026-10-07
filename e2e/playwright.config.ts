@@ -6,8 +6,9 @@ import { defineConfig, devices } from '@playwright/test'
  * baseURL 三档:
  *   - userApi :9998    Python Starlette Unified Gateway
  *   - adminApi :8088   Java Spring Boot Console backend
- *   - userSpa :5173    用户面前端 dev (Vite default)
- *   - adminSpa :5174   控制面前端 dev (pnpm dev --port 5174)
+ *   - userSpa :3000    用户面前端 dev (frontend/vite.config.js port 3000)
+ *   - adminSpa :3001   控制面前端 dev (console-frontend/vite.config.js port 3001;
+ *                       若 3001 被占用 Vite 自动 fallback 到 3002+)
  *
  * 生产 / 预发通过环境变量切:
  *   USER_SPA=https://orcha.fipai.cn pnpm test
@@ -15,8 +16,8 @@ import { defineConfig, devices } from '@playwright/test'
 
 const userApi = process.env.USER_API ?? 'http://localhost:9998'
 const adminApi = process.env.ADMIN_API ?? 'http://localhost:8088'
-const userSpa = process.env.USER_SPA ?? 'http://localhost:5173'
-const adminSpa = process.env.ADMIN_SPA ?? 'http://localhost:5174'
+const userSpa = process.env.USER_SPA ?? 'http://localhost:3000'
+const adminSpa = process.env.ADMIN_SPA ?? 'http://localhost:3001'
 
 export default defineConfig({
   testDir: './specs',
@@ -25,8 +26,8 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
   reporter: process.env.CI ? [['html', { open: 'never' }], ['github']] : 'list',
-  timeout: 30_000,
-  expect: { timeout: 5_000 },
+  timeout: 60_000,  // Vite dev HMR 在多 spec 串跑时偶发 > 30s,放宽到 60s
+  expect: { timeout: 10_000 },
 
   use: {
     baseURL: userApi,         // 默认 baseURL = userApi, spec 内可用 page.goto(`${adminApi}/...`) 切
