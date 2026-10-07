@@ -103,6 +103,7 @@ agent/agent_factory.py(模型与沙箱装配)、agent/local_command_sandbox.py(�
 - **2026-10-07 P2-A.1 已接通 5/20 占位页**:Models / Datasets / Knowledge / DashboardToken / DashboardAnalytics(后端 FULL coverage 的 5 个,通过 `X 2.jsx` → `X.jsx` swap 一步到位,详见 CHANGELOG §15)
 - **2026-10-07 P2-A.2 已接通 10/15 剩余占位页**:Channels / Mcp(新建 `FipChannelClient` + `FipMcpClient` + DTO 重对齐 gateway schema)+ Tenants / Audit / AuditExport / Tools / Components / Scheduler / Users / Permissions(后端已 PG-backed,直接 swap)。AuditExport path 修正 `/api/v1/export/{table}` → `/api/v1/audit/export/{table}`(对齐 Java `AuditExportController`);`services/api.js` 新增 `getRaw(path)` 给 blob 下载。新增 `FipChannelClientWireMockTest` + `FipMcpClientWireMockTest` 各 9 case;重写 `ChannelControllerWireMockTest` + `McpServerControllerWireMockTest` 各 7 case 覆盖 gateway stub 行为;全量 WireMock 测试 31 class / 161 case 全过;详见 CHANGELOG §16
 - **2026-10-07 P2-A.3 已接通 5/5 剩余占位页**:RuntimeOverview / RuntimeLogs / Gateway / Memory / Optimize(全部为 frontend-only swap,`X 2.jsx` 候选齐全 5-12 KB,所有调用的 endpoint 已存在 — Java 5 个 runtime controller 已 Phase 5 实现 + gateway `/api/v1/{sessions,agents,skills,eval/runs}` + `/api/admin/drain/*` 已 2026-09 第一批接通)。**0 个新 gateway route / 0 个新 Fip*Client / 0 个 Java 改动**。`pnpm build` ✓ 83 modules,1.02s,bundle 370 KB;全量 WireMock 31 class / 161 case 全过;详见 CHANGELOG §17
+- **2026-10-07 P2-A.4 共享 UI 原语上线**:`useApi` hook + `Loading`/`Empty`/`ErrorState`/`InlineMessage` 4 个共享组件,Memory.jsx 改为教学样本(-9 行样板,视觉与之前一致)。**不强制替换已接通 19 page** — 替换留 P2-A.5 扫尾。`pnpm build` ✓ 87 modules,1.04s,bundle 371 KB;详见 CHANGELOG §18
 
 #### D4 — Phase 4 平台增强
 | 项 | 状态 |
@@ -172,13 +173,14 @@ agent/agent_factory.py(模型与沙箱装配)、agent/local_command_sandbox.py(�
 
 ### P2 — 1-2 周专项
 
-#### P2-A Console 27 占位 page 真实数据接通 (P2-A.1 ✅ 2026-10-07,P2-A.2 ✅ 2026-10-07,P2-A.3 ✅ 2026-10-07)
+#### P2-A Console 27 占位 page 真实数据接通 (P2-A.1 ✅ 2026-10-07,P2-A.2 ✅ 2026-10-07,P2-A.3 ✅ 2026-10-07,P2-A.4 ✅ 2026-10-07)
 - 范围: 后端 API 通(类似 DataCognis Phase 12-23);前端调真接口 + loading/error/empty 态
 - 价值: 运营控制台能不能用的决定性项
 - 风险: 工作量大,需要专人对接
 - **P2-A.1 落地(2026-10-07)**: 后端 FULL coverage 的 5 个占位 page 通过 `X 2.jsx` → `X.jsx` swap 一步接通(Models / Datasets / Knowledge / DashboardToken / DashboardAnalytics),前端 5 个 200 字节 placeholder 替换为 4-15 KB wired 实现,App.jsx import 路径不变;`pnpm build` 83 modules transformed ✓;CHANGELOG §15;剩余 15 个 page 按 P2-A.2/P2-A.3 接通
 - **P2-A.2 落地(2026-10-07)**: 后端缺口的 10 个 page 接通。Channels / Mcp 新建 `FipChannelClient` + `FipMcpClient`(各 6 method,@CircuitBreaker + @Retry 套 `FipFallbacks`),DTO 重对齐 gateway `_serialize_channel()` / `_serialize_mcp()` schema;其余 8 个(Tenants / Audit / AuditExport / Tools / Components / Scheduler / Users / Permissions)后端已 PG-backed,直接 swap。AuditExport path 修正;`api.getRaw()` 新增;`ChannelControllerWireMockTest` + `McpServerControllerWireMockTest` 重写(各 7 case),新增 `FipChannelClientWireMockTest` + `FipMcpClientWireMockTest`(各 9 case);全量 WireMock 31 class / 161 case 全过;CHANGELOG §16。剩余 5 个 runtime page(RuntimeOverview / RuntimeLogs / Gateway / Memory / Optimize)P2-A.3 从零写
 - **P2-A.3 落地(2026-10-07)**: 5 个 runtime page 接通,**0 个新 gateway route / 0 个新 Fip*Client / 0 个 Java 改动**。所有 page 调用的 endpoint 都已存在(Java `RuntimeOverviewController` / `RuntimeLogController` 已有 Phase 5 + gateway `/api/v1/{sessions,agents,skills,eval/runs}` + `/api/admin/drain/*`)。`pnpm build` ✓ 83 modules,1.02s,bundle 370 KB;全量 WireMock 31 class / 161 case 全过;CHANGELOG §17。**总占位 20/20 已全部接通**。剩余 P2-A.4(共享 UI 原语)+ P2-A.5(已接通 8 page 重构到 useApi)
+- **P2-A.4 落地(2026-10-07)**: 共享 UI 原语上线。`useApi` hook(GET race-safe,带 reload/setData)+ `Loading` / `Empty`(双模式 块级/表格行)/ `ErrorState`(带可选重试)/ `InlineMessage`(success/info/warn/error 四态)。`Memory.jsx` 改为教学样本:删 useEffect + cancelled 样板(13 行),错误态用 `<ErrorState>` 带重试,加载态用 `<Loading>`,空态用 `<Empty colSpan>`,派生数据 `useMemo` 缓存。行数 153 → 144(-9 行),视觉一致。**不强制替换 19 个已接通 page** — 替换留 P2-A.5。`pnpm build` ✓ 87 modules,1.04s,bundle 371 KB;CHANGELOG §18
 
 #### P2-B M6 部署 + 浏览器验收
 - 范围: Console Vite dist 上线 → nginx reload → systemd unit 启停顺序验证 → 浏览器 e2e(C-E2E-1 ~ 11)

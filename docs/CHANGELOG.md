@@ -279,11 +279,12 @@ print(f'agent: {d[\"agent\"][\"name\"]}, skills: {[s[\"name\"] for s in d[\"skil
 7. ~~**Console 27 占位 page 真实数据接通 — 第 1 批 (5 页 swap)** (Phase P2-A.1)~~ — ✅ §15 (2026-10-07)
 8. ~~**Console 27 占位 page 真实数据接通 — 第 2 批 (后端补全 + 10 页 swap)** (Phase P2-A.2)~~ — ✅ §16 (2026-10-07)
 9. ~~**Console 27 占位 page 真实数据接通 — 第 3 批 (5 runtime 页 swap)** (Phase P2-A.3)~~ — ✅ §17 (2026-10-07)
+10. ~~**Console 共享 UI 原语 (useApi hook + Loading/Empty/ErrorState)** (Phase P2-A.4)~~ — ✅ §18 (2026-10-07)
 10. **JWT 端到端实测**（另一个 agent 完成了，等对接）
 11. **生产 `fip.agent-base-url` 修复** — 已完成（默认 :9998）
 12. **生产 PG 部署** — 当前 dev SQLite，生产需替换 `DATABASE_URL=postgresql+psycopg://...`
 13. **Skill-Agent binding 表 + Trigger 表 PG 迁移** — 当前仅 SQLite，PG 端需手动 `CREATE TABLE`
-14. **Console 共享 UI 原语 (useApi hook + Loading/Empty/ErrorState)** (Phase P2-A.4) — 待做
+14. **已接通 19 page 重构到 useApi + 共享组件** (Phase P2-A.5 扫尾) — 待做
 
 ---
 
@@ -880,6 +881,107 @@ rm 上述 5 个 "X 2.jsx"
 - Runtime 真实数据接入(集群状态 / drain / Redis 内存)— P3 观测模块
 - 真实 Eval grader 集成 LangSmith / RAGAS — P3
 - Eval run 异步执行队列 + 报告查看 — P3
+
+---
+
+## 18. (2026-10-07) P2-A.4: Console 共享 UI 原语 (useApi hook + Loading/Empty/ErrorState)
+
+承接 §15 / §16 / §17。20 个占位 page 全部接通后,统一 fetch + 三态展示原语,减少后续 page 重复样板。
+
+### 18.1 背景
+
+P2-A.1 / P2-A.2 / P2-A.3 接通的 20 个 page,每个都有相同的 fetch pattern:
+```js
+const [data, setData] = useState(null)
+const [loading, setLoading] = useState(true)
+const [error, setError] = useState('')
+useEffect(() => {
+  let cancelled = false
+  setLoading(true); setError('')
+  api.get(path)
+    .then(d => { if (!cancelled) setData(d) })
+    .catch(e => { if (!cancelled) setError(...) })
+    .finally(() => { if (!cancelled) setLoading(false) })
+  return () => { cancelled = true }
+}, [path, ...deps])
+```
++ 三态展示(loading: spinner + "加载中…",empty: `<td colSpan>暂无...</td>`,error: red banner)。约 15-25 行样板 / page,20 个 page × 20 行 = 400 行重复。
+
+### 18.2 新增文件
+
+```
+console-frontend/src/hooks/useApi.js
+console-frontend/src/components/common/Loading.jsx
+console-frontend/src/components/common/Empty.jsx
+console-frontend/src/components/common/ErrorState.jsx
+console-frontend/src/components/common/InlineMessage.jsx
+```
+
+#### `useApi.js`(GET hook)
+
+```js
+export function useApi(path, deps = []) {
+  const [data, setData] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [version, setVersion] = useState(0)
+  const reload = useCallback(() => setVersion(v => v + 1), [])
+
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true); setError('')
+    api.get(path)
+      .then(d => { if (!cancelled) setData(d) })
+      .catch(e => { if (!cancelled) setError(String(e.message || e)) })
+      .finally(() => { if (!cancelled) setLoading(false) })
+    return () => { cancelled = true }
+  }, [path, version, ...deps])
+
+  return { data, loading, error, reload, setData }
+}
+```
+
+- `cancelled` flag 防止组件 unmount 后 setState(标准 React race-safe 模式)
+- `reload()` 触发再 fetch(版本号 +1)
+- `setData` 给乐观更新用(如删除后从 list 里 filter 掉)
+- **不**做缓存 / 队列 / react-query 风格 — 平铺够用,引入会让 mental model 切换
+
+#### 共享展示组件
+
+| 组件 | 用途 | API |
+|------|------|-----|
+| `<Loading>` | 加载中 | `label` `className` |
+| `<Empty>` | 空数据(双模式:块级 / 表格行) | `label` `colSpan` `hint` |
+| `<ErrorState>` | 错误状态红 banner + 可选重试 | `error` `onRetry` |
+| `<InlineMessage>` | 成功/信息/警告 一次性提示(非状态) | `kind` (`success`/`info`/`warn`/`error`) `children` `onDismiss` |
+
+### 18.3 教学样本 — Memory.jsx
+
+`console-frontend/src/pages/runtime/Memory.jsx` 改为使用共享原语:
+
+- 删 `useEffect + cancelled` 样板(13 行)
+- 删 `setLoading(true)/setError('')/finally setLoading(false)` 重复
+- `Array.isArray(r) ? r : (r?.items || [])` 用 `useMemo` 缓存派生
+- 错误态用 `<ErrorState error onRetry={reload} />`(自带"重试"按钮)
+- 加载态用 `<Loading />`(默认 spinner + "加载中…")
+- 空态用 `<Empty colSpan={5} />`(渲染为 `<td colSpan=5>`)
+
+视觉与之前完全一致(三态位置 + 配色不变),代码行数从 153 → 144。
+
+### 18.4 验证
+
+- `pnpm build`:✓ 87 modules transformed,1.04s,bundle 371 KB(P2-A.3 是 370 KB / 83 modules,+4 modules = useApi + Loading + Empty + ErrorState + InlineMessage 5 个但 Vite 合并 1 个)
+- `pnpm dev`:✓ Vite ready 131 ms,http://localhost:3002/admin/ 200
+- Memory.jsx 行数:153 → 144(-9 行),且重复样板消失
+- 已接通 19 个 page **不强制替换**(留 P2-A.5 扫尾)— 避免大爆炸 PR
+
+### 18.5 范围之外(留给 P2-A.5 / 后续)
+
+- 已接通 8 个 page(AgentsList / AgentCreate / AgentDetail / Skills / Workflows / Triggers / Versions / DashboardOverview)+ P2-A 接通 12 个 = 19 个 page 重构到 useApi + 共享组件 — P2-A.5 扫尾
+- `useApi` 缓存(react-query / SWR)— 当前阶段平铺足够
+- Toast 系统 — `<InlineMessage>` 已覆盖一次性提示
+- 国际化 — 全局 P3
+- 暗色主题 — 全局 P3
 
 ---
 

@@ -1,47 +1,65 @@
-import { useEffect, useState } from 'react'
-import { api } from '../../services/api'
+import { useMemo, useState } from 'react'
+import { useApi } from '../../hooks/useApi'
+import { Loading } from '../../components/common/Loading'
+import { Empty } from '../../components/common/Empty'
+import { ErrorState } from '../../components/common/ErrorState'
 
 const TITLE = '🧠 记忆管理'
 const DESC = '短期 / 长期记忆 — 当前由 sessions + messages 数量与 LangGraph checkpointer 支撑'
 
+function Stat({ label, value, icon, color }) {
+  const palette = {
+    brand:   'bg-brand-50 text-brand-600 border-brand-100',
+    emerald: 'bg-emerald-50 text-emerald-600 border-emerald-100',
+    sky:     'bg-sky-50 text-sky-600 border-sky-100',
+    amber:   'bg-amber-50 text-amber-600 border-amber-100',
+  }[color] || 'bg-slate-50 text-slate-600 border-slate-100'
+  return (
+    <div className="bg-white rounded-xl border border-slate-200 px-5 py-4 flex items-center gap-4">
+      <div className={`w-10 h-10 rounded-lg flex items-center justify-center border ${palette}`}>
+        <i className={`fa-solid ${icon}`} />
+      </div>
+      <div>
+        <div className="text-2xl font-bold text-slate-800">{value}</div>
+        <div className="text-xs text-slate-500">{label}</div>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Phase P2-A.4 teaching sample. Replaces the previous inline `useState + useEffect`
+ * fetch pattern with the shared {@link useApi} + {@link Loading} / {@link Empty} /
+ * {@link ErrorState} primitives. Subsequent P2-A.5 sweep will migrate the other
+ * 19 wired pages.
+ */
 export default function Memory() {
-  const [sessions, setSessions] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const { data, loading, error, reload } = useApi('/api/v1/sessions?page=1&pageSize=100')
   const [keyword, setKeyword] = useState('')
 
-  async function load() {
-    setLoading(true)
-    setError('')
-    try {
-      const r = await api.get('/api/v1/sessions?page=1&pageSize=100')
-      setSessions(Array.isArray(r) ? r : (r?.items || []))
-    } catch (e) {
-      setError(String(e.message || e))
-    } finally {
-      setLoading(false)
+  const sessions = Array.isArray(data) ? data : (data?.items || [])
+
+  const { total, active, completed, recent } = useMemo(() => {
+    const cutoff = Date.now() - 24 * 3600 * 1000
+    return {
+      total:     sessions.length,
+      active:    sessions.filter((s) => s.status === 'active' || !s.status).length,
+      completed: sessions.filter((s) => s.status === 'completed').length,
+      recent:    sessions.filter((s) => {
+        const t = s.time || s.last_message_at
+        return t && (Date.now() - new Date(t).getTime() < cutoff)
+      }).length,
     }
-  }
+  }, [sessions])
 
-  useEffect(() => { load() }, [])
-
-  // 派生指标
-  const total = sessions.length
-  const active = sessions.filter(s => s.status === 'active' || !s.status).length
-  const completed = sessions.filter(s => s.status === 'completed').length
-  const recent = sessions.filter(s => {
-    const t = s.time || s.last_message_at
-    return t && (Date.now() - new Date(t).getTime() < 24 * 3600 * 1000)
-  }).length
-
-  const filtered = keyword
-    ? sessions.filter(s => {
-        const k = keyword.toLowerCase()
-        return (s.title || '').toLowerCase().includes(k) ||
-               (s.agent || s.agent_name || '').toLowerCase().includes(k) ||
-               (s.id || '').toLowerCase().includes(k)
-      })
-    : sessions
+  const filtered = useMemo(() => {
+    if (!keyword) return sessions
+    const k = keyword.toLowerCase()
+    return sessions.filter((s) =>
+      (s.title || '').toLowerCase().includes(k)
+      || (s.agent || s.agent_name || '').toLowerCase().includes(k)
+      || (s.id || '').toLowerCase().includes(k))
+  }, [sessions, keyword])
 
   return (
     <div className="max-w-6xl space-y-4">
@@ -50,17 +68,17 @@ export default function Memory() {
           <h1 className="text-xl font-bold mb-1">{TITLE}</h1>
           <p className="text-slate-500 text-sm">{DESC}</p>
         </div>
-        <button onClick={load}
+        <button onClick={reload}
                 className="px-3 py-1.5 text-slate-500 hover:text-brand-500 text-sm border border-slate-200 rounded-lg">
           <i className="fa-solid fa-rotate mr-1" /> 刷新
         </button>
       </div>
 
       <div className="grid grid-cols-4 gap-4">
-        <Stat label="总会话" value={total} icon="fa-comments" color="brand" />
-        <Stat label="活跃" value={active} icon="fa-bolt" color="emerald" />
+        <Stat label="总会话" value={total}     icon="fa-comments"     color="brand" />
+        <Stat label="活跃"   value={active}    icon="fa-bolt"         color="emerald" />
         <Stat label="已完成" value={completed} icon="fa-circle-check" color="sky" />
-        <Stat label="近 24h" value={recent} icon="fa-clock" color="amber" />
+        <Stat label="近 24h" value={recent}    icon="fa-clock"        color="amber" />
       </div>
 
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
@@ -69,16 +87,18 @@ export default function Memory() {
             <i className="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm" />
             <input type="text" placeholder="搜索 title / agent / id"
                    value={keyword}
-                   onChange={e => setKeyword(e.target.value)}
+                   onChange={(e) => setKeyword(e.target.value)}
                    className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-200" />
           </div>
           <div className="text-xs text-slate-500">共 {filtered.length} 条</div>
         </div>
 
         {error ? (
-          <div className="px-5 py-8 text-center text-red-600 text-sm">加载失败:{error}</div>
+          <div className="px-5 py-5">
+            <ErrorState error={error} onRetry={reload} />
+          </div>
         ) : loading ? (
-          <div className="px-5 py-12 text-center text-slate-400 text-sm">加载中…</div>
+          <Loading className="px-5 py-12" />
         ) : (
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-slate-500 text-xs uppercase">
@@ -91,7 +111,7 @@ export default function Memory() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filtered.map(s => (
+              {filtered.map((s) => (
                 <tr key={s.id} className="hover:bg-slate-50">
                   <td className="px-5 py-2.5 text-slate-500 text-xs font-mono truncate max-w-[12rem]" title={s.id}>
                     {s.id}
@@ -114,9 +134,7 @@ export default function Memory() {
                   </td>
                 </tr>
               ))}
-              {filtered.length === 0 && (
-                <tr><td colSpan="5" className="px-5 py-10 text-center text-slate-400">暂无会话</td></tr>
-              )}
+              {filtered.length === 0 && <Empty label="暂无会话" colSpan={5} />}
             </tbody>
           </table>
         )}
@@ -126,26 +144,6 @@ export default function Memory() {
         <i className="fa-solid fa-circle-info mr-2" />
         短期记忆由 LangGraph checkpointer 保 session,长期记忆(summary / facts)尚未实现;
         消息全文见 <code>/api/v1/sessions/{'{id}'}/messages</code>。
-      </div>
-    </div>
-  )
-}
-
-function Stat({ label, value, icon, color }) {
-  const palette = {
-    brand:   'bg-brand-50 text-brand-600 border-brand-100',
-    emerald: 'bg-emerald-50 text-emerald-600 border-emerald-100',
-    sky:     'bg-sky-50 text-sky-600 border-sky-100',
-    amber:   'bg-amber-50 text-amber-600 border-amber-100',
-  }[color] || 'bg-slate-50 text-slate-600 border-slate-100'
-  return (
-    <div className="bg-white rounded-xl border border-slate-200 px-5 py-4 flex items-center gap-4">
-      <div className={`w-10 h-10 rounded-lg flex items-center justify-center border ${palette}`}>
-        <i className={`fa-solid ${icon}`} />
-      </div>
-      <div>
-        <div className="text-2xl font-bold text-slate-800">{value}</div>
-        <div className="text-xs text-slate-500">{label}</div>
       </div>
     </div>
   )
