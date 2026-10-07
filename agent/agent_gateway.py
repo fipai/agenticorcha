@@ -8,6 +8,7 @@ import os
 import secrets
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, nullcontext
+from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
@@ -17,6 +18,8 @@ from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from urllib.parse import urlparse
+
+import httpx
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -398,6 +401,58 @@ def _partner_default_model_id(request: Request) -> str:
     if default:
         return str(default)
     return default_model_id(load_models())
+
+
+async def _report_token_usage(
+    *,
+    conversation_id: str | None,
+    user_id: str | int | None,
+    tenant_id: str | None,
+    agent_name: str | None,
+    provider: str | None,
+    model: str | None,
+    usage: dict | None,
+) -> None:
+    """P2-1: chat 流结束时上报 token_usage 到 unified gateway。
+
+    失败只 log,不影响主链路。
+    """
+    if not usage:
+        return
+    total = int(usage.get("total_tokens") or 0)
+    if total <= 0:
+        return
+    base = (os.environ.get("UNIFIED_GATEWAY_URL") or "").strip().rstrip("/")
+    if not base:
+        logger.debug("token_usage skip: UNIFIED_GATEWAY_URL not configured")
+        return
+    token = _configured_internal_admin_token() or _configured_api_token()
+    if not token:
+        logger.debug("token_usage skip: no internal/admin token configured")
+        return
+    payload = {
+        "conversation_id": conversation_id,
+        "user_id": int(user_id) if user_id is not None and str(user_id).isdigit() else None,
+        "tenant_id": tenant_id,
+        "agent_name": agent_name,
+        "provider": provider or "",
+        "model": model or "",
+        "prompt_tokens": int(usage.get("input_tokens") or 0),
+        "completion_tokens": int(usage.get("output_tokens") or 0),
+        "total_tokens": total,
+        "cache_hit_tokens": int(usage.get("cache_hit_tokens") or 0),
+        "cache_miss_tokens": int(usage.get("cache_miss_tokens") or 0),
+        "at": datetime.now(timezone.utc).isoformat(),
+    }
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as c:
+            await c.post(
+                f"{base}/api/v1/internal/token_usage",
+                json=payload,
+                headers={"X-Internal-Token": token},
+            )
+    except Exception as exc:
+        logger.warning("token_usage report failed (ignored): %s", exc)
 
 
 def _default_sandbox_envs() -> dict[str, str]:
@@ -1110,7 +1165,7 @@ def create_app(
                     body.model_id,
                     require_registered_user=False,
                 )
-                exit_code = await stream_agent(
+                exit_code, token_usage = await stream_agent(
                     agent,
                     body.message,
                     image_urls=body.image_urls,
@@ -1141,6 +1196,16 @@ def create_app(
                 )
                 queue.put_nowait(
                     format_sse_data("done", "", exit_code=exit_code)
+                )
+                # P2-1: 上报 token 用量到 unified gateway
+                await _report_token_usage(
+                    conversation_id=body.session_id,
+                    user_id=body.user_id,
+                    tenant_id=getattr(body, "tenant_id", None),
+                    agent_name=body.model_id,
+                    provider=getattr(partner_model, "provider", "") if 'partner_model' in locals() else "",
+                    model=getattr(partner_model, "model_name", "") if 'partner_model' in locals() else body.model_id,
+                    usage=token_usage,
                 )
             except asyncio.CancelledError:
                 logger.info(
@@ -1309,7 +1374,7 @@ def create_app(
                         else nullcontext()
                     )
                     with aicore_scope:
-                        exit_code = await stream_agent(
+                        exit_code, token_usage = await stream_agent(
                             agent,
                             mapped.message,
                             image_urls=mapped.image_urls,

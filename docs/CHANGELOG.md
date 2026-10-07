@@ -1244,6 +1244,60 @@ db/migrations/versions/facccdfcf55a_add_eval_runs_eval_results.py
 
 ---
 
+## 21. (2026-10-07) P2-1: chat 流结束时上报 token_usage 到 unified gateway
+
+承接 §20(`token_usage` 表已建)。Agent gateway 在每条 chat 流结束时,把累计 token 用量上报到 unified gateway 写入 `token_usage` 表,为后续用量计费 / 限流 / 配额 / 单租户账单提供原始数据。
+
+### 21.1 改动
+
+**`agent/agent_gateway.py`**
+
+- 新增 `_report_token_usage()` 异步函数:从 `usage` dict 抽 `input/output/cache_hit/cache_miss/total_tokens` → POST 到 `{UNIFIED_GATEWAY_URL}/api/v1/internal/token_usage`,带 `X-Internal-Token`(优先 internal_admin,fallback api_token)
+- 失败仅 log warning,不影响主链路
+- `stream_agent()` 调用点改为 `exit_code, token_usage = await stream_agent(...)`,然后调 `_report_token_usage(...)`
+- 涉及 chat 主链路 + partner chat 两处
+
+**`agent/agent_stream.py`**
+
+- `stream_agent()` 返回值改为 `tuple[int, dict]`(原 `int`)— 第二项是当前 request 累计的 `token_usage` dict
+- 内部维护 `request_token_usage` 累加器,从 SSE message 抽 `usage` 元数据(`extract_token_usage`)→ `add_token_usage` 合并
+- 三个早退路径(`sandbox_unavailable` × 2 + 正常结束)都正确返回 `(1, request_token_usage)` 或 `(0, request_token_usage)`
+
+### 21.2 unified gateway 端
+
+承接 §20.3 migration `761196610410_add_token_usage`。`gateway/unified_main.py`:
+
+- `POST /api/v1/internal/token_usage` — 写入 `token_usage` 行
+- `GET /api/v1/dashboard/analytics` / `/api/v1/dashboard/overview` — 已聚合 `token_usage.last_24h` / `last_7d` / byAgent / byVendor / 时序 buckets
+
+### 21.3 数据流
+
+```
+chat 结束
+  ↓ stream_agent 返 (exit_code, token_usage)
+_report_token_usage(...)
+  ↓ POST /api/v1/internal/token_usage
+unified gateway 写入 token_usage 行
+  ↓
+dashboard/overview / analytics 聚合展示
+```
+
+### 21.4 验证
+
+- `test/test_token_usage.py` 8 case 全过(`TestExtractTokenUsage` 8 case,cache hit/miss 推导 + 归一化)
+- 现有 `test_gateway_api_token.py` 不动(`X-Internal-Token` 鉴权路径不变,只是新 endpoint 也用它)
+- Agent gateway 启动正常(stream_agent 返 tuple 兼容 partner chat)
+- 失败隔离:断网 / 401 / 500 时主链路 chat 仍正常返回,仅 log warning
+
+### 21.5 范围之外
+
+- 实时 streaming usage 推送(SSE 内嵌 token 计数)— 当前只在结束时报一次
+- 多 LLM 提供商 vendor 自动识别(provider 字段由 caller 传)— partner chat 链路先用空串
+- 按 tenant 计费聚合查询 endpoint — 等真实计费需求再补
+- 限额 / 配额触发(超限阻断 chat)— P3,需要先有计费查询
+
+---
+
 ## 9. 文档索引
 
 | 主题 | 文档 |

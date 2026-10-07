@@ -1118,7 +1118,7 @@ async def stream_agent(
             if is_debug:
                 stream_log.debug_event("sandbox_probe", probe_error)
             stream_log.event("error:sandbox_unavailable", probe_error)
-            return 1
+            return 1, request_token_usage
         if is_debug:
             stream_log.debug_event("sandbox_probe", "ok")
 
@@ -1490,7 +1490,7 @@ async def stream_agent(
             "error:sandbox_unavailable",
             "Agent run aborted: sandbox service unavailable.",
         )
-        return 1
+        return 1, request_token_usage
     if abort_reason:
         logger.warning("agent run aborted: %s", abort_reason)
         return 1
@@ -1539,7 +1539,7 @@ async def stream_agent(
                 ensure_ascii=False,
             ),
         )
-    return 0
+    return 0, request_token_usage
 
 
 # Backward-compatible alias
