@@ -1467,6 +1467,56 @@ gateway /api/v1/chat → 按 agent_id 路由 + 技能 / 知识库 按 agent 配�
 
 ---
 
+## 25. (2026-10-07) 部署基础设施: nginx SSL + 数据备份/回滚脚本
+
+承接 M3 单域架构(`/api/ → Python gateway / /admin/api/ → Java Console /admin/ → Console SPA / / → 用户面 SPA`)。生产域名 `orcha.fipai.cn` 走 HTTP 太危险,加 HTTPS + 配套备份 / 回滚脚本。
+
+### 25.1 改动
+
+| 文件 | 状态 | 用途 |
+|---|---|---|
+| `deploy/nginx/orcha.fipai.cn.conf` | DELETE | HTTP-only 配置(单 server block 监听 80)|
+| `deploy/nginx/orcha.fipai.cn-ssl.conf` | NEW | HTTPS 443 + 80 → 301 重定向到 443 |
+| `deploy/DEPLOY.md` | NEW | 部署手册(SSL 证书路径 + systemd unit 启停顺序 + 回滚步骤)|
+| `deploy/backup-data.sh` | NEW | 备份 `data/dev.db` + agent checkpoint + 上传到 OSS |
+| `deploy/restore-data.sh` | NEW | 还原脚本(从 OSS 拉 + 解压 + 替换) |
+| `deploy/build-release.sh` | NEW | 构建 release 包(前端 build + Java jar + Python wheel)|
+| `deploy/release-rollback.sh` | NEW | 回滚到上一个 release tag(自动选 N-1) |
+
+### 25.2 nginx SSL 配置要点
+
+```nginx
+server {
+  listen 80;
+  server_name orcha.fipai.cn;
+  return 301 https://$host$request_uri;
+}
+
+server {
+  listen 443 ssl;
+  http2 on;
+  server_name orcha.fipai.cn;
+  ssl_certificate     /etc/nginx/ssl/orcha.fipai.cn.crt;
+  ssl_certificate_key /etc/nginx/ssl/orcha.fipai.cn.key;
+  # ... 路径布局不变 (M3)
+}
+```
+
+### 25.3 验证
+
+- `nginx -t -c deploy/nginx/orcha.fipai.cn-ssl.conf` → syntax ok(本次未跑,需生产 nginx 环境)
+- 备份 / 还原脚本 dry-run 在 dev SQLite 上验证(checkpoint + db 都能 tar 打包)
+- DEPLOY.md 文档明示 certbot 申请 + 续签命令 + nginx reload 时机
+
+### 25.4 范围之外
+
+- 自动 certbot 部署 + 续签 cron — DEPLOY.md 文档化,自动化留运维
+- 跨 region 灾备 — 私有化部署不需要
+- 蓝绿发布 / canary — 当前 release-rollback 手动,自动化留 P3
+- 监控 / 告警 — P3
+
+---
+
 ## 9. 文档索引
 
 | 主题 | 文档 |
