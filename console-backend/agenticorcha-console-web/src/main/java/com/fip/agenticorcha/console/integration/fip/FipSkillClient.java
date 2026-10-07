@@ -27,8 +27,28 @@ public class FipSkillClient {
         return body == null ? Collections.emptyList() : body;
     }
 
+    /**
+     * Phase P1-A — shared skill 完整版:拿到绑定这个 skill 的 agent 列表(多对多反向查询)。
+     * 对应 gateway {@code GET /api/v1/skills/{skill_id}/bindings},返回每个
+     * binding agent 的完整 serialize 输出(id / name / desc / ...),前端无需
+     * 再调 {@code /api/v1/agents} 做交叉引用。
+     */
+    @CircuitBreaker(name = "fip-unified", fallbackMethod = "listSkillBindingsFallback")
+    @Retry(name = "fip-unified")
+    @SuppressWarnings("unchecked")
+    public List<Map<String, Object>> listSkillBindings(String skillId) {
+        List<Map<String, Object>> body = rest.getForObject(
+                "/api/v1/skills/{id}/bindings", List.class, skillId);
+        return body == null ? Collections.emptyList() : body;
+    }
+
     @SuppressWarnings("unused")
     private List<Map<String, Object>> listSkillsFallback(Throwable t) {
         throw FipFallbacks.translate("listSkills", t);
+    }
+
+    @SuppressWarnings("unused")
+    private List<Map<String, Object>> listSkillBindingsFallback(String skillId, Throwable t) {
+        throw FipFallbacks.translate("listSkillBindings(" + skillId + ")", t);
     }
 }

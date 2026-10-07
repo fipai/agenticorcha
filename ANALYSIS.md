@@ -82,6 +82,7 @@ agent/agent_factory.py(模型与沙箱装配)、agent/local_command_sandbox.py(�
 | 债务 | 位置 | 现状 |
 |---|---|---|
 | **两用户 proot 隔离集成测试** | `test/test_proot_user_isolation.py` 6 case(workspace/tmp 各自 alice/bob + env_prefix + 并发 `touch`+`ls`);`@unittest.skipUnless(shutil.which("proot"))` 优雅跳过 | ✅ **2026-10-07 P0-B 修复**:macOS dev 本机 proot 缺 → skip;CI/Linux runner 跑真验证;详见 CHANGELOG §10 |
+| **Skill-Agent binding 多对多完整版 UI** | Console `SkillRefDto.agentIds[]` + `sharedCount`;gateway `GET /api/v1/skills/{id}/bindings`;前端 `Skills.jsx` 紫色 "共享" 徽章 + `AgentDetail.jsx` 编辑页徽章 | ✅ **2026-10-07 P1-A 修复**:Console UI 完整显示 binding 多对多;Java AgentServiceTest +5 case;详见 CHANGELOG §12 |
 | **`execute_managed.py` 下沉 execd** | `agent/sandbox_scripts/execute_managed.py` + `local_command_sandbox.py` | 性能问题:`SANDBOX_EXECUTE_MANAGED=0` 现网关闭;设计已写在 [execute-managed-execd.md](docs/execute-managed-execd.md) |
 | **按技能 `required_env_keys` 过滤透传 env** | `local_command_sandbox.py` 透传 `SANDBOX_ENVS` JSON + 平台 env,未按技能收窄 | 现状靠 owned / proot 白名单隔离,代码无 TODO;Partner / 后台测试都不需要这层 |
 | **Exec 前 deny-list 静态扫描** | `local_command_sandbox.py` 加 `DANGEROUS_EXEC_PATTERNS`(14 条 regex)+ `SANDBOX_EXEC_PRE_SCAN` 开关 + `scan_command_for_dangerous_patterns` + `execute()` 拦截 | ✅ **2026-10-07 P0-C 修复**:`exit_code=126` + `[SANDBOX_PRE_SCAN_DENIED]` prefix;`test_exec_pre_scan.py` 22 case;详见 CHANGELOG §11 |

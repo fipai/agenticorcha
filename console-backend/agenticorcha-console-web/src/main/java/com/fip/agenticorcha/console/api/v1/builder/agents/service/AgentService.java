@@ -233,15 +233,48 @@ public class AgentService {
      */
     static SkillRefDto toSkillRefDto(Map<String, Object> raw) {
         if (raw == null) {
-            return new SkillRefDto(null, null, null, null, null);
+            return new SkillRefDto(null, null, null, null, null, Collections.emptyList(), 1);
         }
+        List<String> agentIds = readSkillAgentIds(raw);
+        int sharedCount = Math.max(1, agentIds.size());
         return new SkillRefDto(
                 stringOrNull(raw.get("name")),
                 stringOrNull(raw.get("type")),
                 stringOrNull(raw.get("display_name")),
                 stringOrNull(raw.get("description")),
-                stringOrNull(raw.get("version"))
+                stringOrNull(raw.get("version")),
+                agentIds,
+                sharedCount
         );
+    }
+
+    /**
+     * Phase P1-A — read {@code agent_ids[]} (or legacy {@code agent_id}) from
+     * a skill row. Mirrors {@code SkillService.readAgentIds} but lives here
+     * so the agent detail mapping can populate {@code SkillRefDto.agentIds}
+     * without a circular import between the two services.
+     */
+    static List<String> readSkillAgentIds(Map<String, Object> raw) {
+        if (raw == null || raw.isEmpty()) {
+            return Collections.emptyList();
+        }
+        Object arr = raw.get("agent_ids");
+        if (arr instanceof List<?> list) {
+            List<String> out = new ArrayList<>(list.size());
+            for (Object v : list) {
+                if (v == null) continue;
+                String s = v.toString().trim();
+                if (!s.isEmpty()) out.add(s);
+            }
+            if (!out.isEmpty()) {
+                return out;
+            }
+        }
+        String single = stringOrNull(raw.get("agent_id"));
+        if (single != null && !single.isBlank()) {
+            return List.of(single.trim());
+        }
+        return Collections.emptyList();
     }
 
     /**

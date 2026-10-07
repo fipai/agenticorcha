@@ -2321,6 +2321,30 @@ async def get_skill(skill_id: int) -> dict[str, Any]:
         return _serialize_skill(sk)
 
 
+@app.get("/api/v1/skills/{skill_id}/bindings")
+async def list_skill_bindings(skill_id: int) -> list[Any]:
+    """列出绑定了该 skill 的所有 agent（多对多反向查询）。
+
+    Phase P1-A — shared skill 完整 UI：前端 Skills 页面需要直接渲染
+    「共享给 X 个智能体: 销售分析 / 周报生成 / 财报解读」,所以本端点
+    返回每个绑定 agent 的完整 serialize 输出,前端无需再调 /api/v1/agents。
+    返回按 binding.id ASC 稳定排序(创建顺序),保证 UI 列表可预测。
+    """
+    with _dev_session() as s:
+        if s.query(_Skill).filter_by(id=skill_id).first() is None:
+            raise HTTPException(status_code=404, detail=f"skill {skill_id} not found")
+        rows = (
+            s.query(_Agent)
+            .join(_SkillBinding, _SkillBinding.agent_id == _Agent.id)
+            .filter(_SkillBinding.skill_id == skill_id, _Agent.status == "active")
+            .order_by(_SkillBinding.id.asc())
+            .all()
+        )
+        agents = [_serialize_agent(a) for a in rows]
+    logger.info("skill %d: %d agents bound", skill_id, len(agents))
+    return agents
+
+
 @app.get("/api/v1/agents")
 async def list_agents(
     group_id: int = 456,

@@ -326,6 +326,91 @@ class AgentServiceTest {
         assertThat(dto.version()).isEqualTo("1.0.0");
     }
 
+    // ──────────────── Phase P1-A — SkillRefDto.agentIds / sharedCount ────────────────
+
+    @Test
+    void toSkillRefDtoReadsAgentIdsArrayForSharedBadge() {
+        Map<String, Object> raw = new HashMap<>();
+        raw.put("name", "fast-search");
+        raw.put("display_name", "快速检索");
+        raw.put("agent_ids", List.of("a1", "a2", "a3"));
+
+        SkillRefDto dto = AgentService.toSkillRefDto(raw);
+
+        assertThat(dto.agentIds()).containsExactly("a1", "a2", "a3");
+        assertThat(dto.sharedCount()).isEqualTo(3);
+    }
+
+    @Test
+    void toSkillRefDtoFallsBackToLegacyAgentIdWhenArrayAbsent() {
+        Map<String, Object> raw = new HashMap<>();
+        raw.put("name", "solo");
+        raw.put("agent_id", "a1");
+
+        SkillRefDto dto = AgentService.toSkillRefDto(raw);
+
+        assertThat(dto.agentIds()).containsExactly("a1");
+        assertThat(dto.sharedCount()).isEqualTo(1);
+    }
+
+    @Test
+    void toSkillRefDtoReportsSharedCountOneWhenNoAgentIdsAtAll() {
+        // Legacy payload with no agent_id and no agent_ids[] — treat as
+        // single-binding (no shared badge).
+        Map<String, Object> raw = new HashMap<>();
+        raw.put("name", "unbound-skill");
+
+        SkillRefDto dto = AgentService.toSkillRefDto(raw);
+
+        assertThat(dto.agentIds()).isEmpty();
+        assertThat(dto.sharedCount()).isEqualTo(1);
+    }
+
+    @Test
+    void readSkillAgentIdsTrimsAndSkipsNulls() {
+        Map<String, Object> raw = new HashMap<>();
+        raw.put("agent_ids", java.util.Arrays.asList("a1", null, " a2 ", "  ", "a3"));
+
+        List<String> ids = AgentService.readSkillAgentIds(raw);
+
+        assertThat(ids).containsExactly("a1", "a2", "a3");
+    }
+
+    @Test
+    void getAgentDetailSkillRefDtoCarriesAgentIdsForSharedBadge() {
+        // End-to-end: a skill bound to (a1, a2, a3) appears under a1's detail
+        // and its SkillRefDto carries the full agentIds list (so the UI can
+        // render the "shared" badge).
+        when(fipAgentClient.getAgent("a1")).thenReturn(agentMap("a1"));
+
+        Map<String, Object> shared = new HashMap<>();
+        shared.put("name", "fast-search");
+        shared.put("display_name", "快速检索");
+        shared.put("agent_ids", List.of("a1", "a2", "a3"));
+
+        Map<String, Object> solo = new HashMap<>();
+        solo.put("name", "weekly-report");
+        solo.put("agent_id", "a1");
+
+        when(fipSkillClient.listSkills()).thenReturn(List.of(shared, solo));
+
+        AgentDetailDto detail = service.getAgentDetail(principal, "a1");
+
+        assertThat(detail.skills()).hasSize(2);
+
+        SkillRefDto fastSearch = detail.skills().stream()
+                .filter(s -> "fast-search".equals(s.name()))
+                .findFirst().orElseThrow();
+        assertThat(fastSearch.agentIds()).containsExactly("a1", "a2", "a3");
+        assertThat(fastSearch.sharedCount()).isEqualTo(3);
+
+        SkillRefDto weekly = detail.skills().stream()
+                .filter(s -> "weekly-report".equals(s.name()))
+                .findFirst().orElseThrow();
+        assertThat(weekly.agentIds()).containsExactly("a1");
+        assertThat(weekly.sharedCount()).isEqualTo(1);
+    }
+
     @Test
     void createAgentNormalizesFipResponse() {
         // fip returns the dual-field map; verify the service normalizes it via

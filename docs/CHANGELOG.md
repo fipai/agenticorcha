@@ -273,10 +273,11 @@ print(f'agent: {d[\"agent\"][\"name\"]}, skills: {[s[\"name\"] for s in d[\"skil
 1. ~~Console `filterSkillsForAgent` 改为 `agent_ids[]` 匹配~~(修 #6.6 限制)— ✅ §6.7 (2026-10-07)
 2. ~~**两用户 proot 隔离集成测试** (Phase 1 余量)~~ — ✅ §10 (2026-10-07)
 3. ~~**Exec 前 deny-list 静态扫描** (Phase 4 P0-C)~~ — ✅ §11 (2026-10-07)
-4. **JWT 端到端实测**（另一个 agent 完成了，等对接）
-5. **生产 `fip.agent-base-url` 修复** — 已完成（默认 :9998）
-6. **生产 PG 部署** — 当前 dev SQLite，生产需替换 `DATABASE_URL=postgresql+psycopg://...`
-7. **Skill-Agent binding 表 + Trigger 表 PG 迁移** — 当前仅 SQLite，PG 端需手动 `CREATE TABLE`
+4. ~~**Skill-Agent binding 多对多完整版 UI** (Phase P1-A)~~ — ✅ §12 (2026-10-07)
+5. **JWT 端到端实测**（另一个 agent 完成了，等对接）
+6. **生产 `fip.agent-base-url` 修复** — 已完成（默认 :9998）
+7. **生产 PG 部署** — 当前 dev SQLite，生产需替换 `DATABASE_URL=postgresql+psycopg://...`
+8. **Skill-Agent binding 表 + Trigger 表 PG 迁移** — 当前仅 SQLite，PG 端需手动 `CREATE TABLE`
 
 ---
 
@@ -390,6 +391,79 @@ OK (skipped=5)
 - 不做 per-skill override(`SANDBOX_EXEC_PRE_SCAN_ALLOW=skill:foo,bar`);误杀反馈到 ANALYSIS 后续
 - 不解析 shell token(quoted string, escape) — 误报风险用命令短、可控来缓解
 - 不下沉到 execd 静态扫描;留在 Agent Python 侧,因为 Layer 1 已足够挡住粗心错误
+
+---
+
+## 12. (2026-10-07) P1-A: Skill-Agent binding 多对多完整版 UI
+
+对应 `ANALYSIS.md` P1-A。
+
+### 12.1 背景
+
+P0-A 修了数据层(gateway `_serialize_skill` 返 `agent_ids[]` + Console `matchesAgent` contains 匹配),但 UI 层没跟上 — Console前端 `Skills.jsx` 只显示一个 `bindingCount` 数字,看不到「共享给 X 个智能体」;`AgentDetail.jsx`(编辑页)也只把 skill 列为勾选项,不告诉运营这个 skill 同时绑了几个 agent。P1-A 把 UI 完整化。
+
+### 12.2 改动
+
+#### Gateway `gateway/unified_main.py`
+
+- **新增 `GET /api/v1/skills/{skill_id}/bindings`** (裸数组):
+  - 列出绑定了该 skill 的所有 active agent(join `_Agent` + `_SkillBinding`)
+  - 返每个 agent 的完整 `_serialize_agent` 输出(id / name / desc / ...)
+  - 按 `_SkillBinding.id ASC` 稳定排序(创建顺序)
+  - 404 when skill 不存在
+  - 前端无需再调 `/api/v1/agents` 做交叉引用
+
+#### Console 后端 `console-backend/.../builder/`
+
+- **`agents/dto/SkillRefDto.java`** 新增字段:
+  - `List<String> agentIds` — 整 skill 的 binding agent id 集合
+  - `int sharedCount` — 等于 `Math.max(1, agentIds.size())`,无 binding 时返回 1(避免前端误判为"未共享")
+- **`agents/service/AgentService.java`** 新增 `readSkillAgentIds(Map)` 静态 helper:
+  - 优先读 `agent_ids[]` → 回退 `agent_id` 字符串 → 空 list
+  - 修剪空白 + 跳过 null + 跳过空白字符串
+  - `toSkillRefDto` 调用此 helper 填 `agentIds` + 计算 `sharedCount`
+- **`integration/fip/FipSkillClient.java`** 新增 `listSkillBindings(skillId)`:
+  - 调 gateway `GET /api/v1/skills/{id}/bindings`
+  - `@CircuitBreaker(name="fip-unified", fallbackMethod="listSkillBindingsFallback")` + `@Retry(name="fip-unified")` 与 P0-A 路径对称
+
+#### Console 前端 `console-frontend/src/pages/builder/`
+
+- **`Skills 2.jsx`** 新增 `SharedBindingCell` 子组件:
+  - `agentIds.length === 0` → "未绑定"
+  - `agentIds.length === 1` → "1 个智能体"
+  - `agentIds.length > 1` → 紫色 "🔗 共享 · N 个智能体" 徽章,点击展开 inline 列表(懒调 `/api/v1/skills/{id}/bindings`,首次缓存)
+  - 表头新增「智能体」列(原 `绑定数` 列保留)
+- **`AgentDetail.jsx`**(编辑页):每个 skill 名字旁加紫色 "🔗 共享" 徽章(`agentIds.length > 1` 时),`title` 显示「该技能还被 N 个其他智能体共享」
+
+### 12.3 测试覆盖
+
+**新增 Java 测试** (5 case in `AgentServiceTest`):
+
+| Test | 验证 |
+|------|------|
+| `toSkillRefDtoReadsAgentIdsArrayForSharedBadge` | `agent_ids=[a1,a2,a3]` → `agentIds()` 完整 + `sharedCount=3` |
+| `toSkillRefDtoFallsBackToLegacyAgentIdWhenArrayAbsent` | 只有 `agent_id` 单字段 → `agentIds=[a1], sharedCount=1` |
+| `toSkillRefDtoReportsSharedCountOneWhenNoAgentIdsAtAll` | 没有任何 binding 字段 → `agentIds=[]`, `sharedCount=1`(无 shared 徽章) |
+| `readSkillAgentIdsTrimsAndSkipsNulls` | `["a1", null, " a2 ", "  ", "a3"]` → `["a1", "a2", "a3"]` |
+| `getAgentDetailSkillRefDtoCarriesAgentIdsForSharedBadge` | 端到端:shared skill 在 agent 详情下也带完整 `agentIds[]` |
+
+**回归**:`toSkillRefDtoMapsFipFields` 仍过(原有 5 字段断言 + 新增 2 字段,record 字段顺序向后兼容)。
+
+```
+$ ./gradlew :agenticorcha-console-web:test \
+    --tests "*AgentServiceTest" \
+    --tests "*AgentControllerWireMockTest"
+AgentServiceTest: 29 tests, 0 failures
+AgentControllerWireMockTest: 10 tests, 0 failures
+```
+
+**未加 Python 集成测试**:gateway `unified_main.py` 没有先例的 HTTP-level test 套件(`test_gateway_*.py` 都是 `agent_gateway` 而不是 unified_main);新 endpoint 是简单 join + serialize,Java 侧已覆盖 contract。
+
+### 12.4 范围之外
+
+- 不在 Console 编辑页加「添加/移除 binding」UI — 改 `POST/DELETE /api/v1/agents/{id}/skills` 已有,gateway 直接支持,只是前端没把按钮接出来(P2-A 的 27 page 真实数据接通负责)
+- 不做 per-skill binding 列表分页 — 当前 binding 基数小(个位数 agent 共享同一 skill),全列表足够
+- 不做 binding 时间戳排序 — `_SkillBinding.created_at` 当前未填,默认排序按创建 id ASC 已足够稳定
 
 ---
 
