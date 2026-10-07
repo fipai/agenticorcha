@@ -84,7 +84,7 @@ agent/agent_factory.py(模型与沙箱装配)、agent/local_command_sandbox.py(�
 | **两用户 proot 隔离集成测试** | `test/test_proot_user_isolation.py` 6 case(workspace/tmp 各自 alice/bob + env_prefix + 并发 `touch`+`ls`);`@unittest.skipUnless(shutil.which("proot"))` 优雅跳过 | ✅ **2026-10-07 P0-B 修复**:macOS dev 本机 proot 缺 → skip;CI/Linux runner 跑真验证;详见 CHANGELOG §10 |
 | **Skill-Agent binding 多对多完整版 UI** | Console `SkillRefDto.agentIds[]` + `sharedCount`;gateway `GET /api/v1/skills/{id}/bindings`;前端 `Skills.jsx` 紫色 "共享" 徽章 + `AgentDetail.jsx` 编辑页徽章 | ✅ **2026-10-07 P1-A 修复**:Console UI 完整显示 binding 多对多;Java AgentServiceTest +5 case;详见 CHANGELOG §12 |
 | **`execute_managed.py` 下沉 execd** | `agent/sandbox_scripts/execute_managed.py` + `local_command_sandbox.py` | ✅ **2026-10-07 P1-B 修复**:Agent 侧 `_build_execute_managed_inline_command` + `SANDBOX_EXECUTE_MANAGED_INLINE_FALLBACK` 删除;新增 `SANDBOX_EXECD_NATIVE_CAPTURE` 开关 (默认 off) + `_execd_native_capture(user_id)` 双闸门 + `_extract_native_capture_meta(event)` 协议准备;execd Go 实现待外部;详见 CHANGELOG §13 |
-| **按技能 `required_env_keys` 过滤透传 env** | `local_command_sandbox.py` 透传 `SANDBOX_ENVS` JSON + 平台 env,未按技能收窄 | 现状靠 owned / proot 白名单隔离,代码无 TODO;Partner / 后台测试都不需要这层 |
+| **按技能 `required_env_keys` 过滤透传 env** | `agent/skill_selection.py` 加 `required_env_keys_for_skill` + `narrow_envs_by_required_keys`;`agent/local_command_sandbox.py` 加 `_skill_required_env_keys` 属性 + `set_skill_required_env_keys` setter + execute payload 窄化 | ✅ **2026-10-07 P1-C 修复**:`DEFAULT_ALWAYS_ON_ENV_KEYS = {MPLCONFIGDIR, PYTHONUNBUFFERED}` 始终保留;`required_env_keys` 来自 Skill SKILL.md frontmatter `metadata.required_env_keys`(JSON list);failing open(老 skill 无声明 → 行为不变);`test_skill_required_env_keys.py` 13 case 全过;详见 CHANGELOG §14 |
 | **Exec 前 deny-list 静态扫描** | `local_command_sandbox.py` 加 `DANGEROUS_EXEC_PATTERNS`(14 条 regex)+ `SANDBOX_EXEC_PRE_SCAN` 开关 + `scan_command_for_dangerous_patterns` + `execute()` 拦截 | ✅ **2026-10-07 P0-C 修复**:`exit_code=126` + `[SANDBOX_PRE_SCAN_DENIED]` prefix;`test_exec_pre_scan.py` 22 case;详见 CHANGELOG §11 |
 
 #### D2 — CHANGELOG §8 未完成项(2026-09-01 标记)
@@ -161,10 +161,11 @@ agent/agent_factory.py(模型与沙箱装配)、agent/local_command_sandbox.py(�
 - 风险: 改二进制;需要 execd 重建 + 灰度
 - **落地**: 删除 `_build_execute_managed_inline_command` (~280 行 Python heredoc) + `SANDBOX_EXECUTE_MANAGED_INLINE_FALLBACK` env 统一走 `sandbox_scripts/execute_managed.py`;新增 `SANDBOX_EXECD_NATIVE_CAPTURE` 开关 (默认 off) + `execd_native_capture_enabled_from_environment()` + `_execd_native_capture(user_id)` 双闸门;当 on 时 `execute()` 跳过 Python 包装,改为 `/command` payload 投递 `capture_output` 块 (`max_chars` / `max_lines` / `stdout_path` / `stderr_path` / `meta_event_type`);SSE 循环新增 `_extract_native_capture_meta(event)` 处理 `{"type": "execute_output_meta", ...}` 事件,dict 形态与 `_parse_execute_output_meta()` 同构;`test_execute_time_footer.py` +6 case;`docs/execute-managed-execd.md` 全量重写(协议 + 迁移注意);CHANGELOG §13
 
-#### P1-C 按技能 `required_env_keys` 过滤透传 env
+#### P1-C 按技能 `required_env_keys` 过滤透传 env ✅ (2026-10-07)
 - 范围: `skill_selection.py` 加 `required_env_keys` 校验;`local_command_sandbox.py` execute 时按当前技能收窄 `SANDBOX_ENVS`
 - 期望改动: 小(< 50 行 + 单测)
 - 价值: 沙箱 env 最小权限原则;防止 env 泄漏到不该有的技能
+- **落地**: `skill_selection.py` +`required_env_keys_for_skill(metadata)`(解析 `metadata.required_env_keys` JSON list,failing open)+ `narrow_envs_by_required_keys(envs, required_keys, *, always_on_keys)`(filter `required_keys ∪ DEFAULT_ALWAYS_ON_ENV_KEYS`,空 required → 全量)+ `SkillRequiredEnvKeys` TypedDict + `DEFAULT_ALWAYS_ON_ENV_KEYS = frozenset({"MPLCONFIGDIR", "PYTHONUNBUFFERED"})`;`local_command_sandbox.py` + `_skill_required_env_keys` 属性 + `set_skill_required_env_keys(keys)` setter(strip 空白 + dedupe → frozenset);`execute()` payload 段在 `_skill_required_env_keys` 非空时 narrow `merged_envs`;`test_skill_required_env_keys.py` 13 case 全过(`RequiredEnvKeysFromMetadata` 5 + `NarrowEnvsByRequiredKeys` 5 + `LocalCommandSandboxEnvNarrowing` 3);CHANGELOG §14
 
 ### P2 — 1-2 周专项
 

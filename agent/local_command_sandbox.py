@@ -58,6 +58,7 @@ from agent.output_guard import (
     STDOUT_SCAN_TAIL_CHARS,
 )
 from agent.skill_access import get_agent_request_scope, get_request_stream_log
+from agent.skill_selection import narrow_envs_by_required_keys
 from shared.stream_log import StreamLog
 
 logger = logging.getLogger(__name__)
@@ -2090,6 +2091,7 @@ class LocalCommandSandbox(BaseSandbox):
         )
         self._allow_overwrite = allow_overwrite
         self._envs: dict[str, str] = dict(envs or {})
+        self._skill_required_env_keys: frozenset[str] = frozenset()
         self._unavailable_message: str | None = None
         self._enable_proot = enable_proot
         self._visible_skills = tuple(
@@ -2133,6 +2135,23 @@ class LocalCommandSandbox(BaseSandbox):
             self._envs.update(envs)
         else:
             self._envs = dict(envs)
+
+    def set_skill_required_env_keys(self, keys: Iterable[str]) -> None:
+        """Phase P1-C: declare the union of ``required_env_keys`` across visible skills.
+
+        When set to a non-empty set, ``execute()`` drops env vars that are not
+        in this set or in :data:`DEFAULT_ALWAYS_ON_ENV_KEYS` before posting to
+        execd. Callers (typically the agent request scope) should refresh this
+        whenever the visible skill set changes.
+        """
+        normalized: set[str] = set()
+        for key in keys:
+            if not isinstance(key, str):
+                continue
+            stripped = key.strip()
+            if stripped:
+                normalized.add(stripped)
+        self._skill_required_env_keys = frozenset(normalized)
 
     @property
     def enable_proot(self) -> bool:
@@ -3035,6 +3054,14 @@ class LocalCommandSandbox(BaseSandbox):
                 "meta_event_type": "execute_output_meta",
             }
         merged_envs = self._merge_envs(envs)
+        if merged_envs and self._skill_required_env_keys:
+            # Phase P1-C: narrow to the union of required_env_keys across
+            # visible skills (plus DEFAULT_ALWAYS_ON_ENV_KEYS). Falling back
+            # to the full dict when no required keys were declared keeps
+            # legacy skills without frontmatter metadata working.
+            merged_envs = narrow_envs_by_required_keys(
+                merged_envs, self._skill_required_env_keys
+            )
         if merged_envs:
             payload["envs"] = merged_envs
         if effective_user is not None:

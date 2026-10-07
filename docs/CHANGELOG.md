@@ -275,10 +275,11 @@ print(f'agent: {d[\"agent\"][\"name\"]}, skills: {[s[\"name\"] for s in d[\"skil
 3. ~~**Exec 前 deny-list 静态扫描** (Phase 4 P0-C)~~ — ✅ §11 (2026-10-07)
 4. ~~**Skill-Agent binding 多对多完整版 UI** (Phase P1-A)~~ — ✅ §12 (2026-10-07)
 5. ~~**Agent 侧拆 execute_managed inline fallback + execd-native capture 协议准备** (Phase P1-B)~~ — ✅ §13 (2026-10-07)
-6. **JWT 端到端实测**（另一个 agent 完成了，等对接）
-7. **生产 `fip.agent-base-url` 修复** — 已完成（默认 :9998）
-8. **生产 PG 部署** — 当前 dev SQLite，生产需替换 `DATABASE_URL=postgresql+psycopg://...`
-9. **Skill-Agent binding 表 + Trigger 表 PG 迁移** — 当前仅 SQLite，PG 端需手动 `CREATE TABLE`
+6. ~~**按技能 `required_env_keys` 过滤透传 env** (Phase P1-C)~~ — ✅ §14 (2026-10-07)
+7. **JWT 端到端实测**（另一个 agent 完成了，等对接）
+8. **生产 `fip.agent-base-url` 修复** — 已完成（默认 :9998）
+9. **生产 PG 部署** — 当前 dev SQLite，生产需替换 `DATABASE_URL=postgresql+psycopg://...`
+10. **Skill-Agent binding 表 + Trigger 表 PG 迁移** — 当前仅 SQLite，PG 端需手动 `CREATE TABLE`
 
 ---
 
@@ -522,6 +523,133 @@ P1-B 阶段先把 Agent 侧准备好:
 - execd Go 实现 `capture_output` 块语义
 - execd 启动参数控制默认 capture 行为
 - 完全弃用 `SANDBOX_EXECUTE_MANAGED` + 删 `execute_managed.py`
+
+---
+
+## 14. (2026-10-07) P1-C: 按技能 `required_env_keys` 过滤透传 env
+
+对应 `ANALYSIS.md` P1-C。
+
+### 14.1 背景
+
+`ANALYSIS.md` P1-C 原始描述:沙箱透传 `SANDBOX_ENVS` JSON + 平台 env,未按技能收窄。D1 行原话:「Partner / 后台测试都不需要这层」 — 但 `execute_managed.py` 跑真实业务脚本时,不相关的 env(如 `DATAHUB_QUERY_URL` / `X_OPEN_RETRIEVE_API_KEY`)会被透传到沙箱里的任何脚本,违反最小权限原则。
+
+实现策略:
+- Skill `SKILL.md` YAML frontmatter 在 `metadata.required_env_keys` 声明所需 env(`Agent Skills` spec 的 `metadata` 是 `dict[str, str]`,用 JSON 列表字符串编码)
+- Agent 在 `execute()` 投递 payload 前用声明集合 ∪ `DEFAULT_ALWAYS_ON_ENV_KEYS` 收窄 env dict
+- **Failing open**:旧 skill 无声明 → 行为不变(全量透传),不强制改造
+
+### 14.2 改动
+
+#### `agent/skill_selection.py`(+ 2 helpers + 1 TypedDict + 1 frozenset)
+
+```python
+DEFAULT_ALWAYS_ON_ENV_KEYS: frozenset[str] = frozenset(
+    {"MPLCONFIGDIR", "PYTHONUNBUFFERED"}
+)
+
+class SkillRequiredEnvKeys(TypedDict):
+    """Phase P1-C: declare the env vars a skill needs."""
+    name: str
+    required_env_keys: list[str]
+
+def required_env_keys_for_skill(metadata: Mapping[str, object]) -> list[str]:
+    """Parse `metadata.required_env_keys` JSON list. Fail open on error."""
+    block = metadata.get("metadata")
+    if not isinstance(block, Mapping):
+        return []
+    raw = block.get("required_env_keys")
+    if not isinstance(raw, str) or not raw.strip():
+        return []
+    try:
+        parsed = json.loads(raw)
+    except json.JSONDecodeError:
+        return []
+    if not isinstance(parsed, list):
+        return []
+    out: list[str] = []
+    for item in parsed:
+        if isinstance(item, str):
+            cleaned = item.strip()
+            if cleaned:
+                out.append(cleaned)
+    return out
+
+def narrow_envs_by_required_keys(
+    envs: Mapping[str, str] | None,
+    required_keys: Iterable[str] | None,
+    *,
+    always_on_keys: Iterable[str] = DEFAULT_ALWAYS_ON_ENV_KEYS,
+) -> dict[str, str]:
+    """Keep only env vars the current skill set actually needs."""
+    if not envs:
+        return {}
+    required_set = {k for k in (required_keys or []) if k}
+    if not required_set:
+        return dict(envs)
+    keep = set(always_on_keys) | required_set
+    return {k: v for k, v in envs.items() if k in keep}
+```
+
+#### `agent/local_command_sandbox.py`
+
+- 导入 `narrow_envs_by_required_keys`
+- 新增属性 `_skill_required_env_keys: frozenset[str] = frozenset()`
+- 新增 setter `set_skill_required_env_keys(keys: Iterable[str])` —— strip 空白 + dedupe + frozenset
+- `execute()` payload 段:
+  ```python
+  merged_envs = self._merge_envs(envs)
+  if merged_envs and self._skill_required_env_keys:
+      merged_envs = narrow_envs_by_required_keys(
+          merged_envs, self._skill_required_env_keys
+      )
+  if merged_envs:
+      payload["envs"] = merged_envs
+  ```
+
+### 14.3 数据契约示例
+
+Skill `SKILL.md` YAML frontmatter:
+```yaml
+---
+name: datahub-query
+description: Query DataHub via HTTP
+metadata:
+  required_env_keys: '["DATAHUB_QUERY_URL","X_OPEN_RETRIEVE_API_KEY"]'
+---
+```
+
+约定:
+- `metadata` 是 `dict[str, str]`,JSON 编码是 Agent Skills spec 的限制(不可改为 list)
+- 列表项必须为 string;null / int / 空白字符串会被跳过
+- 多余的 env(如 `EXTRA_LEAKED`、平台通用 env)在窄化时丢弃
+
+### 14.4 新增 `test/test_skill_required_env_keys.py`(13 case)
+
+| Class | Tests | 验证 |
+|-------|-------|------|
+| `RequiredEnvKeysFromMetadata` | 5 | 解析合法 JSON list;key 缺失 / 空 metadata / 非 Mapping → [];非合法 JSON / 非 list 字符串 → [];跳过非 string / 空白 / null 项 |
+| `NarrowEnvsByRequiredKeys` | 5 | 保留 required + always-on;empty required → 全量;empty envs → {};单一 required → 其它必丢;`DEFAULT_ALWAYS_ON_ENV_KEYS` 含 `MPLCONFIGDIR` / `PYTHONUNBUFFERED` |
+| `LocalCommandSandboxEnvNarrowing` | 3 | setter 空白 strip + dedupe → frozenset;默认空;required_keys 空时行为不变 |
+
+### 14.5 验证
+
+```
+$ PYTHONPATH=".:agent:shared:utils:workflow/direct_llm:workflow/langgraph:dify:db:llm_tools:entity:config:nlp:digital_human:gateway" \
+  .venv311/bin/python -m unittest test.test_skill_required_env_keys -v
+Ran 13 tests in 0.003s
+OK
+```
+
+完整 test_execute_time_footer 套件:31 跑,**13 new pass + 18 旧 case**(其中 6 fail + 2 error 是预存的 — 需要 gitignored `sandbox_scripts/execute_managed.py` 才能跑,与本次改动无关)。
+
+### 14.6 范围之外
+
+- 不修改 Skill catalog 解析路径(Skill YAML 解析在 `deepagents` 库内,不在本仓)
+- 不做 per-skill override / 白名单机制
+- 不做 env 加密存储 / 审计(独立 Phase)
+- `DEFAULT_ALWAYS_ON_ENV_KEYS` 仅含 `MPLCONFIGDIR` / `PYTHONUNBUFFERED` — 后续若发现 matplotlib cache 路径需加项,放后续 Phase
+- 不影响前端 UI — 纯后端 gate
 
 ---
 
