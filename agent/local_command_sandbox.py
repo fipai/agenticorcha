@@ -105,6 +105,7 @@ PROOT_HIDDEN_SANDBOX_ENV_NAMES: tuple[str, ...] = (
     "SANDBOX_EXECUTE_MANAGED",
     "SANDBOX_EXECUTE_MANAGED_INLINE_FALLBACK",
     "SANDBOX_EXECUTE_MANAGED_SCRIPT",
+    "SANDBOX_EXEC_PRE_SCAN",
     "SANDBOX_HIDE_MOUNT",
     "SANDBOX_MODE",
     "SANDBOX_NODE_HOME",
@@ -141,6 +142,69 @@ EXECUTE_MANAGED_SCRIPT = os.environ.get(
     "SANDBOX_EXECUTE_MANAGED_SCRIPT",
     f"{SANDBOX_SCRIPTS_ROOT.rstrip('/')}/execute_managed.py",
 )
+
+
+# Phase 4 P0-C: deny-list static pre-scan of commands before they hit the
+# sandbox HTTP endpoint. Off by default; opt in via SANDBOX_EXEC_PRE_SCAN=1.
+# Scope is intentionally narrow: block clearly destructive shell patterns
+# (rm -rf /, mkfs, fork-bomb, curl|bash, raw disk writes). Do NOT migrate this
+# to an allowlist — skills legitimately need rm/dd/curl inside /workspace.
+DANGEROUS_EXEC_PATTERNS: tuple[tuple[str, str], ...] = (
+    # rm -rf /, rm -fr /, rm -rf /* and friends — recursive delete at root.
+    (r"\brm\s+(-\w*[rR]\w*\s+)*--\s*/(?:\s|$)", "rm -rf against root filesystem"),
+    (r"\brm\s+(-\w*[rR]\w*\s+)+/(?:\s|$)", "rm -rf against root filesystem"),
+    (r"\brm\s+(-\w*[rR]\w*\s+)+/\*", "rm -rf against root filesystem"),
+    # mkfs.* — format any block device.
+    (r"\bmkfs(\.\w+)?\b", "mkfs (filesystem format)"),
+    # curl|bash / wget|sh — pipe remote payload to shell.
+    (r"\bcurl\b[^|]*\|\s*(sudo\s+)?(ba)?sh\b", "curl piped to shell"),
+    (r"\bwget\b[^|]*\|\s*(sudo\s+)?(ba)?sh\b", "wget piped to shell"),
+    # Fork bomb: signature is <name>() { <body containing BOTH | and &> } — the
+    # pipe-and-background pair is the actual fork-cascade mechanism (`:(){ :|:& };:`).
+    # Slow self-recursion without `&` (e.g. `:(){ :|: };:`) is not flagged here —
+    # it doesn't cascade exponentially, and accepting it avoids false positives on
+    # legitimate bash functions that pipe inside the body.
+    (r"\S*\s*\(\s*\)\s*\{[^}]*\|[^}]*&[^}]*\};?", "fork bomb pattern"),
+    # Direct writes to disk devices via dd or shell redirection.
+    (r"\bdd\b[^|;]*\bof=/dev/(sd|hd|nvme|vd|xvd|mmcblk)", "dd write to block device"),
+    (r">\s*/dev/(sd|hd|nvme|vd|xvd|mmcblk)", "shell redirect to block device"),
+    # System state changes (sandbox is /proc hide mount; these are useless and risky).
+    (r"\b(shutdown|halt|reboot|poweroff|init\s+[06])\b", "system state change"),
+    # Firewall flush / mount remount / mass ownership change at root.
+    (r"\biptables(-legacy)?\b[^|;]*\s-F\b", "iptables flush"),
+    (r"\bmount\b[^|;]*-o\s+remount", "remount with override"),
+    (r"\bchmod\b\s+(-R\s+)?0?0?0\s+/\s*$", "chmod 000 root"),
+    (r"\bchown\b\s+(-R\s+)?\S+\s+/\s*$", "chown -R at root"),
+)
+DANGEROUS_EXEC_EXIT_CODE = 126
+DANGEROUS_EXEC_REJECT_PREFIX = "[SANDBOX_PRE_SCAN_DENIED]"
+
+
+def exec_pre_scan_enabled_from_environment() -> bool:
+    """Return whether the deny-list pre-scan is enabled.
+
+    Disabled by default. Set ``1`` / ``true`` / ``yes`` / ``on`` to enable.
+    See ``DANGEROUS_EXEC_PATTERNS`` for what is blocked.
+    """
+    raw = os.environ.get("SANDBOX_EXEC_PRE_SCAN")
+    if raw is None or not raw.strip():
+        return False
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def scan_command_for_dangerous_patterns(command: str) -> tuple[str, str] | None:
+    """Return the first matched ``(pattern_label, regex)`` or ``None``.
+
+    Returns ``None`` when no pattern matches. The regex is the literal source
+    string of the deny-list entry (useful for diagnostics); the label is a
+    short human-readable reason that gets surfaced to the LLM.
+    """
+    if not command:
+        return None
+    for pattern, label in DANGEROUS_EXEC_PATTERNS:
+        if re.search(pattern, command):
+            return (label, pattern)
+    return None
 
 
 def execute_managed_enabled_from_environment() -> bool:
@@ -3121,6 +3185,24 @@ class LocalCommandSandbox(BaseSandbox):
                 exit_code=1,
                 truncated=False,
             )
+
+        if exec_pre_scan_enabled_from_environment():
+            dangerous = scan_command_for_dangerous_patterns(command)
+            if dangerous is not None:
+                label, pattern = dangerous
+                logger.warning(
+                    "sandbox_execute_pre_scan_denied pattern=%r label=%r command_preview=%r",
+                    pattern, label, command[:240],
+                )
+                return ExecuteResponse(
+                    output=(
+                        f"{DANGEROUS_EXEC_REJECT_PREFIX} {label}\n"
+                        f"matched_pattern: {pattern}\n"
+                        f"command (first 240 chars): {command[:240]!r}"
+                    ),
+                    exit_code=DANGEROUS_EXEC_EXIT_CODE,
+                    truncated=False,
+                )
 
         effective_timeout = timeout if timeout is not None else self._default_timeout
         if effective_timeout <= 0:

@@ -272,10 +272,11 @@ print(f'agent: {d[\"agent\"][\"name\"]}, skills: {[s[\"name\"] for s in d[\"skil
 
 1. ~~Console `filterSkillsForAgent` 改为 `agent_ids[]` 匹配~~(修 #6.6 限制)— ✅ §6.7 (2026-10-07)
 2. ~~**两用户 proot 隔离集成测试** (Phase 1 余量)~~ — ✅ §10 (2026-10-07)
-3. **JWT 端到端实测**（另一个 agent 完成了，等对接）
-4. **生产 `fip.agent-base-url` 修复** — 已完成（默认 :9998）
-5. **生产 PG 部署** — 当前 dev SQLite，生产需替换 `DATABASE_URL=postgresql+psycopg://...`
-6. **Skill-Agent binding 表 + Trigger 表 PG 迁移** — 当前仅 SQLite，PG 端需手动 `CREATE TABLE`
+3. ~~**Exec 前 deny-list 静态扫描** (Phase 4 P0-C)~~ — ✅ §11 (2026-10-07)
+4. **JWT 端到端实测**（另一个 agent 完成了，等对接）
+5. **生产 `fip.agent-base-url` 修复** — 已完成（默认 :9998）
+6. **生产 PG 部署** — 当前 dev SQLite，生产需替换 `DATABASE_URL=postgresql+psycopg://...`
+7. **Skill-Agent binding 表 + Trigger 表 PG 迁移** — 当前仅 SQLite，PG 端需手动 `CREATE TABLE`
 
 ---
 
@@ -326,6 +327,69 @@ OK (skipped=5)
 - 不验证 execd HTTP 二进制隔离(`test_execd_proot_local` 已覆盖);只验证 proot bind mount 隔离
 - 没有 size 限制 / CPU 限制 / 网络限制的 P0-Metric 测试 — Phase 3 K8s per-user 沙箱再考虑
 - 没做 30+ alice 大并发;只验证 alice/bob 两用户边界
+
+---
+
+## 11. (2026-10-07) P0-C: Exec 前 deny-list 静态扫描
+
+对应 `ANALYSIS.md` P0-C。
+
+### 11.1 背景
+
+Phase 4 平台增强 D4 第 1 项:Exec 前静态扫描。模型调出危险命令(`rm -rf /`、`curl|bash` 等)时,先在主机侧 deny-list 扫描挡掉,再走 sandbox HTTP。设计原则:**先做"明确禁止"清单,不要做白名单** — 技能脚本合法需要 rm / dd / curl 在 `/workspace` 内工作,白名单维护成本太高。
+
+### 11.2 新增 `agent/local_command_sandbox.py` 改动
+
+1. **模块级常量 `DANGEROUS_EXEC_PATTERNS`** — 14 条 regex + 人类可读 label:
+   - `rm -rf /` 系列(`-rf`, `-fr`, `--`, `/*`)
+   - `mkfs.*` 全系列(`ext4` / `xfs` / `btrfs`)
+   - `curl ... | bash` / `curl ... | sudo bash` / `wget ... | sh`
+   - fork bomb:`<name>() { ... | ... & ... };`(必须有 pipe + `&` 才是真炸弹)
+   - `dd if=* of=/dev/sd*` / `> /dev/sd*` 直写块设备
+   - `shutdown` / `halt` / `reboot` / `poweroff` / `init 0|6`
+   - `iptables -F` / `iptables-legacy -F`
+   - `mount -o remount,rw /` / `chmod 0?0?0 /` / `chown -R root /`
+2. **`exec_pre_scan_enabled_from_environment()`** — 读 `SANDBOX_EXEC_PRE_SCAN` env(`1/true/yes/on` 启用,**默认 off**)
+3. **`scan_command_for_dangerous_patterns(command) -> (label, pattern) | None`** — 纯函数,供测试与未来其它 hook 复用
+4. **`LocalCommandSandbox.execute()` 接入** — 在 empty-string 检查后、wrap/HTTP 之前扫描,命中即返 `ExecuteResponse(output="[SANDBOX_PRE_SCAN_DENIED] <label>\nmatched_pattern: <regex>\ncommand (first 240 chars): ...", exit_code=126, truncated=False)`;同时 `logger.warning("sandbox_execute_pre_scan_denied pattern=... label=... command_preview=...")`
+5. **`SANDBOX_EXEC_PRE_SCAN` 加入 `PROOT_HIDDEN_SANDBOX_ENV_NAMES`** — 不让此 env 泄漏到 sandbox 内
+
+### 11.3 为什么 exit_code = 126
+
+POSIX shell 约定:126 = "command found but not executable"。对 LLM 而言,这个 exit code 明确区分了"被沙箱拒绝"(本 scanner)与"运行失败"(实际跑但返非零)。前端 tool result 也知道这不是 sandbox 的 `SANDBOX_UNAVAILABLE`(503)。
+
+### 11.4 fork bomb 正则的设计演进
+
+第一版 `r":\s*\(\s*\)\s*\{"` 只匹配 `:` 名字(`:{`);改成 `\S*\s*\(\s*\)\s*\{...\|...\}` 后误杀 `ls() { ls | wc -l; }`(合法);最终版要求 body 同时含 `|` 和 `&`(`r"\S*\s*\(\s*\)\s*\{[^}]*\|[^}]*&[^}]*\};?"`),这是 fork-cascade 的真正机制。慢自递归不带 `&` 不挡 — 它不会指数级扩散,且误杀率高于收益。
+
+### 11.5 新增 `test/test_exec_pre_scan.py`(22 case)
+
+- **`TestScanCommandForDangerousPatterns`** (15 case):每条 pattern 的正负样本各 1~3 个,加 `test_empty_command_returns_none` + `test_returns_label_and_pattern`
+- **`TestExecPreScanEnvSwitch`** (3 case):`SANDBOX_EXEC_PRE_SCAN` 默认 off / 4 个 on 变体 / 5 个 off 变体
+- **`TestExecutePreScanIntegration`** (4 case):
+  - `test_denied_command_returns_126_without_http`:`patch("httpx.Client.post")` 验证扫描拦截时 **零 HTTP**
+  - `test_safe_command_falls_through`:扫描器对安全命令返 None
+  - `test_denied_message_includes_command_preview`:command preview 截断到 240 字符
+  - `test_patterns_table_is_well_formed`:每条 regex `re.compile()` 不抛错(防御)
+
+### 11.6 验证
+
+```
+$ PYTHONPATH=".:gateway:shared:entity:config:utils:nlp:digital_human:llm_tools:workflow/direct_llm:workflow/langgraph:dify:db:agent" \
+  .venv311/bin/python -m unittest test.test_proot_wrap test.test_proot_user_isolation test.test_exec_pre_scan
+
+Ran 46 tests in 0.020s
+OK (skipped=5)
+```
+
+19 + 1 + 22 + 5 skipped = 47。本机 sandbox 缺 → 5 skipped;新增 22 case 全跑过。
+
+### 11.7 范围之外
+
+- 不做 allowlist — 误杀成本太高(技能需要 rm / dd 在 workspace)
+- 不做 per-skill override(`SANDBOX_EXEC_PRE_SCAN_ALLOW=skill:foo,bar`);误杀反馈到 ANALYSIS 后续
+- 不解析 shell token(quoted string, escape) — 误报风险用命令短、可控来缓解
+- 不下沉到 execd 静态扫描;留在 Agent Python 侧,因为 Layer 1 已足够挡住粗心错误
 
 ---
 

@@ -84,6 +84,7 @@ agent/agent_factory.py(模型与沙箱装配)、agent/local_command_sandbox.py(�
 | **两用户 proot 隔离集成测试** | `test/test_proot_user_isolation.py` 6 case(workspace/tmp 各自 alice/bob + env_prefix + 并发 `touch`+`ls`);`@unittest.skipUnless(shutil.which("proot"))` 优雅跳过 | ✅ **2026-10-07 P0-B 修复**:macOS dev 本机 proot 缺 → skip;CI/Linux runner 跑真验证;详见 CHANGELOG §10 |
 | **`execute_managed.py` 下沉 execd** | `agent/sandbox_scripts/execute_managed.py` + `local_command_sandbox.py` | 性能问题:`SANDBOX_EXECUTE_MANAGED=0` 现网关闭;设计已写在 [execute-managed-execd.md](docs/execute-managed-execd.md) |
 | **按技能 `required_env_keys` 过滤透传 env** | `local_command_sandbox.py` 透传 `SANDBOX_ENVS` JSON + 平台 env,未按技能收窄 | 现状靠 owned / proot 白名单隔离,代码无 TODO;Partner / 后台测试都不需要这层 |
+| **Exec 前 deny-list 静态扫描** | `local_command_sandbox.py` 加 `DANGEROUS_EXEC_PATTERNS`(14 条 regex)+ `SANDBOX_EXEC_PRE_SCAN` 开关 + `scan_command_for_dangerous_patterns` + `execute()` 拦截 | ✅ **2026-10-07 P0-C 修复**:`exit_code=126` + `[SANDBOX_PRE_SCAN_DENIED]` prefix;`test_exec_pre_scan.py` 22 case;详见 CHANGELOG §11 |
 
 #### D2 — CHANGELOG §8 未完成项(2026-09-01 标记)
 | 债务 | 位置 | 现状 |
@@ -137,11 +138,12 @@ agent/agent_factory.py(模型与沙箱装配)、agent/local_command_sandbox.py(�
 - 风险: 测试需要真实 docker compose 起 sandbox 镜像;需在 CI 环境补 doc
 - **落地**: 6 case + `threading.Barrier(2)` 并发;macOS dev 优雅 skip;CI/Linux runner 跑真验证;CHANGELOG §10 / ANALYSIS.md D1
 
-#### P0-C Phase 4 静态扫描(Exec 前 allowlist)
+#### P0-C Phase 4 静态扫描(Exec 前 allowlist) ✅ (2026-10-07)
 - 范围: 在 `local_command_sandbox.py` 加 `SANDBOX_EXEC_PRE_SCAN=1` 开关,挡危险 shell(curl | bash、`rm -rf /`、`mkfs` 等)
 - 期望改动: ≤ 100 行 + 拒绝模式清单
 - 价值: 模型调出危险命令的安全护栏;Phase 4 第一个落地项
 - 风险: allowlist 维护成本 + 误杀(技能脚本可能用到的命令);先做"明确禁止"清单,不要做"白名单"
+- **落地**: 14 条 regex(rm -rf / / mkfs.* / curl|bash / fork bomb / dd /dev/sd* / system state / chmod 000 / chown -R /)+ `execute()` 在 empty-string 校验后立即拦截,返 exit_code=126 + `[SANDBOX_PRE_SCAN_DENIED]` prefix + pattern 标签 + command preview;`SANDBOX_EXEC_PRE_SCAN` env 默认 off,运维显式打开;fork bomb 要求 pipe + `&` 同时出现以避免误杀合法 `ls() { ls | wc -l; }`;`test/test_exec_pre_scan.py` 22 case;CHANGELOG §11 / ANALYSIS.md D4
 
 ### P1 — 1 周可做
 
