@@ -50,10 +50,10 @@ SPA(具体见 `../deploy/nginx/orcha.fipai.cn.conf`,M3 阶段产出)。
 - api 客户端:简化版 `services/api.js`,沿用主前端的 `credentials: 'include'`
   + `withCredentials` 模式
 
-## TODO
+## 当前状态
 
-- [ ] 把 27 个占位 page 替换为真实数据 (M2 后续 / 跨会话)
-- [ ] DashboardOverview 接入 `/api/v1/dashboard/overview`
-- [ ] AgentsList 接入 `/api/v1/agents` + 创建/删除
+- [x] Agent 列表、创建、详情配置、Skill 绑定、草稿保存、发布
+- [x] 发布配置通过 `agent_id` 进入用户对话运行时
+- [ ] 知识库、Tool、MCP、Workflow、运行监控逐步接入
 - [ ] 老 `console-backend/agenticorcha-console-web/src/main/resources/static/index.html`
       在 M6 阶段删除(本工程 dist/ 替代)

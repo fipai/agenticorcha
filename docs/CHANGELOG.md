@@ -1585,6 +1585,34 @@ bash scripts/dev-start.sh start|stop|restart|status|health
 
 ---
 
+## 27. (2026-10-07) console-frontend: AgentDetail route + Sidebar 收窄到 Builder + README 状态更新
+
+承接 P2-A(占位 page 全部接通)后,console-frontend 的导航和文档清理。
+
+### 27.1 改动
+
+**`console-frontend/src/App.jsx`** — 加 `agents/:id` route 给 AgentDetail。`App.jsx` import 路径不变。
+
+**`console-frontend/src/components/layout/Sidebar.jsx`** — 4 个 tab(dashboard / builder / runtime / platform)+ 30+ 子菜单 → 1 个 tab(智能体构建)+ 2 个子菜单(智能体列表 / 创建智能体)。其他 page 仍可通过直接 URL 访问。
+
+理由:Phase 6 主流程是"配置 Agent → 发布 → 用户对话",Sidebar 只暴露最高频入口(列表 + 创建)。其他 page 在 Builder 完善后逐步加回。
+
+**`console-frontend/README.md`** — "TODO" 段 → "当前状态":把已完成项(Agent 列表 / 创建 / 详情配置 / Skill 绑定 / 草稿 / 发布)标 [x],遗留项(知识库 / Tool / MCP / Workflow / 运行监控)标 [ ]。
+
+### 27.2 验证
+
+- `pnpm build` ✓ 88 modules,1.10s,JS 367 KB / gzip 92 KB
+- App.jsx 路由表完整,所有 page 仍可访问(`/builder/channels` `/runtime/optimize` `/platform/audit` 等 URL 直达可用)
+- Sidebar 收窄后 1 tab + 2 child,首屏更聚焦
+
+### 27.3 范围之外
+
+- Sidebar 完整版还原 — P3,等 Builder Phase 完成度到 80% 再回
+- 按权限动态 Sidebar 项 — P3
+- 全局 Header 改造(用户头像 / 租户切换)— P3
+
+---
+
 ## 9. 文档索引
 
 | 主题 | 文档 |

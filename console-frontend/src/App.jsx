@@ -8,6 +8,7 @@ import DashboardAnalytics from './pages/dashboard/DashboardAnalytics'
 
 import AgentsList from './pages/builder/AgentsList'
 import AgentCreate from './pages/builder/AgentCreate'
+import AgentDetail from './pages/builder/AgentDetail'
 import Channels from './pages/builder/Channels'
 import Models from './pages/builder/Models'
 import Skills from './pages/builder/Skills'
@@ -59,6 +60,7 @@ export default function App() {
           <Route index element={<Navigate to="agents" replace />} />
           <Route path="agents"     element={<AgentsList />} />
           <Route path="agents/new" element={<AgentCreate />} />
+          <Route path="agents/:id" element={<AgentDetail />} />
           <Route path="channels"   element={<Channels />} />
           <Route path="models"     element={<Models />} />
           <Route path="skills"     element={<Skills />} />
