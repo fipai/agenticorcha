@@ -5,13 +5,18 @@ idempotent：每次执行会先清表再填，避免重复。
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from .database import init_db, session_scope
 from .models import (
     Agent,
     Artifact,
+    Channel,
+    ConfigKV,
+    EvalResult,
+    EvalRun,
     LlmConfig,
+    McpServer,
     Message,
     Notification,
     Resource,
@@ -19,6 +24,8 @@ from .models import (
     Skill,
     SkillBinding,
     Task,
+    Tenant,
+    TokenUsage,
     Trigger,
     User,
 )
@@ -41,6 +48,9 @@ def seed_all(*, force: bool = True) -> None:
         if force:
             # 按外键反序清（避免 cascade 不全导致失败）
             for cls in (
+                TokenUsage, Message, Session,
+                EvalResult, EvalRun,
+                ConfigKV, Channel, McpServer, Tenant,
                 SkillBinding, Trigger, Notification, Task, Artifact,
                 LlmConfig, Resource, Skill, Agent, User,
             ):
@@ -66,6 +76,264 @@ def seed_all(*, force: bool = True) -> None:
                 role="user",
                 avatar="fa-user-tie",
                 avatar_color="#0EA5E9",
+            ),
+        ])
+        # 显式 flush:token_usage / sessions.user_id 等下游表有 FK → users,
+        # autoflush=False 下 commit 不会按依赖排序,这里先 flush 落库
+        s.flush()
+
+        # ── tenants ─────────────────────────────────────────────
+        import json as _json
+        s.add_all([
+            Tenant(
+                id=1,
+                name="default",
+                display_name="默认租户",
+                plan="enterprise",
+                status="active",
+                quota_config=_json.dumps({
+                    "tokens_per_day": 5_000_000,
+                    "agents_max": 50,
+                    "sessions_per_month": 100_000,
+                }, ensure_ascii=False),
+                billing_email="ops@nongxin.local",
+                contact_name="平台管理员",
+                note="dev 单租户基线",
+            ),
+            Tenant(
+                id=2,
+                name="demo-corp",
+                display_name="Demo 公司",
+                plan="pro",
+                status="active",
+                quota_config=_json.dumps({
+                    "tokens_per_day": 500_000,
+                    "agents_max": 10,
+                    "sessions_per_month": 10_000,
+                }, ensure_ascii=False),
+                billing_email="ops@demo-corp.local",
+                contact_name="李四",
+            ),
+            Tenant(
+                id=3,
+                name="beta-test",
+                display_name="Beta 客户",
+                plan="starter",
+                status="suspended",
+                quota_config=_json.dumps({
+                    "tokens_per_day": 100_000,
+                    "agents_max": 3,
+                }, ensure_ascii=False),
+                billing_email="contact@beta.local",
+                note="试用账号 · 暂停等续费",
+            ),
+        ])
+
+        # ── mcp_servers ──────────────────────────────────────────
+        s.add_all([
+            McpServer(
+                id=1,
+                name="filesystem",
+                display_name="本地文件系统",
+                description="本地文件系统读写(stdio)",
+                transport="stdio",
+                url=None,
+                env_config='{"command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "/tmp"]}',
+                tools_json='[{"name": "read_file", "description": "读取文件"}, {"name": "write_file", "description": "写文件"}]',
+                enabled=True, status="healthy",
+            ),
+            McpServer(
+                id=2,
+                name="github",
+                display_name="GitHub API",
+                description="GitHub issues / PR / repo(sse)",
+                transport="sse",
+                url="http://mcp-github.local:8080/sse",
+                tools_json='[{"name": "create_issue"}, {"name": "list_repos"}]',
+                enabled=True, status="unknown",
+            ),
+            McpServer(
+                id=3,
+                name="web-fetch",
+                display_name="Web 抓取",
+                description="HTTP 抓取(http)",
+                transport="http",
+                url="http://mcp-fetch.local:9090",
+                tools_json='[]',
+                enabled=False, status="unconfigured",
+                last_error="禁用 · 待启用",
+            ),
+        ])
+
+        # ── channels ─────────────────────────────────────────────
+        s.add_all([
+            Channel(
+                id=1,
+                name="ops-webhook",
+                display_name="Ops Webhook",
+                type="webhook",
+                config_json='{"url": "https://hooks.ops.example/agent"}',
+                agents_json='["销售分析", "周报生成"]',
+                enabled=True, status="healthy",
+                note="Agent 输出回传运维平台",
+            ),
+            Channel(
+                id=2,
+                name="dev-slack",
+                display_name="Dev #agents 频道",
+                type="slack",
+                config_json='{"token": "xoxb-***", "channel": "#agents"}',
+                agents_json='["销售分析", "财报解读", "智能客服"]',
+                enabled=True, status="unknown",
+            ),
+            Channel(
+                id=3,
+                name="alerts-email",
+                display_name="报警邮件",
+                type="email",
+                config_json='{"smtp": "smtp.example.com", "from": "alert@example.com", "to": ["ops@example.com"]}',
+                agents_json='["运维助手"]',
+                enabled=False, status="unconfigured",
+                last_error="禁用 · 等待 SMTP 测试通过",
+            ),
+        ])
+
+        # ── config_kv ───────────────────────────────────────────
+        s.add_all([
+            ConfigKV(
+                id=1,
+                key="rag.chunk_size",
+                value="512",
+                value_type="int",
+                category="rag",
+                description="RAG 文档切块大小(字符)",
+            ),
+            ConfigKV(
+                id=2,
+                key="rag.top_k",
+                value="5",
+                value_type="int",
+                category="rag",
+                description="RAG 召回 top_k",
+            ),
+            ConfigKV(
+                id=3,
+                key="feature.new_agent_v3_enabled",
+                value="true",
+                value_type="bool",
+                category="feature",
+                description="新 Agent v3 上线开关(灰度用)",
+            ),
+            ConfigKV(
+                id=4,
+                key="feature.competitor_canary_percent",
+                value="10",
+                value_type="int",
+                category="feature",
+                description="竞品监控灰度比例 (%)",
+            ),
+            ConfigKV(
+                id=5,
+                key="limit.daily_tokens_per_user",
+                value="100000",
+                value_type="int",
+                category="limit",
+                description="每用户每日 Token 上限",
+            ),
+            ConfigKV(
+                id=6,
+                key="alert.slow_query_ms",
+                value="3000",
+                value_type="int",
+                category="alert",
+                description="慢查询阈值(ms)",
+            ),
+            ConfigKV(
+                id=7,
+                key="llm.primary_model",
+                value="claude-3-5-sonnet",
+                value_type="str",
+                category="llm",
+                description="主 LLM 模型 ID",
+            ),
+            ConfigKV(
+                id=8,
+                key="llm.fallback_api_key",
+                value="sk-xxxx-placeholder",
+                value_type="str",
+                category="llm",
+                is_secret=True,
+                description="备用 LLM API Key(secret)",
+            ),
+        ])
+
+        # ── eval_runs + eval_results ────────────────────────────
+        # 两条历史 eval run 撑起 Optimize 页右边的表格
+        now = datetime.utcnow()
+        s.add_all([
+            EvalRun(
+                id=1,
+                name="销售分析 baseline v3.0",
+                target_kind="agent",
+                target_id=1,
+                target_name="销售分析",
+                dataset_name="qa-50",
+                dataset_size=50,
+                dataset_passed=42,
+                score=82,
+                metrics_json='{"avg_score": 82, "pass_rate": 84.0, "latency_p50_ms": 1200}',
+                status="completed",
+                triggered_by="scheduled",
+                started_at=now - timedelta(days=2),
+                finished_at=now - timedelta(days=2, hours=-1),
+                created_at=now - timedelta(days=2),
+                note="上周基线",
+            ),
+            EvalRun(
+                id=2,
+                name="智能客服 regression check",
+                target_kind="agent",
+                target_id=4,
+                target_name="智能客服",
+                dataset_name="regression-100",
+                dataset_size=100,
+                dataset_passed=68,
+                score=72,
+                metrics_json='{"avg_score": 72, "pass_rate": 68.0, "latency_p50_ms": 800}',
+                status="completed",
+                triggered_by="console",
+                started_at=now - timedelta(days=1),
+                finished_at=now - timedelta(days=1, hours=-1),
+                created_at=now - timedelta(days=1),
+                note="回归测试 — 略微下滑",
+            ),
+        ])
+        s.flush()
+        s.add_all([
+            EvalResult(
+                run_id=1, case_id="q1", question="上月华东销售?",
+                expected="华东 上月 销售", actual="上月华东销售约 1.2 亿,环比增长 8%。",
+                score=100, passed=True, latency_ms=1100, tokens_used=420,
+            ),
+            EvalResult(
+                run_id=1, case_id="q2", question="top10 产品?",
+                expected="top10 产品", actual="top10 产品贡献了 60% 的 GMV。",
+                score=100, passed=True, latency_ms=1300, tokens_used=510,
+            ),
+            EvalResult(
+                run_id=1, case_id="q3", question="客户总数?",
+                expected="客户 总数", actual="目前活跃客户 12.4 万。",
+                score=80, passed=True, latency_ms=950, tokens_used=380,
+            ),
+            EvalResult(
+                run_id=2, case_id="r1", question="退货流程?",
+                expected="退货 流程 时效", actual="退货流程需要 3 个工作日。",
+                score=80, passed=True, latency_ms=700, tokens_used=290,
+            ),
+            EvalResult(
+                run_id=2, case_id="r2", question="发票申请?",
+                expected="发票 申请 流程", actual="可以申请电子发票。",
+                score=50, passed=False, latency_ms=800, tokens_used=310,
             ),
         ])
 
@@ -248,6 +516,41 @@ def seed_all(*, force: bool = True) -> None:
             api_key="",
         ))
 
+        # ── token_usage(过去 30 天按天散落,撑起 DashboardToken 曲线)───────────
+        import random
+        rng = random.Random(42)
+        agent_names = ["销售分析", "财报解读", "周报生成", "智能客服", "运维助手", "舆情分析"]
+        providers = [("anthropic", "claude-3-5-sonnet"), ("openai", "gpt-4o-mini"),
+                     ("deepseek", "deepseek-chat"), ("anthropic", "claude-3-haiku")]
+        now = datetime.utcnow()
+        rows = []
+        for d in range(30):
+            day = now - timedelta(days=29 - d)
+            # 每天 5-20 次调用
+            n = rng.randint(5, 20)
+            for _ in range(n):
+                prov, model = rng.choice(providers)
+                prompt = rng.randint(200, 4000)
+                completion = rng.randint(50, 1500)
+                rows.append(TokenUsage(
+                    conversation_id=f"sess-rng-{d}-{rng.randint(1000, 9999)}",
+                    user_id=rng.choice([1, 2]),
+                    tenant_id="default",
+                    agent_name=rng.choice(agent_names),
+                    provider=prov,
+                    model=model,
+                    prompt_tokens=prompt,
+                    completion_tokens=completion,
+                    total_tokens=prompt + completion,
+                    cache_hit_tokens=int(prompt * rng.uniform(0, 0.4)) if rng.random() > 0.5 else 0,
+                    cache_miss_tokens=0,
+                    at=day.replace(
+                        hour=rng.randint(8, 22), minute=rng.randint(0, 59),
+                        second=rng.randint(0, 59), microsecond=0,
+                    ),
+                ))
+        s.add_all(rows)
+
         s.commit()
 
 
@@ -257,4 +560,5 @@ if __name__ == "__main__":
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     seed_all(force=True)
-    print("[db] Seed 完成: data/dev.db")
+    from .database import get_database_url
+    print(f"[db] Seed 完成: {get_database_url()}")

@@ -99,11 +99,38 @@ def session_scope() -> Iterator[Session]:
 
 
 def init_db() -> None:
-    """创建所有表（首次启动时调用）。"""
-    # 必须在 import models 之后才能 Base.metadata 看到表
+    """Apply all pending Alembic migrations (idempotent — 没有 pending 就什么也不做)。
+
+    替换了原来的 ``Base.metadata.create_all``：dev 默认 SQLite、prod 切 PG，
+    schema 走 ``db/migrations/versions/`` 单一来源。
+
+    首次启动会建 11 张业务表 + ``alembic_version``；后续 model 变更出新
+    revision 文件后，gateway 重启会自动 ``upgrade head``。
+
+    alembic 未装时降级到 ``create_all``（保护 dev 启动不中断）。
+    """
+    from pathlib import Path
+
+    # 确保 db 文件目录存在（SQLite 路径需要）
+    url = get_database_url()
+    if url.startswith("sqlite"):
+        _path = url.split("///", 1)[-1]
+        Path(_path).parent.mkdir(parents=True, exist_ok=True)
+
+    # 必须 import models 才能让 Base.metadata 看到表（autogenerate 时）
     from . import models  # noqa: F401
 
-    Base.metadata.create_all(bind=get_engine())
+    try:
+        from alembic import command
+        from alembic.config import Config
+
+        cfg = Config(str(Path(__file__).parent / "alembic.ini"))
+        # 让 alembic 不依赖 sys.path (prepend_sys_path 在 .ini 已设)
+        cfg.set_main_option("sqlalchemy.url", url)
+        command.upgrade(cfg, "head")
+    except ImportError:
+        # alembic 未安装（理论上不会，requirements.txt 已固定）→ 降级 create_all
+        Base.metadata.create_all(bind=get_engine())
 
 
 def is_db_ready() -> bool:

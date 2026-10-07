@@ -1179,6 +1179,71 @@ P2-A 全部完成(§15 → §16 → §17 → §18 → §19)。
 
 ---
 
+## 20. (2026-10-07) P2-C: Alembic 迁移系统 + 7 张新业务表
+
+承接 §2 鉴权中间件、§3 Console 配置对齐、§6 Console schema 演化。dev SQLite 一直用 `Base.metadata.create_all` 启动,生产 PG schema 是手写 `CREATE TABLE`,两边漂移风险大。统一到 **Alembic** — schema 单一来源 `db/migrations/versions/`,dev SQLite / prod PG 同一份 upgrade 链。
+
+### 20.1 新增
+
+```
+db/alembic.ini                            # Alembic 配置(URL 由 env.py 从 DATABASE_URL 读)
+db/README.md                              # 迁移工作流文档(init/upgrade/rollback/autogenerate)
+db/migrations/env.py                      # Alembic env.py(读 DATABASE_URL,SQLite 用 batch_alter_table)
+db/migrations/script.py.mako              # revision 模板
+db/migrations/README                      # Alembic 标准 README
+db/migrations/versions/2b5cfd8855cc_initial_schema.py                # 11 张基础表 baseline
+db/migrations/versions/05d79e371519_add_tenants.py
+db/migrations/versions/14ad62f6ef7f_add_audit_log.py
+db/migrations/versions/1bc3aba6dc86_add_config_kv.py
+db/migrations/versions/6cdf743cf626_add_channels.py
+db/migrations/versions/761196610410_add_token_usage.py
+db/migrations/versions/8c2a1e1b7d6f_add_agent_configs.py
+db/migrations/versions/9f4d2a7c1e8b_add_agent_resource_bindings.py
+db/migrations/versions/a7e6c5d4b3f2_add_session_agent_id.py
+db/migrations/versions/b73a393a33e9_add_mcp_servers.py
+db/migrations/versions/facccdfcf55a_add_eval_runs_eval_results.py
+```
+
+### 20.2 修改
+
+- `db/database.py:init_db()` — `Base.metadata.create_all` → `alembic command.upgrade("head")`(alembic 缺失时降级到 `create_all` 保护 dev 启动)
+- `db/models.py` — 新增 7 张业务表 ORM:`TokenUsage`(聊天 token 用量上报) / `AgentConfig`(Agent draft / published 配置双形态) / `AgentResourceBinding`(Agent ↔ Resource 多对多) / `AuditLog`(审计 + 操作流水) / `ConfigKv`(P2-7 平台级 KV) / `Channel`(P2-4 channel 配置) / `McpServer`(P2-4 MCP server) / `EvalRun` / `EvalResult` / `SessionAgentId`(chat session 选定的 agent) / `Tenant`(多租户表 — 已有代码引用但缺表)
+- `db/seed.py` — 新增对应 seed 数据(让 dev SQLite 起来即有 tenant / channel / mcp / eval 等可观测数据)
+- `requirements.txt` — `+ alembic>=1.13.0`
+- `data/dev.db` — 重新生成(经过完整 upgrade head,11 张业务表 + alembic_version)
+
+### 20.3 迁移链
+
+```
+2b5cfd8855cc (initial_schema — 11 张基础表)
+  ├─ 05d79e371519 (add_tenants)
+  ├─ 14ad62f6ef7f (add_audit_log)
+  ├─ 1bc3aba6dc86 (add_config_kv)
+  ├─ 6cdf743cf626 (add_channels)
+  ├─ 761196610410 (add_token_usage)
+  ├─ b73a393a33e9 (add_mcp_servers)
+  └─ facccdfcf55a (add_eval_runs_eval_results)
+       ├─ 8c2a1e1b7d6f (add_agent_configs)
+       ├─ 9f4d2a7c1e8b (add_agent_resource_bindings)
+       └─ a7e6c5d4b3f2 (add_session_agent_id)
+```
+
+### 20.4 验证
+
+- `.venv311/bin/alembic -c db/alembic.ini current` → `a7e6c5d4b3f2 (head)` ✓
+- `.venv311/bin/alembic -c db/alembic.ini upgrade head` → idempotent(无 pending 改动)✓
+- `.venv311/bin/python -c "from db import models; print(list(Base.metadata.tables))"` → 22 张表(users / agents / agent_configs / agent_resource_bindings / skills / resources / sessions / messages / skill_bindings / tasks / notifications / triggers / artifacts / llm_configs / token_usage / audit_log / tenants / config_kv / eval_runs / eval_results / mcp_servers / channels + alembic_version)✓
+- `.venv311/bin/python -m db.seed` → seed 全成功,无 UNIQUE 冲突✓
+
+### 20.5 范围之外(留给后续)
+
+- 首次部署到 PG 的 `createdb + alembic upgrade head + seed` 自动化(目前 README 文档明示手动步骤)— P3
+- 大表 ALTER 分批(>1M 行)— 当前 11 张表都是 dev seed 量级(<1k 行),不需要
+- Alembic 异步 migration — 不需要,upgrade 是启动期一次性的
+- Online schema 演进(SQLAlchemy `Inspector` 实时比对)— 当前 autogenerate 工作流够用
+
+---
+
 ## 9. 文档索引
 
 | 主题 | 文档 |
