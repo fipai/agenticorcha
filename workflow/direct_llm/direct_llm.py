@@ -406,11 +406,29 @@ class DirectLLM:
             f'run_path=direct_llm->_run, 步骤1-工具收集完成, tools={[t.name for t in tools]}, tool_choice={tool_choice}'
         )
 
-        llm_config = await self.llm_repository.get_config(request.agent_data.llm_name)
+        requested_llm_name = request.agent_data.llm_name
+        llm_config = await self.llm_repository.get_config(requested_llm_name)
         deepseek_config = await self.llm_repository.get_default()
         if llm_config is None:
-            yield self._sse_generating(request, conversation_id, '模型未配置，请联系管理员')
-            return
+            if deepseek_config is not None:
+                # 前端没带 model_name (或 model_name 不在 llm_configs) —
+                # 自动 fallback 到 is_default=1 的 default config, 避免用户看到
+                # 误导性的 "模型未配置"。记录 WARNING 便于事后追溯触发路径。
+                self.logger.warning(
+                    f'conv_id={conversation_id}, run_path=direct_llm->_run, '
+                    f'llm_name={requested_llm_name!r} 在 llm_configs 找不到, '
+                    f'fallback 到 default config model_id={deepseek_config.model_id!r}'
+                )
+                llm_config = deepseek_config
+            else:
+                # DB 里连 default 都没有 — 这是真的需要 admin 介入的配置问题
+                self.logger.error(
+                    f'conv_id={conversation_id}, run_path=direct_llm->_run, '
+                    f'llm_name={requested_llm_name!r}, default config 也不存在, '
+                    f'agent_data={request.agent_data.model_dump_json(by_alias=True) if request.agent_data else None}'
+                )
+                yield self._sse_generating(request, conversation_id, '模型未配置，请联系管理员')
+                return
 
         temperature = float(request.agent_data.temperature)
         model = self._create_model(llm_config, temperature, request)

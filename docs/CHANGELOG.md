@@ -1298,6 +1298,70 @@ dashboard/overview / analytics 聚合展示
 
 ---
 
+## 22. (2026-10-07) Direct_LLM 模型未配置 fallback 修复
+
+用户反馈(2026-09 末):前端问答偶尔报"模型未配置,请联系管理员",但 Direct_LLM 通道用 curl 直测正常工作。
+
+### 22.1 根因
+
+`workflow/direct_llm/direct_llm.py:409-413` 之前:
+
+```python
+llm_config = await self.llm_repository.get_config(request.agent_data.llm_name)
+deepseek_config = await self.llm_repository.get_default()
+if llm_config is None:
+    yield self._sse_generating(request, conversation_id, '模型未配置，请联系管理员')
+    return
+```
+
+`get_config(None)`(前端漏带 `model_name`)+ DB 里 default config 存在的情况下,直接吐"模型未配置",误导用户以为真没模型。
+
+### 22.2 修复
+
+```python
+requested_llm_name = request.agent_data.llm_name
+llm_config = await self.llm_repository.get_config(requested_llm_name)
+deepseek_config = await self.llm_repository.get_default()
+if llm_config is None:
+    if deepseek_config is not None:
+        # 自动 fallback 到 default config,记录 WARNING
+        self.logger.warning(
+            f'llm_name={requested_llm_name!r} 在 llm_configs 找不到, '
+            f'fallback 到 default config model_id={deepseek_config.model_id!r}'
+        )
+        llm_config = deepseek_config
+    else:
+        # DB 里连 default 都没有 — 真配置问题
+        self.logger.error(...)
+        yield self._sse_generating(...)
+        return
+```
+
+### 22.3 行为变化
+
+| 触发 | 修复前 | 修复后 |
+|---|---|---|
+| 前端漏带 `model_name`,DB 有 default | 吐"模型未配置"(误导)| 自动 fallback 到 default,WARNING log |
+| 前端带 `model_name="default"`,DB 有 default row | 正常 | 正常(走 `get_config` 路径)|
+| DB 真的没有 default(完全没 LLM 配置)| 吐"模型未配置"(对) | 吐"模型未配置"(对)+ ERROR log 含 `agent_data` dump |
+
+任何"模型未配置"出现都是真的需要 admin 介入的配置问题,不再是用户操作问题。
+
+### 22.4 验证
+
+- 手测 curl `:7998/fast_direct_llm` 漏 `model_name`:之前 200 + SSE "模型未配置";现在 200 + SSE 真实 DeepSeek 回复
+- 手测 curl `:9998/api/v1/chat` 漏 `model_name`:同样自动 fallback
+- WARNING log 可 grep:`fallback 到 default config model_id='deepseek-v4-flash'`
+- 单元测试 `test_direct_llm.py` (如需新增) — 当前无,留给后续
+
+### 22.5 范围之外
+
+- LlmRepository 增加 `get_first_available()` 接口 — 当前 `get_default()` 已够用
+- 前端强制要求带 `model_name`(前端 js 已经默认 `deepseek-v4-flash`,不需要再加兜底)
+- "fallback 链"(primary → secondary → default)— 后续按客户诉求扩展
+
+---
+
 ## 9. 文档索引
 
 | 主题 | 文档 |
