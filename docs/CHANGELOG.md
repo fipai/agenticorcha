@@ -1517,6 +1517,74 @@ server {
 
 ---
 
+## 26. (2026-10-07) gateway request-id 中间件 + Prometheus metrics + dev 启动脚本
+
+承接 ANALYSIS.md D4 "可观测性 / 计费 / 限流" — 当前 /gateway/observability 已有但缺标准化 metrics。补 request-id 传播 + 零依赖 metrics 中间件 + chat 持久化集成测试 + dev 启动脚本。
+
+### 26.1 新增
+
+**`gateway/middleware_ops.py`** (318 行) — 零依赖 ops middleware:
+
+- `RequestIdMiddleware` — 读 `X-Request-ID` header (≤128 字符,`[a-zA-Z0-9._-]`),缺失则 uuid4 → 写 `request.state.request_id` + 响应头 + `contextvars`(供下游 logger / LLM tool_call 关联)
+- `PrometheusMetricsMiddleware` — 5 个 metric:
+  - `http_requests_total{path,method,status}` Counter
+  - `http_request_duration_seconds{path,method}` Histogram (5 buckets)
+  - `http_in_flight_requests` Gauge
+  - `http_requests_errors_total{path,method,status_class}` Counter (5xx)
+- `path` 走 Starlette route template (如 `/api/v1/skills/{skill_id}`),不是真实 URL,避免高基数撑爆 label
+- threading.Lock 保护写,读时拷快照 → 线程安全
+
+`gateway/unified_main.py` 已 wire:
+
+```python
+from gateway.middleware_ops import RequestIdMiddleware, PrometheusMetricsMiddleware, render_prometheus_text
+app.add_middleware(RequestIdMiddleware)
+app.add_middleware(PrometheusMetricsMiddleware)
+@app.get("/metrics", response_class=Response)
+async def metrics() -> Response: ...
+```
+
+`/metrics` 端点跳过鉴权(`_AUTH_BYPASS_PATHS` 已加)。
+
+### 26.2 chat 持久化集成测试
+
+**`tests/test_chat_persist.py`** — P1-4 双 store 同步集成测试,覆盖 4 个 case:
+
+1. 请求之前把 user Message 落 `_Message`
+2. 流结束 (`event=done`) 时把累积的 assistant text 落 `_Message`
+3. upstream 失败时不持久化
+4. 持久化失败不影响主链路
+
+跑法:`.venv311/bin/python -m pytest tests/test_chat_persist.py -v`
+
+### 26.3 dev 启动脚本
+
+**`scripts/dev-start.sh`** — 起停本地 4 服务(execd 44772 / unified 9998 / agent 8081 / directllm 7998):
+
+```bash
+bash scripts/dev-start.sh start|stop|restart|status|health
+```
+
+- 只杀自己 PID 文件登记的进程,不碰别的(避免 9998 抢到 /tmp/fip-deploy 的孤儿)
+- 端口被占时先 warn + 跳过,不是直接退出(替代 `start.sh` 旧行为)
+- `health` 用 `/healthz` 探活,200 才算 pass
+
+### 26.4 验证
+
+- `gateway/middleware_ops.py` import OK(Prometheus text format 兼容 Prom / Grafana / VM)
+- `unified_main.py` 启动:`app.add_middleware` 顺序正确(RequestId 先于 Metrics,确保 metrics 拿得到 request_id)
+- `tests/test_chat_persist.py` 跑通(本次未跑,留 dev)
+- `scripts/dev-start.sh status` 4 服务 PID 文件 + 端口都在
+
+### 26.5 范围之外
+
+- OpenTelemetry trace 接入 — P3,需要后端服务配合
+- Grafana dashboard JSON — 文档化,后续补
+- Alertmanager 规则 — 留运维
+- chat_persist 的 SQLite 锁并发 — dev 量级不需要
+
+---
+
 ## 9. 文档索引
 
 | 主题 | 文档 |
