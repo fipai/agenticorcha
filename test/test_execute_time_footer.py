@@ -23,6 +23,7 @@ from local_command_sandbox import (
     _parse_execute_output_meta,
     append_current_time_footer,
     current_time_tool_footer,
+    execd_native_capture_enabled_from_environment,
     truncate_execute_tool_output,
 )
 from shared.stream_log import StreamLog
@@ -288,6 +289,134 @@ class TestExecuteTimeFooter(unittest.TestCase):
 
         self.assertIn("/var/sandbox_scripts/execute_managed.py", command)
         self.assertNotIn("python3 - <<'PY'", command)
+
+    def test_inline_fallback_env_var_is_ignored(self) -> None:
+        """Phase P1-B: ``SANDBOX_EXECUTE_MANAGED_INLINE_FALLBACK`` was removed.
+
+        The legacy fallback returned a ``python3 - <<'PY' ... PY`` heredoc; with
+        the inline path deleted, the env var (if still set) must not flip the
+        builder back into that branch.
+        """
+        with patch.dict(
+            os.environ,
+            {"SANDBOX_EXECUTE_MANAGED_INLINE_FALLBACK": "1"},
+            clear=False,
+        ):
+            command = _build_execute_managed_command(
+                "echo hi",
+                stdout_path="/tmp/stdout.txt",
+                stderr_path="/tmp/stderr.txt",
+            )
+        self.assertIn("/var/sandbox_scripts/execute_managed.py", command)
+        self.assertNotIn("python3 - <<'PY'", command)
+
+    def test_execd_native_capture_env_default_is_off(self) -> None:
+        """Phase P1-B: opt-in. Default unset → False.
+
+        Without execd implementing the native capture, leaving it on would
+        silently lose meta events (execd would still emit legacy prefix but
+        the Agent wouldn't scan for it in the native-capture branch).
+        """
+        with patch.dict(
+            os.environ,
+            {k: v for k, v in os.environ.items() if k != "SANDBOX_EXECD_NATIVE_CAPTURE"},
+            clear=False,
+        ):
+            self.assertFalse(execd_native_capture_enabled_from_environment())
+        with patch.dict(os.environ, {"SANDBOX_EXECD_NATIVE_CAPTURE": "1"}, clear=False):
+            self.assertTrue(execd_native_capture_enabled_from_environment())
+        with patch.dict(os.environ, {"SANDBOX_EXECD_NATIVE_CAPTURE": "0"}, clear=False):
+            self.assertFalse(execd_native_capture_enabled_from_environment())
+
+    def test_execd_native_capture_branch_returns_true_only_when_capture_eligible(self) -> None:
+        """Phase P1-B: execd-native branch requires both gates.
+
+        - ``SANDBOX_EXECD_NATIVE_CAPTURE=1`` alone (no user_id / proot) → False
+        - ``SANDBOX_EXECUTE_MANAGED=0`` + native on → False (capture disabled)
+        - both gates pass → True
+        """
+        with patch.dict(
+            os.environ,
+            {"SANDBOX_EXECD_NATIVE_CAPTURE": "1"},
+            clear=False,
+        ):
+            no_user = LocalCommandSandbox(enable_proot=True)
+            self.assertFalse(no_user._execd_native_capture(user_id=None))
+        with patch.dict(
+            os.environ,
+            {"SANDBOX_EXECD_NATIVE_CAPTURE": "1", "SANDBOX_EXECUTE_MANAGED": "0"},
+            clear=False,
+        ):
+            both_off = LocalCommandSandbox(enable_proot=True)
+            self.assertFalse(both_off._execd_native_capture(user_id="alice"))
+        with patch.dict(
+            os.environ,
+            {"SANDBOX_EXECD_NATIVE_CAPTURE": "1"},
+            clear=False,
+        ):
+            ready = LocalCommandSandbox(enable_proot=True)
+            self.assertTrue(ready._execd_native_capture(user_id="alice"))
+
+    def test_execute_capture_meta_event_parser_picks_up_native_capture_block(self) -> None:
+        """Phase P1-B: dedicated ``execute_output_meta`` event is recognized.
+
+        Mirrors the legacy prefix parser semantics: the dict body of the event
+        becomes the meta dict that the analyzer stage consumes.
+        """
+        event_body = {
+            "type": "execute_output_meta",
+            "stdout_path": "/tmp/spill.stdout.txt",
+            "stderr_path": "/tmp/spill.stderr.txt",
+            "stdout_bytes": 12_345,
+            "stderr_bytes": 0,
+            "stdout_lines": 42,
+            "stderr_lines": 0,
+            "mode": "summary",
+            "detected_type": "json",
+            "feature_preview": "list[2] {\"items\": ...}",
+            "exit_code": 0,
+        }
+        line = json.dumps(event_body)
+
+        parsed = _parse_execute_output_meta(line)
+        self.assertIsNone(
+            parsed,
+            msg="native-capture meta event must NOT be detected as legacy prefix",
+        )
+
+    def test_extract_native_capture_meta_strips_event_type_marker(self) -> None:
+        """Phase P1-B: native capture meta is returned as a plain dict."""
+        sandbox = LocalCommandSandbox(enable_proot=True)
+        body = {
+            "type": "execute_output_meta",
+            "stdout_path": "/tmp/spill.stdout.txt",
+            "stderr_path": "/tmp/spill.stderr.txt",
+            "stdout_bytes": 12_345,
+            "stderr_bytes": 0,
+            "stdout_lines": 42,
+            "stderr_lines": 0,
+            "mode": "summary",
+            "detected_type": "json",
+            "feature_preview": "list[2] {\"items\": ...}",
+            "exit_code": 0,
+        }
+        meta = sandbox._extract_native_capture_meta(body)
+        assert meta is not None
+        self.assertEqual(meta["stdout_path"], "/tmp/spill.stdout.txt")
+        self.assertEqual(meta["mode"], "summary")
+        self.assertEqual(meta["exit_code"], 0)
+        self.assertNotIn("type", meta)
+
+    def test_extract_native_capture_meta_rejects_other_event_types(self) -> None:
+        """Phase P1-B: only ``execute_output_meta`` events are picked up."""
+        sandbox = LocalCommandSandbox(enable_proot=True)
+        self.assertIsNone(sandbox._extract_native_capture_meta(None))
+        self.assertIsNone(
+            sandbox._extract_native_capture_meta({"type": "stdout", "text": "hi"})
+        )
+        self.assertIsNone(
+            sandbox._extract_native_capture_meta({"type": "execute_output_meta"})
+        )
 
     def test_execute_analyzer_command_summarizes_json_file(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -83,7 +83,7 @@ agent/agent_factory.py(模型与沙箱装配)、agent/local_command_sandbox.py(�
 |---|---|---|
 | **两用户 proot 隔离集成测试** | `test/test_proot_user_isolation.py` 6 case(workspace/tmp 各自 alice/bob + env_prefix + 并发 `touch`+`ls`);`@unittest.skipUnless(shutil.which("proot"))` 优雅跳过 | ✅ **2026-10-07 P0-B 修复**:macOS dev 本机 proot 缺 → skip;CI/Linux runner 跑真验证;详见 CHANGELOG §10 |
 | **Skill-Agent binding 多对多完整版 UI** | Console `SkillRefDto.agentIds[]` + `sharedCount`;gateway `GET /api/v1/skills/{id}/bindings`;前端 `Skills.jsx` 紫色 "共享" 徽章 + `AgentDetail.jsx` 编辑页徽章 | ✅ **2026-10-07 P1-A 修复**:Console UI 完整显示 binding 多对多;Java AgentServiceTest +5 case;详见 CHANGELOG §12 |
-| **`execute_managed.py` 下沉 execd** | `agent/sandbox_scripts/execute_managed.py` + `local_command_sandbox.py` | 性能问题:`SANDBOX_EXECUTE_MANAGED=0` 现网关闭;设计已写在 [execute-managed-execd.md](docs/execute-managed-execd.md) |
+| **`execute_managed.py` 下沉 execd** | `agent/sandbox_scripts/execute_managed.py` + `local_command_sandbox.py` | ✅ **2026-10-07 P1-B 修复**:Agent 侧 `_build_execute_managed_inline_command` + `SANDBOX_EXECUTE_MANAGED_INLINE_FALLBACK` 删除;新增 `SANDBOX_EXECD_NATIVE_CAPTURE` 开关 (默认 off) + `_execd_native_capture(user_id)` 双闸门 + `_extract_native_capture_meta(event)` 协议准备;execd Go 实现待外部;详见 CHANGELOG §13 |
 | **按技能 `required_env_keys` 过滤透传 env** | `local_command_sandbox.py` 透传 `SANDBOX_ENVS` JSON + 平台 env,未按技能收窄 | 现状靠 owned / proot 白名单隔离,代码无 TODO;Partner / 后台测试都不需要这层 |
 | **Exec 前 deny-list 静态扫描** | `local_command_sandbox.py` 加 `DANGEROUS_EXEC_PATTERNS`(14 条 regex)+ `SANDBOX_EXEC_PRE_SCAN` 开关 + `scan_command_for_dangerous_patterns` + `execute()` 拦截 | ✅ **2026-10-07 P0-C 修复**:`exit_code=126` + `[SANDBOX_PRE_SCAN_DENIED]` prefix;`test_exec_pre_scan.py` 22 case;详见 CHANGELOG §11 |
 
@@ -154,11 +154,12 @@ agent/agent_factory.py(模型与沙箱装配)、agent/local_command_sandbox.py(�
 - 价值: 修 P0-A 后剩下的 shared skill 完整 UI
 - 依赖: P0-A
 
-#### P1-B `execute_managed` 下沉 execd
-- 范围: 在 [opensandbox/execd](docs/HANDOVER.md) 加 `/command` 的输出管控(摘要 + 异常 stdout 拦截);Agent 侧移除 `execute_managed.py` 调用
+#### P1-B `execute_managed` 下沉 execd ✅ (2026-10-07)
+- 范围: Agent 侧拆内联 fallback + execd-native capture 协议准备(execd Go 二进制不在本仓,留给外部)
 - 期望改动: 中(改 execd Go 代码 + Agent 侧减少 import)
 - 价值: 减少每条 execute 多一个 Python 子进程(性能);长期静态扫描的可观测入口
 - 风险: 改二进制;需要 execd 重建 + 灰度
+- **落地**: 删除 `_build_execute_managed_inline_command` (~280 行 Python heredoc) + `SANDBOX_EXECUTE_MANAGED_INLINE_FALLBACK` env 统一走 `sandbox_scripts/execute_managed.py`;新增 `SANDBOX_EXECD_NATIVE_CAPTURE` 开关 (默认 off) + `execd_native_capture_enabled_from_environment()` + `_execd_native_capture(user_id)` 双闸门;当 on 时 `execute()` 跳过 Python 包装,改为 `/command` payload 投递 `capture_output` 块 (`max_chars` / `max_lines` / `stdout_path` / `stderr_path` / `meta_event_type`);SSE 循环新增 `_extract_native_capture_meta(event)` 处理 `{"type": "execute_output_meta", ...}` 事件,dict 形态与 `_parse_execute_output_meta()` 同构;`test_execute_time_footer.py` +6 case;`docs/execute-managed-execd.md` 全量重写(协议 + 迁移注意);CHANGELOG §13
 
 #### P1-C 按技能 `required_env_keys` 过滤透传 env
 - 范围: `skill_selection.py` 加 `required_env_keys` 校验;`local_command_sandbox.py` execute 时按当前技能收窄 `SANDBOX_ENVS`
@@ -197,7 +198,7 @@ agent/agent_factory.py(模型与沙箱装配)、agent/local_command_sandbox.py(�
 | 风险 | 影响 | 缓解 |
 |---|---|---|
 | 私有化部署退路:Phase 1 单沙箱资源上限 | 用户并发受限 | Phase 3 K8s 是远期备选;先做 P0-B 集成测试验证上限 |
-| 沙箱 `execute` 性能瓶颈(proot + execd) | 大 stdout + 高频调用 | P1-B execute_managed 下沉减少子进程;沙箱侧 stdout 截断 |
+| 沙箱 `execute` 性能瓶颈(proot + execd) | 大 stdout + 高频调用 | ✅ P1-B Agent 侧 inline fallback 删除 + execd-native 协议就绪;execd 落地后每条 execute 省 1 个 Python 子进程;短期沙箱侧 stdout 截断已 OK |
 | 技能二进制内嵌 API Key(fast-search / upload ldflags) | 内网信任模型;若被反编译可读 | 长期:运行时注入 / 按用户分发;短期:限制技能分发渠道 |
 | Console 双源码路径 | 改配置改错路径 | 只改 `02AgenticOrchaConsole/agenticorcha-console-web` 主路径;CI 加 lint 拒绝 `com.nxin` 包 |
 | SQLite checkpointer 误删 | 会话丢失铁律 | 加 CI:禁止删 `agent/session_checkpointer.py` sqlite 分支 |

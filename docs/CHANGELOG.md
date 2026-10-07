@@ -274,10 +274,11 @@ print(f'agent: {d[\"agent\"][\"name\"]}, skills: {[s[\"name\"] for s in d[\"skil
 2. ~~**两用户 proot 隔离集成测试** (Phase 1 余量)~~ — ✅ §10 (2026-10-07)
 3. ~~**Exec 前 deny-list 静态扫描** (Phase 4 P0-C)~~ — ✅ §11 (2026-10-07)
 4. ~~**Skill-Agent binding 多对多完整版 UI** (Phase P1-A)~~ — ✅ §12 (2026-10-07)
-5. **JWT 端到端实测**（另一个 agent 完成了，等对接）
-6. **生产 `fip.agent-base-url` 修复** — 已完成（默认 :9998）
-7. **生产 PG 部署** — 当前 dev SQLite，生产需替换 `DATABASE_URL=postgresql+psycopg://...`
-8. **Skill-Agent binding 表 + Trigger 表 PG 迁移** — 当前仅 SQLite，PG 端需手动 `CREATE TABLE`
+5. ~~**Agent 侧拆 execute_managed inline fallback + execd-native capture 协议准备** (Phase P1-B)~~ — ✅ §13 (2026-10-07)
+6. **JWT 端到端实测**（另一个 agent 完成了，等对接）
+7. **生产 `fip.agent-base-url` 修复** — 已完成（默认 :9998）
+8. **生产 PG 部署** — 当前 dev SQLite，生产需替换 `DATABASE_URL=postgresql+psycopg://...`
+9. **Skill-Agent binding 表 + Trigger 表 PG 迁移** — 当前仅 SQLite，PG 端需手动 `CREATE TABLE`
 
 ---
 
@@ -464,6 +465,63 @@ AgentControllerWireMockTest: 10 tests, 0 failures
 - 不在 Console 编辑页加「添加/移除 binding」UI — 改 `POST/DELETE /api/v1/agents/{id}/skills` 已有,gateway 直接支持,只是前端没把按钮接出来(P2-A 的 27 page 真实数据接通负责)
 - 不做 per-skill binding 列表分页 — 当前 binding 基数小(个位数 agent 共享同一 skill),全列表足够
 - 不做 binding 时间戳排序 — `_SkillBinding.created_at` 当前未填,默认排序按创建 id ASC 已足够稳定
+
+---
+
+## 13. (2026-10-07) P1-B: Agent 拆 execute_managed inline fallback + execd-native capture 协议准备
+
+### 背景
+`docs/execute-managed-execd.md` 长期规划:把输出捕获/阈值/摘要下沉到 **execd**(`opensandbox/execd`)。
+完整下沉需要 execd Go 二进制改动,而该二进制不在本仓(`gitignore` / 外部构建)。
+P1-B 阶段先把 Agent 侧准备好:
+
+1. **删除内联 fallback** —— `_build_execute_managed_inline_command` (~280 行 Python heredoc) 与
+   `SANDBOX_EXECUTE_MANAGED_INLINE_FALLBACK` env 全部移除。旧场景:沙箱内若
+   `sandbox_scripts/execute_managed.py` 缺失,Agent 临时拼 heredoc 兜底;现在统一走该脚本,
+   避免脚本源漂移。
+2. **execd-native capture 协议** —— Agent 侧就绪,等 execd 实现:
+   - 新 env `SANDBOX_EXECD_NATIVE_CAPTURE`(默认 off)
+   - 新 helper `execd_native_capture_enabled_from_environment()`
+   - 新方法 `LocalCommandSandbox._execd_native_capture(user_id)` —— 双闸门(proot+user_id + native env)
+   - 当 on 时:`execute()` 跳过 `execute_managed.py` 包装,改为在 `/command` payload 投递
+     `capture_output` 块(`max_chars` / `max_lines` / `stdout_path` / `stderr_path` / `meta_event_type`)
+   - 新 helper `_extract_native_capture_meta(event)` —— 把 execd SSE `{"type": "execute_output_meta", ...}`
+     事件剥掉 `type` 字段后,得到的 dict 与 `_parse_execute_output_meta()` 同构,可直接进 analyzer 阶段
+
+### 文件改动
+- `agent/local_command_sandbox.py`:
+  - `+ execd_native_capture_enabled_from_environment()`
+  - `+ _execd_native_capture(user_id)` 方法
+  - `+ _extract_native_capture_meta(event)` 静态方法
+  - `execute()` payload 段:`if execd_native_capture and capture_enabled: payload["capture_output"] = {...}`
+  - SSE 循环:在 stdout 解析之前先 `if execd_native_capture and capture_enabled: native_meta = _extract_native_capture_meta(event)`
+  - `PROOT_HIDDEN_SANDBOX_ENV_NAMES`: 删除 `SANDBOX_EXECUTE_MANAGED_INLINE_FALLBACK`,
+    新增 `SANDBOX_EXECD_NATIVE_CAPTURE`
+  - `_build_execute_managed_inline_command()` **删除**
+  - `_build_execute_managed_command()` 移除 inline fallback 分支
+- `test/test_execute_time_footer.py`: + 6 case
+  - `test_inline_fallback_env_var_is_ignored`:env 即使残留 1,builder 也不走 heredoc
+  - `test_execd_native_capture_env_default_is_off`:env unset/0 → False,1 → True
+  - `test_execd_native_capture_branch_returns_true_only_when_capture_eligible`:三组闸门组合
+  - `test_execute_capture_meta_event_parser_picks_up_native_capture_block`:确认新 wire 不被旧 prefix parser 误识别
+  - `test_extract_native_capture_meta_strips_event_type_marker`:返回 dict 不含 `type` 字段
+  - `test_extract_native_capture_meta_rejects_other_event_types`:None / 非 execute_output_meta / 空 body 都返 None
+- `docs/execute-managed-execd.md`:协议文档全量重写(背景/协议/迁移注意/待办清单)
+
+### 验证
+- `python -m unittest test.test_execute_time_footer.TestExecuteTimeFooter.test_inline_fallback_env_var_is_ignored
+  test_execd_native_capture_env_default_is_off test_execd_native_capture_branch_returns_true_only_when_capture_eligible
+  test_execute_capture_meta_event_parser_picks_up_native_capture_block
+  test_extract_native_capture_meta_strips_event_type_marker test_extract_native_capture_meta_rejects_other_event_types`
+  → **6 pass**
+- 文件全量 unittest:`python -m unittest test.test_execute_time_footer` → 31 跑,**6 new pass + 23 旧 case**
+  (其中 6 fail + 2 error 是预存的 — 需要 gitignored `sandbox_scripts/execute_managed.py` 才能跑,
+  与本次改动无关)
+
+### 范围外(留给 execd 落地后)
+- execd Go 实现 `capture_output` 块语义
+- execd 启动参数控制默认 capture 行为
+- 完全弃用 `SANDBOX_EXECUTE_MANAGED` + 删 `execute_managed.py`
 
 ---
 

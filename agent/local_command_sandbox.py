@@ -103,8 +103,8 @@ PROOT_HIDDEN_SANDBOX_ENV_NAMES: tuple[str, ...] = (
     "SANDBOX_ENABLE_PROOT",
     "SANDBOX_ENVS",
     "SANDBOX_EXECUTE_MANAGED",
-    "SANDBOX_EXECUTE_MANAGED_INLINE_FALLBACK",
     "SANDBOX_EXECUTE_MANAGED_SCRIPT",
+    "SANDBOX_EXECD_NATIVE_CAPTURE",
     "SANDBOX_EXEC_PRE_SCAN",
     "SANDBOX_HIDE_MOUNT",
     "SANDBOX_MODE",
@@ -219,6 +219,32 @@ def execute_managed_enabled_from_environment() -> bool:
     raw = os.environ.get("SANDBOX_EXECUTE_MANAGED")
     if raw is None or not raw.strip():
         return True
+    return raw.strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+
+
+def execd_native_capture_enabled_from_environment() -> bool:
+    """Return whether the Agent passes capture params to execd (Phase P1-B).
+
+    When enabled, ``LocalCommandSandbox.execute`` skips the ``execute_managed.py``
+    wrapper and instead posts a ``capture_output`` block to execd, which is
+    expected to (a) run the user command, (b) write stdout/stderr to the
+    provided spill paths, and (c) emit a ``{"type": "execute_output_meta",
+    ...}`` SSE event with the same fields ``_parse_execute_output_meta``
+    accepts today. The legacy ``__EXECUTE_OUTPUT_META__`` stdout prefix is no
+    longer used in this mode.
+
+    Off by default — execd does not yet implement capture natively. Set
+    ``SANDBOX_EXECD_NATIVE_CAPTURE=1`` after the execd binary is rebuilt to
+    opt in without touching this file.
+    """
+    raw = os.environ.get("SANDBOX_EXECD_NATIVE_CAPTURE")
+    if raw is None or not raw.strip():
+        return False
     return raw.strip().lower() in {
         "1",
         "true",
@@ -733,256 +759,6 @@ def _parse_execute_output_meta(text: str) -> dict[str, Any] | None:
     return data if isinstance(data, dict) else None
 
 
-def _build_execute_managed_inline_command(
-    command: str,
-    *,
-    stdout_path: str,
-    stderr_path: str,
-    max_chars: int = MAX_EXECUTE_TOOL_OUTPUT_CHARS,
-    max_lines: int = EXECUTE_OUTPUT_PREVIEW_MAX_LINES,
-    max_preview_chars: int = 4000,
-) -> str:
-    """Run a command fully inside sandbox and return inline output or summary meta."""
-    payload = {
-        "command": command,
-        "stdout_path": stdout_path,
-        "stderr_path": stderr_path,
-        "max_chars": max_chars,
-        "max_lines": max_lines,
-        "max_preview_chars": max_preview_chars,
-        "meta_prefix": EXECUTE_OUTPUT_META_PREFIX,
-    }
-    payload_b64 = base64.b64encode(json.dumps(payload).encode("utf-8")).decode("ascii")
-    script = r'''
-import base64
-import json
-import os
-import re
-import subprocess
-import sys
-
-cfg = json.loads(base64.b64decode("__PAYLOAD_B64__").decode("utf-8"))
-stdout_path = cfg["stdout_path"]
-stderr_path = cfg["stderr_path"]
-max_chars = int(cfg["max_chars"])
-max_lines = int(cfg["max_lines"])
-max_preview_chars = int(cfg["max_preview_chars"])
-os.makedirs(os.path.dirname(stdout_path) or ".", exist_ok=True)
-os.makedirs(os.path.dirname(stderr_path) or ".", exist_ok=True)
-
-with open(stdout_path, "wb") as stdout_fh, open(stderr_path, "wb") as stderr_fh:
-    proc = subprocess.run(
-        cfg["command"],
-        shell=True,
-        executable="/bin/sh",
-        stdout=stdout_fh,
-        stderr=stderr_fh,
-        check=False,
-    )
-exit_code = proc.returncode
-
-def file_size(path):
-    try:
-        return os.path.getsize(path)
-    except FileNotFoundError:
-        return 0
-
-def count_lines(path):
-    try:
-        with open(path, "rb") as fh:
-            return sum(chunk.count(b"\n") for chunk in iter(lambda: fh.read(1024 * 1024), b""))
-    except FileNotFoundError:
-        return 0
-
-def read_bytes(path, limit=None):
-    try:
-        with open(path, "rb") as fh:
-            return fh.read() if limit is None else fh.read(limit + 1)
-    except FileNotFoundError:
-        return b""
-
-stdout_size = file_size(stdout_path)
-stderr_size = file_size(stderr_path)
-stdout_lines = count_lines(stdout_path)
-stderr_lines = count_lines(stderr_path)
-is_large = (
-    stdout_size + stderr_size > max_chars
-    or stdout_lines + stderr_lines > max_lines
-)
-
-def decode(data):
-    return data.decode("utf-8", errors="replace")
-
-def json_shape(value, depth=0, max_depth=5):
-    if depth >= max_depth:
-        return "max_json_depth_reached"
-    if isinstance(value, dict):
-        out = {}
-        for idx, (key, item) in enumerate(value.items()):
-            if idx >= 20:
-                out["..."] = f"{len(value) - idx} more keys"
-                break
-            out[str(key)] = json_shape(item, depth + 1, max_depth)
-        return out
-    if isinstance(value, list):
-        if not value:
-            return "list[0]"
-        samples = [json_shape(item, depth + 1, max_depth) for item in value[:5]]
-        return {"type": f"list[{len(value)}]", "items": samples, "sample_count": len(samples)}
-    if isinstance(value, str) and len(value) <= 60:
-        return value
-    if isinstance(value, str):
-        return f"str[{len(value)}]"
-    if value is None:
-        return "null"
-    return type(value).__name__
-
-def markdown_outline(text, max_headings=40):
-    headings = []
-    for line in text.splitlines():
-        match = re.match(r"^(#{1,6})\s+(.+?)\s*$", line)
-        if not match:
-            continue
-        headings.append("  " * (len(match.group(1)) - 1) + "- " + match.group(2).strip())
-        if len(headings) >= max_headings:
-            headings.append("- ...")
-            break
-    return "\n".join(headings)
-
-def text_preview(text, max_lines=6):
-    lines = text.splitlines()
-    if not lines:
-        return "<empty>"
-    selected = lines[:max_lines]
-    if len(lines) > max_lines:
-        selected.extend(["...", *lines[-max_lines:]])
-    preview = "\n".join(selected)
-    if len(preview) > max_preview_chars:
-        preview = preview[:max_preview_chars].rstrip() + "\n..."
-    return preview
-
-def compact(text):
-    return "".join(text.split())
-
-def printable_ratio(text):
-    if not text:
-        return 1.0
-    printable = 0
-    for ch in text:
-        if ch in "\n\r\t":
-            printable += 1
-        elif 32 <= ord(ch) <= 126:
-            printable += 1
-        elif ch.isprintable() and ch != "\ufffd":
-            printable += 1
-    return printable / len(text)
-
-def has_binary_magic(text):
-    sample = text[:512].encode("utf-8", errors="surrogateescape")
-    if any(marker in sample for marker in (b"\x7fELF", b"\x89PNG\r\n", b"GIF87a", b"GIF89a", b"PK\x03\x04", b"%PDF")):
-        return True
-    head = text[:16]
-    return "ELF" in head and printable_ratio(text[: min(len(text), 256)]) < 0.7
-
-def is_probably_base64_output(text, min_chars=200):
-    stripped = text.strip()
-    if len(stripped) < min_chars:
-        return False
-    if stripped.startswith(("data:image/", "data:application/", "data:text/")):
-        return True
-    if any(marker in stripped for marker in ("iVBORw0KGgo", "/9j/", "R0lGOD", "UklGR", "SUVORK5CYII=")):
-        return True
-    if len(stripped.splitlines()) > 4:
-        return False
-    compacted = compact(stripped)
-    if len(compacted) < min_chars:
-        return False
-    base64_chars = sum(ch.isalnum() or ch in "+/=" for ch in compacted)
-    return base64_chars / len(compacted) >= 0.95
-
-def is_probably_binary_output(text, min_chars=80):
-    if not text:
-        return False
-    if has_binary_magic(text):
-        return True
-    if len(text) < min_chars:
-        return False
-    if text.count("\ufffd") / len(text) > 0.02:
-        return True
-    control_chars = sum(1 for ch in text if ord(ch) < 32 and ch not in "\n\r\t")
-    if control_chars / len(text) > 0.05:
-        return True
-    return printable_ratio(text) < 0.78
-
-if not is_large:
-    stdout = decode(read_bytes(stdout_path))
-    stderr = decode(read_bytes(stderr_path))
-    for path in (stdout_path, stderr_path):
-        try:
-            os.remove(path)
-        except FileNotFoundError:
-            pass
-    result = {
-        "mode": "inline",
-        "stdout": stdout,
-        "stderr": stderr,
-        "exit_code": exit_code,
-        "stdout_bytes": stdout_size,
-        "stderr_bytes": stderr_size,
-        "stdout_lines": stdout_lines,
-        "stderr_lines": stderr_lines,
-    }
-else:
-    data = read_bytes(stdout_path, 8_000_000)
-    content_truncated = len(data) > 8_000_000
-    if content_truncated:
-        data = data[:8_000_000]
-    text = decode(data)
-    stripped = text.strip()
-    detected_type = "text"
-    try:
-        parsed = json.loads(stripped)
-    except Exception:
-        parsed = None
-    if parsed is not None:
-        detected_type = "json"
-        feature_preview = json.dumps(json_shape(parsed), ensure_ascii=False, indent=2)
-    else:
-        outline = markdown_outline(text)
-        if outline:
-            detected_type = "markdown"
-            feature_preview = outline
-        elif is_probably_base64_output(stripped) or is_probably_binary_output(text):
-            detected_type = "binary/base64"
-            feature_preview = (
-                "Output appears to contain binary or base64-like data. "
-                "Do not print the whole file back into the conversation; "
-                "inspect metadata or process only the required parts with a script."
-            )
-        else:
-            feature_preview = f"Line count: {len(text.splitlines())}\nPreview:\n{text_preview(text)}"
-    if stderr_size:
-        feature_preview += f"\n\nstderr file: {stderr_path} ({stderr_size} bytes)"
-    if content_truncated:
-        feature_preview += "\n\nAnalysis read was capped; use scripts for full-file processing."
-    result = {
-        "mode": "summary",
-        "stdout_path": stdout_path,
-        "stderr_path": stderr_path,
-        "stdout_size": stdout_size,
-        "stderr_size": stderr_size,
-        "stdout_lines": stdout_lines,
-        "stderr_lines": stderr_lines,
-        "detected_type": detected_type,
-        "feature_preview": feature_preview,
-        "exit_code": exit_code,
-    }
-
-sys.stdout.write(cfg["meta_prefix"] + json.dumps(result, ensure_ascii=False) + "\n")
-sys.exit(exit_code)
-'''.replace("__PAYLOAD_B64__", payload_b64)
-    return f"python3 - <<'PY'\n{script}\nPY"
-
 
 def _build_execute_managed_command(
     command: str,
@@ -994,20 +770,6 @@ def _build_execute_managed_command(
     max_preview_chars: int = 4000,
 ) -> str:
     """Build the command that invokes the managed execute sandbox script."""
-    if os.environ.get("SANDBOX_EXECUTE_MANAGED_INLINE_FALLBACK", "").lower() in {
-        "1",
-        "true",
-        "yes",
-        "on",
-    }:
-        return _build_execute_managed_inline_command(
-            command,
-            stdout_path=stdout_path,
-            stderr_path=stderr_path,
-            max_chars=max_chars,
-            max_lines=max_lines,
-            max_preview_chars=max_preview_chars,
-        )
     payload = {
         "command": command,
         "stdout_path": stdout_path,
@@ -2413,6 +2175,20 @@ class LocalCommandSandbox(BaseSandbox):
             and execute_managed_enabled_from_environment()
         )
 
+    def _execd_native_capture(self, *, user_id: str | None) -> bool:
+        """Phase P1-B: when execd implements capture natively, prefer it.
+
+        Returns True iff capture is desired AND the execd-native path is
+        enabled via env. In that case ``execute()`` will skip the
+        ``execute_managed.py`` wrapper and pass ``capture_output`` straight to
+        the execd ``/command`` payload. Falls back to the Python wrapper when
+        execd support is not yet wired (off by default).
+        """
+        return (
+            self._execute_capture_enabled(user_id=user_id)
+            and execd_native_capture_enabled_from_environment()
+        )
+
     def _analyze_captured_execute_output(
         self,
         meta: dict[str, Any],
@@ -3214,9 +2990,10 @@ class LocalCommandSandbox(BaseSandbox):
             self._ensure_sandbox_layout(effective_user)
         effective_skills = self._resolve_visible_skills(visible_skills)
         capture_enabled = self._execute_capture_enabled(user_id=effective_user)
+        execd_native_capture = self._execd_native_capture(user_id=effective_user)
         capture_stdout_path: str | None = None
         capture_stderr_path: str | None = None
-        if capture_enabled:
+        if capture_enabled and not execd_native_capture:
             capture_name = (
                 f"{EXECUTE_OUTPUT_SPILL_PREFIX}-"
                 f"{datetime.now().strftime('%Y%m%d-%H%M%S')}-"
@@ -3239,6 +3016,24 @@ class LocalCommandSandbox(BaseSandbox):
             # deepagents/clients pass seconds; sandbox gateway expects milliseconds.
             "timeout": effective_timeout * SANDBOX_TIMEOUT_UNIT_MS,
         }
+        if execd_native_capture and capture_enabled:
+            # Phase P1-B: tell execd to do capture itself. Same spill path
+            # conventions as the legacy Python wrapper so the analyzer stage
+            # can read them unchanged.
+            capture_name = (
+                f"{EXECUTE_OUTPUT_SPILL_PREFIX}-"
+                f"{datetime.now().strftime('%Y%m%d-%H%M%S')}-"
+                f"{uuid.uuid4().hex[:8]}"
+            )
+            capture_stdout_path = f"/tmp/{capture_name}.stdout.txt"
+            capture_stderr_path = f"/tmp/{capture_name}.stderr.txt"
+            payload["capture_output"] = {
+                "max_chars": MAX_EXECUTE_TOOL_OUTPUT_CHARS,
+                "max_lines": EXECUTE_OUTPUT_PREVIEW_MAX_LINES,
+                "stdout_path": capture_stdout_path,
+                "stderr_path": capture_stderr_path,
+                "meta_event_type": "execute_output_meta",
+            }
         merged_envs = self._merge_envs(envs)
         if merged_envs:
             payload["envs"] = merged_envs
@@ -3357,6 +3152,18 @@ class LocalCommandSandbox(BaseSandbox):
 
                             event_type = event.get("type")
                             text = event.get("text")
+
+                            # Phase P1-B: execd-native capture emits the meta
+                            # block as a dedicated SSE event with no stdout
+                            # prefix, so we don't have to scan the head for
+                            # ``__EXECUTE_OUTPUT_META__``. The shape of the
+                            # event body matches what ``_parse_execute_output_meta``
+                            # returns from the legacy prefix line.
+                            if execd_native_capture and capture_enabled:
+                                native_meta = self._extract_native_capture_meta(event)
+                                if native_meta is not None:
+                                    capture_meta = native_meta
+                                    continue
 
                             if event_type == "stdout" and isinstance(text, str):
                                 parsed_meta = (
@@ -3727,6 +3534,24 @@ class LocalCommandSandbox(BaseSandbox):
         except json.JSONDecodeError:
             return None
         return data if isinstance(data, dict) else None
+
+    @staticmethod
+    def _extract_native_capture_meta(
+        event: dict[str, Any] | None,
+    ) -> dict[str, Any] | None:
+        """Phase P1-B: pull the meta body out of a native-capture SSE event.
+
+        Returns a plain ``dict`` (no ``type`` field) suitable for the analyzer
+        stage, or ``None`` if ``event`` is not an ``execute_output_meta``
+        payload. The caller is responsible for also gating on
+        ``execd_native_capture_enabled_from_environment()``.
+        """
+        if not isinstance(event, dict):
+            return None
+        if event.get("type") != "execute_output_meta":
+            return None
+        body = {k: v for k, v in event.items() if k != "type"}
+        return body or None
 
     @staticmethod
     def _parse_error_exit_code(
