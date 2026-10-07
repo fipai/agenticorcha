@@ -1613,6 +1613,62 @@ bash scripts/dev-start.sh start|stop|restart|status|health
 
 ---
 
+## 28. (2026-10-07) P2-B.2: 本机 build-release.sh smoke-test 通过
+
+承接 §27 deploy 脚本。本机跑 `bash deploy/build-release.sh` 验证产物完整性,作为 P2-B.5 ECS 部署的前置 smoke-test。
+
+### 28.1 执行
+
+```bash
+$ bash deploy/build-release.sh
+==> user SPA
+vite v5.4.21 building for production...  ✓ 84 modules, 807ms, JS 241 KB
+==> admin SPA
+vite v5.4.21 building for production...  ✓ 88 modules, 1.01s, JS 367 KB
+==> Java backend bootJar
+Release built: dist/2026-10-07-e675bf3/
+tar.gz:        dist/2026-10-07-e675bf3.tar.gz (160M)
+```
+
+### 28.2 产物清单
+
+```
+dist/2026-10-07-e675bf3/
+├── VERSION                          # 19 字节 = "2026-10-07-e675bf3"
+├── SHA256SUMS                       # 1789 字节 = 15 个文件 hash
+├── console/
+│   ├── agenticorcha-console-web.jar # 185M (Java bootJar)
+│   └── dist/                        # admin SPA (Vite build)
+├── orcha/
+│   └── dist/                        # user SPA (Vite build)
+├── nginx/
+│   └── orcha.fipai.cn-ssl.conf      # §25
+└── systemd/
+    ├── orcha-gateway.service
+    ├── orcha-direct-llm.service
+    └── fipai-console.service
+```
+
+### 28.3 完整性验证
+
+- **tar 顶层 == VER**: `tar -tzf ... | awk -F/ '{print $1}' | sort -u` → `2026-10-07-e675bf3` ✓(防 stale 老 build)
+- **SHA256SUMS 自检**: `sha256sum -c` 全部 OK,15/15 通过 ✓
+- **文件清单完整**: jar / 2 dist / nginx conf / 3 systemd unit 全部到位 ✓
+
+### 28.4 已知约束
+
+- `dist/` 在 `.gitignore` 内 — release 产物不进 git,本机 + ECS 各自管理
+- `release-deploy.sh` 会从 ECS 上 `releases/<ver>/` 解 tar 并 `sha256sum -c` 二次校验
+- Java 需要 JDK 21 (`/Users/admin/.gradle/jdks/eclipse_adoptium-21-aarch64-os_x/jdk-21.0.12.1+1`);Gradle 9.7 + `auto-download=true` 自动下载
+
+### 28.5 范围之外
+
+- ECS 端 release-deploy.sh 实跑 (需 ssh 权限) — P2-B.5
+- 浏览器 e2e 11 条 case 实跑 — P2-B.6(依赖 Playwright 选型 B.3 / 自动化 B.4)
+- 多 region / 蓝绿发布 — P3
+
+---
+
 ## 9. 文档索引
 
 | 主题 | 文档 |
