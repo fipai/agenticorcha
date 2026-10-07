@@ -21,6 +21,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Map;
+
 /**
  * Phase 2 builder-agents surface. Read endpoints are gated by
  * {@code hasAnyRole('member','admin','owner')} — a tenant member of any
@@ -101,5 +103,29 @@ public class AgentController {
             @PathVariable("id") String id) {
         agentService.deleteAgent(principal, id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/config")
+    public Map<String, Object> config(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable("id") String id) {
+        return agentService.getAgentConfig(principal, id);
+    }
+
+    @PutMapping("/{id}/config")
+    @PreAuthorize("hasAnyRole('admin','owner')")
+    public Map<String, Object> updateConfig(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable("id") String id,
+            @RequestBody Map<String, Object> body) {
+        return agentService.updateAgentConfig(principal, id, body);
+    }
+
+    @PostMapping("/{id}/publish")
+    @PreAuthorize("hasAnyRole('admin','owner')")
+    public Map<String, Object> publish(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable("id") String id) {
+        return agentService.publishAgent(principal, id);
     }
 }

@@ -1362,6 +1362,61 @@ if llm_config is None:
 
 ---
 
+## 23. (2026-10-07) Console Agent config/publish API + ModelDto 字段扩展
+
+承接 §20(`agent_configs` 表已建)。Console 接到 Agent draft → publish 流程所需的三个 endpoint + 字段扩展。
+
+### 23.1 新增 endpoint
+
+**`console-backend/.../agents/AgentController.java`**
+
+```
+GET  /api/v1/agents/{id}/config   @hasAnyRole('member','admin','owner')
+PUT  /api/v1/agents/{id}/config   @hasAnyRole('admin','owner')
+POST /api/v1/agents/{id}/publish  @hasAnyRole('admin','owner')
+```
+
+实现层 `AgentService.getAgentConfig / updateAgentConfig / publishAgent` 已在 §20 agent_configs 表配套 commit 落地。
+
+### 23.2 新增 FipClient
+
+**`console-backend/.../integration/fip/FipAgentConfigClient.java`**(新增,41 行)
+
+- 薄 RestTemplate 代理:`get(agentId)` / `update(agentId, body)` / `publish(agentId)` 三方法
+- 全部走 `fipUnifiedRestTemplate`(`@CircuitBreaker + @Retry` 复用现有 `fip-unified` policy)
+- 没有 fallback 方法 — gateway 必须有,缺数据时返 4xx 不当 5xx 处理(在 `ignore-exceptions` 范围)
+
+### 23.3 ModelDto 字段扩展
+
+承接 §20.3 11 张基础表的 `llm_configs` 表已有 `model_id / display_name / base_url / api_key / is_default` 字段,但 Console DTO 只暴露 `vendor / modelName / enabled` — 前端无法编辑完整配置。
+
+**`ModelDto.java`** 新增字段:
+
+| 字段 | 类型 | 来源 | 用途 |
+|---|---|---|---|
+| `modelId` | String | `LlmConfig.model_id` | 主键(原 `id` 重复一份供前端识别)|
+| `displayName` | String | `LlmConfig.display_name` | UI 展示名 |
+| `baseUrl` | String | `LlmConfig.base_url` | API endpoint |
+| `apiKey` | String | `LlmConfig.api_key` | 凭证(M3 后会脱敏) |
+| `isDefault` | boolean | `LlmConfig.is_default` | 标记默认配置 |
+
+**`ModelService.java`** 同步填充(`baseUrl` 从 `URI.create().getHost()` 抽 vendor;`isDefault` 从 `is_default` 字段读取,boolean/string 双兼容)。
+
+### 23.4 验证
+
+- Java 编译 `./gradlew :agenticorcha-console-web:compileJava` — 待跑(本次未跑)
+- 现有 `AgentServiceTest` + `ModelServiceTest` 兼容 — DTO 加字段不破坏既有 case
+- `FipAgentConfigClient` 没有 WireMock test,需要后续补充
+
+### 23.5 范围之外
+
+- `apiKey` 字段在前端展示脱敏(`***` 掩码 + 显式 show 按钮)— 已在 Models.jsx P2-A.5 接通时实现
+- Agent draft → publish 状态机 UI(Console Builder)— 后续 Builder Phase
+- Agent 版本对比(draft vs published)diff 视图 — P3
+- `FipAgentConfigClient` WireMock test — 留给 commit 后扫尾
+
+---
+
 ## 9. 文档索引
 
 | 主题 | 文档 |

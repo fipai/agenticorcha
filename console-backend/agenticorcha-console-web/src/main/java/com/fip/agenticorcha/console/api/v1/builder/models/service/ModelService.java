@@ -111,29 +111,36 @@ public class ModelService {
         }
         Object idRaw = raw.get("model_id");
         if (idRaw == null) idRaw = raw.get("id");
+        String modelId = idRaw == null ? null : idRaw.toString();
 
         Object baseUrlRaw = raw.get("base_url");
+        String baseUrl = baseUrlRaw == null ? null : baseUrlRaw.toString();
         String vendor = null;
-        if (baseUrlRaw instanceof String s && !s.isBlank()) {
+        if (baseUrl != null && !baseUrl.isBlank()) {
             try {
-                vendor = java.net.URI.create(s).getHost();
+                vendor = java.net.URI.create(baseUrl).getHost();
             } catch (IllegalArgumentException ignored) {
-                vendor = s;
+                vendor = baseUrl;
             }
         }
 
-        boolean enabled = false;
+        boolean isDefault = false;
         Object enabledRaw = raw.get("is_default");
-        if (enabledRaw instanceof Boolean b) enabled = b;
-        else if (enabledRaw instanceof String s) enabled = Boolean.parseBoolean(s);
+        if (enabledRaw instanceof Boolean b) isDefault = b;
+        else if (enabledRaw instanceof String s) isDefault = Boolean.parseBoolean(s);
 
         return new ModelDto(
-                idRaw == null ? null : idRaw.toString(),
+                modelId,
+                modelId,
+                stringOrNull(raw.get("display_name")),
                 vendor,
+                baseUrl,
                 stringOrNull(raw.get("model_name")),
+                stringOrNull(raw.get("api_key")),
                 0,
                 null,
-                enabled
+                isDefault,
+                isDefault
         );
     }
 
