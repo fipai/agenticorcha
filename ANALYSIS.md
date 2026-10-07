@@ -100,6 +100,8 @@ agent/agent_factory.py(模型与沙箱装配)、agent/local_command_sandbox.py(�
 - 现状:page 已 React 化,但仅前端壳 + 占位 mock,大量 endpoint 还是 hardcoded
 - 改造空间最大(类似 DataCognis Phase 12-23 后端接通系列)
 - 影响:运营控制台"能不能用"的决定性项
+- **2026-10-07 P2-A.1 已接通 5/20 占位页**:Models / Datasets / Knowledge / DashboardToken / DashboardAnalytics(后端 FULL coverage 的 5 个,通过 `X 2.jsx` → `X.jsx` swap 一步到位,详见 CHANGELOG §15)
+- **2026-10-07 P2-A.2 已接通 10/15 剩余占位页**:Channels / Mcp(新建 `FipChannelClient` + `FipMcpClient` + DTO 重对齐 gateway schema)+ Tenants / Audit / AuditExport / Tools / Components / Scheduler / Users / Permissions(后端已 PG-backed,直接 swap)。AuditExport path 修正 `/api/v1/export/{table}` → `/api/v1/audit/export/{table}`(对齐 Java `AuditExportController`);`services/api.js` 新增 `getRaw(path)` 给 blob 下载。新增 `FipChannelClientWireMockTest` + `FipMcpClientWireMockTest` 各 9 case;重写 `ChannelControllerWireMockTest` + `McpServerControllerWireMockTest` 各 7 case 覆盖 gateway stub 行为;全量 WireMock 测试 31 class / 161 case 全过;详见 CHANGELOG §16
 
 #### D4 — Phase 4 平台增强
 | 项 | 状态 |
@@ -169,10 +171,12 @@ agent/agent_factory.py(模型与沙箱装配)、agent/local_command_sandbox.py(�
 
 ### P2 — 1-2 周专项
 
-#### P2-A Console 27 占位 page 真实数据接通
+#### P2-A Console 27 占位 page 真实数据接通 (P2-A.1 ✅ 2026-10-07,P2-A.2 ✅ 2026-10-07)
 - 范围: 后端 API 通(类似 DataCognis Phase 12-23);前端调真接口 + loading/error/empty 态
 - 价值: 运营控制台能不能用的决定性项
 - 风险: 工作量大,需要专人对接
+- **P2-A.1 落地(2026-10-07)**: 后端 FULL coverage 的 5 个占位 page 通过 `X 2.jsx` → `X.jsx` swap 一步接通(Models / Datasets / Knowledge / DashboardToken / DashboardAnalytics),前端 5 个 200 字节 placeholder 替换为 4-15 KB wired 实现,App.jsx import 路径不变;`pnpm build` 83 modules transformed ✓;CHANGELOG §15;剩余 15 个 page 按 P2-A.2/P2-A.3 接通
+- **P2-A.2 落地(2026-10-07)**: 后端缺口的 10 个 page 接通。Channels / Mcp 新建 `FipChannelClient` + `FipMcpClient`(各 6 method,@CircuitBreaker + @Retry 套 `FipFallbacks`),DTO 重对齐 gateway `_serialize_channel()` / `_serialize_mcp()` schema;其余 8 个(Tenants / Audit / AuditExport / Tools / Components / Scheduler / Users / Permissions)后端已 PG-backed,直接 swap。AuditExport path 修正;`api.getRaw()` 新增;`ChannelControllerWireMockTest` + `McpServerControllerWireMockTest` 重写(各 7 case),新增 `FipChannelClientWireMockTest` + `FipMcpClientWireMockTest`(各 9 case);全量 WireMock 31 class / 161 case 全过;CHANGELOG §16。剩余 5 个 runtime page(RuntimeOverview / RuntimeLogs / Gateway / Memory / Optimize)P2-A.3 从零写
 
 #### P2-B M6 部署 + 浏览器验收
 - 范围: Console Vite dist 上线 → nginx reload → systemd unit 启停顺序验证 → 浏览器 e2e(C-E2E-1 ~ 11)

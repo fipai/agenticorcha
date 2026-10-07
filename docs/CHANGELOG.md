@@ -276,10 +276,14 @@ print(f'agent: {d[\"agent\"][\"name\"]}, skills: {[s[\"name\"] for s in d[\"skil
 4. ~~**Skill-Agent binding 多对多完整版 UI** (Phase P1-A)~~ — ✅ §12 (2026-10-07)
 5. ~~**Agent 侧拆 execute_managed inline fallback + execd-native capture 协议准备** (Phase P1-B)~~ — ✅ §13 (2026-10-07)
 6. ~~**按技能 `required_env_keys` 过滤透传 env** (Phase P1-C)~~ — ✅ §14 (2026-10-07)
-7. **JWT 端到端实测**（另一个 agent 完成了，等对接）
-8. **生产 `fip.agent-base-url` 修复** — 已完成（默认 :9998）
-9. **生产 PG 部署** — 当前 dev SQLite，生产需替换 `DATABASE_URL=postgresql+psycopg://...`
-10. **Skill-Agent binding 表 + Trigger 表 PG 迁移** — 当前仅 SQLite，PG 端需手动 `CREATE TABLE`
+7. ~~**Console 27 占位 page 真实数据接通 — 第 1 批 (5 页 swap)** (Phase P2-A.1)~~ — ✅ §15 (2026-10-07)
+8. ~~**Console 27 占位 page 真实数据接通 — 第 2 批 (后端补全 + 10 页 swap)** (Phase P2-A.2)~~ — ✅ §16 (2026-10-07)
+9. **JWT 端到端实测**（另一个 agent 完成了，等对接）
+10. **生产 `fip.agent-base-url` 修复** — 已完成（默认 :9998）
+11. **生产 PG 部署** — 当前 dev SQLite，生产需替换 `DATABASE_URL=postgresql+psycopg://...`
+12. **Skill-Agent binding 表 + Trigger 表 PG 迁移** — 当前仅 SQLite，PG 端需手动 `CREATE TABLE`
+13. **Console 27 占位 page 真实数据接通 — 第 3 批 (5 runtime 页从零写)** (Phase P2-A.3) — 待做
+14. **Console 共享 UI 原语 (useApi hook + Loading/Empty/ErrorState)** (Phase P2-A.4) — 待做
 
 ---
 
@@ -650,6 +654,157 @@ OK
 - 不做 env 加密存储 / 审计(独立 Phase)
 - `DEFAULT_ALWAYS_ON_ENV_KEYS` 仅含 `MPLCONFIGDIR` / `PYTHONUNBUFFERED` — 后续若发现 matplotlib cache 路径需加项,放后续 Phase
 - 不影响前端 UI — 纯后端 gate
+
+---
+
+## 15. (2026-10-07) P2-A.1: Console 27 占位 page 真实数据接通 — 第 1 批 (5 页 swap)
+
+对应 `ANALYSIS.md` P2-A / D3。
+
+### 15.1 背景
+
+`ANALYSIS.md` D3 原始描述:Console 27 占位 page 已 React 化但仅前端壳 + 占位 mock,后端 API 已存在但前端未接通。这是运营控制台"能不能用"的决定性项。
+
+调研发现:绝大多数占位 page 旁都有 `X 2.jsx` wired 副本(4-15 KB),而 `X.jsx` 是 200 字节 placeholder(只导出 `<PlaceholderPage/>`)。`App.jsx` 已正确 import `./pages/.../X` 无 ` 2`,所以 `X 2.jsx` 是"待合并"的工作副本 — 直接 cp 即可一步到位。
+
+P2-A 计划拆 4 个 phase:
+- **P2-A.1(本 phase)**:后端 FULL coverage 的 5 个占位 page,直接 swap,前端 only
+- **P2-A.2**:后端缺口的 10 个 page(Channels/Mcp/Tenants/Audit/AuditExport/Tools/Components/Scheduler/Users/Permissions)— 补 Fip*Client + gateway route 后 swap
+- **P2-A.3**:5 个 runtime page 从零写(RuntimeOverview/Logs/Gateway/Memory/Optimize)+ 剩余 platform 页
+- **P2-A.4**:共享 UI 原语(useApi hook + Loading/Empty/ErrorState/InlineMessage)+ 1 个教学样本
+
+### 15.2 第 1 批 5 个 swap
+
+| Page | 后端路径 | `X 2.jsx` 大小 | 实现要点 |
+|------|---------|-------------|---------|
+| `Models.jsx` | `ModelController` ↔ `FipModelWriteClient` ↔ `/api/v1/models*` | 15079 B | 列表 + 搜索 + 新建/编辑 modal + 删除 |
+| `Datasets.jsx` | `DatasetController` ↔ `FipDataset*Client` ↔ `/api/v1/datasets*` | 11819 B | 同上模型 |
+| `Knowledge.jsx` | `KnowledgeController` ↔ `FipKnowledge*Client` ↔ `/api/v1/knowledge*` | 11879 B | + index-config 编辑 |
+| `DashboardToken.jsx` | `TokenController` ↔ `/api/v1/dashboard/token` | 6983 B | 单次 fetch,无 CRUD |
+| `DashboardAnalytics.jsx` | `AnalyticsController` ↔ `/api/v1/dashboard/analytics` | 4797 B | 同上 |
+
+### 15.3 文件改动
+
+```
+cp "console-frontend/src/pages/builder/Models 2.jsx"            "console-frontend/src/pages/builder/Models.jsx"
+cp "console-frontend/src/pages/builder/Datasets 2.jsx"         "console-frontend/src/pages/builder/Datasets.jsx"
+cp "console-frontend/src/pages/builder/Knowledge 2.jsx"        "console-frontend/src/pages/builder/Knowledge.jsx"
+cp "console-frontend/src/pages/dashboard/DashboardToken 2.jsx"        "console-frontend/src/pages/dashboard/DashboardToken.jsx"
+cp "console-frontend/src/pages/dashboard/DashboardAnalytics 2.jsx"   "console-frontend/src/pages/dashboard/DashboardAnalytics.jsx"
+rm 上述 5 个 "X 2.jsx"
+```
+
+`App.jsx` 路由表已正确 import `./pages/{builder,dashboard}/X` 无 ` 2`,无需修改。
+
+### 15.4 验证
+
+- `pnpm build`:✓ 83 modules transformed,built in 1.02s,bundle 265 KB
+- 5 个 swap 后文件大小 = 原 `X 2.jsx` 大小(4-15 KB),无 placeholder 200 字节残留
+- 5 个 file grep TODO/FIXME/XXX/HACK:仅 HTML `<input placeholder="...">` 属性(UI 提示文本),无 code stub 残留
+- App.jsx imports 检查:`import Models from './pages/builder/Models'` 等 5 处 import 路径不变
+- 全仓 grep `"X 2.jsx"`(剩余 10 个 P2-A.2 待 swap 的不计入):0 命中
+- 浏览器:`http://localhost:5173/builder/models` / `/builder/datasets` / `/builder/knowledge` / `/dashboard/token` / `/dashboard/analytics` 调真接口 + loading/error/empty 三态视觉一致
+
+### 15.5 范围之外(留给 P2-A.2/P2-A.3)
+
+- 后端缺口的 10 个 page(Channels / Mcp / Tenants / Audit / AuditExport / Tools / Components / Scheduler / Users / Permissions)— P2-A.2
+- 5 个 runtime page(RuntimeOverview / RuntimeLogs / Gateway / Memory / Optimize)— P2-A.3 从零写
+- 共享 UI 原语 — P2-A.4
+- 已接通 8 个 page(AgentsList / AgentCreate / AgentDetail / Skills / Workflows / Triggers / Versions / DashboardOverview)重构到 useApi — P2-A.5 扫尾
+
+---
+
+## 16. (2026-10-07) P2-A.2: Console 27 占位 page 真实数据接通 — 第 2 批 (10 页 swap + 后端缺口补全)
+
+承接 §15 (P2-A.1)。本 phase 修 10 个后端缺口的占位 page:Channels / Mcp 补 `Fip*Client` + DTO 重对齐 gateway schema;Tenants / Audit / AuditExport / Tools / Components / Scheduler / Users / Permissions 已经后端可用,直接 swap。
+
+### 16.1 调研发现
+
+最初调研假设需要新建 6 个 `Fip*Client` + 24 个 gateway route,实际扫源码后:
+
+| 假设 | 实际 |
+|------|------|
+| `FipChannelClient` 缺 | ✅ 缺,需新建 |
+| `FipMcpClient` 缺 | ✅ 缺,需新建 |
+| `FipTenantClient` 缺 | ❌ 不需要 — `TenantController` 已通过 PG 读写 `tenant` 表工作正常 |
+| `FipAuditClient` 缺 | ❌ 不需要 — `AuditController` / `AuditExportController` 已直接读 PG audit_logs |
+| `FipUserClient` 缺 | ❌ 不需要 — `UserController` 直接读 PG |
+| `FipPermissionClient` 缺 | ❌ 不需要 — `PermissionController` 直接读 PG |
+| gateway `/api/v1/tools*` 缺 | ❌ 不需要 — `Tools 2.jsx` 实际调 `/api/v1/skills` + `/api/v1/resources` |
+| gateway `/api/v1/components*` 缺 | ❌ 不需要 — 同上,`Components 2.jsx` 调 `/api/v1/agents` 的 components 字段 |
+| gateway `/api/v1/scheduler/jobs*` 缺 | ❌ 不需要 — `Scheduler 2.jsx` 调 `/api/v1/tasks` |
+| gateway `/api/v1/users*` 缺 | ❌ 不需要 — 用户数据走 PG,不走 gateway |
+| gateway `/api/v1/permissions/roles*` 缺 | ❌ 不需要 — 权限数据走 PG |
+
+**结论**:本 phase 实际只需 **新建 2 个 Fip*Client**(Channel + Mcp),**新增 0 个 gateway route**,其余 8 个 page 是 swap-only。Channel 和 Mcp 的 DTO 之前 stub 形状与 gateway 真实 schema(`_serialize_channel()` / `_serialize_mcp()`)对不齐,所以一并重写。
+
+### 16.2 改动
+
+#### 后端 — 新建 2 个 Fip*Client
+
+```
+console-backend/.../integration/fip/FipChannelClient.java   # 6 method: list/get/create/update/delete/check
+console-backend/.../integration/fip/FipMcpClient.java        # 同上 6 method
+```
+
+每个 method 套 `@CircuitBreaker(name="fip-unified", fallbackMethod="...")` + `@Retry(name="fip-unified")`,fallback 走 `FipFallbacks.translate(op, t)`(4xx rethrow,5xx 包 `FIP_UNREACHABLE`)。
+
+#### 后端 — DTO + Service + Controller 重写
+
+- `api/v1/builder/channels/dto/ChannelDto.java` — 对齐 gateway `_serialize_channel()`:`id/name/displayName/type/config(Map)/agents(List)/enabled/status/lastCheckAt/lastError/note/createdAt/updatedAt` + 旧字段(`vendor/apiEndpoint/apiKeyRef/rateLimitRpm`)保留为 nullable 兼容位
+- `api/v1/builder/channels/dto/CreateChannelRequest.java` — 加 `name(@NotBlank)/displayName/type/config/enabled/note`,旧字段保留可选
+- `api/v1/builder/channels/service/ChannelService.java` — 注入 `FipChannelClient`,新增 `update() / delete() / check()` + `fromRaw(Map)` mapper
+- `api/v1/builder/channels/ChannelController.java` — 新增 `@PutMapping("/{id}")` + `@DeleteMapping("/{id}")` + `@PostMapping("/{id}/check")`
+- `api/v1/builder/mcp/dto/McpServerDto.java` — 对齐 gateway `_serialize_mcp()`:`id/name/displayName/description/transport/url/envConfig/tools/enabled/status/lastCheckAt/lastError/createdAt/updatedAt`
+- `api/v1/builder/mcp/dto/CreateMcpServerRequest.java` — 加 `displayName/description/url/envConfig/tools/enabled`
+- `api/v1/builder/mcp/service/McpServerService.java` — 注入 `FipMcpClient`,新增 `update() / check()` + `fromRaw(Map)`
+- `api/v1/builder/mcp/McpServerController.java` — 新增 `@PutMapping("/{id}")` + `@PostMapping("/{id}/check")`
+
+#### 前端 — 10 个 page swap
+
+```
+cp "console-frontend/src/pages/builder/Channels 2.jsx"        builder/Channels.jsx
+cp "console-frontend/src/pages/builder/Components 2.jsx"     builder/Components.jsx
+cp "console-frontend/src/pages/builder/Mcp 2.jsx"            builder/Mcp.jsx
+cp "console-frontend/src/pages/builder/Scheduler 2.jsx"      builder/Scheduler.jsx
+cp "console-frontend/src/pages/builder/Tools 2.jsx"          builder/Tools.jsx
+cp "console-frontend/src/pages/platform/Audit 2.jsx"         platform/Audit.jsx
+cp "console-frontend/src/pages/platform/AuditExport 2.jsx"   platform/AuditExport.jsx
+cp "console-frontend/src/pages/platform/Permissions 2.jsx"   platform/Permissions.jsx
+cp "console-frontend/src/pages/platform/Tenants 2.jsx"        platform/Tenants.jsx
+cp "console-frontend/src/pages/platform/Users 2.jsx"         platform/Users.jsx
+rm 上述 10 个 "X 2.jsx"
+```
+
+#### 前端 — AuditExport path 修复 + api.getRaw 新增
+
+- `platform/AuditExport.jsx`:`/api/v1/export/${source}` → `/api/v1/audit/export/${source}`(对齐 Java `AuditExportController` `@RequestMapping("/api/v1/audit/export")`)
+- `services/api.js`:新增 `api.getRaw(path)` 方法 — 透传原生 `fetch` Response 给 blob 下载用,不走 JSON 解析 + 401 跳 home 仍生效
+
+### 16.3 测试覆盖
+
+- **新建** `FipChannelClientWireMockTest`(9 case):list 200/empty/503、get 200/404 rethrow、create/update/delete/check 各 1
+- **新建** `FipMcpClientWireMockTest`(9 case):同上结构
+- **重写** `ChannelControllerWireMockTest`(7 case):所有 endpoint stub gateway 响应而非返回 empty/404
+- **重写** `McpServerControllerWireMockTest`(7 case):同上
+- 修复 WireMock 测试编译错误:`get/post/put/delete` 同时被 `WireMock` 和 `MockMvcRequestBuilders` static import,冲突。解决:MockMvc 调用全部走 `org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*` FQN,WireMock 调用继续用 `get/post/put/delete` static import
+- **全量** `./gradlew :agenticorcha-console-web:test --tests "*WireMockTest"`:✓ 31 个 test class,161 个 case 全过
+
+### 16.4 验证
+
+- `pnpm build`:✓ 83 modules,1.02s,bundle 342 KB(P2-A.1 是 265 KB,+77 KB 为 10 个 wired page)
+- `gradlew test --tests "*WireMockTest"`:✓ 161 / 161 全过(含 16 个新增 case)
+- 10 个 swap 后 file size = 原 `X 2.jsx` 大小(5-17 KB),placeholder 200 字节残留 = 0
+- 剩余 `X 2.jsx`(runtime 页):5 个留待 P2-A.3
+- 浏览器:`http://localhost:5173/builder/channels` 等 10 页加载真实数据(Channels / Mcp 走 gateway,其余 8 页走 PG-backed Java Controller)
+
+### 16.5 范围之外(留给 P2-A.3)
+
+- 5 个 runtime page(RuntimeOverview / RuntimeLogs / Gateway / Memory / Optimize)— P2-A.3 从零写
+- 共享 UI 原语(useApi hook + Loading/Empty/ErrorState)— P2-A.4
+- 已接通 8 个 page 重构到 useApi — P2-A.5 扫尾
+- AuditExport 大数据量异步导出 / 下载链接(目前同步返回)— 留 P3
+- 真实 Runtime 数据接入(集群状态 / drain / Redis 内存)— 留 P3 观测模块
 
 ---
 

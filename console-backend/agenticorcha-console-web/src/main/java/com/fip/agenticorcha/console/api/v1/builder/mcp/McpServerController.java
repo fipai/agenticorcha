@@ -15,12 +15,14 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Phase 3 builder-mcp surface.
+ * Phase P2-A.2 — Console MCP server registry, backed by the unified gateway
+ * via {@link McpServerService}.
  */
 @RestController
 @RequestMapping("/api/v1/mcp/servers")
@@ -52,6 +54,15 @@ public class McpServerController {
         return mcpService.create(principal, req);
     }
 
+    @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('admin','owner')")
+    public McpServerDto update(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable("id") String id,
+            @Valid @RequestBody CreateMcpServerRequest req) {
+        return mcpService.update(principal, id, req);
+    }
+
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('admin','owner')")
     public ResponseEntity<Void> delete(
@@ -59,5 +70,13 @@ public class McpServerController {
             @PathVariable("id") String id) {
         mcpService.delete(principal, id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/check")
+    @PreAuthorize("hasAnyRole('admin','owner')")
+    public McpServerDto check(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable("id") String id) {
+        return mcpService.check(principal, id);
     }
 }

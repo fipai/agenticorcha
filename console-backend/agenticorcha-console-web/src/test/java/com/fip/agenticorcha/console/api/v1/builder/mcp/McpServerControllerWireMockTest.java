@@ -19,10 +19,14 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.delete;
+import static com.github.tomakehurst.wiremock.client.WireMock.equalToJson;
+import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.post;
+import static com.github.tomakehurst.wiremock.client.WireMock.put;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(
@@ -45,8 +49,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
                 "agenticorcha.auth.mock.enabled=true",
                 "agenticorcha.auth.mock.default-user=alice",
                 "agenticorcha.auth.mode=MOCK",
-                "resilience4j.retry.instances.fip-agent.maxAttempts=1",
-                "resilience4j.retry.instances.fip-agent.waitDuration=10ms"
+                "resilience4j.retry.instances.fip-unified.maxAttempts=1",
+                "resilience4j.retry.instances.fip-unified.waitDuration=10ms"
         })
 @Import(com.fip.agenticorcha.console.api.v1.builder.Phase4BuilderTestSupport.class)
 @AutoConfigureMockMvc
@@ -82,19 +86,50 @@ class McpServerControllerWireMockTest {
     }
 
     @Test
-    void listReturnsEmptyPage() throws Exception {
-        MvcResult result = mvc.perform(get("/api/v1/mcp/servers"))
+    void listReturnsGatewayServers() throws Exception {
+        wireMock.stubFor(get(urlEqualTo("/api/v1/mcp/servers"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("[{\"id\":\"m-1\",\"name\":\"playwright\",\"displayName\":\"Playwright\","
+                                + "\"transport\":\"stdio\",\"enabled\":true,\"status\":\"healthy\"}]")));
+
+        MvcResult result = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/v1/mcp/servers"))
                 .andExpect(status().isOk())
                 .andReturn();
 
         JsonNode body = mapper.readTree(result.getResponse().getContentAsString());
-        assertThat(body.get("total").asInt()).isEqualTo(0);
-        assertThat(body.get("items")).isEmpty();
+        assertThat(body.get("total").asInt()).isEqualTo(1);
+        assertThat(body.get("items")).hasSize(1);
+        assertThat(body.get("items").get(0).get("name").asText()).isEqualTo("playwright");
+        assertThat(body.get("items").get(0).get("transport").asText()).isEqualTo("stdio");
     }
 
     @Test
-    void getByIdReturns404() throws Exception {
-        MvcResult result = mvc.perform(get("/api/v1/mcp/servers/ghost"))
+    void getByIdReturnsGatewayServer() throws Exception {
+        wireMock.stubFor(get(urlEqualTo("/api/v1/mcp/servers/m-1"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"id\":\"m-1\",\"name\":\"playwright\",\"displayName\":\"Playwright\","
+                                + "\"transport\":\"stdio\",\"enabled\":true,\"status\":\"healthy\"}")));
+
+        MvcResult result = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/v1/mcp/servers/m-1"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        JsonNode resp = mapper.readTree(result.getResponse().getContentAsString());
+        assertThat(resp.get("id").asText()).isEqualTo("m-1");
+        assertThat(resp.get("name").asText()).isEqualTo("playwright");
+        assertThat(resp.get("transport").asText()).isEqualTo("stdio");
+    }
+
+    @Test
+    void getByIdReturns404WhenGatewayReturns404() throws Exception {
+        wireMock.stubFor(get(urlEqualTo("/api/v1/mcp/servers/ghost"))
+                .willReturn(aResponse().withStatus(404)));
+
+        MvcResult result = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/v1/mcp/servers/ghost"))
                 .andExpect(status().isNotFound())
                 .andReturn();
 
@@ -103,31 +138,74 @@ class McpServerControllerWireMockTest {
     }
 
     @Test
-    void createReturnsEchoesRequest() throws Exception {
-        String body = "{\"name\":\"std\",\"transport\":\"stdio\",\"command\":\"npx\","
-                + "\"args\":[\"-y\",\"mcp\"],\"env\":{\"API\":\"x\"}}";
-        MvcResult result = mvc.perform(post("/api/v1/mcp/servers")
+    void createForwardsToGatewayAndEchoesResponse() throws Exception {
+        wireMock.stubFor(post(urlEqualTo("/api/v1/mcp/servers"))
+                .withRequestBody(equalToJson("{\"name\":\"playwright\",\"displayName\":\"Playwright\","
+                        + "\"transport\":\"stdio\",\"enabled\":true}", true, true))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"id\":\"m-99\",\"name\":\"playwright\",\"displayName\":\"Playwright\","
+                                + "\"transport\":\"stdio\",\"enabled\":true,\"status\":\"unknown\"}")));
+
+        String body = "{\"name\":\"playwright\",\"displayName\":\"Playwright\",\"transport\":\"stdio\","
+                + "\"enabled\":true}";
+        MvcResult result = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .post("/api/v1/mcp/servers")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isOk())
                 .andReturn();
 
         JsonNode resp = mapper.readTree(result.getResponse().getContentAsString());
-        assertThat(resp.get("name").asText()).isEqualTo("std");
+        assertThat(resp.get("id").asText()).isEqualTo("m-99");
+        assertThat(resp.get("name").asText()).isEqualTo("playwright");
         assertThat(resp.get("transport").asText()).isEqualTo("stdio");
-        assertThat(resp.get("status").asText()).isEqualTo("disconnected");
-        assertThat(resp.get("id").asText()).isNotEmpty();
+        assertThat(resp.get("enabled").asBoolean()).isTrue();
     }
 
     @Test
-    void deleteReturns204() throws Exception {
-        mvc.perform(delete("/api/v1/mcp/servers/m1"))
+    void updateForwardsToGateway() throws Exception {
+        wireMock.stubFor(put(urlEqualTo("/api/v1/mcp/servers/m-1"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"id\":\"m-1\",\"name\":\"playwright\",\"displayName\":\"Playwright Renamed\","
+                                + "\"transport\":\"stdio\",\"enabled\":true,\"status\":\"healthy\"}")));
+
+        String body = "{\"name\":\"playwright\",\"displayName\":\"Playwright Renamed\",\"transport\":\"stdio\","
+                + "\"enabled\":true}";
+        MvcResult result = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .put("/api/v1/mcp/servers/m-1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        JsonNode resp = mapper.readTree(result.getResponse().getContentAsString());
+        assertThat(resp.get("displayName").asText()).isEqualTo("Playwright Renamed");
+    }
+
+    @Test
+    void deleteForwardsToGateway() throws Exception {
+        wireMock.stubFor(delete(urlEqualTo("/api/v1/mcp/servers/m-1"))
+                .willReturn(aResponse().withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"ok\":true,\"id\":\"m-1\"}")));
+
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .delete("/api/v1/mcp/servers/m-1"))
                 .andExpect(status().isNoContent());
     }
 
     @Test
     void mockPrincipalPassesPreAuthorize() throws Exception {
-        MvcResult result = mvc.perform(get("/api/v1/mcp/servers"))
+        wireMock.stubFor(get(urlEqualTo("/api/v1/mcp/servers"))
+                .willReturn(aResponse().withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("[]")));
+
+        MvcResult result = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/v1/mcp/servers"))
                 .andExpect(status().isOk())
                 .andReturn();
 

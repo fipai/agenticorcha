@@ -56,6 +56,29 @@ export const api = {
     const r = await request('GET', `${path}${sep}page=1&pageSize=50`)
     return Array.isArray(r) ? r : (r.items || [])
   },
+  // 原生 fetch — 用于导出 (blob / stream) 这类不走 JSON 的请求
+  getRaw: async (path) => {
+    const res = await fetch(BASE + path, {
+      method: 'GET',
+      credentials: 'include',
+    })
+    if (res.status === 401) {
+      const ret = encodeURIComponent(
+        window.location.origin + window.location.pathname + window.location.search + window.location.hash,
+      )
+      window.location.href = 'https://home.fipai.cn/login?redirect=' + ret
+      throw new Error('unauthorized')
+    }
+    if (!res.ok) {
+      let detail = ''
+      try {
+        const t = await res.text()
+        detail = t || ''
+      } catch (_) {}
+      throw new Error(detail || `HTTP ${res.status}`)
+    }
+    return res
+  },
 }
 
 /**

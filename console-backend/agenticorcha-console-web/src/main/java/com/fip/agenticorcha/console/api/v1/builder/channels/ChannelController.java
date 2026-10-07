@@ -8,17 +8,21 @@ import com.fip.agenticorcha.console.common.page.PageResponse;
 import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Phase 3 builder-channels surface.
+ * Phase P2-A.2 — Console channels surface, backed by the unified gateway via
+ * {@link ChannelService}.
  */
 @RestController
 @RequestMapping("/api/v1/channels")
@@ -48,5 +52,31 @@ public class ChannelController {
             @AuthenticationPrincipal UserPrincipal principal,
             @Valid @RequestBody CreateChannelRequest req) {
         return channelService.create(principal, req);
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('admin','owner')")
+    public ChannelDto update(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable("id") String id,
+            @Valid @RequestBody CreateChannelRequest req) {
+        return channelService.update(principal, id, req);
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('admin','owner')")
+    public ResponseEntity<Void> delete(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable("id") String id) {
+        channelService.delete(principal, id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/check")
+    @PreAuthorize("hasAnyRole('admin','owner')")
+    public ChannelDto check(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable("id") String id) {
+        return channelService.check(principal, id);
     }
 }
