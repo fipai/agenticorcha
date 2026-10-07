@@ -1417,6 +1417,56 @@ POST /api/v1/agents/{id}/publish  @hasAnyRole('admin','owner')
 
 ---
 
+## 24. (2026-10-07) 前端 chat 链路 agent_id URL 路由 + cookie SSO 兜底
+
+承接 §23 (Console Agent config API)。前端 chat 不再用 ChatInput 上的 skill/resource 下拉(那条链路硬编码 6 个 skill + 3 个 resource mock,与实际 Agent 配置脱节),改为由 Agent 自身配置决定技能与知识库,前端只传 `agent_id`。
+
+### 24.1 改动
+
+**ChatInput.jsx** — 删 skill / resource 下拉(原 30 行 CustomSelect + 两个 options 数组)+ 提示文案"技能与知识库由当前 Agent 配置决定"
+**ChatPage.jsx** — `useSearchParams('?agentId=...')` 读 URL → useEffect 找到对应 agent 选中 → `pendingInitialMessage.value = { content, agentId }` → `navigate('/chat/{convId}?agentId={agentId}')`
+**ConversationPage.jsx** — `useSearchParams` 读 agentId + pending 兜底 → 渲染时按 agentId 调 `/api/v1/agents/{id}` 取配置
+**AgentsPage.jsx** — AgentCard onClick → `navigate('/?agentId={id}')`
+**AgentCard.jsx** — 描述兼容 `agent.description || agent.desc || '暂无描述'`
+**SessionsPage.jsx** — 搜索兼容 `s.title || ''` / `s.agent || ''` 防 undefined
+**SkillsPage.jsx** — 小调整
+**api.js** — `chatWithUnified(options.agentId)` → payload `agent_id: Number(options.agentId)`
+**apiService.js** — `fetchCurrentUser` 删 `Authorization` header,纯 cookie(避免 stale localStorage token 优先被网关用致 401)
+
+### 24.2 数据流
+
+```
+/agents 列表 → 点 AgentCard → navigate('/?agentId={id}')
+                                       ↓
+ChatPage → useSearchParams → 选中对应 agent
+                                       ↓
+点"开始对话" → pendingInitialMessage.value = { content, agentId }
+                                       ↓
+navigate('/chat/{convId}?agentId={id}')
+                                       ↓
+ConversationPage → useSearchParams → pending → selectedAgentId
+                                       ↓
+chatWithUnified → payload.agent_id = Number(id)
+                                       ↓
+gateway /api/v1/chat → 按 agent_id 路由 + 技能 / 知识库 按 agent 配置注入
+```
+
+### 24.3 验证
+
+- `pnpm build` ✓ 84 modules,942ms,JS 241 KB / gzip 77 KB
+- AgentCard 点击行为变更:列表 → 直接 navigate,不弹 modal
+- ChatInput 减重: 删 30 行 mock skill / resource,UI 更干净
+- cookie SSO 兜底: 浏览器自动带 fip_access_token,`fetchCurrentUser` 不再发 Authorization header
+
+### 24.4 范围之外
+
+- 多 agent 对比 / 多 agent 同 session — 后续
+- Agent 推荐("这个对话应该用哪个 agent") — 前置服务,本仓库不感知
+- 完整 chat 历史侧栏按 agent 分组 — P3
+- ChatInput 的 voice input / 图片上传 — 当前 `image_urls` 字段已通,UI 后续补
+
+---
+
 ## 9. 文档索引
 
 | 主题 | 文档 |

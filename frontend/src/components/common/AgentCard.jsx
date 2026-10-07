@@ -29,7 +29,7 @@ function AgentCard({ agent, showStatus = true, onClick }) {
         <i className={`fas ${agent.icon || 'fa-robot'}`} />
       </div>
       <div className="font-semibold text-sm">{agent.name}</div>
-      <div className="text-xs text-slate-500 mt-0.5">{agent.desc}</div>
+      <div className="text-xs text-slate-500 mt-0.5">{agent.description || agent.desc || '暂无描述'}</div>
       {showStatus && (
         <span
           className={cn(

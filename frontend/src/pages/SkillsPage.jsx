@@ -18,7 +18,7 @@ function SkillsPage() {
 
   const filtered = skills?.filter((s) => {
     const matchCategory = !category || s.category === category
-    const matchSearch = !search || s.name.includes(search) || s.desc.includes(search)
+    const matchSearch = !search || (s.name || '').includes(search) || (s.name_cn || '').includes(search) || (s.description || s.desc || '').includes(search)
     return matchCategory && matchSearch
   }) || []
 

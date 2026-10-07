@@ -58,11 +58,14 @@ async function post(endpoint, body) {
  * 注意: 不在这里硬编码 "飞谱公司" / "平台管理员" — 这些是供应商 / 角色标签,
  * 必须从后端拿 (tenant API / platform_roles). Mock fallback 只放中性空值,
  * 由 UI 层判断是否渲染对应区域 (Sidebar 根据 isAdmin 决定是否显示 /admin 入口)。
+ *
+ * Phase 5 (Plan B): cookie SSO — 浏览器自动带 fip_access_token (Domain=.fipai.cn),
+ * 网关 _AuthMiddleware 已支持 cookie→Bearer. 不再 send Authorization header,
+ * 否则 stale localStorage token 会被网关优先使用导致 JWT 验证失败 401.
  */
 export async function fetchCurrentUser() {
   try {
     const r = await fetch('/api/v1/me', {
-      headers: getAuthHeaders(),
       credentials: 'include',
     })
     if (!r.ok) throw new Error(`HTTP ${r.status}`)

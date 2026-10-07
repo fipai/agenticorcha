@@ -18,7 +18,7 @@ function SessionsPage() {
   const { data: sessions, loading, error, refetch } = useSessions()
 
   const filtered = sessions?.filter((s) => {
-    const matchSearch = !search || s.title.includes(search) || s.agent.includes(search)
+    const matchSearch = !search || (s.title || '').includes(search) || (s.agent || '').includes(search)
     return matchSearch
   }) || []
 
@@ -55,7 +55,10 @@ function SessionsPage() {
           {filtered.map((s) => (
             <div
               key={s.id}
-              onClick={() => navigate(`/chat/${s.id}`)}
+              onClick={() => {
+                const agentId = s.agent_id ?? s.agentId
+                navigate(agentId ? `/chat/${s.id}?agentId=${encodeURIComponent(agentId)}` : `/chat/${s.id}`)
+              }}
               className="flex items-center gap-4 p-4 bg-white border border-slate-200 rounded-xl hover:border-primary-border hover:shadow-md transition-all cursor-pointer"
             >
               <div className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center shrink-0">

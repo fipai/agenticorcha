@@ -1,31 +1,11 @@
 import { useState, useEffect, useRef } from 'react'
 import { cn } from '../../utils/cn'
-import CustomSelect from '../common/CustomSelect'
 import Button from '../common/Button'
-
-const skillOptions = [
-  { value: 'sql-query', label: 'SQL 查询' },
-  { value: 'weekly-report', label: '周报生成' },
-  { value: 'email', label: '邮件发送' },
-  { value: 'code-interpreter', label: '代码解释器' },
-  { value: 'rag-search', label: 'RAG 检索' },
-  { value: 'sentiment', label: '舆情分析' },
-]
-
-const resourceOptions = [
-  { value: 'product-manual', label: '产品手册 v2.1' },
-  { value: 'sales-data', label: '销售数据集' },
-  { value: 'gmv-metric', label: 'GMV 指标' },
-]
 
 function ChatInput({
   onSend,
   streaming = false,
   onStop,
-  selectedSkill = '',
-  onSkillChange,
-  selectedResource = '',
-  onResourceChange,
 }) {
   const [message, setMessage] = useState('')
   const textareaRef = useRef(null)
@@ -50,8 +30,6 @@ function ChatInput({
     if (!message.trim() || streaming) return
     onSend?.({
       content: message.trim(),
-      skill: selectedSkill,
-      resource: selectedResource,
     })
     setMessage('')
   }
@@ -89,21 +67,7 @@ function ChatInput({
 
       {/* Bottom Row */}
       <div className="flex flex-wrap items-center gap-3 mt-3">
-        {/* Skill Select */}
-        <CustomSelect
-          options={skillOptions}
-          value={selectedSkill}
-          onChange={onSkillChange}
-          placeholder="选择技能"
-        />
-
-        {/* Resource Select */}
-        <CustomSelect
-          options={resourceOptions}
-          value={selectedResource}
-          onChange={onResourceChange}
-          placeholder="选择资源"
-        />
+        <span className="text-xs text-slate-400">技能与知识库由当前 Agent 配置决定</span>
 
         {/* 快捷提示 */}
         {!streaming && !message && (

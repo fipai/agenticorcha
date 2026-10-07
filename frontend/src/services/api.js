@@ -142,6 +142,10 @@ export function chatWithUnified(conversationId, message, env = {}, options = {})
     },
   }
 
+  if (options.agentId) {
+    payload.agent_id = Number(options.agentId)
+  }
+
   // single agent 要求至少一个 version_type=2 技能（resolve_owned_skills 校验），
   // 未显式选择时用默认 demo 技能。
   const skillName = options.skillName || 'demo-echo'

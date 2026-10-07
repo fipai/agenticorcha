@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import AgentCard from '../components/common/AgentCard'
 import CustomSelect from '../components/common/CustomSelect'
 import { Loading, Empty, Error } from '../components/common/Loading'
@@ -13,13 +14,14 @@ const categoryOptions = [
 ]
 
 function AgentsPage() {
+  const navigate = useNavigate()
   const [category, setCategory] = useState('')
   const [search, setSearch] = useState('')
   const { data: agents, loading, error, refetch } = useAgents()
 
   const filtered = agents?.filter((a) => {
     const matchCategory = !category || a.category === category
-    const matchSearch = !search || a.name.includes(search) || a.desc.includes(search)
+    const matchSearch = !search || (a.name || '').includes(search) || (a.description || a.desc || '').includes(search)
     return matchCategory && matchSearch
   }) || []
 
@@ -54,7 +56,12 @@ function AgentsPage() {
       {filtered.length > 0 ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
           {filtered.map((agent) => (
-            <AgentCard key={agent.id} agent={agent} showStatus />
+            <AgentCard
+              key={agent.id ?? agent.agentId}
+              agent={agent}
+              showStatus
+              onClick={() => navigate(`/?agentId=${encodeURIComponent(agent.id ?? agent.agentId)}`)}
+            />
           ))}
         </div>
       ) : (

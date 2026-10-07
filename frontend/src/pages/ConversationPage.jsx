@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import Card from '../components/common/Card'
 import ChatInput from '../components/chat/ChatInput'
 import MessageList from '../components/chat/MessageList'
@@ -10,13 +10,13 @@ import { pendingInitialMessage } from '../services/chatNav'
 function ConversationPage() {
   const { convId } = useParams()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
 
   const [messages, setMessages] = useState([])
   const [streaming, setStreaming] = useState(false)
   const [streamController, setStreamController] = useState(null)
   const [sessionTitle, setSessionTitle] = useState('')
-  const [selectedSkill, setSelectedSkill] = useState('')
-  const [selectedResource, setSelectedResource] = useState('')
+  const [selectedAgentId, setSelectedAgentId] = useState('')
   const [loadError, setLoadError] = useState(null)
 
   const initialRef = useRef(null)
@@ -34,7 +34,9 @@ function ConversationPage() {
     setStreaming(false)
     setSessionTitle('')
     setLoadError(null)
-    initialRef.current = pendingInitialMessage.value?.content || null
+    const pending = pendingInitialMessage.value || {}
+    initialRef.current = pending.content || null
+    setSelectedAgentId(pending.agentId || searchParams.get('agentId') || '')
     setHistoryLoaded(!initialRef.current)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [convId])
@@ -64,7 +66,7 @@ function ConversationPage() {
   }, [convId, historyLoaded])
 
   const sendMessage = useCallback(
-    ({ content, skill, resource }) => {
+    ({ content, agentId }) => {
       if (streaming) return
 
       // 会话内自增 id，避免同一毫秒内多条消息碰撞（StrictMode 下曾出现）
@@ -84,7 +86,7 @@ function ConversationPage() {
         content,
         { user_id: 123, group_id: 456, enterprise_id: 789 },
         {
-          skillName: skill || undefined,
+          agentId: agentId || selectedAgentId || undefined,
           onMessage: (data) => {
             const text = extractTextFromSSEData(data)
             if (text) {
@@ -122,7 +124,7 @@ function ConversationPage() {
 
       setStreamController(controller)
     },
-    [streaming, convId]
+    [streaming, convId, selectedAgentId]
   )
 
   const handleStop = useCallback(() => {
@@ -143,11 +145,9 @@ function ConversationPage() {
     const content = initialRef.current
     if (!content) return
     initialRef.current = null
-    const { skill, resource } = pendingInitialMessage.value || {}
+    const { agentId } = pendingInitialMessage.value || {}
     pendingInitialMessage.value = null
-    if (skill) setSelectedSkill(skill)
-    if (resource) setSelectedResource(resource)
-    sendMessage({ content, skill, resource })
+    sendMessage({ content, agentId })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sendMessage, convId])
 
@@ -164,7 +164,8 @@ function ConversationPage() {
         </button>
         <div className="min-w-0">
           <h2 className="text-lg font-bold truncate">{sessionTitle || '对话'}</h2>
-          <p className="text-xs text-slate-500 font-mono truncate">{convId}</p>
+        <p className="text-xs text-slate-500 font-mono truncate">{convId}</p>
+        {selectedAgentId && <p className="text-xs text-brand-600">Agent #{selectedAgentId}</p>}
         </div>
         {loadError && <span className="text-xs text-red-500">{loadError.message}</span>}
       </div>
@@ -179,10 +180,6 @@ function ConversationPage() {
         onSend={sendMessage}
         streaming={streaming}
         onStop={handleStop}
-        selectedSkill={selectedSkill}
-        onSkillChange={setSelectedSkill}
-        selectedResource={selectedResource}
-        onResourceChange={setSelectedResource}
       />
     </div>
   )

@@ -1,5 +1,5 @@
-import { useState, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useState, useRef } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import Card from '../components/common/Card'
 import AgentCard from '../components/common/AgentCard'
 import ServiceStatus from '../components/common/ServiceStatus'
@@ -18,20 +18,35 @@ const today = new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: '
 
 function ChatPage() {
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [showReminder, setShowReminder] = useState(true)
-  const [selectedSkill, setSelectedSkill] = useState('')
-  const [selectedResource, setSelectedResource] = useState('')
+  const [selectedAgentId, setSelectedAgentId] = useState('')
+  const requestedAgentId = searchParams.get('agentId') || ''
 
   const conversationIdRef = useRef(`conv-${Date.now()}`)
   const { data: agents } = useAgents()
 
-  const handleSend = ({ content, skill, resource }) => {
-    pendingInitialMessage.value = { content, skill, resource }
-    navigate(`/chat/${conversationIdRef.current}`)
+  useEffect(() => {
+    if (agents?.length) {
+      const requested = agents.find(agent => String(agent.id ?? agent.agentId) === requestedAgentId)
+      if (requested) {
+        setSelectedAgentId(String(requested.id ?? requested.agentId))
+      } else if (!selectedAgentId) {
+        setSelectedAgentId(String(agents[0].id ?? agents[0].agentId))
+      }
+    }
+  }, [agents, requestedAgentId, selectedAgentId])
+
+  const handleSend = ({ content }) => {
+    const agentId = selectedAgentId || String(agents?.[0]?.id ?? agents?.[0]?.agentId ?? '')
+    pendingInitialMessage.value = { content, agentId }
+    navigate(`/chat/${conversationIdRef.current}?agentId=${encodeURIComponent(agentId)}`)
   }
 
   const handleAgentClick = (agent) => {
-    setSelectedSkill(agent.name)
+    const agentId = String(agent.id ?? agent.agentId)
+    setSelectedAgentId(agentId)
+    setSearchParams({ agentId }, { replace: true })
     document.getElementById('chatInput')?.focus()
   }
 
@@ -89,11 +104,13 @@ function ChatPage() {
       {/* 输入框 */}
       <ChatInput
         onSend={handleSend}
-        selectedSkill={selectedSkill}
-        onSkillChange={setSelectedSkill}
-        selectedResource={selectedResource}
-        onResourceChange={setSelectedResource}
       />
+
+      <div className="text-xs text-slate-500 -mt-2">
+        当前 Agent：<span className="font-medium text-slate-700">
+          {agents?.find(agent => String(agent.id ?? agent.agentId) === String(selectedAgentId))?.name || '未选择'}
+        </span>
+      </div>
 
       {/* 常用 Agent */}
       {agents && agents.length > 0 && (
