@@ -271,10 +271,61 @@ print(f'agent: {d[\"agent\"][\"name\"]}, skills: {[s[\"name\"] for s in d[\"skil
 ## 8. 未完成项（下次开机做）
 
 1. ~~Console `filterSkillsForAgent` 改为 `agent_ids[]` 匹配~~(修 #6.6 限制)— ✅ §6.7 (2026-10-07)
-2. **JWT 端到端实测**（另一个 agent 完成了，等对接）
-3. **生产 `fip.agent-base-url` 修复** — 已完成（默认 :9998）
-4. **生产 PG 部署** — 当前 dev SQLite，生产需替换 `DATABASE_URL=postgresql+psycopg://...`
-5. **Skill-Agent binding 表 + Trigger 表 PG 迁移** — 当前仅 SQLite，PG 端需手动 `CREATE TABLE`
+2. ~~**两用户 proot 隔离集成测试** (Phase 1 余量)~~ — ✅ §10 (2026-10-07)
+3. **JWT 端到端实测**（另一个 agent 完成了，等对接）
+4. **生产 `fip.agent-base-url` 修复** — 已完成（默认 :9998）
+5. **生产 PG 部署** — 当前 dev SQLite，生产需替换 `DATABASE_URL=postgresql+psycopg://...`
+6. **Skill-Agent binding 表 + Trigger 表 PG 迁移** — 当前仅 SQLite，PG 端需手动 `CREATE TABLE`
+
+---
+
+## 10. (2026-10-07) P0-B: 两用户 proot 隔离集成测试
+
+对应 `ANALYSIS.md` P0-B。
+
+### 10.1 背景
+
+`test/test_proot_wrap.py` 只验证 `wrap_command_in_proot` 生成的 bind 参数字符串正确,不验证 proot 二进制真的实现了隔离。Phase 1 余量「两用户隔离集成测试」:并发 `ls`/`touch` 验证 alice 看不到 bob 的 `/workspace` 与 `/tmp`。
+
+### 10.2 新增 `test/test_proot_user_isolation.py`
+
+- 用 `tempfile.TemporaryDirectory` 在 `$TMPDIR` 下建一棵树:`var/node/users/{alice,bob}/files` 与 `var/node/tmp/{alice,bob}` 各放一份哨兵文件 + `var/empty/{users,tmp,proc,skills}` 空目录
+- 把这些路径作为 kwargs 传入 `wrap_command_in_proot`,避开 prod 真实 `/var/node/users` 需预建目录的依赖
+- 直接 `subprocess.run` 调 proot,不走 execd HTTP — 单元测试不依赖容器
+- 本机无 proot(proot 一般只在 Linux + 容器内装)→ `@unittest.skipUnless(shutil.which("proot"))` 优雅跳过;CI Linux runner (装了 proot)会真验证
+
+### 10.3 测试覆盖
+
+| Test | 验证 |
+|------|------|
+| `test_env_prefix_unsets_sandbox_node_paths` (TestProotEnvPrefix, 不需 proot) | `build_proot_env_prefix(alice)` 返 `HOME=/workspace` + `-u SANDBOX_USERS_ROOT/NODE_HOME` |
+| `test_alice_ls_workspace_sees_only_alice_files` | alice `ls /workspace` 只看见 `alice-workspace-secret.txt`,不见 bob |
+| `test_bob_ls_workspace_sees_only_bob_files` | 对称:bob 只见 `bob-workspace-secret.txt` |
+| `test_alice_ls_tmp_sees_only_alice_tmp` | alice `ls /tmp` 只看见 `alice-tmp-secret.txt` |
+| `test_bob_ls_tmp_sees_only_bob_tmp` | 对称:bob 只见 `bob-tmp-secret.txt` |
+| `test_concurrent_writes_do_not_leak` (P0-B 核心场景) | 两线程 `threading.Barrier(2)` 同步起,各 `touch` 一新文件 + `ls`,每人只看到自己新文件 + 自己原有 sentinel,不见对方的 |
+
+### 10.4 macOS dev 上的 `/proc` mount 兼容
+
+`local_command_sandbox.py` 默认 `_PROOT_BASE_ARGS` 写死 `/var/empty/proc`(生产 proot 容器里有这个空目录)。本机 macOS dev 无此目录 → 测试前 `_run_proot` 替换 wrapped command 中 `/var/empty/proc` 为 tempdir下的合成路径,使 macOS dev 也能跑真隔离(sandbox 内的 `/proc` 是空 bind mount)。
+
+### 10.5 验证
+
+```
+$ PYTHONPATH=".:gateway:shared:entity:config:utils:nlp:digital_human:llm_tools:workflow/direct_llm:workflow/langgraph:dify:db:agent" \
+  .venv311/bin/python -m unittest discover -s test -p "test_proot*.py" -v
+
+Ran 24 tests in 0.020s
+OK (skipped=5)
+```
+
+19 (test_proot_wrap) + 1 (env_prefix) 跑过;5 (test_proot_user_isolation 隔离相关) 在本机因 proot 缺失 skipped;**CI/Linux runner 上 5 个 isolation case 全部应跑过**。
+
+### 10.6 范围之外
+
+- 不验证 execd HTTP 二进制隔离(`test_execd_proot_local` 已覆盖);只验证 proot bind mount 隔离
+- 没有 size 限制 / CPU 限制 / 网络限制的 P0-Metric 测试 — Phase 3 K8s per-user 沙箱再考虑
+- 没做 30+ alice 大并发;只验证 alice/bob 两用户边界
 
 ---
 

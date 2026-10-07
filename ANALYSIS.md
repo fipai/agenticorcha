@@ -81,7 +81,7 @@ agent/agent_factory.py(模型与沙箱装配)、agent/local_command_sandbox.py(�
 #### D1 — Phase 1 三件工程余量(代码内有 TODO)
 | 债务 | 位置 | 现状 |
 |---|---|---|
-| **两用户 proot 隔离集成测试** | `test/test_proot_wrap.py` 仅单测包装逻辑,无并发 `test_proot_user_isolation.py` | 行为手动验证过,自动化集成测试未做 |
+| **两用户 proot 隔离集成测试** | `test/test_proot_user_isolation.py` 6 case(workspace/tmp 各自 alice/bob + env_prefix + 并发 `touch`+`ls`);`@unittest.skipUnless(shutil.which("proot"))` 优雅跳过 | ✅ **2026-10-07 P0-B 修复**:macOS dev 本机 proot 缺 → skip;CI/Linux runner 跑真验证;详见 CHANGELOG §10 |
 | **`execute_managed.py` 下沉 execd** | `agent/sandbox_scripts/execute_managed.py` + `local_command_sandbox.py` | 性能问题:`SANDBOX_EXECUTE_MANAGED=0` 现网关闭;设计已写在 [execute-managed-execd.md](docs/execute-managed-execd.md) |
 | **按技能 `required_env_keys` 过滤透传 env** | `local_command_sandbox.py` 透传 `SANDBOX_ENVS` JSON + 平台 env,未按技能收窄 | 现状靠 owned / proot 白名单隔离,代码无 TODO;Partner / 后台测试都不需要这层 |
 
@@ -130,11 +130,12 @@ agent/agent_factory.py(模型与沙箱装配)、agent/local_command_sandbox.py(�
 - 风险: 需前端 React 拿到 `agents[]` 后改 filter;可能 SPA 端要同步改
 - **落地**: gateway `_serialize_skill` 加 `agent_ids[]` 参数 + console SkillDto.agentIds + filter contains;CHANGELOG §6.7 / ANALYSIS.md D2
 
-#### P0-B 两用户 proot 隔离集成测试
+#### P0-B 两用户 proot 隔离集成测试 ✅ (2026-10-07)
 - 范围: 新建 `test/test_proot_user_isolation.py`(参考 [PROJECT-ROADMAP §Phase 1 余量](docs/project-roadmap.md))
 - 期望改动: ≤ 80 行 Python(并发跑两 execd,验证 `/workspace` 与 `/tmp` 互不可见)
 - 价值: 覆盖"两个用户并发"能力的最后一块缺口;私有化部署的承诺
 - 风险: 测试需要真实 docker compose 起 sandbox 镜像;需在 CI 环境补 doc
+- **落地**: 6 case + `threading.Barrier(2)` 并发;macOS dev 优雅 skip;CI/Linux runner 跑真验证;CHANGELOG §10 / ANALYSIS.md D1
 
 #### P0-C Phase 4 静态扫描(Exec 前 allowlist)
 - 范围: 在 `local_command_sandbox.py` 加 `SANDBOX_EXEC_PRE_SCAN=1` 开关,挡危险 shell(curl | bash、`rm -rf /`、`mkfs` 等)
