@@ -8,10 +8,78 @@ agenticorcha:
     # 未设时启动直接失败（${VAR:?msg} 占位符语义），避免空 token 静默放过写接口
     # dev profile 有 fallback (dev-internal-123)，prod 不允许
     api-token: ${AGENTICORCHA_FIP_API_TOKEN:?AGENTICORCHA_FIP_API_TOKEN is required in prod profile}
+
 spring:
+  # ── Datasource + Hikari ──────────────────────────────────
   datasource:
     url: ${PG_URL}
     username: ${PG_USER}
     password: ${PG_PASSWORD}
     hikari:
+      pool-name: AgenticOrchaConsoleHikariCP
       maximum-pool-size: 50
+      minimum-idle: 5
+      connection-timeout: 30000        # 30s 等连接
+      idle-timeout: 600000             # 10min idle 释放(避免 PG 端 idle 太久被 kick)
+      max-lifetime: 1800000            # 30min 强制 recycle(规避 PG pgbouncer / firewall 静默断)
+      validation-timeout: 5000
+
+  # ── JPA / Hibernate ─────────────────────────────────────
+  jpa:
+    open-in-view: false                # 禁止 OSIV — lazy load 必须在 Service/Repository 完成
+    hibernate:
+      ddl-auto: validate              # prod 永不自动改 schema(由 Flyway 接管)
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 50              # bulk insert/update 一次 50 行
+          time_zone: UTC
+        order_inserts: true           # batch insert 按主键排序
+        order_updates: true           # batch update 按主键排序
+        format_sql: false             # prod 不打 SQL trace
+        show_sql: false
+
+  # ── Flyway ──────────────────────────────────────────────
+  flyway:
+    enabled: true
+    baseline-on-migrate: true         # 允许在已有库的实例上启用
+    locations: classpath:db/migration
+    table: flyway_schema_history
+    validate-on-migrate: true
+
+  # ── Actuator ────────────────────────────────────────────
+  # P2-C.4: 暴露 health / info / metrics 给运维探活 + Prometheus 抓取
+  management:
+    endpoints:
+      web:
+        exposure:
+          include: health,info,metrics,prometheus
+    endpoint:
+      health:
+        show-details: when-authorized  # 未授权只看 status=UP/DOWN
+        probes:
+          enabled: true
+    metrics:
+      distribution:
+        percentiles-histogram:
+          http.server.requests: true
+          jdbc.connections:        true
+
+  # ── 日志 ────────────────────────────────────────────────
+logging:
+  level:
+    root: INFO
+    com.fip.agenticorcha: INFO
+    org.flywaydb: INFO
+    org.hibernate.SQL: WARN           # prod 不打 SQL,调试改 PG
+  file:
+    name: ${LOG_DIR:-/app/logs}/agenticorcha-console.log
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+
+server:
+  # 让 Actuator 路径 /actuator/* 不被业务 security 拦截
+  port: 8088
+  error:
+    include-message: always
+    include-binding-errors: always
