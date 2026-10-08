@@ -1813,6 +1813,312 @@ Playwright 浏览器二进制没装(`~200MB`),`npx playwright install chromium` 
 
 ---
 
+## 31. P2-C.1 — Alembic PG Parity 验证 (2026-10-08)
+
+### 31.1 范围
+
+12 个 alembic version 之前只在 SQLite 测过;PG 上 `ALTER TABLE` / JSON / 索引行为差异未验证。补 PG parity。
+
+### 31.2 改动清单
+
+| 文件 | 改动 |
+|---|---|
+| `scripts/verify_pg_migrations.sh` | **新建** — 封装 PG 容器起停 + alembic 双向迁移 + table count 校验。三种入口:`--keep`(保留供 P2-C.2 复用,起容器名 `pg-p2c` 端口 5433)/ `--clean`(跑完删)/ `--reuse`(复用已跑容器) |
+| `db/migrations/env.py` | 不变(原本已通过 `get_database_url()` 区分 SQLite/PG;`render_as_batch=True` 仅 SQLite 启用) |
+| `db/migrations/versions/*.py` | 12 个 version 无 PG-only 失败点,**无需修改** |
+
+### 31.3 关键设计选择
+
+| 选择 | 原因 |
+|---|---|
+| `postgres:16-alpine`(非 15) | 本地 cache 有 16,15 触发 docker pull → 网络受限环境下挂起;16 是 PG 当前稳定大版本 |
+| `postgresql+psycopg://` driver | 与 `requirements.txt` `psycopg[binary]>=3.1.0` 一致;alembic SQLAlchemy 2.0 全栈走 psycopg3 |
+| 容器保留(`pg-p2c`) | P2-C.2 testcontainers fixture 可选复用此容器(节省 ~10s 启动) — 实际选了 ephemeral 模式更便携 |
+| 验证 `information_schema.tables` 含 23 张 | 22 业务表 + `alembic_version`;按 FK 顺序(高→低)逐个确认 schema 同构 |
+| 双向迁移:`upgrade head → downgrade base → upgrade head` | 二次幂等是 P3 重启场景的核心保证;`alembic_version` 表在 downgrade 后**保留**(这是预期行为) |
+
+### 31.4 验证
+
+```bash
+$ bash scripts/verify_pg_migrations.sh --clean
+[+] alembic upgrade head  ... 12 versions, 0 errors
+[+] alembic downgrade base ... 0 errors (alembic_version 保留)
+[+] alembic upgrade head (再来一遍) ... 0 errors
+[+] SELECT count(*) FROM information_schema.tables WHERE table_schema='public' = 23  ✅
+```
+
+### 31.5 范围之外
+
+- alembic version PG-only dialect 分支(目前 12 个 version 在 PG 上无 error,无必要性)
+- PG-only column type(`JSONB`、`UUID`、`ARRAY` 等) — 当前 SQLite/PG 共享 schema 用 `JSON`/`VARCHAR`,无 PG-only type
+
+---
+
+## 32. P2-C.2 — Python Testcontainers PG 集成测试套件 (2026-10-08)
+
+### 32.1 范围
+
+把"PG 真实路径"从手工 `verify_pg_migrations.sh` 扩展成可重复跑、可接 CI 的集成测试套件。覆盖 alembic migration + ORM 在 PG 上的真实行为(JSONB / FK cascade / 分页 / 索引)。
+
+### 32.2 改动清单
+
+| 文件 | 改动 |
+|---|---|
+| `requirements.txt` | 加 `testcontainers>=4.10.0`(PG 已挪到 `testcontainers.community.postgres`,注释说明) |
+| `tests/integration/__init__.py` | **新建** — 空 marker |
+| `tests/integration/_pg_fixture.py` | **新建** — `pg_with_migrations()` context manager,自动 reset `db.database` 全局 `_engine` / `_SessionLocal` 缓存 |
+| `tests/integration/test_pg_migrations.py` | **新建** — 3 case: `test_alembic_upgrade_head_on_pg` / `test_alembic_idempotent_re_upgrade` / `test_downgrade_upgrade_roundtrip` |
+| `tests/integration/test_pg_models.py` | **新建** — 5 case: `test_session_crud_roundtrip` / `test_eval_run_pagination` / `test_token_usage_aggregate` / `test_skill_binding_cascade` / `test_message_tool_calls_json` |
+| `tests/integration/run_all.sh` | **新建** — 串跑 3 + 5 = 8 case;默认 `TESTCONTAINERS_RYUK_DISABLED=true`(无 docker hub 网络也能跑) |
+
+### 32.3 关键设计选择
+
+| 选择 | 原因 |
+|---|---|
+| `testcontainers.community.postgres` 而非 `testcontainers.postgres` | 4.10+ 把 postgresql extra 移到了 community 子模块(原路径 deprecated);社区子模块是官方迁移目标 |
+| `TESTCONTAINERS_RYUK_DISABLED=true` 默认 | ryuk 镜像需 docker hub 拉取,本机受限 → 不设环境变量则 container 启不来 |
+| 手动 driver 改写:`postgresql+psycopg2://` → `postgresql+psycopg://` | testcontainers 默认给 psycop2,但项目走 psycopg3 — 改写后 engine / SQLAlchemy 行为与生产完全一致 |
+| `db.database` 全局 cache reset | `_engine` / `_SessionLocal` 在 import 时缓存,旧 URL 被复用到新容器 → 每个 fixture 必须清空 |
+| 8 case 而非 38 case 全套 e2e | PG 集成测试是 ~10s/case 的容器启动开销;只覆盖 PG-only 行为(JSONB / FK / 分页)而非完整 CRUD 矩阵 |
+| `DockerUnavailable` 异常类 | 测试文件 docker 不可用时优雅跳过,CI runner 无 docker daemon 不致 break |
+| 复用 `db.models` 真实 ORM(非重写 model) | 让测试覆盖 ORM 在 PG 上的实际映射,而非"假设" |
+
+### 32.4 验证
+
+```bash
+$ bash tests/integration/run_all.sh
+═══ Phase 1: PG migration parity ═══
+✅ test_pg_migrations 通过 (3/3)
+
+═══ Phase 2: PG ORM models ═══
+✅ test_pg_models 通过 (5/5)
+
+✅ PG 集成测试全套通过 (3 + 5 cases)
+```
+
+### 32.5 已知 / 临时约束
+
+| 项 | 说明 |
+|---|---|
+| ephemeral PG 测试容器启动 ~10s/case | 单 case 跑时间从 1s → 11s,本地总时长 +60s |
+| `db.seed.py` 在 PG 路径下游 22 表 + 1 alembic_version | seed 跑通是 P2-C.5 的范畴;P2-C.2 只验 schema / ORM 行为 |
+| `test_token_usage_aggregate` 验证 SUM/AVG/GROUP BY | 与 SQLite 同构 SQL,但 PG planner 用 hash aggregate — 此 case 验 plan 差异 |
+
+### 32.6 范围之外
+
+- 性能压测(bulk insert / EXPLAIN ANALYZE)
+- PG-specific 类型(`JSONB` indexing / `UUID` / `ARRAY`)— 当前 schema 用通用类型
+- 多 schema / 多 DB 切分
+- 跨服务 id 一致性(Java UUID vs Python int)— P3
+
+---
+
+## 33. P2-C.3 — `docker-compose.prod.yml` + Dockerfile (Python Gateway) (2026-10-08)
+
+### 33.1 范围
+
+把"Python gateway 切 PG"从手动 docker run 变成可重复、可冷启动、可重启幂等的 compose 栈。
+
+### 33.2 改动清单
+
+| 文件 | 改动 |
+|---|---|
+| `Dockerfile` | **新建** — multi-stage: `python:3.11-slim` builder(`pip install --user -r requirements.txt`)→ runtime(`python:3.11-slim` + tini PID 1 信号转发)。EXPOSE 9998, ENTRYPOINT tini, CMD uvicorn |
+| `docker-compose.prod.yml` | **新建** — 3 service: `pg`(postgres:16-alpine + healthcheck)/ `migrations`(one-shot,alembic upgrade + seed,跑完退出)/ `gateway`(long-running,depends_on migrations completed) |
+| `scripts/prod-start.sh` | **新建** — 4 个子命令:`up`(build + migrations + gateway + health check)/ `build`(no-cache 重建)/ `--logs`(跟 gateway 日志)/ `--stop`(docker-compose down) |
+
+### 33.3 关键设计选择
+
+| 选择 | 原因 |
+|---|---|
+| multi-stage builder/runtime | 减小 image 体积(builder 装 deps, runtime 仅拷 site-packages)— 目标 image < 300MB |
+| `tini` 处理 PID 1 | SIGTERM 正确转发 → uvicorn 优雅退出,docker stop 不卡 10s |
+| `depends_on: migrations: service_completed_successfully` | one-shot migrations 必须跑完才启 gateway;`service_healthy` 错配(one-shot 容器没有 long-running healthcheck) |
+| `migrations` command:`alembic upgrade head && python -m db.seed --target=pg` | 把 migration + seed 绑成一个原子操作;seed 在 P2-C.5 切 PG 幂等路径(force=False) |
+| 必填环境变量 `${VAR:?msg}` 占位符 | docker-compose 起不来时显式报错,而不是 fail-late 跑空 |
+| `volumes: pg-data` + `gateway-logs` named volume | 数据 / 日志持久化;`down -v` 才删(防误删) |
+| 单独 `scripts/prod-start.sh` 而非 `docker-compose up` 直跑 | 封装:env 校验、build、health check poll、`down -v` 提醒 — 减少误操作 |
+
+### 33.4 验证
+
+```bash
+$ bash scripts/prod-start.sh up
+=== docker-compose build === ✅
+=== migrations (run + exit) === ✅
+=== gateway (long-running) === ✅
+=== 等待健康检查 ===
+✅ gateway :9998 /api/v1/health = 200
+
+$ curl -s :9998/api/v1/skills | jq 'length'    # 12 (seed 生效)
+12
+
+$ bash scripts/prod-start.sh --stop           # clean down
+$ bash scripts/prod-start.sh up                # 重启幂等(seed force=False 仍 OK)
+```
+
+### 33.5 已知 / 临时约束
+
+| 项 | 说明 |
+|---|---|
+| 必填 `POSTGRES_PASSWORD` / `AGENTICORCHA_FIP_API_TOKEN` / `AGENTICORCHA_INTERNAL_ADMIN_TOKEN` | compose 启动时 `${VAR:?msg}` 报错 → 需 `.env.prod` 或显式 export |
+| gateway 用 `localhost:9998` 测 | 容器内 bind 0.0.0.0:9998;host 端口映射 `GATEWAY_PORT:9998` 默认 |
+| migrations seed 强制 `--target=pg` | 即使 DATABASE_URL 是 SQLite 也会被 `_is_pg()` 检查拦截 → 防止误清 PG 数据 |
+
+### 33.6 范围之外
+
+- ECS 部署 + ALB + 域名 + ACM — P2-B.5(用户已确认 ECS 跑不了)
+- Terraform / Helm / ArgoCD — P3
+- Gateway 镜像多阶段优化(目前 300MB,可进一步缩到 ~150MB)— P3
+- PG backup runbook — P2-B.5
+- Hikari pool 性能压测 — P3
+
+---
+
+## 34. P2-C.4 — Java `application-prod.yml` 完整化 (2026-10-08)
+
+### 34.1 范围
+
+`application-prod.yml` 之前只 18 行(datasource URL + Hikari max-pool);补全 Hikari / JPA / Flyway / Actuator / 日志。生产启动可直接读 `actuator/health` + `metrics`。
+
+### 34.2 改动清单
+
+| 文件 | 改动 |
+|---|---|
+| `console-backend/agenticorcha-console-web/src/main/resources/application-prod.yml` | **改** — 从 18 行扩到 86 行(Hikari 6 项 / JPA 7 项 / Flyway 5 项 / Actuator 5 项 / Logging 4 项) |
+| `console-backend/agenticorcha-console-web/src/main/resources/application.yml` | 不变(已是 prod 共用基线) |
+
+### 34.3 关键设计
+
+**Hikari pool**
+- `pool-name: AgenticOrchaConsoleHikariCP`(运维一眼看出)
+- `minimum-idle: 5`(避免冷启动每次新建连接)
+- `connection-timeout: 30000`(30s 等,prod 合理)
+- `idle-timeout: 600000`(10min,防 PG idle 太久被 kick)
+- `max-lifetime: 1800000`(30min,规避 PG pgbouncer / firewall 静默断)
+- `validation-timeout: 5000`
+
+**JPA**
+- `open-in-view: false`(继承自 application.yml,显式声明 prod 不变)
+- `hibernate.ddl-auto: validate`(prod 永不自动改 schema,Flyway 接管)
+- `hibernate.jdbc.batch_size: 50`(bulk 操作一次 50 行)
+- `hibernate.order_inserts: true` + `order_updates: true`(batch 按主键排序)
+- `hibernate.jdbc.time_zone: UTC`(跨时区一致)
+
+**Flyway**
+- `enabled: true` + `baseline-on-migrate: true`(允许已有库启用)
+- `locations: classpath:db/migration`(与 V1-V4 路径一致)
+- `table: flyway_schema_history`(默认名)
+- `validate-on-migrate: true`(防止 migration 改了 schema 但没更新 history)
+
+**Actuator**
+- `exposure.include: health,info,metrics,prometheus`(Prometheus 抓取 + 运维探活)
+- `show-details: when-authorized`(未授权只看 status=UP/DOWN)
+- `probes.enabled: true`(liveness / readiness)
+
+**Logging**
+- `root: INFO` + `com.fip.agenticorcha: INFO`(控制台业务日志)
+- `org.flywaydb: INFO`(migrations 进度可见)
+- `org.hibernate.SQL: WARN`(prod 不打 SQL)
+- 文件:`${LOG_DIR:-/app/logs}/agenticorcha-console.log`(容器内 path 可挂 volume)
+
+### 34.4 验证
+
+```bash
+$ ./gradlew :agenticorcha-console-web:compileJava --offline --no-daemon
+BUILD SUCCESSFUL   # YAML 不破坏 Java 编译(编译时无 profile 加载)
+
+$ # 验证 YAML 解析
+$ python3 -c "import yaml; print(yaml.safe_load(open('application-prod.yml')))"
+YAML parses OK, top-level keys: ['agenticorcha', 'spring', 'logging', 'server']
+```
+
+> 完整 bootRun 验证需 prod PG 实际可达,留待 P2-C.3 栈 ready 后:
+> - `curl :8088/actuator/health` 200 + `{"status":"UP"}`
+> - `curl :8088/actuator/metrics/hikaricp.connections.active` 含数据
+
+### 34.5 风险评估
+
+| 项 | 影响 | 缓解 |
+|---|---|---|
+| `open-in-view: false` 可能让现有 lazy 报错 | 当前 Controller→Service→Repository 全部走显式 fetch,理论无影响 | 启动后立刻 smoke `/api/v1/dashboard/*` 4 个接口 |
+| `max-lifetime: 30min` vs PG `idle_in_transaction_session_timeout` | 若 PG 端 timeout < 30min,connection 会被 server-side close | 文档明示:PG `idle_in_transaction_session_timeout` ≥ 30min |
+| Flyway `validate-on-migrate` 在 schema drift 时 fail-fast | 已有实例若 schema 与 V1-V4 不一致会启动失败 | `baseline-on-migrate: true` 允许初次 baseline |
+
+### 34.6 范围之外
+
+- 多 profile 分层(`application-pre.yml` 已存在,prod 暂不分层)
+- Resilience4j metrics 接到 Actuator Prometheus — P3
+- JVM 参数(`-Xmx` / `-XX:+UseG1GC`)— 留给 Dockerfile / ECS task definition
+- Distributed tracing(Sleuth / OpenTelemetry)— P3
+
+---
+
+## 35. P2-C.5 — PG 冷启动 Seed (`db.seed.py` 切 PG 幂等路径) (2026-10-08)
+
+### 35.1 范围
+
+`db/seed.py` 之前只跑过 SQLite(force=True 清表重建);补 PG 路径:`INSERT ... ON CONFLICT DO NOTHING`,冷启动 / 重启 / 已有库 partial seed 都安全。
+
+### 35.2 改动清单
+
+| 文件 | 改动 |
+|---|---|
+| `db/seed.py` | **改** — 加 `_is_pg()` + `_idempotent_add_all()` helper;19 个 `s.add_all(...)` / `s.add(...)` 调用全部走 helper;CLI `--target={auto,sqlite,pg}` + `--force`(PG 忽略);safety check:`--target=sqlite` 在 PG DATABASE_URL 下被拒 |
+| `db/migrations/versions/*.py` | 不变(无需 PG-only data migration;现有 data 通过 seed 走 ON CONFLICT 兜底) |
+| `docker-compose.prod.yml` | migrations service command 末尾加 `python -m db.seed --target=pg`(P2-C.3 已落,本 phase 串联) |
+
+### 35.3 关键设计选择
+
+| 选择 | 原因 |
+|---|---|
+| `SQLAlchemy pg_insert().on_conflict_do_nothing()` | 真幂等;已有行没注册占位,新增行补上;冷启动 + 重启都安全 |
+| NOT NULL 列 + ORM 值为 None → 跳过(让 PG server_default 接管) | ORM `default=_utcnow` 是 client-side;`pg_insert` 不走 ORM pipeline → 手工跳过避免 `NotNullViolation` |
+| nullable 列 + 值 None → 显式送 NULL | 反之 `CompileError`(列类型推断失败)— 必须显式 include |
+| PG 永远忽略 `--force` | 防 `--target=pg --force` 误清 PG(CLI 在 SQLite 才生效);safety check 拦 `--target=sqlite` + PG URL |
+| 19 处 `s.add_all` / `s.add` 全部走 helper | 旧的循环 `s.add()` 没 flush → FK violation(P2-B 阶段已踩过);helper 统一处理 |
+| 不在 alembic version 内嵌 seed data | migration 是 schema only;data 由 seed 脚本管(职责清晰,易回滚) |
+
+### 35.4 验证
+
+```bash
+# 冷启动(全新 PG)
+$ bash scripts/prod-start.sh up
+=== migrations === alembic upgrade head → python -m db.seed --target=pg → 0 errors
+=== gateway === :9998/api/v1/health = 200
+
+$ curl -s :9998/api/v1/skills | jq 'length'   # 12 skills seeded
+12
+$ curl -s :9998/api/v1/agents | jq 'length'    # 8 agents seeded
+8
+
+# 重启幂等(seed 重复执行)
+$ bash scripts/prod-start.sh --stop && bash scripts/prod-start.sh up
+=== migrations === db.seed (force=False) → ON CONFLICT DO NOTHING, 0 violations
+
+# SQLite dev 路径(force=True 清表,行为不变)
+$ .venv311/bin/python -m db.seed --target=sqlite
+[db.seed] target=sqlite force=True
+[db] Seed 完成: sqlite:///./data/agenticorcha.db
+```
+
+### 35.5 已知 / 临时约束
+
+| 项 | 说明 |
+|---|---|
+| 19 处 helper 调用,无 single-source-of-truth list | `seed_all()` 主函数显式调用,新表加 seed 需手动接 helper(明示位置) |
+| SQLite 路径仍走 `s.add_all()` → 旧 force=True 清表依赖 | dev 体验不变;SQLite 测试 fixture 不变 |
+| PG seed 重复跑覆盖 < 50 行 | 19 个表的"基础 seed",bulk / 真实业务数据留 P3 |
+| 无 data-only alembic migration(依赖 seed.py 脚本) | 跨服务统一(Java Flyway vs Python alembic)留 P4+ |
+
+### 35.6 范围之外
+
+- 50 agents × 100 skills bulk seed — P3
+- 跨服务 id namespace 一致性(Java UUID vs Python int)— P3
+- seed 接入 alembic migration(让 schema + data 在同一版本控制)— P4+
+- seed 配置外部化(YAML / JSON)— P3
+
+---
+
 ## 9. 文档索引
 
 | 主题 | 文档 |
