@@ -1,13 +1,21 @@
-"""Seed 数据 — 把当前 hardcoded mock 搬进 SQLite。
+"""Seed 数据 — 把当前 hardcoded mock 搬进 SQLite / Postgres。
 
-idempotent：每次执行会先清表再填，避免重复。
+idempotent 策略:
+- SQLite (dev): force=True → 先清表再填。每次重启都重建干净数据。
+- Postgres (prod): force=False → INSERT ... ON CONFLICT DO NOTHING。
+  已有行不动,缺的补上,可冷启动也可重启。
+
+调用方式:
+    python -m db.seed              # 按 DATABASE_URL 自动判 SQLite vs PG
+    python -m db.seed --target=pg  # 强制 PG 幂等路径(force=False)
+    python -m db.seed --target=sqlite  # 强制 SQLite 重建路径(force=True)
 """
 
 from __future__ import annotations
 
 from datetime import datetime, timedelta
 
-from .database import init_db, session_scope
+from .database import get_database_url, init_db, session_scope
 from .models import (
     Agent,
     Artifact,
@@ -36,17 +44,59 @@ def _dt(s: str) -> datetime:
     return datetime.strptime(s, "%Y-%m-%d %H:%M")
 
 
+def _is_pg() -> bool:
+    """当前 DB 是否 Postgres(用于切 PG 幂等路径)。"""
+    return get_database_url().startswith(("postgresql://", "postgresql+psycopg://"))
+
+
+def _idempotent_add_all(s, model_cls, orm_objs: list) -> None:
+    """根据 dialect 选择插入路径:
+    - Postgres:  ON CONFLICT DO NOTHING(已有行跳过)
+    - SQLite:    s.add_all()(依赖上游 force=True 清表路径)
+
+    orm_objs 是已构造好的 ORM 对象(本函数只取字段值,不重用对象)。
+
+    PG 路径处理逻辑:
+    - NOT NULL 列 + ORM 对象上值为 None → 跳过该列,让 PG 的 server_default / 列 default 接管
+      (典型:created_at、updated_at)。SQLAlchemy ORM 的 default=_utcnow 是 client-side,
+      pg_insert 不走 ORM pipeline,所以此处手工跳过。
+    - nullable 列 + 值 None → 显式送 None → PG 接 NULL
+    - 其他列 → 送 ORM 对象上的实际值
+    """
+    if not orm_objs:
+        return
+    if _is_pg():
+        from sqlalchemy.dialects.postgresql import insert as pg_insert
+        rows = []
+        for o in orm_objs:
+            d = {}
+            for col in model_cls.__table__.columns:
+                v = getattr(o, col.name, None)
+                # NOT NULL 但 ORM 没填 → 不送,让 PG 列 default / server_default 接管
+                if v is None and not col.nullable:
+                    continue
+                d[col.name] = v
+            rows.append(d)
+        stmt = pg_insert(model_cls.__table__).values(rows).on_conflict_do_nothing()
+        s.execute(stmt)
+    else:
+        s.add_all(orm_objs)
+
+
 def seed_all(*, force: bool = True) -> None:
     """填充全部 10 张表。
 
     Args:
-        force: True 时先清表（idempotent），False 时跳过已有的表
+        force: True 时先清表(SQLite 行为);PG 永远走幂等路径(force 参数对 PG 无效)。
     """
     init_db()
+    is_pg = _is_pg()
+    # PG 永远不清表 — force 仅控制 SQLite 行为
+    effective_force = force and not is_pg
 
     with session_scope() as s:
-        if force:
-            # 按外键反序清（避免 cascade 不全导致失败）
+        if effective_force:
+            # 按外键反序清（避免 cascade 不全导致失败）— 仅 SQLite dev
             for cls in (
                 TokenUsage, Message, Session,
                 EvalResult, EvalRun,
@@ -58,7 +108,7 @@ def seed_all(*, force: bool = True) -> None:
             s.commit()
 
         # ── users ────────────────────────────────────────────────
-        s.add_all([
+        users = [
             User(
                 id=1,
                 username="admin",
@@ -77,14 +127,16 @@ def seed_all(*, force: bool = True) -> None:
                 avatar="fa-user-tie",
                 avatar_color="#0EA5E9",
             ),
-        ])
+        ]
+        _idempotent_add_all(s, User, users)
         # 显式 flush:token_usage / sessions.user_id 等下游表有 FK → users,
         # autoflush=False 下 commit 不会按依赖排序,这里先 flush 落库
-        s.flush()
+        if not is_pg:
+            s.flush()
 
         # ── tenants ─────────────────────────────────────────────
         import json as _json
-        s.add_all([
+        tenants = [
             Tenant(
                 id=1,
                 name="default",
@@ -127,10 +179,11 @@ def seed_all(*, force: bool = True) -> None:
                 billing_email="contact@beta.local",
                 note="试用账号 · 暂停等续费",
             ),
-        ])
+        ]
+        _idempotent_add_all(s, Tenant, tenants)
 
         # ── mcp_servers ──────────────────────────────────────────
-        s.add_all([
+        mcp_servers = [
             McpServer(
                 id=1,
                 name="filesystem",
@@ -163,10 +216,11 @@ def seed_all(*, force: bool = True) -> None:
                 enabled=False, status="unconfigured",
                 last_error="禁用 · 待启用",
             ),
-        ])
+        ]
+        _idempotent_add_all(s, McpServer, mcp_servers)
 
         # ── channels ─────────────────────────────────────────────
-        s.add_all([
+        channels = [
             Channel(
                 id=1,
                 name="ops-webhook",
@@ -196,10 +250,11 @@ def seed_all(*, force: bool = True) -> None:
                 enabled=False, status="unconfigured",
                 last_error="禁用 · 等待 SMTP 测试通过",
             ),
-        ])
+        ]
+        _idempotent_add_all(s, Channel, channels)
 
         # ── config_kv ───────────────────────────────────────────
-        s.add_all([
+        config_kvs = [
             ConfigKV(
                 id=1,
                 key="rag.chunk_size",
@@ -265,12 +320,13 @@ def seed_all(*, force: bool = True) -> None:
                 is_secret=True,
                 description="备用 LLM API Key(secret)",
             ),
-        ])
+        ]
+        _idempotent_add_all(s, ConfigKV, config_kvs)
 
         # ── eval_runs + eval_results ────────────────────────────
         # 两条历史 eval run 撑起 Optimize 页右边的表格
         now = datetime.utcnow()
-        s.add_all([
+        eval_runs = [
             EvalRun(
                 id=1,
                 name="销售分析 baseline v3.0",
@@ -307,9 +363,11 @@ def seed_all(*, force: bool = True) -> None:
                 created_at=now - timedelta(days=1),
                 note="回归测试 — 略微下滑",
             ),
-        ])
-        s.flush()
-        s.add_all([
+        ]
+        _idempotent_add_all(s, EvalRun, eval_runs)
+        if not is_pg:
+            s.flush()
+        eval_results = [
             EvalResult(
                 run_id=1, case_id="q1", question="上月华东销售?",
                 expected="华东 上月 销售", actual="上月华东销售约 1.2 亿,环比增长 8%。",
@@ -335,7 +393,8 @@ def seed_all(*, force: bool = True) -> None:
                 expected="发票 申请 流程", actual="可以申请电子发票。",
                 score=50, passed=False, latency_ms=800, tokens_used=310,
             ),
-        ])
+        ]
+        _idempotent_add_all(s, EvalResult, eval_results)
 
         # ── agents ───────────────────────────────────────────────
         # 与原 mock 颜色循环对应，前端期望 8 个
@@ -349,11 +408,14 @@ def seed_all(*, force: bool = True) -> None:
             ("数据脱敏",     "识别敏感字段，按规则脱敏，输出脱敏报告",                  "fa-shield-alt",   "#ECFDF5", "#059669", "数据治理"),
             ("竞品监控",     "竞品价格/活动/上新监控，每日推送差异摘要",                "fa-binoculars",   "#FFF7ED", "#F97316", "市场分析"),
         ]
-        for i, (name, desc, icon, bg, color, cat) in enumerate(agent_data, start=1):
-            s.add(Agent(
+        agents = [
+            Agent(
                 id=i, name=name, description=desc, icon=icon, bg=bg, color=color,
                 status="active", category=cat, sort_order=i,
-            ))
+            )
+            for i, (name, desc, icon, bg, color, cat) in enumerate(agent_data, start=1)
+        ]
+        _idempotent_add_all(s, Agent, agents)
 
         # ── skills ───────────────────────────────────────────────
         skill_data = [
@@ -366,12 +428,15 @@ def seed_all(*, force: bool = True) -> None:
             ("email-draft",   "邮件起草",    "按场景自动起草邮件，支持中英双语",                  "fa-envelope",     "#FFF7ED", "#F97316",  2, "办公"),
             ("image-vision",  "图像识别",    "识别图片中的实体/文字/表格，输出结构化 JSON",       "fa-eye",          "#ECFDF5", "#059669",  1, "多模态"),
         ]
-        for i, (name, name_cn, desc, icon, bg, color, usage, cat) in enumerate(skill_data, start=1):
-            s.add(Skill(
+        skills = [
+            Skill(
                 id=i, name=name, name_cn=name_cn, description=desc,
                 icon=icon, bg=bg, color=color,
                 usage_count=usage, category=cat, status="active",
-            ))
+            )
+            for i, (name, name_cn, desc, icon, bg, color, usage, cat) in enumerate(skill_data, start=1)
+        ]
+        _idempotent_add_all(s, Skill, skills)
 
         # ── skill_bindings（agent ↔ skill 多对多）──────────────────────
         # 设计原则：每个 agent 绑 2~3 个核心技能，匹配其业务场景。
@@ -390,10 +455,11 @@ def seed_all(*, force: bool = True) -> None:
             (7, 1),                     # 数据脱敏 → fast-search
             (8, 4), (8, 2),             # 竞品监控 → chart-maker（首个）+ sql-query
         ]
-        s.add_all([
+        skill_bindings = [
             SkillBinding(agent_id=aid, skill_id=sid)
             for aid, sid in binding_data
-        ])
+        ]
+        _idempotent_add_all(s, SkillBinding, skill_bindings)
 
         # ── resources ────────────────────────────────────────────
         resources = [
@@ -407,8 +473,21 @@ def seed_all(*, force: bool = True) -> None:
             ("metric", "转化率",       "3.8% · 较上月提升0.2%"),
             ("metric", "客单价",       "¥2,350 · 稳定"),
         ]
-        for i, (typ, title, meta) in enumerate(resources, start=1):
-            s.add(Resource(id=i, type=typ, title=title, meta=meta))
+        resources = [
+            Resource(id=i, type=typ, title=title, meta=meta)
+            for i, (typ, title, meta) in enumerate([
+                ("kb", "产品手册 v2.1",  "PDF · 15页 · 更新于2026-07-20"),
+                ("kb", "销售数据",      "Excel · 12MB · 更新于2026-07-22"),
+                ("kb", "竞品分析报告",  "PDF · 8页 · 更新于2026-07-18"),
+                ("ds", "2026年销售明细", "50万行 · 2026年度"),
+                ("ds", "客户信息表",    "12万行 · 含联系方式"),
+                ("ds", "产品库存数据",  "实时更新"),
+                ("metric", "GMV 总成交额",  "环比 +12.5%"),
+                ("metric", "转化率",       "3.8% · 较上月提升0.2%"),
+                ("metric", "客单价",       "¥2,350 · 稳定"),
+            ], start=1)
+        ]
+        _idempotent_add_all(s, Resource, resources)
 
         # ── sessions（mock 历史会话）─────────────────────────────────
         session_data = [
@@ -418,17 +497,19 @@ def seed_all(*, force: bool = True) -> None:
             ("客服咨询-退货流程",  "客服助手", "pending",   2, "2026-07-21 09:20"),
             ("服务器日志排查",     "运维助手", "completed", 1, "2026-07-20 18:00"),
         ]
-        for i, (title, agent, status, user_id, ts) in enumerate(session_data, start=1):
-            dt = _dt(ts)
-            s.add(Session(
+        sessions = [
+            Session(
                 id=f"sess-{i:04d}",
                 title=title,
                 agent_name=agent,
                 status=status,
                 user_id=user_id,
-                created_at=dt,
-                last_message_at=dt,
-            ))
+                created_at=_dt(ts),
+                last_message_at=_dt(ts),
+            )
+            for i, (title, agent, status, user_id, ts) in enumerate(session_data, start=1)
+        ]
+        _idempotent_add_all(s, Session, sessions)
 
         # ── tasks ─────────────────────────────────────────────────
         task_data = [
@@ -439,11 +520,14 @@ def seed_all(*, force: bool = True) -> None:
             ("review", "数据脱敏申请",     "销售数据集申请脱敏处理",  "处理中",   "申请于 2026-07-21"),
             ("review", "技能上线审批",     "新技能「舆情分析」待审批", "待审核",   "提交于 2026-07-20"),
         ]
-        for i, (typ, name, desc, status, sched) in enumerate(task_data, start=1):
-            s.add(Task(
+        tasks = [
+            Task(
                 id=i, type=typ, name=name, description=desc,
                 status=status, schedule=sched,
-            ))
+            )
+            for i, (typ, name, desc, status, sched) in enumerate(task_data, start=1)
+        ]
+        _idempotent_add_all(s, Task, tasks)
 
         # ── notifications ─────────────────────────────────────────
         notif_data = [
@@ -456,11 +540,23 @@ def seed_all(*, force: bool = True) -> None:
             ("系统升级完成",       "平台已升级至 v2.1，新增多Agent协作能力。",
                 "2天前",     True,  "fa-check-circle",        "#10B981"),
         ]
-        for i, (title, desc, time_lbl, read, icon, color) in enumerate(notif_data, start=1):
-            s.add(Notification(
+        notifications = [
+            Notification(
                 id=i, title=title, description=desc, time_label=time_lbl,
                 read=read, icon=icon, color=color,
-            ))
+            )
+            for i, (title, desc, time_lbl, read, icon, color) in enumerate([
+                ("销售周报生成完成",   "Agent 已生成本周销售周报，请前往产出物查看。",
+                    "10分钟前", False, "fa-check-circle",        "#10B981"),
+                ("模型调用超时告警",   "Agent「客服助手」在 12:30 调用模型超时，请检查模型网关状态。",
+                    "1小时前",   False, "fa-exclamation-triangle", "#D97706"),
+                ("新版本发布通知",     "Agent「竞品分析助手」v3.2 已成功发布，灰度比例 10%。",
+                    "昨天",      False, "fa-info-circle",         "#3B82F6"),
+                ("系统升级完成",       "平台已升级至 v2.1，新增多Agent协作能力。",
+                    "2天前",     True,  "fa-check-circle",        "#10B981"),
+            ], start=1)
+        ]
+        _idempotent_add_all(s, Notification, notifications)
 
         # ── triggers（真实 trigger 数据，替代 Notification 临时方案）───────────
         # 与 agent 联动：schedule 触发后调对应 agent 执行任务
@@ -474,47 +570,53 @@ def seed_all(*, force: bool = True) -> None:
             ("竞品价格监控",   "schedule", "0 6 * * *",      8, False), # 每天 06:00 → 竞品监控（已暂停）
             ("周报自动起草",   "schedule", "0 17 * * FRI",   3, True),  # 每周五 17:00 → 周报生成
         ]
-        s.add_all([
+        triggers = [
             Trigger(
                 id=i + 1,  # 从 2 开始（避开 notification 旧占位 id=1）
                 name=name, type=typ, schedule=sched,
                 agent_id=aid, enabled=en,
             )
             for i, (name, typ, sched, aid, en) in enumerate(trigger_data)
-        ])
+        ]
+        _idempotent_add_all(s, Trigger, triggers)
 
         # ── artifacts ─────────────────────────────────────────────
         artifacts = [
-            ("华东区销售周报.pptx",   "文档", "2026-07-22 14:35", "fa-file-powerpoint", "#EF4444"),
-            ("华南区销售周报.pdf",    "文档", "2026-07-22 14:36", "fa-file-pdf",        "#EF4444"),
-            ("销售数据明细.xlsx",    "报表", "2026-07-22 14:40", "fa-file-excel",      "#16A34A"),
-            ("月度看板报表",         "看板", "2026-07-21 17:00", "fa-chart-bar",       "#3B82F6"),
-            ("竞品分析报告.docx",    "文档", "2026-07-20 11:20", "fa-file-word",       "#2563EB"),
-        ]
-        for i, (title, typ, time_lbl, icon, color) in enumerate(artifacts, start=1):
-            s.add(Artifact(
+            Artifact(
                 id=i, title=title, type=typ, time_label=time_lbl,
                 icon=icon, color=color,
-            ))
+            )
+            for i, (title, typ, time_lbl, icon, color) in enumerate([
+                ("华东区销售周报.pptx",   "文档", "2026-07-22 14:35", "fa-file-powerpoint", "#EF4444"),
+                ("华南区销售周报.pdf",    "文档", "2026-07-22 14:36", "fa-file-pdf",        "#EF4444"),
+                ("销售数据明细.xlsx",    "报表", "2026-07-22 14:40", "fa-file-excel",      "#16A34A"),
+                ("月度看板报表",         "看板", "2026-07-21 17:00", "fa-chart-bar",       "#3B82F6"),
+                ("竞品分析报告.docx",    "文档", "2026-07-20 11:20", "fa-file-word",       "#2563EB"),
+            ], start=1)
+        ]
+        _idempotent_add_all(s, Artifact, artifacts)
 
         # ── llm_configs ───────────────────────────────────────────
-        s.add(LlmConfig(
-            id=1,
-            model_id="default",
-            display_name="Default (env)",
-            base_url="http://localhost:8000/v1",
-            model_name="your-model-name",
-            api_key="missing_or_placeholder",
-            is_default=True,
-        ))
-        s.add(LlmConfig(
-            id=2,
-            model_id="deepseek-v4-flash",
-            display_name="DeepSeek V4 Flash (thinking)",
-            base_url="",
-            model_name="deepseek-v4-flash",
-            api_key="",
-        ))
+        llm_configs = [
+            LlmConfig(
+                id=1,
+                model_id="default",
+                display_name="Default (env)",
+                base_url="http://localhost:8000/v1",
+                model_name="your-model-name",
+                api_key="missing_or_placeholder",
+                is_default=True,
+            ),
+            LlmConfig(
+                id=2,
+                model_id="deepseek-v4-flash",
+                display_name="DeepSeek V4 Flash (thinking)",
+                base_url="",
+                model_name="deepseek-v4-flash",
+                api_key="",
+            ),
+        ]
+        _idempotent_add_all(s, LlmConfig, llm_configs)
 
         # ── token_usage(过去 30 天按天散落,撑起 DashboardToken 曲线)───────────
         import random
@@ -549,16 +651,37 @@ def seed_all(*, force: bool = True) -> None:
                         second=rng.randint(0, 59), microsecond=0,
                     ),
                 ))
-        s.add_all(rows)
+        _idempotent_add_all(s, TokenUsage, rows)
 
         s.commit()
 
 
 if __name__ == "__main__":
+    import argparse
     import os
     import sys
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    seed_all(force=True)
-    from .database import get_database_url
+    parser = argparse.ArgumentParser(description="Seed AgenticOrcha DB")
+    parser.add_argument(
+        "--target",
+        choices=["auto", "sqlite", "pg"],
+        default="auto",
+        help="auto=按 DATABASE_URL 判定;sqlite/pg=强制路径",
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="SQLite 路径下先清表再填(PG 路径忽略此 flag,PG 永远幂等)",
+    )
+    args = parser.parse_args()
+    if args.target == "auto":
+        target = "pg" if _is_pg() else "sqlite"
+    else:
+        target = args.target
+    # PG 路径: 即使 --target=sqlite 也会被 _is_pg() 检查拦截,防止误清 PG 数据
+    if target == "sqlite" and _is_pg():
+        print("❌ DATABASE_URL 是 PG,但指定 --target=sqlite — 拒绝执行避免误清 PG")
+        sys.exit(2)
+    print(f"[db.seed] target={target} force={args.force}")
+    seed_all(force=args.force)
     print(f"[db] Seed 完成: {get_database_url()}")

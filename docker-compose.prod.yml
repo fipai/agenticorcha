@@ -1,0 +1,101 @@
+# docker-compose.prod.yml — P2-C.3
+# Python gateway + Postgres 生产栈。前端 / Java console 走自有 compose。
+#
+# 用法:
+#   docker-compose -f docker-compose.prod.yml up --abort-on-container-exit migrations
+#   docker-compose -f docker-compose.prod.yml up -d gateway
+#   bash scripts/prod-start.sh                              # 一键起
+#
+# 冷启动顺序: pg (healthy) → migrations (run + exit) → gateway (running)
+# 重启幂等: alembic upgrade head 二次跑 0 error (P2-C.1 验证);seed force=False 幂等 (P2-C.5)
+
+services:
+  # ── 1. Postgres ──────────────────────────────────────────────
+  pg:
+    image: postgres:16-alpine
+    container_name: agenticorcha-pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD required}
+      POSTGRES_DB: ${POSTGRES_DB:-agenticorcha}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-agenticorcha}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    networks:
+      - agenticorcha-net
+
+  # ── 2. Migrations (one-shot) ─────────────────────────────────
+  migrations:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: agenticorcha/gateway:latest
+    container_name: agenticorcha-migrations
+    restart: "no"   # 跑完即退,不循环
+    depends_on:
+      pg:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?}@pg:5432/${POSTGRES_DB:-agenticorcha}
+      PYTHONPATH: /app
+    # 顺序: alembic upgrade head → python -m db.seed (force=False 由 P2-C.5 引入)
+    command:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        echo "[migrations] alembic upgrade head ..."
+        alembic -c db/alembic.ini upgrade head
+        echo "[migrations] db.seed (force=False) ..."
+        python -m db.seed --target=pg
+        echo "[migrations] DONE"
+    networks:
+      - agenticorcha-net
+
+  # ── 3. Gateway (long-running) ────────────────────────────────
+  gateway:
+    image: agenticorcha/gateway:latest
+    container_name: agenticorcha-gateway
+    restart: unless-stopped
+    depends_on:
+      pg:
+        condition: service_healthy
+      migrations:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?}@pg:5432/${POSTGRES_DB:-agenticorcha}
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: 9998
+      AGENTICORCHA_FIP_API_TOKEN: ${AGENTICORCHA_FIP_API_TOKEN:?required}
+      AGENTICORCHA_INTERNAL_ADMIN_TOKEN: ${AGENTICORCHA_INTERNAL_ADMIN_TOKEN:?required}
+      AUTH_REQUIRED: ${AUTH_REQUIRED:-true}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      # 单 agent gateway (Phase 6 sandbox skill)
+      SINGLE_AGENT_URL: ${SINGLE_AGENT_URL:-http://agent:8081}
+      DIRECTLLM_URL: ${DIRECTLLM_URL:-http://directllm:7998}
+    ports:
+      - "${GATEWAY_PORT:-9998}:9998"
+    volumes:
+      - gateway-logs:/app/logs
+    networks:
+      - agenticorcha-net
+
+volumes:
+  pg-data:
+    name: agenticorcha-pg-data
+  gateway-logs:
+    name: agenticorcha-gateway-logs
+
+networks:
+  agenticorcha-net:
+    name: agenticorcha-net
+    driver: bridge
