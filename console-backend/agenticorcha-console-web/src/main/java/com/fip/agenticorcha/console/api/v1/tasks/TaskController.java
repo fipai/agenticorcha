@@ -1,0 +1,57 @@
+package com.fip.agenticorcha.console.api.v1.tasks;
+
+import com.fip.agenticorcha.console.api.v1.tasks.dto.CreateTaskRequest;
+import com.fip.agenticorcha.console.api.v1.tasks.dto.TaskDto;
+import com.fip.agenticorcha.console.api.v1.tasks.dto.TaskRunDto;
+import com.fip.agenticorcha.console.api.v1.tasks.service.TaskService;
+import com.fip.agenticorcha.console.common.page.PageRequest;
+import com.fip.agenticorcha.console.common.page.PageResponse;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/v1/tasks")
+@RequiredArgsConstructor
+@PreAuthorize("hasAnyRole('member','admin','owner')")
+public class TaskController {
+    private final TaskService taskService;
+
+    @GetMapping
+    public PageResponse<TaskDto> list(@AuthenticationPrincipal UserPrincipal principal,
+                                      @Valid PageRequest pageRequest) {
+        return taskService.list(principal, pageRequest);
+    }
+
+    @GetMapping("/{id}")
+    public TaskDto get(@AuthenticationPrincipal UserPrincipal principal, @PathVariable UUID id) {
+        return taskService.get(principal, id);
+    }
+
+    @PostMapping
+    public TaskDto create(@AuthenticationPrincipal UserPrincipal principal,
+                          @Valid @RequestBody CreateTaskRequest request) {
+        return taskService.create(principal, request);
+    }
+
+    @GetMapping("/{id}/runs")
+    public List<TaskRunDto> runs(@AuthenticationPrincipal UserPrincipal principal, @PathVariable UUID id) {
+        return taskService.runs(principal, id);
+    }
+
+    @PostMapping("/{id}/runs")
+    public TaskRunDto run(@AuthenticationPrincipal UserPrincipal principal, @PathVariable UUID id) {
+        return taskService.run(principal, id);
+    }
+}

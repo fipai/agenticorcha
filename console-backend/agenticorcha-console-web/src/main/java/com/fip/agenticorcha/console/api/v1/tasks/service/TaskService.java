@@ -1,0 +1,125 @@
+package com.fip.agenticorcha.console.api.v1.tasks.service;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fip.agenticorcha.console.api.v1.tasks.domain.TaskDefinition;
+import com.fip.agenticorcha.console.api.v1.tasks.domain.TaskRun;
+import com.fip.agenticorcha.console.api.v1.tasks.dto.BusinessDeliverableDto;
+import com.fip.agenticorcha.console.api.v1.tasks.dto.CreateTaskRequest;
+import com.fip.agenticorcha.console.api.v1.tasks.dto.DeliverableSpecRequest;
+import com.fip.agenticorcha.console.api.v1.tasks.dto.TaskDto;
+import com.fip.agenticorcha.console.api.v1.tasks.dto.TaskRunDto;
+import com.fip.agenticorcha.console.api.v1.tasks.repo.BusinessDeliverableRepository;
+import com.fip.agenticorcha.console.api.v1.tasks.repo.TaskDefinitionRepository;
+import com.fip.agenticorcha.console.api.v1.tasks.repo.TaskRunRepository;
+import com.fip.agenticorcha.console.common.error.BizException;
+import com.fip.agenticorcha.console.common.error.ErrorCode;
+import com.fip.agenticorcha.console.common.page.PageRequest;
+import com.fip.agenticorcha.console.common.page.PageResponse;
+import com.fip.agenticorcha.console.common.principal.UserPrincipal;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class TaskService {
+    private final TaskDefinitionRepository taskRepository;
+    private final TaskRunRepository runRepository;
+    private final BusinessDeliverableRepository deliverableRepository;
+    private final TaskExecutionPort executionPort;
+    private final ObjectMapper objectMapper;
+
+    public PageResponse<TaskDto> list(UserPrincipal principal, PageRequest pageRequest) {
+        String tenantId = tenant(principal);
+        var page = taskRepository.findByTenantIdOrderByUpdatedAtDesc(tenantId,
+                org.springframework.data.domain.PageRequest.of(pageRequest.page() - 1, pageRequest.pageSize()));
+        return PageResponse.of(page.map(this::toDto));
+    }
+
+    public TaskDto get(UserPrincipal principal, UUID id) {
+        TaskDefinition task = find(principal, id);
+        return toDto(task);
+    }
+
+    @Transactional
+    public TaskDto create(UserPrincipal principal, CreateTaskRequest request) {
+        String tenantId = tenant(principal);
+        TaskDefinition task = new TaskDefinition();
+        task.setTenantId(tenantId);
+        task.setName(request.name());
+        task.setGoal(request.goal());
+        task.setTaskType(request.taskType().toUpperCase());
+        task.setTriggerType(request.triggerType() == null ? "MANUAL" : request.triggerType().toUpperCase());
+        task.setAgentId(request.agentId());
+        task.setInputSpec(request.inputSpec());
+        task.setExecutionPolicy(request.executionPolicy());
+        task.setCreatedBy(principal.userId());
+        task.setDeliverableSpecs(writeJson(request.deliverableSpecs()));
+        return toDto(taskRepository.save(task));
+    }
+
+    @Transactional
+    public TaskRunDto run(UserPrincipal principal, UUID taskId) {
+        TaskDefinition task = find(principal, taskId);
+        String tenantId = tenant(principal);
+        String idempotencyKey = tenantId + ":" + taskId + ":manual:" + UUID.randomUUID();
+        TaskRun run = new TaskRun();
+        run.setTenantId(tenantId);
+        run.setTaskDefinitionId(taskId);
+        run.setTriggerSource("MANUAL");
+        run.setIdempotencyKey(idempotencyKey);
+        run = runRepository.save(run);
+        TaskExecutionPort.ExecutionResult result = executionPort.execute(task, run.getId());
+        run.setStatus(result.status());
+        run.setErrorCode(result.errorCode());
+        run.setErrorMessage(result.errorMessage());
+        if ("FAILED".equals(result.status())) run.setCompletedAt(Instant.now());
+        return toDto(runRepository.save(run));
+    }
+
+    public List<TaskRunDto> runs(UserPrincipal principal, UUID taskId) {
+        String tenantId = tenant(principal);
+        find(principal, taskId);
+        return runRepository.findByTenantIdAndTaskDefinitionIdOrderByCreatedAtDesc(tenantId, taskId)
+                .stream().map(this::toDto).toList();
+    }
+
+    private TaskDefinition find(UserPrincipal principal, UUID id) {
+        return taskRepository.findByTenantIdAndId(tenant(principal), id)
+                .orElseThrow(() -> new BizException(ErrorCode.RESOURCE_NOT_FOUND, "task not found: " + id));
+    }
+
+    private String tenant(UserPrincipal principal) {
+        if (principal == null || principal.tenantId() == null || principal.tenantId().isBlank()) {
+            throw new BizException(ErrorCode.AUTH_FORBIDDEN, "tenant missing");
+        }
+        return principal.tenantId();
+    }
+
+    private TaskDto toDto(TaskDefinition task) {
+        List<TaskRunDto> runs = runRepository.findByTenantIdAndTaskDefinitionIdOrderByCreatedAtDesc(task.getTenantId(), task.getId())
+                .stream().limit(5).map(this::toDto).toList();
+        List<BusinessDeliverableDto> deliverables = runs.stream()
+                .flatMap(run -> deliverableRepository.findByTenantIdAndTaskRunIdOrderByCreatedAtDesc(task.getTenantId(), run.id()).stream())
+                .map(d -> new BusinessDeliverableDto(d.getId(), d.getType(), d.getName(), d.getVersion(), d.getStatus(), d.getQualityStatus(), d.getArtifactId(), d.getResourceUri()))
+                .toList();
+        return new TaskDto(task.getId(), task.getName(), task.getGoal(), task.getTaskType(), task.getTriggerType(), task.getStatus(), task.getAgentId(), task.getCreatedAt(), task.getUpdatedAt(), runs, deliverables);
+    }
+
+    private TaskRunDto toDto(TaskRun run) {
+        return new TaskRunDto(run.getId(), run.getTaskDefinitionId(), run.getStatus(), run.getTriggerSource(), run.getStartedAt(), run.getCompletedAt(), run.getErrorCode(), run.getErrorMessage());
+    }
+
+    private String writeJson(Object value) {
+        try {
+            return objectMapper.writeValueAsString(value);
+        } catch (JsonProcessingException e) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "invalid deliverable specification");
+        }
+    }
+}
