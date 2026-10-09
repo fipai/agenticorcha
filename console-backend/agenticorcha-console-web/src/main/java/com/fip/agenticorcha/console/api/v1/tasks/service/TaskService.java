@@ -5,15 +5,19 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fip.agenticorcha.console.api.v1.tasks.domain.TaskDefinition;
 import com.fip.agenticorcha.console.api.v1.tasks.domain.TaskRun;
 import com.fip.agenticorcha.console.api.v1.tasks.domain.DeliverableSpec;
+import com.fip.agenticorcha.console.api.v1.tasks.domain.TaskStepRun;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.BusinessDeliverableDto;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.CreateTaskRequest;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.DeliverableSpecRequest;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.TaskDto;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.TaskRunDto;
+import com.fip.agenticorcha.console.api.v1.tasks.dto.TaskRunDetailDto;
+import com.fip.agenticorcha.console.api.v1.tasks.dto.TaskStepRunDto;
 import com.fip.agenticorcha.console.api.v1.tasks.repo.BusinessDeliverableRepository;
 import com.fip.agenticorcha.console.api.v1.tasks.repo.DeliverableSpecRepository;
 import com.fip.agenticorcha.console.api.v1.tasks.repo.TaskDefinitionRepository;
 import com.fip.agenticorcha.console.api.v1.tasks.repo.TaskRunRepository;
+import com.fip.agenticorcha.console.api.v1.tasks.repo.TaskStepRunRepository;
 import com.fip.agenticorcha.console.common.error.BizException;
 import com.fip.agenticorcha.console.common.error.ErrorCode;
 import com.fip.agenticorcha.console.common.page.PageRequest;
@@ -32,6 +36,7 @@ import java.util.UUID;
 public class TaskService {
     private final TaskDefinitionRepository taskRepository;
     private final TaskRunRepository runRepository;
+    private final TaskStepRunRepository stepRunRepository;
     private final DeliverableSpecRepository deliverableSpecRepository;
     private final BusinessDeliverableRepository deliverableRepository;
     private final TaskExecutionPort executionPort;
@@ -89,6 +94,7 @@ public class TaskService {
         run.setTaskDefinitionId(taskId);
         run.setTriggerSource("MANUAL");
         run.setIdempotencyKey(idempotencyKey);
+        run.setStartedAt(Instant.now());
         run = runRepository.save(run);
         TaskExecutionPort.ExecutionResult result = executionPort.execute(task, run.getId());
         run.setStatus(result.status());
@@ -103,6 +109,20 @@ public class TaskService {
         find(principal, taskId);
         return runRepository.findByTenantIdAndTaskDefinitionIdOrderByCreatedAtDesc(tenantId, taskId)
                 .stream().map(this::toDto).toList();
+    }
+
+    public TaskRunDetailDto runDetail(UserPrincipal principal, UUID taskId, UUID runId) {
+        String tenantId = tenant(principal);
+        find(principal, taskId);
+        TaskRun run = runRepository.findByTenantIdAndId(tenantId, runId)
+                .filter(item -> taskId.equals(item.getTaskDefinitionId()))
+                .orElseThrow(() -> new BizException(ErrorCode.RESOURCE_NOT_FOUND, "run not found: " + runId));
+        List<TaskStepRunDto> steps = stepRunRepository.findByTenantIdAndTaskRunIdOrderByStepIndexAsc(tenantId, runId)
+                .stream().map(this::toDto).toList();
+        List<BusinessDeliverableDto> deliverables = deliverableRepository
+                .findByTenantIdAndTaskRunIdOrderByCreatedAtDesc(tenantId, runId)
+                .stream().map(this::toDto).toList();
+        return new TaskRunDetailDto(toDto(run), steps, deliverables);
     }
 
     private TaskDefinition find(UserPrincipal principal, UUID id) {
@@ -129,6 +149,17 @@ public class TaskService {
 
     private TaskRunDto toDto(TaskRun run) {
         return new TaskRunDto(run.getId(), run.getTaskDefinitionId(), run.getStatus(), run.getTriggerSource(), run.getStartedAt(), run.getCompletedAt(), run.getErrorCode(), run.getErrorMessage());
+    }
+
+    private TaskStepRunDto toDto(TaskStepRun step) {
+        return new TaskStepRunDto(step.getId(), step.getStepIndex(), step.getName(), step.getStatus(),
+                step.getInputPayload(), step.getOutputPayload(), step.getErrorCode(), step.getErrorMessage(),
+                step.getStartedAt(), step.getCompletedAt());
+    }
+
+    private BusinessDeliverableDto toDto(com.fip.agenticorcha.console.api.v1.tasks.domain.BusinessDeliverable d) {
+        return new BusinessDeliverableDto(d.getId(), d.getType(), d.getName(), d.getVersion(), d.getStatus(),
+                d.getQualityStatus(), d.getArtifactId(), d.getResourceUri());
     }
 
     private String writeJson(Object value) {
