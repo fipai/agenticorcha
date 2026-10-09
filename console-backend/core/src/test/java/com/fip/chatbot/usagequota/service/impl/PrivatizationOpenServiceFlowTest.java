@@ -19,9 +19,9 @@ import com.fip.chatbot.usagequota.domain.param.TenantSystemConfigSaveParam;
 import com.fip.chatbot.usagequota.domain.vo.PrivatizationOpenResult;
 import com.fip.chatbot.usagequota.domain.vo.ProductActivationDetailVo;
 import com.fip.common.entity.SysResult;
-import cn.dbn.userCenter.client.UserCenterClient;
-import cn.dbn.userCenter.domain.ActionResult;
-import cn.dbn.userCenter.domain.OrgDetail;
+import com.fip.chatbot.common.usercenter.ActionResult;
+import com.fip.chatbot.common.usercenter.OrgDetail;
+import com.fip.chatbot.common.usercenter.UserDirectoryClient;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -58,7 +58,7 @@ class PrivatizationOpenServiceFlowTest {
     @Mock
     private EnterpriseHumanService enterpriseHumanService;
     @Mock
-    private UserCenterClient userCenterClient;
+    private UserDirectoryClient userCenterClient;
     @Mock
     private AppMarketOpenFreeClient appMarketOpenFreeClient;
     @Mock

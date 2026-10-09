@@ -1,9 +1,9 @@
 package com.fip.chatbot;
 
-import cn.dbn.userCenter.client.UserCenterClient;
-import cn.dbn.userCenter.domain.ActionResult;
-import cn.dbn.userCenter.domain.UserArchive;
-import cn.dbn.userCenter.domain.model.OaSearchModel;
+import com.fip.chatbot.common.usercenter.ActionResult;
+import com.fip.chatbot.common.usercenter.OaSearchModel;
+import com.fip.chatbot.common.usercenter.UserArchive;
+import com.fip.chatbot.common.usercenter.UserDirectoryClient;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
@@ -77,7 +77,7 @@ class ChatHistoryServiceApplicationTests0517 {
     private RedisCache redisCache;
 
     @Resource
-    private UserCenterClient userCenterClient;
+    private UserDirectoryClient userCenterClient;
     @Resource
     private FunctionSkillService functionSkillService;
 
