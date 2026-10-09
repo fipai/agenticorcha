@@ -21,6 +21,8 @@ import com.fip.chatbot.schedule.config.ScheduleProperties;
 import com.fip.chatbot.schedule.domain.ScheduleTaskDef;
 import com.fip.chatbot.schedule.domain.ScheduleTaskInstance;
 import com.fip.chatbot.schedule.domain.TaskExecutionResult;
+import com.fip.chatbot.schedule.domain.StructuredAgentExecutionRequest;
+import com.fip.chatbot.schedule.domain.StructuredAgentExecutionResult;
 import com.fip.chatbot.schedule.exception.NonRetryableScheduleException;
 import com.fip.chatbot.schedule.exception.RetryableScheduleException;
 import com.fip.chatbot.schedule.service.ScheduleDatasetTokenService;
@@ -58,6 +60,74 @@ public class AgentTaskHandler {
     private ScheduleDatasetTokenService scheduleDatasetTokenService;
     @Resource
     private ReplyTimingIngressSupport replyTimingIngressSupport;
+
+    /** 面向新任务中心的结构化入口，最终完成由异步回复事件确认。 */
+    public StructuredAgentExecutionResult executeStructured(StructuredAgentExecutionRequest request) {
+        if (request == null || StringUtils.isBlank(request.getTaskRunId())
+                || StringUtils.isBlank(request.getTaskName())
+                || StringUtils.isBlank(request.getAgentCode())) {
+            return StructuredAgentExecutionResult.builder().accepted(false)
+                    .taskRunId(request == null ? null : request.getTaskRunId())
+                    .errorCode("INVALID_REQUEST").errorMessage("taskRunId、taskName、agentCode 不能为空").build();
+        }
+        ScheduleTaskDef def = new ScheduleTaskDef();
+        def.setTaskName(request.getTaskName());
+        def.setTaskDescMd(request.getGoal());
+        def.setDigitalHumanCode(request.getAgentCode());
+        def.setSkillId(request.getSkillId());
+        def.setSystemId(1);
+        def.setTaskType("STRUCTURED_TASK");
+        def.setTenantId(request.getTenantId());
+        ScheduleTaskInstance instance = new ScheduleTaskInstance();
+        instance.setTaskDefId(0L);
+        instance.setExecutorUserId(request.getExecutorUserId() == null ? 0L : request.getExecutorUserId());
+        instance.setDigitalHumanCode(request.getAgentCode());
+        instance.setSkillId(request.getSkillId());
+        instance.setSystemId(1);
+        instance.setPayloadJson(request.getInputJson());
+        instance.setExecuteMode("AGENT");
+        instance.setTaskSource("AGENTICORCHA_TASK_CENTER");
+        instance.setTraceId("task-run-" + request.getTaskRunId());
+        try {
+            WebhookVo vo = ScheduleWebhookAssembler.buildForExecution(instance, def);
+            vo.setTaskRunId(request.getTaskRunId());
+            vo.setTaskTenantId(request.getTenantId());
+            if (StringUtils.isNotBlank(request.getInputJson())) vo.setMsgInput(request.getInputJson());
+            TaskExecutionResult result = executeWithWebhook(instance, def, vo);
+            return StructuredAgentExecutionResult.builder().accepted(result.isSuccess())
+                    .taskRunId(request.getTaskRunId()).conversationId(vo.getConversationId())
+                    .questionId(vo.getQuestionId()).errorCode(result.getResultCode())
+                    .errorMessage(result.getResultMessage()).build();
+        } catch (RuntimeException ex) {
+            log.error("structured task execution failed taskRunId={}", request.getTaskRunId(), ex);
+            return StructuredAgentExecutionResult.builder().accepted(false).taskRunId(request.getTaskRunId())
+                    .errorCode("EXECUTION_ERROR").errorMessage(ex.getMessage()).build();
+        }
+    }
+
+    private TaskExecutionResult executeWithWebhook(ScheduleTaskInstance instance, ScheduleTaskDef def, WebhookVo vo) {
+        TaskExecutionResult tokenResult = injectDatasetToken(instance, vo);
+        if (tokenResult != null) return tokenResult;
+        if (StringUtils.isNotBlank(instance.getSkillId())) {
+            TaskExecutionResult invalid = prepareSkillMode(instance, vo);
+            if (invalid != null) return invalid;
+        } else {
+            TaskExecutionResult invalid = prepareDigitalHumanMode(vo);
+            if (invalid != null) return invalid;
+        }
+        String originalTitle = vo.getMessages() != null ? vo.getMessages().getTitle() : null;
+        LLMChannelAndData data = llmChannelFactory.createLLMChannel(vo);
+        if (StringUtils.isNotBlank(data.getText())) return TaskExecutionResult.builder().success(false)
+                .resultCode("CHANNEL").resultMessage(data.getText()).build();
+        if (originalTitle != null && vo.getMessages() != null) vo.getMessages().setTitle(originalTitle);
+        ensureConversationAndQuestion(vo, data.getDigitalHuman(), def.getTaskName());
+        vo.setTimingEntryPoint(ReplyTimingEntryPoint.SCHEDULE);
+        replyTimingIngressSupport.markRequestIngress(vo);
+        replyTimingIngressSupport.markChannelStart(vo, data.getBotChannel(), data.getChannel().getClass().getSimpleName());
+        data.getChannel().webhookChatChannel(vo, data.getDigitalHuman(), data.getBotChannel());
+        return TaskExecutionResult.builder().success(true).resultCode("ACCEPTED").resultMessage("triggered")
+                .resultConversationId(vo.getConversationId()).build();
+    }
 
     public TaskExecutionResult execute(ScheduleTaskInstance instance, ScheduleTaskDef def) {
         WebhookVo vo = ScheduleWebhookAssembler.buildForExecution(instance, def);

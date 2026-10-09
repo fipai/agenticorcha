@@ -19,6 +19,7 @@ import com.fip.chatbot.conversation.domain.ChatMessageHistory;
 import com.fip.chatbot.conversation.domain.ChatMessageToken;
 import com.fip.chatbot.conversation.domain.TitleGenerateTask;
 import com.fip.chatbot.conversation.service.ChatMessageService;
+import com.fip.chatbot.schedule.event.StructuredTaskReplyEvent;
 import com.fip.chatbot.conversation.service.ConversationTitleAsyncService;
 import com.fip.chatbot.conversation.service.TokenUsageRecorder;
 import com.fip.chatbot.conversation.support.ConversationOrgAttrsSupport;
@@ -40,6 +41,7 @@ import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -53,6 +55,9 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 @Service
 public class ChatMessageServiceImpl implements ChatMessageService {
+
+    @Resource
+    private ApplicationEventPublisher applicationEventPublisher;
     /**
      * 默认分组上限
      */
@@ -357,6 +362,11 @@ public class ChatMessageServiceImpl implements ChatMessageService {
             // 补充tokens
             redisCache.deleteObject(RedisConstants.getChatChannelQuestionKey(exist.getQuestionId()));
             engramMemoryOrchestrator.completeTurn(webhookVo, reply);
+            if (StringUtils.isNotBlank(webhookVo.getTaskRunId())) {
+                applicationEventPublisher.publishEvent(new StructuredTaskReplyEvent(
+                        webhookVo.getTaskRunId(), webhookVo.getTaskTenantId(), webhookVo.getConversationId(),
+                        webhookVo.getQuestionId(), reply, contentType, exist.getContent(), extraParams));
+            }
         } else {
             log.info("修改聊天消息失败,{}", exist);
         }
