@@ -152,6 +152,9 @@ public class WebhookVo extends Webhook {
      * 耗时分析入口枚举，非持久化（chat_bot / chat_bot_async / znt / bypass / schedule）
      */
     private String timingEntryPoint;
+    /** 新任务中心与旧异步会话链路之间的关联 ID。 */
+    private String taskRunId;
+    private String taskTenantId;
     private ZXHChatStreamResponseBase captionSearchItem;
     // 1-正常会话 2-任务会话 3-openclaw 会话
     private Integer conversationType = 1;

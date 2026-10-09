@@ -8,4 +8,5 @@ import java.util.UUID;
 
 public interface TaskStepRunRepository extends JpaRepository<TaskStepRun, UUID> {
     List<TaskStepRun> findByTenantIdAndTaskRunIdOrderByStepIndexAsc(String tenantId, UUID taskRunId);
+    java.util.Optional<TaskStepRun> findByTaskRunIdAndStepIndex(UUID taskRunId, int stepIndex);
 }
