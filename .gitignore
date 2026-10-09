@@ -66,3 +66,6 @@ coverage.xml
 build/
 dist/
 *.whl
+
+# Local implementation worktrees
+.worktrees/
