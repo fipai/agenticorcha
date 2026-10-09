@@ -3,6 +3,7 @@ package com.fip.agenticorcha.console.api.v1.tasks;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.CreateTaskRequest;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.TaskDto;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.TaskRunDto;
+import com.fip.agenticorcha.console.api.v1.tasks.dto.TaskRunDetailDto;
 import com.fip.agenticorcha.console.api.v1.tasks.service.TaskService;
 import com.fip.agenticorcha.console.common.page.PageRequest;
 import com.fip.agenticorcha.console.common.page.PageResponse;
@@ -53,5 +54,11 @@ public class TaskController {
     @PostMapping("/{id}/runs")
     public TaskRunDto run(@AuthenticationPrincipal UserPrincipal principal, @PathVariable UUID id) {
         return taskService.run(principal, id);
+    }
+
+    @GetMapping("/{id}/runs/{runId}")
+    public TaskRunDetailDto runDetail(@AuthenticationPrincipal UserPrincipal principal,
+                                      @PathVariable UUID id, @PathVariable UUID runId) {
+        return taskService.runDetail(principal, id, runId);
     }
 }

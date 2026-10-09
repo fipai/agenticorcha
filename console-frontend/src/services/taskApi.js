@@ -9,4 +9,5 @@ export const taskApi = {
   create: (payload) => api.post('/api/v1/tasks', payload),
   runs: (id) => api.get(`/api/v1/tasks/${id}/runs`),
   run: (id) => api.post(`/api/v1/tasks/${id}/runs`),
+  runDetail: (id, runId) => api.get(`/api/v1/tasks/${id}/runs/${runId}`),
 }
