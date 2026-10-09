@@ -4,12 +4,14 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fip.agenticorcha.console.api.v1.tasks.domain.TaskDefinition;
 import com.fip.agenticorcha.console.api.v1.tasks.domain.TaskRun;
+import com.fip.agenticorcha.console.api.v1.tasks.domain.DeliverableSpec;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.BusinessDeliverableDto;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.CreateTaskRequest;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.DeliverableSpecRequest;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.TaskDto;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.TaskRunDto;
 import com.fip.agenticorcha.console.api.v1.tasks.repo.BusinessDeliverableRepository;
+import com.fip.agenticorcha.console.api.v1.tasks.repo.DeliverableSpecRepository;
 import com.fip.agenticorcha.console.api.v1.tasks.repo.TaskDefinitionRepository;
 import com.fip.agenticorcha.console.api.v1.tasks.repo.TaskRunRepository;
 import com.fip.agenticorcha.console.common.error.BizException;
@@ -30,6 +32,7 @@ import java.util.UUID;
 public class TaskService {
     private final TaskDefinitionRepository taskRepository;
     private final TaskRunRepository runRepository;
+    private final DeliverableSpecRepository deliverableSpecRepository;
     private final BusinessDeliverableRepository deliverableRepository;
     private final TaskExecutionPort executionPort;
     private final ObjectMapper objectMapper;
@@ -60,7 +63,20 @@ public class TaskService {
         task.setExecutionPolicy(request.executionPolicy());
         task.setCreatedBy(principal.userId());
         task.setDeliverableSpecs(writeJson(request.deliverableSpecs()));
-        return toDto(taskRepository.save(task));
+        TaskDefinition saved = taskRepository.save(task);
+        for (DeliverableSpecRequest requestSpec : request.deliverableSpecs()) {
+            DeliverableSpec spec = new DeliverableSpec();
+            spec.setTenantId(tenantId);
+            spec.setTaskDefinitionId(saved.getId());
+            spec.setType(requestSpec.type().toUpperCase());
+            spec.setName(requestSpec.name());
+            spec.setRequired(requestSpec.required());
+            spec.setFormat(requestSpec.format());
+            spec.setQualityRules(requestSpec.qualityRules());
+            spec.setDestinations(requestSpec.destinations());
+            deliverableSpecRepository.save(spec);
+        }
+        return toDto(saved);
     }
 
     @Transactional
