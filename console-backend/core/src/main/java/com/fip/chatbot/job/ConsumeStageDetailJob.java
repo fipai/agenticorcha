@@ -1,9 +1,6 @@
 package com.fip.chatbot.job;
 
 import com.fip.chatbot.llm.service.ChatStageDetailService;
-import com.nxin.framework.job.client.IJob;
-import com.nxin.framework.job.message.JobRequest;
-import com.nxin.framework.job.message.JobResponse;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -16,20 +13,17 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @Slf4j
-public class ConsumeStageDetailJob implements IJob {
+public class ConsumeStageDetailJob {
 
     @Resource
     private ChatStageDetailService chatStageDetailService;
 
-    @Override
-    public JobResponse exec(JobRequest jobRequest)  {
+    public void execute()  {
         try {
             log.info("ConsumeStageDetailJob 开始执行");
             chatStageDetailService.leftPopFromQueueAndConsume();
-            return new JobResponse(jobRequest.getId(), 1, "处理成功 ConsumeStageDetailJob success");
         } catch (RuntimeException e) {
             log.error("ConsumeStageDetailJob 异常", e);
-            return new JobResponse(jobRequest.getId(), 2, "error");
         }
     }
 }

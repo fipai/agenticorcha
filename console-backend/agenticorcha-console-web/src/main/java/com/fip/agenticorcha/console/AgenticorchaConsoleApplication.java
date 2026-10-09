@@ -17,10 +17,7 @@ import org.springframework.context.annotation.FilterType;
  * {@code com.fip.chatbot.ChatServiceApplication} 双扫描冲突。两个 main 类并存，
  * 各自启动独立的 Spring Boot 上下文。
  *
- * <p>显式 exclude {@code core} 模块通过传递依赖带来的 CAS 客户端（仅 core 用）与
- * lettuce Redis 自动装配：本模块使用 FIP JWT/Mock 鉴权，不需要 CAS session 也不
- * 需要 Redis 客户端。CAS 类不在本模块 classpath，使用 {@code excludeName} 字符串
- * 形式按 FQCN 排除。
+ * <p>本模块使用 FIP JWT/Mock 鉴权，不需要旧版 CAS session 或 Redis 客户端。
  */
 @SpringBootApplication(
     exclude = {
@@ -29,9 +26,6 @@ import org.springframework.context.annotation.FilterType;
         RestClientAutoConfiguration.class,
         RedisAutoConfiguration.class,
         RedisRepositoriesAutoConfiguration.class
-    },
-    excludeName = {
-        "org.jasig.cas.client.boot.autoconfigure.CasAutoConfiguration"
     }
 )
 @ComponentScan(

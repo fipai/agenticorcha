@@ -1,6 +1,6 @@
 package com.fip.chatbot.llm.service.impl;
 
-import cn.dbn.userCenter.domain.UserArchive;
+import com.fip.chatbot.common.usercenter.UserArchive;
 import com.alibaba.fastjson2.JSONObject;
 import com.fip.chatbot.common.constants.RedisConstants;
 import com.fip.chatbot.common.redis.RedisService;

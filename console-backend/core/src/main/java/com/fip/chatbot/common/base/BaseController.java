@@ -7,9 +7,6 @@ import com.fip.common.entity.UserVo;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.jasig.cas.client.authentication.AttributePrincipal;
-import org.jasig.cas.client.util.AssertionHolder;
-import org.jasig.cas.client.validation.Assertion;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -37,30 +34,8 @@ public class BaseController {
     private static Logger logger = LoggerFactory.getLogger(BaseController.class);
 
     protected UserVo getCasLoginUser() {
-        Assertion assertion = AssertionHolder.getAssertion();
-        if (null == assertion) {
-            logger.warn("assertion is null!");
-            return null;
-        }
-        AttributePrincipal sysPrincipal = assertion.getPrincipal();
-        Map<String, Object> loginMap = sysPrincipal.getAttributes();
-        if (null == loginMap || loginMap.isEmpty()) {
-            logger.warn("loginMap is null!");
-            return null;
-        }
-        String loginName = sysPrincipal.getName();
-        String uid = loginMap.containsKey("uid") ? loginMap.get("uid").toString() : null;
-        String gradeName = loginMap.containsKey("gradeName") ? loginMap.get("gradeName").toString() : null;
-        String czj = loginMap.containsKey("czj") ? loginMap.get("czj").toString() : null;
-        String gradePhoto = loginMap.containsKey("gradePhoto") ? Constants.BASE_PHOTO_URL + loginMap.get("gradePhoto") : null;
-        String phone = loginMap.containsKey("phone") ? loginMap.get("phone").toString() : null;
-        String boId = loginMap.containsKey("boId") ? loginMap.get("boId").toString() : null;
-        String nickName = loginMap.containsKey("nwerickName") ? loginMap.get("nickName").toString() : null;
-        String grade = loginMap.containsKey("grade") ? loginMap.get("grade").toString() : null;
-        String name = loginMap.containsKey("name") ? loginMap.get("name").toString() : null;
-        String photo = loginMap.containsKey("photo") ? Constants.BASE_PHOTO_URL + loginMap.get("photo") : null;
-        String userType = loginMap.containsKey("userType") ? loginMap.get("userType").toString() : null;
-        return new UserVo(loginName, uid, gradeName, czj, gradePhoto, phone, boId, nickName, grade, name, photo, userType);
+        // CAS 已移除。登录态由 API 网关/MallAuthFilter 注入 request attribute。
+        return null;
     }
 
     /** 与 MallAuthFilter 中 attribute 名称一致，供 getLoginUser 使用 */

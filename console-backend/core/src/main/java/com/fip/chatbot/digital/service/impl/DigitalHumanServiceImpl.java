@@ -41,9 +41,9 @@ import com.fip.chatbot.system.dto.MenuPermissionDTO;
 import com.fip.chatbot.system.service.QlwApiService;
 import com.fip.common.entity.SysResult;
 import com.fip.common.utils.CommonUtils;
-import cn.dbn.userCenter.client.UserCenterClient;
-import cn.dbn.userCenter.domain.ActionResult;
-import cn.dbn.userCenter.domain.OrgDetail;
+import com.fip.chatbot.common.usercenter.ActionResult;
+import com.fip.chatbot.common.usercenter.OrgDetail;
+import com.fip.chatbot.common.usercenter.UserDirectoryClient;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -132,7 +132,7 @@ public class DigitalHumanServiceImpl implements DigitalHumanService {
     @Resource
     private DigitalHumanChannelDao digitalHumanChannelDao;
     @Resource
-    private UserCenterClient userCenterClient;
+    private UserDirectoryClient userCenterClient;
 
     /**
      * 1、管理：列表查询接口

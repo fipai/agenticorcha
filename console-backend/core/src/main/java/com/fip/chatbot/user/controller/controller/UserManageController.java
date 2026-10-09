@@ -1,8 +1,8 @@
 package com.fip.chatbot.user.controller.controller;
 
-import cn.dbn.userCenter.client.UserCenterClient;
-import cn.dbn.userCenter.domain.ActionResult;
-import cn.dbn.userCenter.domain.OrgDetail;
+import com.fip.chatbot.common.usercenter.ActionResult;
+import com.fip.chatbot.common.usercenter.OrgDetail;
+import com.fip.chatbot.common.usercenter.UserDirectoryClient;
 import com.fip.chatbot.action.service.GatewayService;
 import com.fip.chatbot.action.vo.UserQueryParamRecord;
 import com.fip.chatbot.common.base.BaseController;
@@ -30,7 +30,7 @@ public class UserManageController extends BaseController {
     private GatewayService gatewayService;
 
     @Resource
-    private UserCenterClient userCenterClient;
+    private UserDirectoryClient userCenterClient;
 
 
     /**

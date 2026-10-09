@@ -1,6 +1,6 @@
 package com.fip.chatbot.enterprise.controller;
 
-import cn.dbn.userCenter.domain.UserArchive;
+import com.fip.chatbot.common.usercenter.UserArchive;
 import com.fip.chatbot.common.user.UserService;
 import com.fip.chatbot.enterprise.service.EnterprisePlatformAuditService;
 import com.fip.chatbot.enterprise.support.EnterpriseOrgContext;

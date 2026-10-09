@@ -1,9 +1,6 @@
 package com.fip.chatbot.job;
 
 import com.fip.chatbot.llm.service.ChatStageListService;
-import com.nxin.framework.job.client.IJob;
-import com.nxin.framework.job.message.JobRequest;
-import com.nxin.framework.job.message.JobResponse;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -16,19 +13,16 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @Slf4j
-public class DeleteOutOfDateHistoryJob implements IJob {
+public class DeleteOutOfDateHistoryJob {
 
     @Resource
     private ChatStageListService chatStageListService;
 
-    @Override
-    public JobResponse exec(JobRequest jobRequest)  {
+    public void execute()  {
         try {
             chatStageListService.deleteOutOfDateData();
-            return new JobResponse(jobRequest.getId(), 1, "处理成功 DeleteOutOfDateHistoryJob success");
         } catch (RuntimeException e) {
             log.error("DeleteOutOfDateHistoryJob 异常", e);
-            return new JobResponse(jobRequest.getId(), 2, "error");
         }
     }
 }
