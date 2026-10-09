@@ -7,6 +7,14 @@ import clsx from 'clsx'
 
 const NAV = [
   {
+    key: 'tasks', label: '任务中心', icon: 'fa-bullseye', to: '/tasks',
+    children: [
+      { to: '/tasks', label: '任务看板' },
+      { to: '/tasks/list', label: '任务列表' },
+      { to: '/tasks/new', label: '创建任务' },
+    ],
+  },
+  {
     key: 'builder', label: '智能体构建', icon: 'fa-robot', to: '/builder',
     children: [
       { to: '/builder/agents',      label: '智能体列表' },

@@ -1,0 +1,12 @@
+import { api } from './api'
+
+export const taskApi = {
+  list: async () => {
+    const result = await api.get('/api/v1/tasks?page=1&pageSize=50')
+    return Array.isArray(result) ? result : (result.items || [])
+  },
+  get: (id) => api.get(`/api/v1/tasks/${id}`),
+  create: (payload) => api.post('/api/v1/tasks', payload),
+  runs: (id) => api.get(`/api/v1/tasks/${id}/runs`),
+  run: (id) => api.post(`/api/v1/tasks/${id}/runs`),
+}

@@ -35,6 +35,10 @@ import Audit from './pages/platform/Audit'
 import AuditExport from './pages/platform/AuditExport'
 
 import PlaceholderPage from './pages/PlaceholderPage'
+import TaskDashboard from './pages/tasks/TaskDashboard'
+import TaskList from './pages/tasks/TaskList'
+import TaskCreate from './pages/tasks/TaskCreate'
+import TaskDetail from './pages/tasks/TaskDetail'
 
 export default function App() {
   return (
@@ -47,7 +51,14 @@ export default function App() {
           </RequireAuth>
         }
       >
-        <Route index element={<Navigate to="/dashboard/overview" replace />} />
+        <Route index element={<Navigate to="/tasks" replace />} />
+
+        <Route path="tasks">
+          <Route index element={<TaskDashboard />} />
+          <Route path="list" element={<TaskList />} />
+          <Route path="new" element={<TaskCreate />} />
+          <Route path=":id" element={<TaskDetail />} />
+        </Route>
 
         <Route path="dashboard">
           <Route index element={<Navigate to="overview" replace />} />
