@@ -61,4 +61,16 @@ public class TaskController {
                                       @PathVariable UUID id, @PathVariable UUID runId) {
         return taskService.runDetail(principal, id, runId);
     }
+
+    @PostMapping("/{id}/runs/{runId}/retry")
+    public TaskRunDto retry(@AuthenticationPrincipal UserPrincipal principal,
+                            @PathVariable UUID id, @PathVariable UUID runId) {
+        return taskService.retry(principal, id, runId);
+    }
+
+    @PostMapping("/{id}/runs/{runId}/cancel")
+    public TaskRunDto cancel(@AuthenticationPrincipal UserPrincipal principal,
+                             @PathVariable UUID id, @PathVariable UUID runId) {
+        return taskService.cancel(principal, id, runId);
+    }
 }

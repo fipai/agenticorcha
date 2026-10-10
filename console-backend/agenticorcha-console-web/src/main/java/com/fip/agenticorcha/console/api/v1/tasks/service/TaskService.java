@@ -125,6 +125,46 @@ public class TaskService {
         return new TaskRunDetailDto(toDto(run), steps, deliverables);
     }
 
+    @Transactional
+    public TaskRunDto retry(UserPrincipal principal, UUID taskId, UUID runId) {
+        String tenantId = tenant(principal);
+        TaskDefinition task = find(principal, taskId);
+        TaskRun previous = runRepository.findByTenantIdAndId(tenantId, runId)
+                .filter(item -> taskId.equals(item.getTaskDefinitionId()))
+                .orElseThrow(() -> new BizException(ErrorCode.RESOURCE_NOT_FOUND, "run not found: " + runId));
+        if (!List.of("FAILED", "PARTIAL_SUCCESS", "TIMED_OUT").contains(previous.getStatus())) {
+            throw new BizException(ErrorCode.RESOURCE_CONFLICT, "only failed runs can be retried");
+        }
+        return startRun(task, tenantId, "RETRY:" + runId);
+    }
+
+    @Transactional
+    public TaskRunDto cancel(UserPrincipal principal, UUID taskId, UUID runId) {
+        String tenantId = tenant(principal);
+        find(principal, taskId);
+        TaskRun run = runRepository.findByTenantIdAndId(tenantId, runId)
+                .filter(item -> taskId.equals(item.getTaskDefinitionId()))
+                .orElseThrow(() -> new BizException(ErrorCode.RESOURCE_NOT_FOUND, "run not found: " + runId));
+        if (!"PENDING".equals(run.getStatus())) {
+            throw new BizException(ErrorCode.RESOURCE_CONFLICT, "only pending runs can be canceled safely");
+        }
+        run.setStatus("CANCELED");
+        run.setCompletedAt(Instant.now());
+        return toDto(runRepository.save(run));
+    }
+
+    private TaskRunDto startRun(TaskDefinition task, String tenantId, String triggerSource) {
+        TaskRun run = new TaskRun();
+        run.setTenantId(tenantId); run.setTaskDefinitionId(task.getId());
+        run.setTriggerSource(triggerSource);
+        run.setIdempotencyKey(tenantId + ":" + task.getId() + ":" + triggerSource + ":" + UUID.randomUUID());
+        run.setStartedAt(Instant.now()); run = runRepository.save(run);
+        TaskExecutionPort.ExecutionResult result = executionPort.execute(task, run.getId());
+        run.setStatus(result.status()); run.setErrorCode(result.errorCode()); run.setErrorMessage(result.errorMessage());
+        if ("FAILED".equals(result.status())) run.setCompletedAt(Instant.now());
+        return toDto(runRepository.save(run));
+    }
+
     private TaskDefinition find(UserPrincipal principal, UUID id) {
         return taskRepository.findByTenantIdAndId(tenant(principal), id)
                 .orElseThrow(() -> new BizException(ErrorCode.RESOURCE_NOT_FOUND, "task not found: " + id));
