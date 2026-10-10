@@ -45,6 +45,10 @@ public class TaskReplyEventListener {
         catch (IllegalArgumentException ex) { log.warn("invalid taskRunId={}", event.getTaskRunId()); return; }
         TaskRun run = runRepository.findById(runId).orElse(null);
         if (run == null || (event.getTenantId() != null && !event.getTenantId().equals(run.getTenantId()))) return;
+        if ("CANCELED".equals(run.getStatus())) {
+            log.info("ignore late reply for canceled taskRunId={}", event.getTaskRunId());
+            return;
+        }
         TaskDefinition task = taskRepository.findByTenantIdAndId(run.getTenantId(), run.getTaskDefinitionId()).orElse(null);
         if (task == null) return;
         Instant now = Instant.now();
