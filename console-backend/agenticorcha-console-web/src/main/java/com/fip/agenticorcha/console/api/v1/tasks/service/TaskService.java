@@ -186,6 +186,9 @@ public class TaskService {
         Instant now = Instant.now();
         run.setStatus(approved ? "SUCCEEDED" : "FAILED");
         run.setCompletedAt(now);
+        run.setReviewedBy(principal.userId());
+        run.setReviewedAt(now);
+        run.setReviewReason(approved ? null : (reason == null || reason.isBlank() ? "review rejected" : reason.trim()));
         run.setErrorCode(approved ? null : "REVIEW_REJECTED");
         run.setErrorMessage(approved ? null : (reason == null || reason.isBlank() ? "review rejected" : reason.trim()));
         stepRunRepository.findByTenantIdAndTaskRunIdOrderByStepIndexAsc(tenantId, runId).forEach(step -> {
@@ -271,7 +274,7 @@ public class TaskService {
     }
 
     private TaskRunDto toDto(TaskRun run) {
-        return new TaskRunDto(run.getId(), run.getTaskDefinitionId(), run.getStatus(), run.getTriggerSource(), run.getStartedAt(), run.getCompletedAt(), run.getErrorCode(), run.getErrorMessage());
+        return new TaskRunDto(run.getId(), run.getTaskDefinitionId(), run.getStatus(), run.getTriggerSource(), run.getStartedAt(), run.getCompletedAt(), run.getErrorCode(), run.getErrorMessage(), run.getReviewedBy(), run.getReviewedAt(), run.getReviewReason());
     }
 
     private TaskStepRunDto toDto(TaskStepRun step) {

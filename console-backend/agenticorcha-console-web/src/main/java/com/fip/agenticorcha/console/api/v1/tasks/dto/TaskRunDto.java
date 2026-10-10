@@ -11,5 +11,8 @@ public record TaskRunDto(
         Instant startedAt,
         Instant completedAt,
         String errorCode,
-        String errorMessage) {
+        String errorMessage,
+        String reviewedBy,
+        Instant reviewedAt,
+        String reviewReason) {
 }
