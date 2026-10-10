@@ -96,20 +96,19 @@ public class TaskService {
     public TaskRunDto run(UserPrincipal principal, UUID taskId) {
         TaskDefinition task = find(principal, taskId);
         String tenantId = tenant(principal);
-        String idempotencyKey = tenantId + ":" + taskId + ":manual:" + UUID.randomUUID();
-        TaskRun run = new TaskRun();
-        run.setTenantId(tenantId);
-        run.setTaskDefinitionId(taskId);
-        run.setTriggerSource("MANUAL");
-        run.setIdempotencyKey(idempotencyKey);
-        run.setStartedAt(Instant.now());
-        run = runRepository.save(run);
-        TaskExecutionPort.ExecutionResult result = executionPort.execute(task, run.getId());
-        run.setStatus(result.status());
-        run.setErrorCode(result.errorCode());
-        run.setErrorMessage(result.errorMessage());
-        if ("FAILED".equals(result.status())) run.setCompletedAt(Instant.now());
-        return toDto(runRepository.save(run));
+        return startRun(task, tenantId, "MANUAL", null);
+    }
+
+    @Transactional
+    public TaskRunDto triggerWebhook(UserPrincipal principal, UUID taskId, String idempotencyKey) {
+        TaskDefinition task = find(principal, taskId);
+        if (!"WEBHOOK".equals(task.getTriggerType())) {
+            throw new BizException(ErrorCode.RESOURCE_CONFLICT, "task is not configured for WEBHOOK trigger");
+        }
+        if (idempotencyKey == null || idempotencyKey.isBlank()) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "Idempotency-Key is required");
+        }
+        return startRun(task, tenant(principal), "WEBHOOK", idempotencyKey.trim());
     }
 
     public List<TaskRunDto> runs(UserPrincipal principal, UUID taskId) {
@@ -143,7 +142,7 @@ public class TaskService {
         if (!List.of("FAILED", "PARTIAL_SUCCESS", "TIMED_OUT").contains(previous.getStatus())) {
             throw new BizException(ErrorCode.RESOURCE_CONFLICT, "only failed runs can be retried");
         }
-        return startRun(task, tenantId, "RETRY:" + runId);
+        return startRun(task, tenantId, "RETRY:" + runId, null);
     }
 
     @Transactional
@@ -161,11 +160,17 @@ public class TaskService {
         return toDto(runRepository.save(run));
     }
 
-    private TaskRunDto startRun(TaskDefinition task, String tenantId, String triggerSource) {
+    private TaskRunDto startRun(TaskDefinition task, String tenantId, String triggerSource, String idempotencyKey) {
+        if (idempotencyKey != null) {
+            TaskRun existing = runRepository.findByTenantIdAndIdempotencyKey(tenantId, idempotencyKey).orElse(null);
+            if (existing != null) return toDto(existing);
+        }
         TaskRun run = new TaskRun();
         run.setTenantId(tenantId); run.setTaskDefinitionId(task.getId());
         run.setTriggerSource(triggerSource);
-        run.setIdempotencyKey(tenantId + ":" + task.getId() + ":" + triggerSource + ":" + UUID.randomUUID());
+        run.setIdempotencyKey(idempotencyKey == null
+                ? tenantId + ":" + task.getId() + ":" + triggerSource + ":" + UUID.randomUUID()
+                : idempotencyKey);
         run.setStartedAt(Instant.now()); run = runRepository.save(run);
         TaskExecutionPort.ExecutionResult result = executionPort.execute(task, run.getId());
         run.setStatus(result.status()); run.setErrorCode(result.errorCode()); run.setErrorMessage(result.errorMessage());

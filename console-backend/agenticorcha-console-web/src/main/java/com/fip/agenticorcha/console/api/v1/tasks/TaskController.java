@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -54,6 +55,13 @@ public class TaskController {
     @PostMapping("/{id}/runs")
     public TaskRunDto run(@AuthenticationPrincipal UserPrincipal principal, @PathVariable UUID id) {
         return taskService.run(principal, id);
+    }
+
+    @PostMapping("/{id}/triggers/webhook")
+    public TaskRunDto triggerWebhook(@AuthenticationPrincipal UserPrincipal principal,
+                                     @PathVariable UUID id,
+                                     @RequestHeader(name = "Idempotency-Key", required = false) String idempotencyKey) {
+        return taskService.triggerWebhook(principal, id, idempotencyKey);
     }
 
     @GetMapping("/{id}/runs/{runId}")
