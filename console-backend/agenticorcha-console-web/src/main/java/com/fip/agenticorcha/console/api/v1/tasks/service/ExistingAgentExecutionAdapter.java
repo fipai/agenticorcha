@@ -4,7 +4,7 @@ import com.fip.agenticorcha.console.api.v1.tasks.domain.TaskDefinition;
 import com.fip.chatbot.schedule.domain.StructuredAgentExecutionRequest;
 import com.fip.chatbot.schedule.domain.StructuredAgentExecutionResult;
 import com.fip.chatbot.schedule.service.StructuredTaskExecutionService;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.UUID;
@@ -15,12 +15,16 @@ import java.util.UUID;
  * to the legacy synchronous conversation implementation.
  */
 @Component
-@RequiredArgsConstructor
 public class ExistingAgentExecutionAdapter implements TaskExecutionPort {
-    private final StructuredTaskExecutionService executionService;
+    @Autowired(required = false)
+    private StructuredTaskExecutionService executionService;
 
     @Override
     public ExecutionResult execute(TaskDefinition task, UUID runId) {
+        if (executionService == null) {
+            return new ExecutionResult("FAILED", "EXECUTION_UNAVAILABLE",
+                    "旧 Agent 执行器未接入当前控制台进程");
+        }
         StructuredAgentExecutionResult result = executionService.execute(
                 StructuredAgentExecutionRequest.builder()
                         .taskRunId(runId.toString())

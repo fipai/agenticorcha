@@ -23,6 +23,10 @@ import com.fip.agenticorcha.console.common.error.ErrorCode;
 import com.fip.agenticorcha.console.common.page.PageRequest;
 import com.fip.agenticorcha.console.common.page.PageResponse;
 import com.fip.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.chatbot.schedule.dto.ScheduleTaskCreateRequest;
+import com.fip.chatbot.schedule.service.ScheduleTaskService;
+import jakarta.annotation.Resource;
+import org.springframework.beans.factory.annotation.Autowired;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,6 +45,8 @@ public class TaskService {
     private final BusinessDeliverableRepository deliverableRepository;
     private final TaskExecutionPort executionPort;
     private final ObjectMapper objectMapper;
+    @Autowired(required = false)
+    private ScheduleTaskService scheduleTaskService;
 
     public PageResponse<TaskDto> list(UserPrincipal principal, PageRequest pageRequest) {
         String tenantId = tenant(principal);
@@ -63,12 +69,14 @@ public class TaskService {
         task.setGoal(request.goal());
         task.setTaskType(request.taskType().toUpperCase());
         task.setTriggerType(request.triggerType() == null ? "MANUAL" : request.triggerType().toUpperCase());
+        task.setTriggerSpec(request.triggerSpec());
         task.setAgentId(request.agentId());
         task.setInputSpec(request.inputSpec());
         task.setExecutionPolicy(request.executionPolicy());
         task.setCreatedBy(principal.userId());
         task.setDeliverableSpecs(writeJson(request.deliverableSpecs()));
         TaskDefinition saved = taskRepository.save(task);
+        bindScheduleIfNeeded(saved, request, tenantId);
         for (DeliverableSpecRequest requestSpec : request.deliverableSpecs()) {
             DeliverableSpec spec = new DeliverableSpec();
             spec.setTenantId(tenantId);
@@ -184,7 +192,33 @@ public class TaskService {
                 .flatMap(run -> deliverableRepository.findByTenantIdAndTaskRunIdOrderByCreatedAtDesc(task.getTenantId(), run.id()).stream())
                 .map(d -> new BusinessDeliverableDto(d.getId(), d.getType(), d.getName(), d.getVersion(), d.getStatus(), d.getQualityStatus(), d.getArtifactId(), d.getResourceUri()))
                 .toList();
-        return new TaskDto(task.getId(), task.getName(), task.getGoal(), task.getTaskType(), task.getTriggerType(), task.getStatus(), task.getAgentId(), task.getCreatedAt(), task.getUpdatedAt(), runs, deliverables);
+        return new TaskDto(task.getId(), task.getName(), task.getGoal(), task.getTaskType(), task.getTriggerType(),
+                task.getTriggerSpec(), task.getScheduleTaskDefId(), task.getStatus(), task.getAgentId(), task.getCreatedAt(), task.getUpdatedAt(), runs, deliverables);
+    }
+
+    private void bindScheduleIfNeeded(TaskDefinition task, CreateTaskRequest request, String tenantId) {
+        if (!"SCHEDULED".equals(task.getTriggerType()) && !"CRON".equals(task.getTriggerType())) return;
+        if (scheduleTaskService == null) throw new BizException(ErrorCode.VALIDATION_ERROR, "scheduler is unavailable");
+        try {
+            var spec = objectMapper.readTree(request.triggerSpec());
+            String cron = spec.path("cron").asText(spec.path("cronExpr").asText(null));
+            if (cron == null || cron.isBlank()) throw new BizException(ErrorCode.VALIDATION_ERROR, "triggerSpec.cron is required");
+            ScheduleTaskCreateRequest schedule = new ScheduleTaskCreateRequest();
+            schedule.setTaskName(task.getName()); schedule.setTaskDescMd(task.getGoal());
+            schedule.setCronExpr(cron); schedule.setTenantId(tenantId); schedule.setExecuteMode("AGENT");
+            schedule.setDigitalHumanCode(task.getAgentId()); schedule.setTaskType(task.getTaskType());
+            schedule.setPayloadJson(objectMapper.writeValueAsString(java.util.Map.of(
+                    "agenticorchaTaskDefinitionId", task.getId().toString())));
+            schedule.setOperatorUserId(parseUserId(task.getCreatedBy()));
+            task.setScheduleTaskDefId(scheduleTaskService.createTask(schedule));
+            taskRepository.save(task);
+        } catch (BizException ex) { throw ex; }
+        catch (Exception ex) { throw new BizException(ErrorCode.VALIDATION_ERROR, "invalid triggerSpec", ex); }
+    }
+
+    private static Long parseUserId(String userId) {
+        try { return userId == null ? null : Long.valueOf(userId); }
+        catch (NumberFormatException ignored) { return null; }
     }
 
     private TaskRunDto toDto(TaskRun run) {

@@ -26,6 +26,7 @@ import com.fip.chatbot.schedule.domain.StructuredAgentExecutionResult;
 import com.fip.chatbot.schedule.exception.NonRetryableScheduleException;
 import com.fip.chatbot.schedule.exception.RetryableScheduleException;
 import com.fip.chatbot.schedule.service.ScheduleDatasetTokenService;
+import com.fip.chatbot.schedule.service.ScheduledTaskRunLauncher;
 import com.fip.chatbot.schedule.support.ScheduleSkillMsgInputSupport;
 import com.fip.chatbot.schedule.support.ScheduleWebhookAssembler;
 import jakarta.annotation.Resource;
@@ -60,6 +61,8 @@ public class AgentTaskHandler {
     private ScheduleDatasetTokenService scheduleDatasetTokenService;
     @Resource
     private ReplyTimingIngressSupport replyTimingIngressSupport;
+    @Resource
+    private ScheduledTaskRunLauncher scheduledTaskRunLauncher;
 
     /** 面向新任务中心的结构化入口，最终完成由异步回复事件确认。 */
     public StructuredAgentExecutionResult executeStructured(StructuredAgentExecutionRequest request) {
@@ -130,6 +133,14 @@ public class AgentTaskHandler {
     }
 
     public TaskExecutionResult execute(ScheduleTaskInstance instance, ScheduleTaskDef def) {
+        StructuredAgentExecutionRequest structuredRequest = resolveScheduledTask(instance, def);
+        if (structuredRequest != null) {
+            StructuredAgentExecutionResult result = executeStructured(structuredRequest);
+            return TaskExecutionResult.builder().success(result.isAccepted())
+                    .resultCode(result.isAccepted() ? "ACCEPTED" : result.getErrorCode())
+                    .resultMessage(result.isAccepted() ? "triggered" : result.getErrorMessage())
+                    .resultConversationId(result.getConversationId()).build();
+        }
         WebhookVo vo = ScheduleWebhookAssembler.buildForExecution(instance, def);
         TaskExecutionResult tokenResult = injectDatasetToken(instance, vo);
         if (tokenResult != null) {
@@ -178,6 +189,19 @@ public class AgentTaskHandler {
                 .resultMessage("triggered")
                 .resultConversationId(vo.getConversationId())
                 .build();
+    }
+
+    private StructuredAgentExecutionRequest resolveScheduledTask(ScheduleTaskInstance instance, ScheduleTaskDef def) {
+        if (instance == null || StringUtils.isBlank(instance.getPayloadJson())) return null;
+        try {
+            JSONObject payload = JSONObject.parseObject(instance.getPayloadJson());
+            String taskDefinitionId = payload.getString("agenticorchaTaskDefinitionId");
+            if (StringUtils.isBlank(taskDefinitionId)) return null;
+            return scheduledTaskRunLauncher.launch(taskDefinitionId, "SCHEDULED", instance, def);
+        } catch (RuntimeException ex) {
+            log.warn("invalid AgenticOrcha schedule payload instanceId={}", instance.getId(), ex);
+            return null;
+        }
     }
 
     private void abortEarlyFailure(WebhookVo vo, String reason) {
