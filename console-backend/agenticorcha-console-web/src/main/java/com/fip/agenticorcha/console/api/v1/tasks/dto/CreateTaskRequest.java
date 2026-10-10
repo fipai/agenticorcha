@@ -12,6 +12,7 @@ public record CreateTaskRequest(
         @NotBlank String taskType,
         @NotBlank String agentId,
         String triggerType,
+        String triggerSpec,
         String inputSpec,
         String executionPolicy,
         @NotEmpty List<@Valid DeliverableSpecRequest> deliverableSpecs) {

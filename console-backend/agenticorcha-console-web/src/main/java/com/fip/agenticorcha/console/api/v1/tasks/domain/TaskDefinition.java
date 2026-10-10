@@ -36,6 +36,12 @@ public class TaskDefinition {
     @Column(name = "trigger_type", nullable = false, length = 32)
     private String triggerType;
 
+    @Column(name = "trigger_spec", columnDefinition = "TEXT")
+    private String triggerSpec;
+
+    @Column(name = "schedule_task_def_id")
+    private Long scheduleTaskDefId;
+
     @Column(nullable = false, length = 32)
     private String status;
 

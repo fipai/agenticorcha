@@ -10,6 +10,8 @@ public record TaskDto(
         String goal,
         String taskType,
         String triggerType,
+        String triggerSpec,
+        Long scheduleTaskDefId,
         String status,
         String agentId,
         Instant createdAt,
