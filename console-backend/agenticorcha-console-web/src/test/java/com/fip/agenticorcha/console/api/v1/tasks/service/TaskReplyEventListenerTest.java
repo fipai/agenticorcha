@@ -75,4 +75,25 @@ class TaskReplyEventListenerTest {
         listener.onReply(new StructuredTaskReplyEvent(runId.toString(), "tenant-b", null, null, "x", "text", null, null));
         verifyNoInteractions(taskRepository, stepRepository, deliverableRepository, specRepository);
     }
+
+    @Test
+    void reviewTaskWaitsForHumanDecisionAfterAgentReply() {
+        UUID runId = UUID.randomUUID();
+        TaskRun run = new TaskRun(); run.setId(runId); run.setTenantId("tenant-a");
+        run.setTaskDefinitionId(UUID.randomUUID()); run.setStatus("RUNNING");
+        TaskDefinition task = new TaskDefinition(); task.setId(run.getTaskDefinitionId());
+        task.setTenantId("tenant-a"); task.setName("合同审核"); task.setTaskType("REVIEW");
+        when(runRepository.findById(runId)).thenReturn(Optional.of(run));
+        when(taskRepository.findByTenantIdAndId("tenant-a", task.getId())).thenReturn(Optional.of(task));
+        when(stepRepository.findByTaskRunIdAndStepIndex(runId, 0)).thenReturn(Optional.empty());
+        when(deliverableRepository.findFirstByTenantIdAndTaskRunIdAndTypeOrderByCreatedAtAsc(any(), any(), any()))
+                .thenReturn(Optional.empty());
+        when(specRepository.findByTenantIdAndTaskDefinitionIdOrderByCreatedAtAsc(any(), any())).thenReturn(List.of());
+
+        listener.onReply(new StructuredTaskReplyEvent(runId.toString(), "tenant-a", "conv-1", "q-1",
+                "请审核合同", "text", null, null));
+
+        assertEquals("WAITING_REVIEW", run.getStatus());
+        assertEquals(null, run.getCompletedAt());
+    }
 }

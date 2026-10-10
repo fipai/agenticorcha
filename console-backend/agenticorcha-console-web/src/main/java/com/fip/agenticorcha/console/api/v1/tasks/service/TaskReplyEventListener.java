@@ -52,21 +52,23 @@ public class TaskReplyEventListener {
         TaskDefinition task = taskRepository.findByTenantIdAndId(run.getTenantId(), run.getTaskDefinitionId()).orElse(null);
         if (task == null) return;
         Instant now = Instant.now();
-        run.setStatus("SUCCEEDED"); run.setStartedAt(run.getStartedAt() == null ? now : run.getStartedAt());
-        run.setCompletedAt(now); run.setErrorCode(null); run.setErrorMessage(null); runRepository.save(run);
+        boolean requiresReview = "REVIEW".equalsIgnoreCase(task.getTaskType());
+        run.setStatus(requiresReview ? "WAITING_REVIEW" : "SUCCEEDED");
+        run.setStartedAt(run.getStartedAt() == null ? now : run.getStartedAt());
+        run.setCompletedAt(requiresReview ? null : now); run.setErrorCode(null); run.setErrorMessage(null); runRepository.save(run);
 
         TaskStepRun step = stepRepository.findByTaskRunIdAndStepIndex(runId, 0).orElseGet(TaskStepRun::new);
         step.setTenantId(run.getTenantId()); step.setTaskRunId(runId); step.setStepIndex(0);
-        step.setName("Agent 会话执行"); step.setStatus("SUCCEEDED");
+        step.setName("Agent 会话执行"); step.setStatus(requiresReview ? "WAITING_REVIEW" : "SUCCEEDED");
         step.setStartedAt(step.getStartedAt() == null ? run.getStartedAt() : step.getStartedAt());
-        step.setCompletedAt(now); step.setOutputPayload(event.getReply()); stepRepository.save(step);
+        step.setCompletedAt(requiresReview ? null : now); step.setOutputPayload(event.getReply()); stepRepository.save(step);
 
         String type = resolveType(task);
         BusinessDeliverable message = deliverableRepository
                 .findFirstByTenantIdAndTaskRunIdAndTypeOrderByCreatedAtAsc(run.getTenantId(), runId, type)
                 .orElseGet(BusinessDeliverable::new);
         message.setTenantId(run.getTenantId()); message.setTaskRunId(runId); message.setType(type);
-        message.setName(task.getName() + "结果"); message.setVersion("v1"); message.setStatus("READY");
+        message.setName(task.getName() + "结果"); message.setVersion("v1"); message.setStatus(requiresReview ? "PENDING_REVIEW" : "READY");
         message.setQualityStatus("UNVERIFIED"); message.setResourceUri(conversationUri(event));
         message.setMetadata(metadata(event)); deliverableRepository.save(message);
 
@@ -79,7 +81,7 @@ public class TaskReplyEventListener {
                     .findFirstByTenantIdAndTaskRunIdAndTypeOrderByCreatedAtAsc(run.getTenantId(), runId, "DATASET")
                     .orElseGet(BusinessDeliverable::new);
             file.setTenantId(run.getTenantId()); file.setTaskRunId(runId); file.setType("DATASET");
-            file.setName(task.getName() + "文件结果"); file.setVersion("v1"); file.setStatus("READY");
+            file.setName(task.getName() + "文件结果"); file.setVersion("v1"); file.setStatus(requiresReview ? "PENDING_REVIEW" : "READY");
             file.setQualityStatus("UNVERIFIED"); file.setResourceUri(fileUrl);
             file.setMetadata(metadata(event)); deliverableRepository.save(file);
         }

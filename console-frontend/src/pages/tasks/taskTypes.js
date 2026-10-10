@@ -19,7 +19,7 @@ export const DELIVERABLE_TYPES = [
 export const STATUS_LABELS = {
   DRAFT: '草稿', ENABLED: '已启用', PENDING: '待执行', RUNNING: '执行中',
   SUCCEEDED: '已完成', PARTIAL_SUCCESS: '部分成功', FAILED: '失败',
-  TIMED_OUT: '超时', CANCELED: '已取消',
+  TIMED_OUT: '超时', CANCELED: '已取消', WAITING_REVIEW: '待审核',
 }
 
 export function labelOf(items, value) {

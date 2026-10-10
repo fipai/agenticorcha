@@ -12,4 +12,6 @@ export const taskApi = {
   runDetail: (id, runId) => api.get(`/api/v1/tasks/${id}/runs/${runId}`),
   retry: (id, runId) => api.post(`/api/v1/tasks/${id}/runs/${runId}/retry`),
   cancel: (id, runId) => api.post(`/api/v1/tasks/${id}/runs/${runId}/cancel`),
+  approveReview: (id, runId) => api.post(`/api/v1/tasks/${id}/runs/${runId}/review/approve`),
+  rejectReview: (id, runId, reason) => api.post(`/api/v1/tasks/${id}/runs/${runId}/review/reject`, { reason }),
 }

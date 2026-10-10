@@ -4,6 +4,7 @@ import com.fip.agenticorcha.console.api.v1.tasks.dto.CreateTaskRequest;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.TaskDto;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.TaskRunDto;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.TaskRunDetailDto;
+import com.fip.agenticorcha.console.api.v1.tasks.dto.ReviewDecisionRequest;
 import com.fip.agenticorcha.console.api.v1.tasks.service.TaskService;
 import com.fip.agenticorcha.console.common.page.PageRequest;
 import com.fip.agenticorcha.console.common.page.PageResponse;
@@ -80,5 +81,18 @@ public class TaskController {
     public TaskRunDto cancel(@AuthenticationPrincipal UserPrincipal principal,
                              @PathVariable UUID id, @PathVariable UUID runId) {
         return taskService.cancel(principal, id, runId);
+    }
+
+    @PostMapping("/{id}/runs/{runId}/review/approve")
+    public TaskRunDto approveReview(@AuthenticationPrincipal UserPrincipal principal,
+                                    @PathVariable UUID id, @PathVariable UUID runId) {
+        return taskService.approveReview(principal, id, runId);
+    }
+
+    @PostMapping("/{id}/runs/{runId}/review/reject")
+    public TaskRunDto rejectReview(@AuthenticationPrincipal UserPrincipal principal,
+                                   @PathVariable UUID id, @PathVariable UUID runId,
+                                   @RequestBody(required = false) ReviewDecisionRequest request) {
+        return taskService.rejectReview(principal, id, runId, request == null ? null : request.reason());
     }
 }
