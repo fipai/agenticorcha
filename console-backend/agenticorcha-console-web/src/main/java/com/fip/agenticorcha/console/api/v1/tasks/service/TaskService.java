@@ -160,6 +160,50 @@ public class TaskService {
         return toDto(runRepository.save(run));
     }
 
+    @Transactional
+    public TaskRunDto approveReview(UserPrincipal principal, UUID taskId, UUID runId) {
+        return decideReview(principal, taskId, runId, true, null);
+    }
+
+    @Transactional
+    public TaskRunDto rejectReview(UserPrincipal principal, UUID taskId, UUID runId, String reason) {
+        return decideReview(principal, taskId, runId, false, reason);
+    }
+
+    private TaskRunDto decideReview(UserPrincipal principal, UUID taskId, UUID runId,
+                                    boolean approved, String reason) {
+        String tenantId = tenant(principal);
+        TaskDefinition task = find(principal, taskId);
+        if (!"REVIEW".equalsIgnoreCase(task.getTaskType())) {
+            throw new BizException(ErrorCode.RESOURCE_CONFLICT, "only REVIEW tasks require a review decision");
+        }
+        TaskRun run = runRepository.findByTenantIdAndId(tenantId, runId)
+                .filter(item -> taskId.equals(item.getTaskDefinitionId()))
+                .orElseThrow(() -> new BizException(ErrorCode.RESOURCE_NOT_FOUND, "run not found: " + runId));
+        if (!"WAITING_REVIEW".equals(run.getStatus())) {
+            throw new BizException(ErrorCode.RESOURCE_CONFLICT, "run is not waiting for review");
+        }
+        Instant now = Instant.now();
+        run.setStatus(approved ? "SUCCEEDED" : "FAILED");
+        run.setCompletedAt(now);
+        run.setErrorCode(approved ? null : "REVIEW_REJECTED");
+        run.setErrorMessage(approved ? null : (reason == null || reason.isBlank() ? "review rejected" : reason.trim()));
+        stepRunRepository.findByTenantIdAndTaskRunIdOrderByStepIndexAsc(tenantId, runId).forEach(step -> {
+            step.setStatus(approved ? "SUCCEEDED" : "REJECTED");
+            step.setCompletedAt(now);
+            if (!approved) step.setErrorCode("REVIEW_REJECTED");
+            stepRunRepository.save(step);
+        });
+        deliverableRepository.findByTenantIdAndTaskRunIdOrderByCreatedAtDesc(tenantId, runId).forEach(deliverable -> {
+            if ("PENDING_REVIEW".equals(deliverable.getStatus())) {
+                deliverable.setStatus(approved ? "READY" : "REJECTED");
+                deliverable.setQualityStatus(approved ? "VERIFIED" : "REJECTED");
+                deliverableRepository.save(deliverable);
+            }
+        });
+        return toDto(runRepository.save(run));
+    }
+
     private TaskRunDto startRun(TaskDefinition task, String tenantId, String triggerSource, String idempotencyKey) {
         if (idempotencyKey != null) {
             TaskRun existing = runRepository.findByTenantIdAndIdempotencyKey(tenantId, idempotencyKey).orElse(null);
