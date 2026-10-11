@@ -15,6 +15,8 @@ import ModulePlaceholderPage from './pages/ModulePlaceholderPage'
 import CapabilitiesAgentsPage from './pages/CapabilitiesAgentsPage'
 import CapabilitiesSkillsPage from './pages/CapabilitiesSkillsPage'
 import CapabilitiesResourcesPage from './pages/CapabilitiesResourcesPage'
+import MonitoringOverviewPage from './pages/MonitoringOverviewPage'
+import MonitoringRunsPage from './pages/MonitoringRunsPage'
 import { useUserStore } from './stores/userStore'
 
 // Phase 5 (Plan B): 启用登录拦截. 未登录用户访问受保护路由 → /login →
@@ -130,19 +132,31 @@ function App() {
           />
           <Route
             path="monitor"
+            element={<MonitoringOverviewPage />}
+          />
+          <Route
+            path="monitor/runs"
+            element={<MonitoringRunsPage />}
+          />
+          <Route
+            path="monitor/alerts"
+            element={<MonitoringRunsPage alertsOnly />}
+          />
+          <Route
+            path="monitor/insights"
             element={
               <ModulePlaceholderPage
-                title="执行总览"
-                description="查看任务完成率、自动化率、运行耗时和当前执行状态。"
+                title="业务效果"
+                description="任务完成率、自动化率、人工介入率和节省人力等业务指标将在此统一呈现。"
               />
             }
           />
           <Route
-            path="monitor/*"
+            path="monitor/versions"
             element={
               <ModulePlaceholderPage
-                title="执行监控"
-                description="查看运行记录、异常告警、业务效果和 Agent 版本发布状态。"
+                title="版本与发布"
+                description="管理 Agent 和工作流版本、灰度策略与回滚记录。"
               />
             }
           />
