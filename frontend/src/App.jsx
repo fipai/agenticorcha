@@ -11,6 +11,7 @@ import ArtifactsPage from './pages/ArtifactsPage'
 import TasksPage from './pages/TasksPage'
 import NotificationsPage from './pages/NotificationsPage'
 import LoginPage from './pages/LoginPage'
+import ModulePlaceholderPage from './pages/ModulePlaceholderPage'
 import { useUserStore } from './stores/userStore'
 
 // Phase 5 (Plan B): 启用登录拦截. 未登录用户访问受保护路由 → /login →
@@ -64,15 +65,90 @@ function App() {
             </RequireAuth>
           }
         >
-          <Route index element={<ChatPage />} />
+          <Route index element={<Navigate to="/tasks" replace />} />
+          <Route path="tasks" element={<TasksPage />} />
+          <Route path="tasks/list" element={<TasksPage />} />
+          <Route
+            path="tasks/reviews"
+            element={
+              <ModulePlaceholderPage
+                title="待我审核"
+                description="集中处理需要人工确认的任务、审批节点和业务交付物。"
+              />
+            }
+          />
+          <Route
+            path="tasks/templates"
+            element={
+              <ModulePlaceholderPage
+                title="任务模板"
+                description="从预置任务模板快速创建定时任务、审核任务和事件驱动任务。"
+              />
+            }
+          />
+          <Route
+            path="tasks/triggers"
+            element={
+              <ModulePlaceholderPage
+                title="触发与调度"
+                description="配置定时、Webhook 和平台事件触发规则。"
+              />
+            }
+          />
+          <Route
+            path="tasks/workflows"
+            element={
+              <ModulePlaceholderPage
+                title="流程编排"
+                description="通过流程节点编排 Agent、技能、条件分支、并行处理和人工审批。"
+              />
+            }
+          />
+          <Route path="chat" element={<ChatPage />} />
           <Route path="chat/:convId" element={<ConversationPage />} />
           <Route path="agents" element={<AgentsPage />} />
           <Route path="skills" element={<SkillsPage />} />
           <Route path="resources" element={<ResourcesPage />} />
           <Route path="sessions" element={<SessionsPage />} />
           <Route path="artifacts" element={<ArtifactsPage />} />
-          <Route path="tasks" element={<TasksPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
+          <Route
+            path="capabilities/models"
+            element={
+              <ModulePlaceholderPage
+                title="模型与通道"
+                description="统一管理任务和智能体使用的模型通道与默认参数。"
+                backTo="/agents"
+              />
+            }
+          />
+          <Route
+            path="monitor"
+            element={
+              <ModulePlaceholderPage
+                title="执行总览"
+                description="查看任务完成率、自动化率、运行耗时和当前执行状态。"
+              />
+            }
+          />
+          <Route
+            path="monitor/*"
+            element={
+              <ModulePlaceholderPage
+                title="执行监控"
+                description="查看运行记录、异常告警、业务效果和 Agent 版本发布状态。"
+              />
+            }
+          />
+          <Route
+            path="platform/*"
+            element={
+              <ModulePlaceholderPage
+                title="平台管理"
+                description="管理外部系统集成、通知和 AgenticOrcha 业务审计。账号、租户和权限由 07Account 统一负责。"
+              />
+            }
+          />
         </Route>
 
         {/* 404 重定向 */}

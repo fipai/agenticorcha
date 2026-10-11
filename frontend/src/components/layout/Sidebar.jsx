@@ -3,18 +3,7 @@ import { NavLink } from 'react-router-dom'
 import { cn } from '../../utils/cn'
 import { useUserStore } from '../../stores/userStore'
 import { Logomark } from '../Logomark'
-
-const menuItems = [
-  { path: '/', icon: 'fa-comment-dots', label: '新建对话', exact: true },
-  { path: '/sessions', icon: 'fa-clock-rotate-left', label: '历史对话' },
-  { divider: true },
-  { path: '/agents', icon: 'fa-robot', label: '智能体' },
-  { path: '/skills', icon: 'fa-tools', label: '技能' },
-  { path: '/resources', icon: 'fa-database', label: '资源' },
-  { divider: true },
-  { path: '/artifacts', icon: 'fa-file-alt', label: '产出物' },
-  { path: '/tasks', icon: 'fa-calendar-check', label: '任务' },
-]
+import { navigation } from '../../app/navigation'
 
 function Sidebar() {
   const [collapsed, setCollapsed] = useState(false)
@@ -58,28 +47,54 @@ function Sidebar() {
 
       {/* Menu */}
       <nav className="flex-1 overflow-y-auto py-3 px-2">
-        {menuItems.map((item, idx) =>
-          item.divider ? (
-            <div key={idx} className="border-t border-slate-200 my-2 mx-2" />
-          ) : (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              end={item.exact}
-              className={({ isActive }) =>
+        {navigation.map((section) => (
+          <div key={section.key} className="mb-3">
+            {!collapsed && (
+              <div className="flex items-center gap-2 px-3 pb-1.5 pt-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <i className={cn('fas', section.icon, 'w-4 text-center')} />
+                <span>{section.label}</span>
+              </div>
+            )}
+            {section.items.map((item) => {
+              const classes = ({ isActive }) =>
                 cn(
-                  'flex items-center gap-3 px-3 py-2.5 rounded-lg mb-0.5 text-sm transition-colors cursor-pointer',
+                  'flex items-center gap-3 px-3 py-2 rounded-lg mb-0.5 text-sm transition-colors cursor-pointer',
                   isActive
                     ? 'bg-primary-light text-primary font-medium'
                     : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800'
                 )
-              }
-            >
-              <i className={cn('fas', item.icon, 'w-5 text-center shrink-0')} />
-              {!collapsed && <span className="truncate">{item.label}</span>}
-            </NavLink>
-          )
-        )}
+
+              const content = (
+                <>
+                  <i className={cn('fas', item.icon, 'w-5 text-center shrink-0')} />
+                  {!collapsed && <span className="truncate">{item.label}</span>}
+                  {!collapsed && item.external && <i className="fas fa-arrow-up-right-from-square ml-auto text-[10px]" />}
+                </>
+              )
+
+              return item.external ? (
+                <a
+                  key={item.label}
+                  href={item.path}
+                  className={classes({ isActive: false })}
+                  title={collapsed ? item.label : undefined}
+                >
+                  {content}
+                </a>
+              ) : (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  end={item.end}
+                  className={classes}
+                  title={collapsed ? item.label : undefined}
+                >
+                  {content}
+                </NavLink>
+              )
+            })}
+          </div>
+        ))}
       </nav>
 
       {/* User Area — M6.6+ 重构: 不再硬编码 张三/飞谱公司/管理员.
