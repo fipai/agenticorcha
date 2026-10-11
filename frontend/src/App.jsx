@@ -17,6 +17,7 @@ import CapabilitiesSkillsPage from './pages/CapabilitiesSkillsPage'
 import CapabilitiesResourcesPage from './pages/CapabilitiesResourcesPage'
 import MonitoringOverviewPage from './pages/MonitoringOverviewPage'
 import MonitoringRunsPage from './pages/MonitoringRunsPage'
+import TaskDashboardPage from './pages/TaskDashboardPage'
 import { useUserStore } from './stores/userStore'
 
 // Phase 5 (Plan B): 启用登录拦截. 未登录用户访问受保护路由 → /login →
@@ -71,17 +72,9 @@ function App() {
           }
         >
           <Route index element={<Navigate to="/tasks" replace />} />
-          <Route path="tasks" element={<TasksPage />} />
+          <Route path="tasks" element={<TaskDashboardPage />} />
           <Route path="tasks/list" element={<TasksPage />} />
-          <Route
-            path="tasks/reviews"
-            element={
-              <ModulePlaceholderPage
-                title="待我审核"
-                description="集中处理需要人工确认的任务、审批节点和业务交付物。"
-              />
-            }
-          />
+          <Route path="tasks/reviews" element={<TasksPage initialType="review" />} />
           <Route
             path="tasks/templates"
             element={

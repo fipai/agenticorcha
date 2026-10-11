@@ -18,8 +18,8 @@ const statusBadgeStyles = {
   '已通过': 'bg-emerald-50 text-emerald-600',
 }
 
-function TasksPage() {
-  const [type, setType] = useState('')
+function TasksPage({ initialType = '' }) {
+  const [type, setType] = useState(initialType)
   const [search, setSearch] = useState('')
   const { data: tasks, loading, error, refetch } = useTasks()
 
