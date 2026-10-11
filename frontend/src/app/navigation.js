@@ -21,9 +21,9 @@ export const navigation = [
     label: '能力配置',
     icon: 'fa-puzzle-piece',
     items: [
-      { path: '/agents', label: '智能体', icon: 'fa-robot' },
-      { path: '/skills', label: '技能', icon: 'fa-wand-magic-sparkles' },
-      { path: '/resources', label: '资源', icon: 'fa-database' },
+      { path: '/capabilities/agents', label: '智能体', icon: 'fa-robot' },
+      { path: '/capabilities/skills', label: '技能', icon: 'fa-wand-magic-sparkles' },
+      { path: '/capabilities/resources', label: '资源', icon: 'fa-database' },
       { path: '/capabilities/models', label: '模型与通道', icon: 'fa-microchip' },
     ],
   },

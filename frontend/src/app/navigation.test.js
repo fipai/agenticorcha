@@ -16,3 +16,11 @@ test('does not duplicate account master data in the product menu', () => {
   assert.equal(labels.includes('租户管理'), false)
   assert.equal(typeof accountCenterUrl, 'string')
 })
+
+test('routes capability configuration through the unified capabilities namespace', () => {
+  const capabilities = navigation.find((section) => section.key === 'capabilities')
+  assert.deepEqual(
+    capabilities.items.slice(0, 3).map((item) => item.path),
+    ['/capabilities/agents', '/capabilities/skills', '/capabilities/resources']
+  )
+})
