@@ -13,6 +13,8 @@ import NotificationsPage from './pages/NotificationsPage'
 import LoginPage from './pages/LoginPage'
 import ModulePlaceholderPage from './pages/ModulePlaceholderPage'
 import CapabilitiesAgentsPage from './pages/CapabilitiesAgentsPage'
+import CapabilitiesSkillsPage from './pages/CapabilitiesSkillsPage'
+import CapabilitiesResourcesPage from './pages/CapabilitiesResourcesPage'
 import { useUserStore } from './stores/userStore'
 
 // Phase 5 (Plan B): 启用登录拦截. 未登录用户访问受保护路由 → /login →
@@ -111,8 +113,8 @@ function App() {
           <Route path="skills" element={<SkillsPage />} />
           <Route path="resources" element={<ResourcesPage />} />
           <Route path="capabilities/agents" element={<CapabilitiesAgentsPage />} />
-          <Route path="capabilities/skills" element={<SkillsPage />} />
-          <Route path="capabilities/resources" element={<ResourcesPage />} />
+          <Route path="capabilities/skills" element={<CapabilitiesSkillsPage />} />
+          <Route path="capabilities/resources" element={<CapabilitiesResourcesPage />} />
           <Route path="sessions" element={<SessionsPage />} />
           <Route path="artifacts" element={<ArtifactsPage />} />
           <Route path="notifications" element={<NotificationsPage />} />

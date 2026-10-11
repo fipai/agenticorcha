@@ -1,4 +1,4 @@
-async function request(path, options = {}) {
+export async function request(path, options = {}) {
   const response = await fetch(path, {
     credentials: 'include',
     headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
@@ -26,4 +26,22 @@ export async function createManagedAgent(payload) {
     method: 'POST',
     body: JSON.stringify(payload),
   })
+}
+
+export async function listManagedSkills() {
+  const data = await request('/api/v1/skills?page=1&pageSize=100')
+  return Array.isArray(data) ? data : data.items || []
+}
+
+export async function createManagedSkill(payload) {
+  return request('/api/v1/skills', { method: 'POST', body: JSON.stringify(payload) })
+}
+
+export async function listManagedResources(type) {
+  const data = await request(`/api/v1/resources?type=${encodeURIComponent(type)}`)
+  return Array.isArray(data) ? data : data.items || []
+}
+
+export async function createManagedResource(payload) {
+  return request('/api/v1/resources', { method: 'POST', body: JSON.stringify(payload) })
 }
