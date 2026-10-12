@@ -28,6 +28,18 @@ export async function createManagedAgent(payload) {
   })
 }
 
+export function getManagedAgentConfig(id) {
+  return request(`/api/v1/agents/${encodeURIComponent(id)}/config`)
+}
+
+export function updateManagedAgentConfig(id, payload) {
+  return request(`/api/v1/agents/${encodeURIComponent(id)}/config`, { method: 'PUT', body: JSON.stringify(payload) })
+}
+
+export function publishManagedAgent(id) {
+  return request(`/api/v1/agents/${encodeURIComponent(id)}/publish`, { method: 'POST' })
+}
+
 export async function listManagedSkills() {
   const data = await request('/api/v1/skills?page=1&pageSize=100')
   return Array.isArray(data) ? data : data.items || []
