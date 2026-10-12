@@ -91,24 +91,6 @@ function App() {
           <Route path="tasks/deliverables" element={<BusinessDeliverablesPage />} />
           <Route path="tasks/:taskId" element={<TaskDetailPage />} />
           <Route path="tasks/reviews" element={<TasksPage initialType="review" />} />
-          <Route
-            path="tasks/templates"
-            element={
-              <ModulePlaceholderPage
-                title="任务模板"
-                description="从预置任务模板快速创建定时任务、审核任务和事件驱动任务。"
-              />
-            }
-          />
-          <Route
-            path="tasks/triggers"
-            element={
-              <ModulePlaceholderPage
-                title="触发与调度"
-                description="配置定时、Webhook 和平台事件触发规则。"
-              />
-            }
-          />
           <Route path="tasks/workflows" element={<WorkflowBuilderPage />} />
           <Route path="chat" element={<ChatPage />} />
           <Route path="chat/:convId" element={<ConversationPage />} />
