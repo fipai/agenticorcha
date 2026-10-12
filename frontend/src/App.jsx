@@ -22,6 +22,7 @@ import TaskDetailPage from './pages/TaskDetailPage'
 import BusinessDeliverablesPage from './pages/BusinessDeliverablesPage'
 import TaskCreatePage from './pages/TaskCreatePage'
 import TaskTriggersPage from './pages/TaskTriggersPage'
+import TaskTemplatesPage from './pages/TaskTemplatesPage'
 import { useUserStore } from './stores/userStore'
 
 // Phase 5 (Plan B): 启用登录拦截. 未登录用户访问受保护路由 → /login →
@@ -79,6 +80,7 @@ function App() {
           <Route path="tasks" element={<TaskDashboardPage />} />
           <Route path="tasks/create" element={<TaskCreatePage />} />
           <Route path="tasks/triggers" element={<TaskTriggersPage />} />
+          <Route path="tasks/templates" element={<TaskTemplatesPage />} />
           <Route path="tasks/list" element={<TasksPage />} />
           <Route path="tasks/deliverables" element={<BusinessDeliverablesPage />} />
           <Route path="tasks/:taskId" element={<TaskDetailPage />} />
