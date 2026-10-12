@@ -18,6 +18,7 @@ import CapabilitiesResourcesPage from './pages/CapabilitiesResourcesPage'
 import CapabilitiesModelsPage from './pages/CapabilitiesModelsPage'
 import MonitoringOverviewPage from './pages/MonitoringOverviewPage'
 import MonitoringRunsPage from './pages/MonitoringRunsPage'
+import MonitoringInsightsPage from './pages/MonitoringInsightsPage'
 import TaskDashboardPage from './pages/TaskDashboardPage'
 import TaskDetailPage from './pages/TaskDetailPage'
 import BusinessDeliverablesPage from './pages/BusinessDeliverablesPage'
@@ -130,15 +131,7 @@ function App() {
             path="monitor/alerts"
             element={<MonitoringRunsPage alertsOnly />}
           />
-          <Route
-            path="monitor/insights"
-            element={
-              <ModulePlaceholderPage
-                title="业务效果"
-                description="任务完成率、自动化率、人工介入率和节省人力等业务指标将在此统一呈现。"
-              />
-            }
-          />
+          <Route path="monitor/insights" element={<MonitoringInsightsPage />} />
           <Route
             path="monitor/versions"
             element={
