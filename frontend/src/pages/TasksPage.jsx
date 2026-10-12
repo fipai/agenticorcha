@@ -2,6 +2,7 @@ import { useState } from 'react'
 import CustomSelect from '../components/common/CustomSelect'
 import { Loading, Empty, Error } from '../components/common/Loading'
 import { useTasks } from '../hooks/useData'
+import { Link } from 'react-router-dom'
 
 const typeOptions = [
   { value: '', label: '全部类型' },
@@ -100,7 +101,7 @@ function TasksPage({ initialType = '' }) {
 
 function TaskItem({ task, icon, iconBg, iconColor }) {
   return (
-    <div className="flex items-center gap-4 p-4 bg-white border border-slate-200 rounded-xl hover:border-primary-border hover:shadow-md transition-all">
+    <Link to={`/tasks/${task.id}`} className="flex items-center gap-4 p-4 bg-white border border-slate-200 rounded-xl hover:border-primary-border hover:shadow-md transition-all">
       <div className={`w-10 h-10 rounded-lg ${iconBg} flex items-center justify-center shrink-0`}>
         <i className={`fas ${icon} ${iconColor}`} />
       </div>
@@ -115,7 +116,7 @@ function TaskItem({ task, icon, iconBg, iconColor }) {
         <i className="far fa-calendar-alt mr-1" />
         {task.time}
       </div>
-    </div>
+    </Link>
   )
 }
 

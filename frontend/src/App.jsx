@@ -18,6 +18,8 @@ import CapabilitiesResourcesPage from './pages/CapabilitiesResourcesPage'
 import MonitoringOverviewPage from './pages/MonitoringOverviewPage'
 import MonitoringRunsPage from './pages/MonitoringRunsPage'
 import TaskDashboardPage from './pages/TaskDashboardPage'
+import TaskDetailPage from './pages/TaskDetailPage'
+import BusinessDeliverablesPage from './pages/BusinessDeliverablesPage'
 import { useUserStore } from './stores/userStore'
 
 // Phase 5 (Plan B): 启用登录拦截. 未登录用户访问受保护路由 → /login →
@@ -74,6 +76,8 @@ function App() {
           <Route index element={<Navigate to="/tasks" replace />} />
           <Route path="tasks" element={<TaskDashboardPage />} />
           <Route path="tasks/list" element={<TasksPage />} />
+          <Route path="tasks/deliverables" element={<BusinessDeliverablesPage />} />
+          <Route path="tasks/:taskId" element={<TaskDetailPage />} />
           <Route path="tasks/reviews" element={<TasksPage initialType="review" />} />
           <Route
             path="tasks/templates"
@@ -111,7 +115,7 @@ function App() {
           <Route path="capabilities/skills" element={<CapabilitiesSkillsPage />} />
           <Route path="capabilities/resources" element={<CapabilitiesResourcesPage />} />
           <Route path="sessions" element={<SessionsPage />} />
-          <Route path="artifacts" element={<ArtifactsPage />} />
+          <Route path="artifacts" element={<BusinessDeliverablesPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route
             path="capabilities/models"

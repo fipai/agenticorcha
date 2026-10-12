@@ -13,6 +13,7 @@ export const navigation = [
       { path: '/tasks/templates', label: '任务模板', icon: 'fa-layer-group' },
       { path: '/tasks/triggers', label: '触发与调度', icon: 'fa-clock' },
       { path: '/tasks/workflows', label: '流程编排', icon: 'fa-diagram-project' },
+      { path: '/tasks/deliverables', label: '业务交付物', icon: 'fa-file-circle-check' },
       { path: '/', label: '任务工作台', icon: 'fa-comment-dots', end: true },
     ],
   },
