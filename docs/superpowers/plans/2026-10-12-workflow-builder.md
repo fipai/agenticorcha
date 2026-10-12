@@ -19,10 +19,10 @@
 - Create: `frontend/src/pages/WorkflowBuilderPage.jsx`
 - Modify: `frontend/src/App.jsx`
 
-- [ ] Add list/get/create/update helpers matching `/api/v1/workflows`.
-- [ ] Replace the existing workflow placeholder route with the builder page.
-- [ ] Add local fallback workflow data for demo viewing only; never report a fallback save as successful.
-- [ ] Commit: `feat(frontend): add workflow builder entry`
+- [x] Add list/get/create/update helpers matching `/api/v1/workflows`.
+- [x] Replace the existing workflow placeholder route with the builder page.
+- [x] Add local fallback workflow data for demo viewing only; never report a fallback save as successful.
+- [x] Commit: `feat(frontend): add workflow builder entry`
 
 ## Chunk 2: Builder interaction
 
@@ -31,11 +31,11 @@
 **Files:**
 - Modify: `frontend/src/pages/WorkflowBuilderPage.jsx`
 
-- [ ] Render a three-column layout: node palette, canvas, configuration panel.
-- [ ] Support adding supported node types, selecting nodes, editing name/config, and removing nodes.
-- [ ] Render sequential edges for the current MVP and expose the resulting node/edge definition.
-- [ ] Add name editing, draft save, API save, and validation feedback.
-- [ ] Commit: `feat(frontend): implement workflow builder`
+- [x] Render a three-column layout: node palette, canvas, configuration panel.
+- [x] Support adding supported node types, selecting nodes, editing name/config, and removing nodes.
+- [x] Render sequential edges for the current MVP and expose the resulting node/edge definition.
+- [x] Add name editing, draft save, API save, and validation feedback.
+- [x] Commit: `feat(frontend): implement workflow builder`
 
 ## Chunk 3: Verification
 
@@ -44,9 +44,8 @@
 **Files:**
 - Test: `frontend/src/app/navigation.test.js`
 
-- [ ] Assert `/tasks/workflows` remains under task center navigation.
-- [ ] Run `npm test` from `frontend`.
-- [ ] Run `npm run build` from `frontend`.
-- [ ] Run `git diff --check`.
-- [ ] Run the focused Java workflow tests if present, otherwise run the existing task-center test target.
-
+- [x] Assert `/tasks/workflows` remains under task center navigation.
+- [x] Run `npm test` from `frontend`.
+- [x] Run `npm run build` from `frontend`.
+- [x] Run `git diff --check`.
+- [x] Run the focused Java workflow tests if present, otherwise run the existing task-center test target.
