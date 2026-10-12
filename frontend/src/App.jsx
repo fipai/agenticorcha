@@ -21,6 +21,7 @@ import MonitoringRunsPage from './pages/MonitoringRunsPage'
 import MonitoringInsightsPage from './pages/MonitoringInsightsPage'
 import MonitoringVersionsPage from './pages/MonitoringVersionsPage'
 import PlatformAuditPage from './pages/PlatformAuditPage'
+import PlatformSettingsPage from './pages/PlatformSettingsPage'
 import TaskDashboardPage from './pages/TaskDashboardPage'
 import TaskDetailPage from './pages/TaskDetailPage'
 import BusinessDeliverablesPage from './pages/BusinessDeliverablesPage'
@@ -135,6 +136,8 @@ function App() {
           />
           <Route path="monitor/insights" element={<MonitoringInsightsPage />} />
           <Route path="monitor/versions" element={<MonitoringVersionsPage />} />
+          <Route path="platform/integrations" element={<PlatformSettingsPage mode="integrations" />} />
+          <Route path="platform/notifications" element={<PlatformSettingsPage mode="notifications" />} />
           <Route path="platform/audit" element={<PlatformAuditPage />} />
           <Route path="platform/*" element={<ModulePlaceholderPage title="平台管理" description="管理外部系统集成和通知配置。账号、租户和权限由 07Account 统一负责。" />} />
         </Route>
