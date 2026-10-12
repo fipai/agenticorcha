@@ -11,3 +11,23 @@ export function listTaskRuns(id) {
 export function createTask(payload) {
   return request('/api/v1/tasks', { method: 'POST', body: JSON.stringify(payload) })
 }
+
+export function runTask(id) {
+  return request(`/api/v1/tasks/${encodeURIComponent(id)}/runs`, { method: 'POST' })
+}
+
+export function retryTask(id, runId) {
+  return request(`/api/v1/tasks/${encodeURIComponent(id)}/runs/${encodeURIComponent(runId)}/retry`, { method: 'POST' })
+}
+
+export function cancelTaskRun(id, runId) {
+  return request(`/api/v1/tasks/${encodeURIComponent(id)}/runs/${encodeURIComponent(runId)}/cancel`, { method: 'POST' })
+}
+
+export function decideReview(id, runId, approved, reason = '') {
+  const path = approved ? 'approve' : 'reject'
+  return request(`/api/v1/tasks/${encodeURIComponent(id)}/runs/${encodeURIComponent(runId)}/review/${path}`, {
+    method: 'POST',
+    ...(approved ? {} : { body: JSON.stringify({ reason }) }),
+  })
+}
