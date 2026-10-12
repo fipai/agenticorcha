@@ -27,6 +27,17 @@ export const useUserStore = create((set) => ({
    */
   loadCurrentUser: async () => {
     set({ loading: true, error: null })
+    if (import.meta.env.DEV && import.meta.env.VITE_LOCAL_AUTH !== 'false') {
+      try {
+        const localUser = JSON.parse(localStorage.getItem('agenticorcha_local_user') || 'null')
+        if (localUser?.id) {
+          set({ user: localUser, isLoggedIn: true, loading: false, error: null })
+          return
+        }
+      } catch {}
+      set({ user: null, isLoggedIn: false, loading: false, error: null })
+      return
+    }
     const u = await fetchCurrentUser()
     if (u && u.id && u.id !== '0') {
       // Phase 5.B 顺手清掉老 mock localStorage — 现在 /api/v1/me 用真 JWT,
@@ -46,6 +57,9 @@ export const useUserStore = create((set) => ({
    * Phase 5 后真实登录已统一到 home.fipai.cn/login,此路径一般不走。
    */
   login: (userData) => {
+    if (import.meta.env.DEV && import.meta.env.VITE_LOCAL_AUTH !== 'false') {
+      try { localStorage.setItem('agenticorcha_local_user', JSON.stringify(userData)) } catch {}
+    }
     set({ user: userData, isLoggedIn: true, error: null })
   },
 
@@ -54,6 +68,8 @@ export const useUserStore = create((set) => ({
    */
   logout: () => {
     set({ user: null, isLoggedIn: false, error: null })
+    try { localStorage.removeItem('agenticorcha_local_user') } catch {}
+    if (import.meta.env.DEV && import.meta.env.VITE_LOCAL_AUTH !== 'false') return
     try {
       fetch('https://account.fipai.cn/api/auth/logout/', {
         method: 'POST',
