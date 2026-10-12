@@ -39,7 +39,7 @@ function TaskDashboardPage() {
     <section className="max-w-7xl space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-600">任务中心</p><h1 className="mt-1 text-2xl font-semibold text-ink-900">任务看板</h1><p className="mt-2 text-sm text-slate-500">任务由智能体主动执行，结果以业务交付物回到你的工作台。</p></div>
-        <Link to="/chat" className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"><i className="fas fa-plus mr-2" />创建任务</Link>
+        <Link to="/tasks/create" className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"><i className="fas fa-plus mr-2" />创建任务</Link>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
