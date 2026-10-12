@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { listManagedAgents } from '../services/capabilityService'
 import { createTask } from '../services/taskCenterService'
 import { Loading } from '../components/common/Loading'
@@ -9,13 +9,24 @@ const deliverableTypes = [
   ['METRIC', '指标'], ['APPLICATION', '应用'], ['API_RESPONSE', 'API 返回结果'],
 ]
 
+const baseForm = { name: '', goal: '', taskType: 'GENERATION', agentId: '', triggerType: 'MANUAL', cron: '', deliverableType: 'REPORT', deliverableName: '' }
+
+const templateDefaults = {
+  'sales-report': { name: '每日销售日报', goal: '汇总当天销售数据，分析重点变化并生成可供业务团队查看的日报。', taskType: 'ANALYSIS', triggerType: 'SCHEDULED', cron: '0 9 * * *', deliverableType: 'REPORT', deliverableName: '每日销售日报' },
+  'ticket-classify': { name: '客服工单自动分类', goal: '接收新工单，识别问题类型和优先级，输出分类结果并分派给对应团队。', taskType: 'EXECUTION', triggerType: 'WEBHOOK', deliverableType: 'DATASET', deliverableName: '工单分类结果' },
+  'inventory-alert': { name: '库存预警检查', goal: '定时检查库存指标，识别低库存和异常波动，并生成需要关注的预警结果。', taskType: 'ANALYSIS', triggerType: 'SCHEDULED', cron: '0 8 * * *', deliverableType: 'METRIC', deliverableName: '库存预警指标' },
+  'review-delivery': { name: '业务交付审核', goal: '对智能体生成的业务交付物进行人工确认，记录审核意见并决定是否发布。', taskType: 'REVIEW', triggerType: 'MANUAL', deliverableType: 'APPLICATION', deliverableName: '审核后的业务交付物' },
+}
+
 function TaskCreatePage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const templateId = searchParams.get('template')
   const [agents, setAgents] = useState([])
   const [loadingAgents, setLoadingAgents] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  const [form, setForm] = useState({ name: '', goal: '', taskType: 'GENERATION', agentId: '', triggerType: 'MANUAL', cron: '', deliverableType: 'REPORT', deliverableName: '' })
+  const [form, setForm] = useState(() => ({ ...baseForm, ...(templateDefaults[templateId] || {}) }))
 
   useEffect(() => {
     listManagedAgents().then(setAgents).catch((e) => setError(e.message || '智能体加载失败')).finally(() => setLoadingAgents(false))
