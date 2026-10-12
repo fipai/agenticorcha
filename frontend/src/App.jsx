@@ -15,6 +15,7 @@ import ModulePlaceholderPage from './pages/ModulePlaceholderPage'
 import CapabilitiesAgentsPage from './pages/CapabilitiesAgentsPage'
 import CapabilitiesSkillsPage from './pages/CapabilitiesSkillsPage'
 import CapabilitiesResourcesPage from './pages/CapabilitiesResourcesPage'
+import CapabilitiesModelsPage from './pages/CapabilitiesModelsPage'
 import MonitoringOverviewPage from './pages/MonitoringOverviewPage'
 import MonitoringRunsPage from './pages/MonitoringRunsPage'
 import TaskDashboardPage from './pages/TaskDashboardPage'
@@ -116,16 +117,7 @@ function App() {
           <Route path="sessions" element={<SessionsPage />} />
           <Route path="artifacts" element={<BusinessDeliverablesPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
-          <Route
-            path="capabilities/models"
-            element={
-              <ModulePlaceholderPage
-                title="模型与通道"
-                description="统一管理任务和智能体使用的模型通道与默认参数。"
-                backTo="/capabilities/agents"
-              />
-            }
-          />
+          <Route path="capabilities/models" element={<CapabilitiesModelsPage />} />
           <Route
             path="monitor"
             element={<MonitoringOverviewPage />}
