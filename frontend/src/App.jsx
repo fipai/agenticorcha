@@ -23,6 +23,7 @@ import BusinessDeliverablesPage from './pages/BusinessDeliverablesPage'
 import TaskCreatePage from './pages/TaskCreatePage'
 import TaskTriggersPage from './pages/TaskTriggersPage'
 import TaskTemplatesPage from './pages/TaskTemplatesPage'
+import WorkflowBuilderPage from './pages/WorkflowBuilderPage'
 import { useUserStore } from './stores/userStore'
 
 // Phase 5 (Plan B): 启用登录拦截. 未登录用户访问受保护路由 → /login →
@@ -103,15 +104,7 @@ function App() {
               />
             }
           />
-          <Route
-            path="tasks/workflows"
-            element={
-              <ModulePlaceholderPage
-                title="流程编排"
-                description="通过流程节点编排 Agent、技能、条件分支、并行处理和人工审批。"
-              />
-            }
-          />
+          <Route path="tasks/workflows" element={<WorkflowBuilderPage />} />
           <Route path="chat" element={<ChatPage />} />
           <Route path="chat/:convId" element={<ConversationPage />} />
           <Route path="agents" element={<AgentsPage />} />
