@@ -19,6 +19,7 @@ import CapabilitiesModelsPage from './pages/CapabilitiesModelsPage'
 import MonitoringOverviewPage from './pages/MonitoringOverviewPage'
 import MonitoringRunsPage from './pages/MonitoringRunsPage'
 import MonitoringInsightsPage from './pages/MonitoringInsightsPage'
+import MonitoringVersionsPage from './pages/MonitoringVersionsPage'
 import TaskDashboardPage from './pages/TaskDashboardPage'
 import TaskDetailPage from './pages/TaskDetailPage'
 import BusinessDeliverablesPage from './pages/BusinessDeliverablesPage'
@@ -132,15 +133,7 @@ function App() {
             element={<MonitoringRunsPage alertsOnly />}
           />
           <Route path="monitor/insights" element={<MonitoringInsightsPage />} />
-          <Route
-            path="monitor/versions"
-            element={
-              <ModulePlaceholderPage
-                title="版本与发布"
-                description="管理 Agent 和工作流版本、灰度策略与回滚记录。"
-              />
-            }
-          />
+          <Route path="monitor/versions" element={<MonitoringVersionsPage />} />
           <Route
             path="platform/*"
             element={

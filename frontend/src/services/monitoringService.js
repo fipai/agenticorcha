@@ -16,5 +16,14 @@ export function listRuntimeLogs({ hours = 24, level = '' } = {}) {
 }
 
 export function listRuntimeVersions() {
-  return request('/api/v1/runtime/versions')
+  return request('/api/v1/runtime/versions?page=1&pageSize=100')
+}
+
+export function createRuntimeVersion({ agentId, version, compatibility = 'compatible', active = false }) {
+  const params = new URLSearchParams({ agentId, version, compatibility, active: String(active) })
+  return request(`/api/v1/runtime/versions?${params.toString()}`, { method: 'POST' })
+}
+
+export function rollbackRuntimeVersion(id) {
+  return request(`/api/v1/runtime/versions/${encodeURIComponent(id)}/rollback`, { method: 'PUT' })
 }
