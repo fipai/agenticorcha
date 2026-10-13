@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { request } from '../services/capabilityService'
+import { listManagedAgents, request } from '../services/capabilityService'
 import { Loading, Empty } from '../components/common/Loading'
 
 const demoTriggers = [
@@ -10,13 +10,19 @@ const demoTriggers = [
 ]
 
 const labels = { SCHEDULED: '定时', CRON: '定时', WEBHOOK: 'Webhook', EVENT: '事件' }
+const demoAgents = [
+  { id: 'demo-sales-agent', name: '销售分析助手' },
+  { id: 'demo-service-agent', name: '客服助手' },
+  { id: 'demo-ops-agent', name: '运维助手' },
+]
 
 function TaskTriggersPage() {
   const [triggers, setTriggers] = useState([])
   const [loading, setLoading] = useState(true)
   const [demo, setDemo] = useState(false)
   const [showForm, setShowForm] = useState(false)
-  const [form, setForm] = useState({ name: '', type: 'SCHEDULED', schedule: '' })
+  const [agents, setAgents] = useState([])
+  const [form, setForm] = useState({ name: '', type: 'SCHEDULED', schedule: '', agentId: '' })
 
   async function load() {
     setLoading(true)
@@ -30,20 +36,21 @@ function TaskTriggersPage() {
     } finally { setLoading(false) }
   }
   useEffect(() => { load() }, [])
+  useEffect(() => { listManagedAgents().then(setAgents).catch(() => setAgents(demoAgents)) }, [])
 
   async function create(event) {
     event.preventDefault()
-    if (!form.name.trim() || !form.schedule.trim()) return
+    if (!form.name.trim() || !form.schedule.trim() || !form.agentId) return
     try {
-      await request('/api/v1/triggers', { method: 'POST', body: JSON.stringify({ name: form.name.trim(), type: form.type, schedule: form.schedule.trim() }) })
-      setShowForm(false); setForm({ name: '', type: 'SCHEDULED', schedule: '' }); await load()
+      await request('/api/v1/triggers', { method: 'POST', body: JSON.stringify({ name: form.name.trim(), type: form.type, schedule: form.schedule.trim(), agentId: form.agentId }) })
+      setShowForm(false); setForm({ name: '', type: 'SCHEDULED', schedule: '', agentId: '' }); await load()
     } catch {
       setTriggers((items) => [{ id: `local-${Date.now()}`, ...form, name: form.name.trim(), enabled: true }, ...items])
-      setDemo(true); setShowForm(false); setForm({ name: '', type: 'SCHEDULED', schedule: '' })
+      setDemo(true); setShowForm(false); setForm({ name: '', type: 'SCHEDULED', schedule: '', agentId: '' })
     }
   }
 
-  return <section className="max-w-6xl space-y-5"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-600">任务中心</p><h1 className="mt-1 text-2xl font-semibold text-ink-900">触发与调度</h1><p className="mt-2 text-sm text-slate-500">定义任务何时启动，以及由哪个智能体主动执行。</p></div><div className="flex gap-2"><button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"><i className="fas fa-plus mr-2" />新建触发</button><Link to="/tasks" className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600 hover:bg-white">返回看板</Link></div></div>{showForm && <form onSubmit={create} className="grid gap-3 rounded-xl border border-brand-100 bg-brand-50/50 p-4 md:grid-cols-[1.3fr_180px_1.3fr_auto]"><input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="触发规则名称" className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm" /><select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"><option value="SCHEDULED">定时</option><option value="WEBHOOK">Webhook</option><option value="EVENT">事件</option></select><input value={form.schedule} onChange={(e) => setForm({ ...form, schedule: e.target.value })} placeholder="Cron / 路径 / 事件名称" className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm" /><button className="rounded-lg bg-slate-900 px-4 py-2 text-sm text-white">保存</button></form>}{demo && <div className="rounded-lg border border-amber-100 bg-amber-50 px-4 py-3 text-xs text-amber-700">当前显示本地演示触发规则，接入控制面后将自动替换为真实数据。</div>}{loading ? <Loading text="加载触发规则..." /> : triggers.length === 0 ? <Empty text="暂无触发规则" /> : <div className="overflow-hidden rounded-xl border border-slate-200 bg-white"><table className="w-full text-left text-sm"><thead className="bg-slate-50 text-xs text-slate-500"><tr><th className="px-5 py-3 font-medium">规则名称</th><th className="px-5 py-3 font-medium">触发方式</th><th className="px-5 py-3 font-medium">规则</th><th className="px-5 py-3 font-medium">目标</th><th className="px-5 py-3 font-medium">状态</th></tr></thead><tbody className="divide-y divide-slate-100">{triggers.map((trigger) => <tr key={trigger.id} className="hover:bg-slate-50"><td className="px-5 py-4 font-medium text-slate-800">{trigger.name}</td><td className="px-5 py-4"><span className="rounded-full bg-sky-50 px-2 py-1 text-xs text-sky-700">{labels[trigger.type] || trigger.type || '事件'}</span></td><td className="px-5 py-4 font-mono text-xs text-slate-500">{trigger.schedule || trigger.config?.expression || '—'}</td><td className="px-5 py-4 text-slate-500">{trigger.target || trigger.targetId || '任务流程'}</td><td className="px-5 py-4"><span className={`rounded-full px-2 py-1 text-xs ${trigger.enabled ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>{trigger.enabled ? '已启用' : '已暂停'}</span></td></tr>)}</tbody></table></div>}</section>
+  return <section className="max-w-6xl space-y-5"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-600">任务中心</p><h1 className="mt-1 text-2xl font-semibold text-ink-900">触发与调度</h1><p className="mt-2 text-sm text-slate-500">定义任务何时启动，以及由哪个智能体主动执行。</p></div><div className="flex gap-2"><button onClick={() => setShowForm(!showForm)} className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"><i className="fas fa-plus mr-2" />新建触发</button><Link to="/tasks" className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600 hover:bg-white">返回看板</Link></div></div>{showForm && <form onSubmit={create} className="grid gap-3 rounded-xl border border-brand-100 bg-brand-50/50 p-4 md:grid-cols-[1.3fr_180px_1.3fr_1.1fr_auto]"><input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="触发规则名称" className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm" /><select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"><option value="SCHEDULED">定时</option><option value="WEBHOOK">Webhook</option><option value="EVENT">事件</option></select><input value={form.schedule} onChange={(e) => setForm({ ...form, schedule: e.target.value })} placeholder="Cron / 路径 / 事件名称" className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm" /><select required value={form.agentId} onChange={(e) => setForm({ ...form, agentId: e.target.value })} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"><option value="">选择执行智能体</option>{agents.map((agent) => <option key={agent.id || agent.agentId} value={agent.id || agent.agentId}>{agent.name}</option>)}</select><button className="rounded-lg bg-slate-900 px-4 py-2 text-sm text-white">保存</button></form>}{demo && <div className="rounded-lg border border-amber-100 bg-amber-50 px-4 py-3 text-xs text-amber-700">当前显示本地演示触发规则，接入控制面后将自动替换为真实数据。</div>}{loading ? <Loading text="加载触发规则..." /> : triggers.length === 0 ? <Empty text="暂无触发规则" /> : <div className="overflow-hidden rounded-xl border border-slate-200 bg-white"><table className="w-full text-left text-sm"><thead className="bg-slate-50 text-xs text-slate-500"><tr><th className="px-5 py-3 font-medium">规则名称</th><th className="px-5 py-3 font-medium">触发方式</th><th className="px-5 py-3 font-medium">规则</th><th className="px-5 py-3 font-medium">目标智能体</th><th className="px-5 py-3 font-medium">状态</th></tr></thead><tbody className="divide-y divide-slate-100">{triggers.map((trigger) => { const agent = agents.find((item) => String(item.id || item.agentId) === String(trigger.agentId)); return <tr key={trigger.id} className="hover:bg-slate-50"><td className="px-5 py-4 font-medium text-slate-800">{trigger.name}</td><td className="px-5 py-4"><span className="rounded-full bg-sky-50 px-2 py-1 text-xs text-sky-700">{labels[trigger.type] || trigger.type || '事件'}</span></td><td className="px-5 py-4 font-mono text-xs text-slate-500">{trigger.schedule || trigger.config?.expression || '—'}</td><td className="px-5 py-4 text-slate-500">{agent?.name || trigger.agentId || trigger.target || '未绑定'}</td><td className="px-5 py-4"><span className={`rounded-full px-2 py-1 text-xs ${trigger.enabled ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>{trigger.enabled ? '已启用' : '已暂停'}</span></td></tr> })}</tbody></table></div>}</section>
 }
 
 export default TaskTriggersPage
