@@ -49,6 +49,10 @@ export async function createManagedSkill(payload) {
   return request('/api/v1/skills', { method: 'POST', body: JSON.stringify(payload) })
 }
 
+export function updateManagedSkill(id, payload) {
+  return request(`/api/v1/skills/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(payload) })
+}
+
 export async function listManagedResources(type) {
   const data = await request(`/api/v1/resources?type=${encodeURIComponent(type)}`)
   return Array.isArray(data) ? data : data.items || []
