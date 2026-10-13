@@ -14,13 +14,16 @@ function BusinessDeliverablesPage() {
   const [deliverables, setDeliverables] = useState([])
   const [loading, setLoading] = useState(true)
   const [demo, setDemo] = useState(false)
+  const [source, setSource] = useState('control-plane')
 
   useEffect(() => {
     listTaskCenterTasks().then((tasks) => {
       const items = tasks.flatMap((task) => (task.deliverables || []).map((item) => ({ ...item, taskId: task.id, taskName: task.name })))
-      setDeliverables(items.length ? items : legacy.data || [])
-    }).catch(() => { setDeliverables(legacy.data || []); setDemo(true) }).finally(() => setLoading(false))
+      setDeliverables(items.length ? items : legacy.data || []); setSource('control-plane')
+    }).catch(() => { setDeliverables(legacy.data || []); setSource('legacy'); setDemo(true) }).finally(() => setLoading(false))
   }, [])
+
+  useEffect(() => { if (source === 'legacy' && !legacy.loading && legacy.data?.length) setDeliverables(legacy.data) }, [source, legacy.loading, legacy.data])
 
   const filtered = deliverables.filter((item) => {
     const text = `${item.title || item.name || ''} ${item.type || ''} ${item.taskName || ''}`.toLowerCase()

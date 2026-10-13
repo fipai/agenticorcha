@@ -33,7 +33,7 @@ export default function TaskDetailPage() {
     try { await fn(); setMessage('操作成功'); await load() } catch (error) { setMessage(error.message || '操作失败') } finally { setAction('') }
   }
 
-  if (loading || fallbackArtifacts.loading) return <Loading text="加载任务详情..." />
+  if (loading) return <Loading text="加载任务详情..." />
   if (!task) return <section className="rounded-xl border border-slate-200 bg-white p-8"><h1 className="text-xl font-semibold text-slate-800">任务不存在</h1><Link to="/tasks" className="mt-5 inline-block text-sm text-brand-600">返回任务看板</Link></section>
 
   const status = task.status || '待执行'
