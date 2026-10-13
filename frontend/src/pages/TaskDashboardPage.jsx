@@ -12,7 +12,8 @@ const cardStyles = {
 }
 
 function normalizeStatus(task) {
-  const value = String(task.status || '').toLowerCase()
+  const latestRunStatus = Array.isArray(task.recentRuns) && task.recentRuns.length ? task.recentRuns[0].status : ''
+  const value = String(latestRunStatus || task.status || '').toLowerCase()
   if (value.includes('失败') || value.includes('异常') || value.includes('error')) return 'failed'
   if (value.includes('处理') || value.includes('执行') || value.includes('running')) return 'running'
   if (value.includes('完成') || value.includes('通过') || value.includes('success')) return 'completed'
@@ -47,7 +48,7 @@ function TaskDashboardPage() {
   }, { pending: 0, running: 0, completed: 0, failed: 0 })
   const running = tasks.filter((task) => normalizeStatus(task) === 'running').slice(0, 5)
   const upcoming = tasks.filter((task) => normalizeStatus(task) === 'pending').slice(0, 5)
-  const attention = tasks.filter((task) => normalizeStatus(task) === 'failed' || task.taskType === 'REVIEW' || task.type === 'review').slice(0, 5)
+  const attention = tasks.filter((task) => normalizeStatus(task) === 'failed' || (['REVIEW', 'review'].includes(task.taskType || task.type) && task.recentRuns?.some((run) => String(run.status).toUpperCase() === 'WAITING_REVIEW'))).slice(0, 5)
   const automationRate = tasks.length ? Math.round((tasks.filter((task) => task.taskType !== 'REVIEW' && task.type !== 'review').length / tasks.length) * 100) : 0
 
   return (

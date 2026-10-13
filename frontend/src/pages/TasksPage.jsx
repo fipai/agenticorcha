@@ -10,7 +10,13 @@ const typeIcons = { GENERATION: ['fa-file-lines', 'bg-violet-50', 'text-violet-6
 
 function normalize(task) {
   const taskType = String(task.taskType || (task.type === 'review' ? 'REVIEW' : 'GENERATION')).toUpperCase()
-  return { ...task, taskType, description: task.goal || task.desc || task.description || '由系统调度执行', displayStatus: task.status || 'PENDING', displayTime: task.updatedAt || task.createdAt || task.time || '' }
+  const latestRun = Array.isArray(task.recentRuns) && task.recentRuns.length ? task.recentRuns[0] : null
+  return { ...task, taskType, description: task.goal || task.desc || task.description || '由系统调度执行', displayStatus: latestRun?.status || task.status || 'PENDING', displayTime: latestRun?.completedAt || latestRun?.startedAt || task.updatedAt || task.createdAt || task.time || '' }
+}
+
+function isWaitingReview(task) {
+  if (String(task.displayStatus).toUpperCase() === 'WAITING_REVIEW' || task.displayStatus === '待审核') return true
+  return task.recentRuns?.some((run) => String(run.status).toUpperCase() === 'WAITING_REVIEW')
 }
 
 function TasksPage({ initialType = '' }) {
@@ -29,7 +35,7 @@ function TasksPage({ initialType = '' }) {
   useEffect(() => { load() }, [])
   useEffect(() => { if (taskSource === 'legacy' && !legacy.loading && legacy.data?.length) setTasks(legacy.data.map(normalize)) }, [taskSource, legacy.loading, legacy.data])
 
-  const filtered = useMemo(() => tasks.filter((task) => (!type || task.taskType === type) && (!search || `${task.name} ${task.description}`.toLowerCase().includes(search.toLowerCase()))), [tasks, type, search])
+  const filtered = useMemo(() => tasks.filter((task) => (!type || task.taskType === type) && (initialType !== 'review' || isWaitingReview(task)) && (!search || `${task.name} ${task.description}`.toLowerCase().includes(search.toLowerCase()))), [tasks, type, search, initialType])
 
   if (loading && !tasks.length) return <Loading text="加载任务列表..." />
   if (error && !tasks.length) return <div className="rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
