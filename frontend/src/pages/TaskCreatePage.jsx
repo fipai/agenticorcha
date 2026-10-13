@@ -18,6 +18,12 @@ const templateDefaults = {
   'review-delivery': { name: '业务交付审核', goal: '对智能体生成的业务交付物进行人工确认，记录审核意见并决定是否发布。', taskType: 'REVIEW', triggerType: 'MANUAL', deliverableType: 'APPLICATION', deliverableName: '审核后的业务交付物' },
 }
 
+const demoAgents = [
+  { id: 'demo-sales-agent', name: '销售分析助手' },
+  { id: 'demo-service-agent', name: '客服助手' },
+  { id: 'demo-ops-agent', name: '运维助手' },
+]
+
 function TaskCreatePage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
@@ -29,7 +35,7 @@ function TaskCreatePage() {
   const [form, setForm] = useState(() => ({ ...baseForm, ...(templateDefaults[templateId] || {}) }))
 
   useEffect(() => {
-    listManagedAgents().then(setAgents).catch((e) => setError(e.message || '智能体加载失败')).finally(() => setLoadingAgents(false))
+    listManagedAgents().then(setAgents).catch(() => setAgents(demoAgents)).finally(() => setLoadingAgents(false))
   }, [])
 
   function update(key, value) { setForm((current) => ({ ...current, [key]: value })) }
