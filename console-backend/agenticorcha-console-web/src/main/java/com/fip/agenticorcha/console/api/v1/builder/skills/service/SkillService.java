@@ -23,12 +23,11 @@ import java.util.Map;
 /**
  * Service for the {@code /api/v1/skills*} surface.
  *
- * <p>For Phase 3 the read endpoints proxy fip's {@code /api/v1/skills}
- * (via {@link FipSkillClient}) and normalize the {@code Map<String,Object>}
+ * <p>The read endpoints proxy fip's {@code /api/v1/skills} (via
+ * {@link FipSkillClient}) and normalize the {@code Map<String,Object>}
  * rows into {@link SkillDto}. Write endpoints (POST/PUT/DELETE) are
- * acknowledged locally — fip does not yet expose these mutations so we
- * respond with a deterministic stub body to keep the frontend flow working.
- * TODO: wire writes to fip once its contract lands.
+ * forwarded through {@link FipSkillWriteClient}; transport and upstream
+ * errors are normalized by the integration client.
  */
 @Service
 @RequiredArgsConstructor
