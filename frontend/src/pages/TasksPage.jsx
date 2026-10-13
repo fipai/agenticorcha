@@ -18,14 +18,16 @@ function TasksPage({ initialType = '' }) {
   const [tasks, setTasks] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [taskSource, setTaskSource] = useState('control-plane')
   const [type, setType] = useState(initialType === 'review' ? 'REVIEW' : '')
   const [search, setSearch] = useState('')
 
   async function load() {
     setLoading(true); setError('')
-    try { setTasks((await listTaskCenterTasks()).map(normalize)) } catch (e) { setTasks((legacy.data || []).map(normalize)); if (!legacy.data?.length) setError(e.message || '任务列表加载失败') } finally { setLoading(false) }
+    try { setTasks((await listTaskCenterTasks()).map(normalize)); setTaskSource('control-plane') } catch (e) { setTasks((legacy.data || []).map(normalize)); setTaskSource('legacy'); if (!legacy.data?.length && !legacy.loading) setError(e.message || '任务列表加载失败') } finally { setLoading(false) }
   }
   useEffect(() => { load() }, [])
+  useEffect(() => { if (taskSource === 'legacy' && !legacy.loading && legacy.data?.length) setTasks(legacy.data.map(normalize)) }, [taskSource, legacy.loading, legacy.data])
 
   const filtered = useMemo(() => tasks.filter((task) => (!type || task.taskType === type) && (!search || `${task.name} ${task.description}`.toLowerCase().includes(search.toLowerCase()))), [tasks, type, search])
 

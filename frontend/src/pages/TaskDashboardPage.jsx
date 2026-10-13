@@ -24,10 +24,15 @@ function TaskDashboardPage() {
   const artifactsState = useArtifacts()
   const [tasks, setTasks] = useState([])
   const [loadingTasks, setLoadingTasks] = useState(true)
+  const [taskSource, setTaskSource] = useState('control-plane')
 
   useEffect(() => {
-    listTaskCenterTasks().then(setTasks).catch(() => setTasks(legacyTasksState.data || [])).finally(() => setLoadingTasks(false))
+    listTaskCenterTasks().then((items) => { setTasks(items); setTaskSource('control-plane') }).catch(() => { setTasks(legacyTasksState.data || []); setTaskSource('legacy') }).finally(() => setLoadingTasks(false))
   }, [])
+
+  useEffect(() => {
+    if (taskSource === 'legacy' && !legacyTasksState.loading && legacyTasksState.data?.length) setTasks(legacyTasksState.data)
+  }, [taskSource, legacyTasksState.loading, legacyTasksState.data])
 
   const artifacts = artifactsState.data || []
   const taskDeliverables = tasks.flatMap((task) => (task.deliverables || []).map((item) => ({ ...item, title: item.title || item.name, taskId: task.id })))
