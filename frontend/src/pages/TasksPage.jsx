@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Loading, Empty } from '../components/common/Loading'
 import { useTasks } from '../hooks/useData'
 import { listTaskCenterTasks } from '../services/taskCenterService'
+import { isWaitingReview } from '../app/taskStatus'
 
 const typeOptions = [['', '全部类型'], ['GENERATION', '内容生成'], ['ANALYSIS', '分析任务'], ['EXECUTION', '执行任务'], ['SYNC', '数据同步'], ['REVIEW', '审核任务']]
 const typeLabels = Object.fromEntries(typeOptions)
@@ -12,11 +13,6 @@ function normalize(task) {
   const taskType = String(task.taskType || (task.type === 'review' ? 'REVIEW' : 'GENERATION')).toUpperCase()
   const latestRun = Array.isArray(task.recentRuns) && task.recentRuns.length ? task.recentRuns[0] : null
   return { ...task, taskType, description: task.goal || task.desc || task.description || '由系统调度执行', displayStatus: latestRun?.status || task.status || 'PENDING', displayTime: latestRun?.completedAt || latestRun?.startedAt || task.updatedAt || task.createdAt || task.time || '' }
-}
-
-function isWaitingReview(task) {
-  if (String(task.displayStatus).toUpperCase() === 'WAITING_REVIEW' || task.displayStatus === '待审核') return true
-  return task.recentRuns?.some((run) => String(run.status).toUpperCase() === 'WAITING_REVIEW')
 }
 
 function TasksPage({ initialType = '' }) {

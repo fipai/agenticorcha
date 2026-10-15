@@ -3,21 +3,13 @@ import { Link } from 'react-router-dom'
 import { useArtifacts, useTasks } from '../hooks/useData'
 import { Loading } from '../components/common/Loading'
 import { listTaskCenterTasks } from '../services/taskCenterService'
+import { isWaitingReview, normalizeExecutionStatus } from '../app/taskStatus'
 
 const cardStyles = {
   pending: 'bg-sky-50 text-sky-700',
   running: 'bg-amber-50 text-amber-700',
   completed: 'bg-emerald-50 text-emerald-700',
   failed: 'bg-red-50 text-red-700',
-}
-
-function normalizeStatus(task) {
-  const latestRunStatus = Array.isArray(task.recentRuns) && task.recentRuns.length ? task.recentRuns[0].status : ''
-  const value = String(latestRunStatus || task.status || '').toUpperCase()
-  if (['FAILED', 'ERROR', 'TIMED_OUT', 'CANCELED', '失败', '异常'].includes(value) || value.includes('失败') || value.includes('异常')) return 'failed'
-  if (['RUNNING', 'WAITING_REVIEW', '处理中', '执行中', '待审核'].includes(value) || value.includes('处理') || value.includes('执行')) return 'running'
-  if (['SUCCEEDED', 'SUCCESS', 'COMPLETED', '通过', '已完成'].includes(value) || value.includes('完成') || value.includes('通过') || value.includes('SUCCESS')) return 'completed'
-  return 'pending'
 }
 
 function TaskDashboardPage() {
@@ -43,12 +35,12 @@ function TaskDashboardPage() {
   if (loading) return <Loading text="加载任务看板..." />
 
   const stats = tasks.reduce((result, task) => {
-    result[normalizeStatus(task)] += 1
+    result[normalizeExecutionStatus(task)] += 1
     return result
   }, { pending: 0, running: 0, completed: 0, failed: 0 })
-  const running = tasks.filter((task) => normalizeStatus(task) === 'running').slice(0, 5)
-  const upcoming = tasks.filter((task) => normalizeStatus(task) === 'pending').slice(0, 5)
-  const attention = tasks.filter((task) => normalizeStatus(task) === 'failed' || (['REVIEW', 'review'].includes(task.taskType || task.type) && task.recentRuns?.some((run) => String(run.status).toUpperCase() === 'WAITING_REVIEW'))).slice(0, 5)
+  const running = tasks.filter((task) => normalizeExecutionStatus(task) === 'running').slice(0, 5)
+  const upcoming = tasks.filter((task) => normalizeExecutionStatus(task) === 'pending').slice(0, 5)
+  const attention = tasks.filter((task) => normalizeExecutionStatus(task) === 'failed' || (['REVIEW', 'review'].includes(task.taskType || task.type) && isWaitingReview(task))).slice(0, 5)
   const automationRate = tasks.length ? Math.round((tasks.filter((task) => task.taskType !== 'REVIEW' && task.type !== 'review').length / tasks.length) * 100) : 0
 
   return (
