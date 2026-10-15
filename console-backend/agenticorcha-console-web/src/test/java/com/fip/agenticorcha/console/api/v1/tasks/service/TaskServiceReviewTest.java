@@ -5,6 +5,7 @@ import com.fip.agenticorcha.console.api.v1.tasks.domain.BusinessDeliverable;
 import com.fip.agenticorcha.console.api.v1.tasks.domain.TaskDefinition;
 import com.fip.agenticorcha.console.api.v1.tasks.domain.TaskRun;
 import com.fip.agenticorcha.console.api.v1.tasks.domain.TaskStepRun;
+import com.fip.agenticorcha.console.api.v1.tasks.dto.BusinessDeliverableContentDto;
 import com.fip.agenticorcha.console.api.v1.tasks.repo.BusinessDeliverableRepository;
 import com.fip.agenticorcha.console.api.v1.tasks.repo.DeliverableSpecRepository;
 import com.fip.agenticorcha.console.api.v1.tasks.repo.TaskDefinitionRepository;
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
@@ -33,6 +35,7 @@ class TaskServiceReviewTest {
     @Mock DeliverableSpecRepository deliverableSpecRepository;
     @Mock BusinessDeliverableRepository deliverableRepository;
     @Mock TaskExecutionPort executionPort;
+    @Spy ObjectMapper objectMapper = new ObjectMapper();
     @InjectMocks TaskService service;
 
     @Test
@@ -58,5 +61,27 @@ class TaskServiceReviewTest {
         assertEquals("金额不一致", run.getReviewReason());
         assertEquals("REJECTED", deliverable.getStatus());
         assertEquals("REJECTED", step.getStatus());
+    }
+
+    @Test
+    void getConversationContentUsesTenantScopedDeliverable() {
+        BusinessDeliverable deliverable = new BusinessDeliverable();
+        deliverable.setId(UUID.randomUUID());
+        deliverable.setTenantId("default-tenant");
+        deliverable.setType("DOCUMENT");
+        deliverable.setName("销售日报结果");
+        deliverable.setStatus("READY");
+        deliverable.setResourceUri("/api/v1/tasks/runs/conversations/conversation-1");
+        deliverable.setMetadata("{\"reply\":\"日报正文\",\"history\":\"执行历史\"}");
+        when(deliverableRepository.findFirstByTenantIdAndResourceUri(
+                "default-tenant", "/api/v1/tasks/runs/conversations/conversation-1"))
+                .thenReturn(Optional.of(deliverable));
+
+        BusinessDeliverableContentDto result = service.getConversationContent(
+                UserPrincipal.mock("reader"), "conversation-1");
+
+        assertEquals("日报正文", result.content());
+        assertEquals("执行历史", result.history());
+        assertEquals("READY", result.status());
     }
 }

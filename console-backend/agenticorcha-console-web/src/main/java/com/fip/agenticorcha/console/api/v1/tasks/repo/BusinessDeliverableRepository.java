@@ -9,4 +9,5 @@ import java.util.UUID;
 public interface BusinessDeliverableRepository extends JpaRepository<BusinessDeliverable, UUID> {
     List<BusinessDeliverable> findByTenantIdAndTaskRunIdOrderByCreatedAtDesc(String tenantId, UUID taskRunId);
     java.util.Optional<BusinessDeliverable> findFirstByTenantIdAndTaskRunIdAndTypeOrderByCreatedAtAsc(String tenantId, UUID taskRunId, String type);
+    java.util.Optional<BusinessDeliverable> findFirstByTenantIdAndResourceUri(String tenantId, String resourceUri);
 }

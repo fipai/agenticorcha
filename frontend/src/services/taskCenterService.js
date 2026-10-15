@@ -13,6 +13,10 @@ export function listTaskRuns(id) {
   return request(`/api/v1/tasks/${encodeURIComponent(id)}/runs`)
 }
 
+export function getTaskRunDetail(taskId, runId) {
+  return request(`/api/v1/tasks/${encodeURIComponent(taskId)}/runs/${encodeURIComponent(runId)}`)
+}
+
 export function createTask(payload) {
   return request('/api/v1/tasks', { method: 'POST', body: JSON.stringify(payload) })
 }

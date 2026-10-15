@@ -4,6 +4,7 @@ import com.fip.agenticorcha.console.api.v1.tasks.dto.CreateTaskRequest;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.TaskDto;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.TaskRunDto;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.TaskRunDetailDto;
+import com.fip.agenticorcha.console.api.v1.tasks.dto.BusinessDeliverableContentDto;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.ReviewDecisionRequest;
 import com.fip.agenticorcha.console.api.v1.tasks.service.TaskService;
 import com.fip.agenticorcha.console.common.page.PageRequest;
@@ -69,6 +70,13 @@ public class TaskController {
     public TaskRunDetailDto runDetail(@AuthenticationPrincipal UserPrincipal principal,
                                       @PathVariable UUID id, @PathVariable UUID runId) {
         return taskService.runDetail(principal, id, runId);
+    }
+
+    @GetMapping("/runs/conversations/{conversationId}")
+    public BusinessDeliverableContentDto conversationContent(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable String conversationId) {
+        return taskService.getConversationContent(principal, conversationId);
     }
 
     @PostMapping("/{id}/runs/{runId}/retry")

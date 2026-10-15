@@ -1,12 +1,14 @@
 package com.fip.agenticorcha.console.api.v1.tasks.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fip.agenticorcha.console.api.v1.tasks.domain.TaskDefinition;
 import com.fip.agenticorcha.console.api.v1.tasks.domain.TaskRun;
 import com.fip.agenticorcha.console.api.v1.tasks.domain.DeliverableSpec;
 import com.fip.agenticorcha.console.api.v1.tasks.domain.TaskStepRun;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.BusinessDeliverableDto;
+import com.fip.agenticorcha.console.api.v1.tasks.dto.BusinessDeliverableContentDto;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.CreateTaskRequest;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.DeliverableSpecRequest;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.TaskDto;
@@ -130,6 +132,20 @@ public class TaskService {
                 .findByTenantIdAndTaskRunIdOrderByCreatedAtDesc(tenantId, runId)
                 .stream().map(this::toDto).toList();
         return new TaskRunDetailDto(toDto(run), steps, deliverables);
+    }
+
+    public BusinessDeliverableContentDto getConversationContent(UserPrincipal principal, String conversationId) {
+        String tenantId = tenant(principal);
+        if (conversationId == null || conversationId.isBlank()) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "conversation id is required");
+        }
+        String resourceUri = "/api/v1/tasks/runs/conversations/" + conversationId;
+        var deliverable = deliverableRepository.findFirstByTenantIdAndResourceUri(tenantId, resourceUri)
+                .orElseThrow(() -> new BizException(ErrorCode.RESOURCE_NOT_FOUND, "conversation result not found"));
+        JsonNode metadata = readJson(deliverable.getMetadata());
+        return new BusinessDeliverableContentDto(
+                deliverable.getId(), deliverable.getType(), deliverable.getName(), deliverable.getStatus(),
+                text(metadata, "reply"), text(metadata, "history"), deliverable.getResourceUri());
     }
 
     @Transactional
@@ -271,6 +287,17 @@ public class TaskService {
     private static Long parseUserId(String userId) {
         try { return userId == null ? null : Long.valueOf(userId); }
         catch (NumberFormatException ignored) { return null; }
+    }
+
+    private JsonNode readJson(String raw) {
+        if (raw == null || raw.isBlank()) return objectMapper.createObjectNode();
+        try { return objectMapper.readTree(raw); }
+        catch (JsonProcessingException ignored) { return objectMapper.createObjectNode(); }
+    }
+
+    private static String text(JsonNode node, String field) {
+        JsonNode value = node == null ? null : node.get(field);
+        return value == null || value.isNull() ? "" : value.asText("");
     }
 
     private TaskRunDto toDto(TaskRun run) {
