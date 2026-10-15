@@ -6,6 +6,7 @@ import com.fip.agenticorcha.console.api.v1.tasks.domain.TaskDefinition;
 import com.fip.agenticorcha.console.api.v1.tasks.domain.TaskRun;
 import com.fip.agenticorcha.console.api.v1.tasks.domain.TaskStepRun;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.BusinessDeliverableContentDto;
+import com.fip.agenticorcha.console.api.v1.tasks.dto.BusinessDeliverableListItemDto;
 import com.fip.agenticorcha.console.api.v1.tasks.repo.BusinessDeliverableRepository;
 import com.fip.agenticorcha.console.api.v1.tasks.repo.DeliverableSpecRepository;
 import com.fip.agenticorcha.console.api.v1.tasks.repo.TaskDefinitionRepository;
@@ -22,6 +23,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -83,5 +86,22 @@ class TaskServiceReviewTest {
         assertEquals("日报正文", result.content());
         assertEquals("执行历史", result.history());
         assertEquals("READY", result.status());
+    }
+
+    @Test
+    void listDeliverablesReturnsPagedTenantScopedItems() {
+        BusinessDeliverableListItemDto item = new BusinessDeliverableListItemDto(
+                UUID.randomUUID(), UUID.randomUUID(), "销售日报", "REPORT", "READY", "销售任务", "/reports/1");
+        when(deliverableRepository.search(
+                "default-tenant", null, null, null, null, PageRequest.of(0, 20)))
+                .thenReturn(new PageImpl<>(List.of(item), PageRequest.of(0, 20), 1));
+
+        var result = service.listDeliverables(
+                UserPrincipal.mock("reader"),
+                new com.fip.agenticorcha.console.common.page.PageRequest(1, 20),
+                null, null, null, null);
+
+        assertEquals(1, result.total());
+        assertEquals("销售日报", result.items().get(0).name());
     }
 }

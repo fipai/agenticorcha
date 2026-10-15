@@ -3,12 +3,6 @@ import { createRuntimeVersion, listRuntimeVersions, rollbackRuntimeVersion } fro
 import { listManagedAgents } from '../services/capabilityService'
 import { Loading, Empty } from '../components/common/Loading'
 
-const fallbackVersions = [
-  { id: 'demo-v32', agentId: 'sales-analysis', version: 'v3.2', compatibility: 'compatible', active: true, releasedAt: '2026-10-08T09:00:00Z', author: '系统' },
-  { id: 'demo-v31', agentId: 'sales-analysis', version: 'v3.1', compatibility: 'compatible', active: false, releasedAt: '2026-09-20T09:00:00Z', author: '张三' },
-  { id: 'demo-v18', agentId: 'customer-service', version: 'v1.8', compatibility: 'deprecated', active: true, releasedAt: '2026-10-06T15:30:00Z', author: '李四' },
-]
-
 function MonitoringVersionsPage() {
   const [versions, setVersions] = useState([])
   const [agents, setAgents] = useState([])
@@ -20,7 +14,7 @@ function MonitoringVersionsPage() {
 
   async function load() {
     setLoading(true); setError('')
-    try { const [versionData, agentData] = await Promise.all([listRuntimeVersions(), listManagedAgents()]); setVersions(Array.isArray(versionData) ? versionData : versionData.items || []); setAgents(agentData) } catch (e) { setVersions(fallbackVersions); setNotice('当前展示本地示例版本，连接运行时后可管理真实发布记录。'); try { setAgents(await listManagedAgents()) } catch {} } finally { setLoading(false) }
+    try { const [versionData, agentData] = await Promise.all([listRuntimeVersions(), listManagedAgents()]); setVersions(Array.isArray(versionData) ? versionData : versionData.items || []); setAgents(agentData) } catch (e) { setVersions([]); setError(e.message || '运行时版本数据暂不可用'); try { setAgents(await listManagedAgents()) } catch {} } finally { setLoading(false) }
   }
   useEffect(() => { load() }, [])
 

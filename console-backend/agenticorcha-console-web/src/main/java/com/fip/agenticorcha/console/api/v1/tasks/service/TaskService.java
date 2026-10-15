@@ -9,6 +9,7 @@ import com.fip.agenticorcha.console.api.v1.tasks.domain.DeliverableSpec;
 import com.fip.agenticorcha.console.api.v1.tasks.domain.TaskStepRun;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.BusinessDeliverableDto;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.BusinessDeliverableContentDto;
+import com.fip.agenticorcha.console.api.v1.tasks.dto.BusinessDeliverableListItemDto;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.CreateTaskRequest;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.DeliverableSpecRequest;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.TaskDto;
@@ -146,6 +147,19 @@ public class TaskService {
         return new BusinessDeliverableContentDto(
                 deliverable.getId(), deliverable.getType(), deliverable.getName(), deliverable.getStatus(),
                 text(metadata, "reply"), text(metadata, "history"), deliverable.getResourceUri());
+    }
+
+    public PageResponse<BusinessDeliverableListItemDto> listDeliverables(
+            UserPrincipal principal, PageRequest pageRequest, UUID taskId,
+            String type, String status, String keyword) {
+        String tenantId = tenant(principal);
+        var page = deliverableRepository.search(tenantId, taskId, normalize(type), normalize(status), normalize(keyword),
+                org.springframework.data.domain.PageRequest.of(pageRequest.page() - 1, pageRequest.pageSize()));
+        return PageResponse.of(page);
+    }
+
+    private static String normalize(String value) {
+        return value == null || value.isBlank() ? null : value.trim().toUpperCase();
     }
 
     @Transactional

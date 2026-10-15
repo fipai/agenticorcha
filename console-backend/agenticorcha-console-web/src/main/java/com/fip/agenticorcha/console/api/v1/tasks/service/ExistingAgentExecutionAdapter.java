@@ -25,20 +25,29 @@ public class ExistingAgentExecutionAdapter implements TaskExecutionPort {
             return new ExecutionResult("FAILED", "EXECUTION_UNAVAILABLE",
                     "旧 Agent 执行器未接入当前控制台进程");
         }
-        StructuredAgentExecutionResult result = executionService.execute(
-                StructuredAgentExecutionRequest.builder()
-                        .taskRunId(runId.toString())
-                        .tenantId(task.getTenantId())
-                        .taskName(task.getName())
-                        .goal(task.getGoal())
-                        .agentCode(task.getAgentId())
-                        .inputJson(task.getInputSpec())
-                        .executorUserId(parseUserId(task.getCreatedBy()))
-                        .build());
-        if (!result.isAccepted()) {
-            return new ExecutionResult("FAILED", result.getErrorCode(), result.getErrorMessage());
+        try {
+            StructuredAgentExecutionResult result = executionService.execute(
+                    StructuredAgentExecutionRequest.builder()
+                            .taskRunId(runId.toString())
+                            .tenantId(task.getTenantId())
+                            .taskName(task.getName())
+                            .goal(task.getGoal())
+                            .agentCode(task.getAgentId())
+                            .inputJson(task.getInputSpec())
+                            .executorUserId(parseUserId(task.getCreatedBy()))
+                            .build());
+            if (!result.isAccepted()) {
+                return new ExecutionResult("FAILED", result.getErrorCode(), result.getErrorMessage());
+            }
+            return ExecutionResult.accepted();
+        } catch (RuntimeException ex) {
+            return new ExecutionResult("FAILED", "EXECUTION_ERROR", safeMessage(ex));
         }
-        return ExecutionResult.accepted();
+    }
+
+    private static String safeMessage(RuntimeException ex) {
+        String message = ex.getMessage();
+        return message == null || message.isBlank() ? "旧 Agent 执行器调用失败" : message;
     }
 
     private static Long parseUserId(String raw) {

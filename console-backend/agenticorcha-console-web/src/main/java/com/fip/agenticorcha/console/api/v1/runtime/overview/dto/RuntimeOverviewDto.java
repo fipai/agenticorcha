@@ -18,6 +18,10 @@ public record RuntimeOverviewDto(
         long p95LatencyMs,
         long p99LatencyMs,
         long requestCount24h,
-        List<HealthCheckDto> checks
+        List<HealthCheckDto> checks,
+        int running,
+        int queued,
+        int completedToday,
+        double successRate
 ) {
 }
