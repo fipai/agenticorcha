@@ -190,8 +190,8 @@ class JwtAuthFilterTest {
     }
 
     @Test
-    @DisplayName("§6 X-Tenant-Id header missing → JWT tenant_id fallback")
-    void tenantIdHeaderMissingUsesJwtTenant() throws Exception {
+    @DisplayName("§6 X-Tenant-Id header missing → 403 AUTH_FORBIDDEN")
+    void tenantIdHeaderMissingIsRejected() throws Exception {
         Jwt jwt = validAccessJwt();
         filter = filterWith(c -> jwt, AuthMode.JWT);
 
@@ -201,9 +201,10 @@ class JwtAuthFilterTest {
         MockHttpServletResponse resp = new MockHttpServletResponse();
         filter.doFilter(req, resp, chain);
 
-        assertThat(chain.invoked).isTrue();
-        assertThat(resp.getStatus()).isEqualTo(200);
-        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNotNull();
+        assertThat(chain.invoked).isFalse();
+        assertThat(resp.getStatus()).isEqualTo(403);
+        assertThat(errorCode(resp)).isEqualTo("AUTH_FORBIDDEN");
+        assertThat(errorMessage(resp)).contains("X-Tenant-Id");
     }
 
     @Test

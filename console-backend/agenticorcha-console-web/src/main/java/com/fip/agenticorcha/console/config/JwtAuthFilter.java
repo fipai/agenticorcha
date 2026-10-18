@@ -126,11 +126,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         String headerTenantId = request.getHeader(TENANT_ID_HEADER);
         if (headerTenantId == null) {
-            // Phase 5.A cookie SSO: 浏览器自动带 fip_access_token 但前端不会主动
-            // set X-Tenant-Id。header 缺失时 fallback 到 JWT 自己声明的 tenant_id
-            // (JWT 已经过签名校验, 信任的是 token 不是 client 传值, 跟原先
-            // "header 必须跟 token 一致" 是同一回事 — 只是允许 header 缺失)。
-            headerTenantId = tenantId;
+            throw new BizException(ErrorCode.AUTH_FORBIDDEN,
+                    "X-Tenant-Id header required for protected API");
         }
         if (!headerTenantId.equals(tenantId)) {
             throw new BizException(ErrorCode.AUTH_FORBIDDEN,
