@@ -2,10 +2,10 @@ package com.fip.chatbot.usagequota.service.impl;
 
 import com.alibaba.fastjson2.JSONObject;
 import com.ctrip.framework.apollo.ConfigService;
-import cn.dbn.userCenter.client.UserCenterClient;
-import cn.dbn.userCenter.domain.ActionResult;
-import cn.dbn.userCenter.domain.OrgDetail;
-import cn.dbn.userCenter.domain.UserArchive;
+import com.fip.chatbot.common.usercenter.ActionResult;
+import com.fip.chatbot.common.usercenter.OrgDetail;
+import com.fip.chatbot.common.usercenter.UserArchive;
+import com.fip.chatbot.common.usercenter.UserDirectoryClient;
 import com.fip.chatbot.digital.dao.DigitalHumanDao;
 import com.fip.chatbot.digital.domain.DigitalHuman;
 import com.fip.chatbot.enterprise.service.EnterpriseHumanService;
@@ -71,7 +71,7 @@ public class PrivatizationOpenServiceImpl implements PrivatizationOpenService {
     @Resource
     private EnterpriseHumanService enterpriseHumanService;
     @Resource
-    private UserCenterClient userCenterClient;
+    private UserDirectoryClient userCenterClient;
     @Resource
     private DigitalHumanDao digitalHumanDao;
     @Resource

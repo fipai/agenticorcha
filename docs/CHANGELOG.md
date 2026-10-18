@@ -5,6 +5,17 @@
 
 ---
 
+## 2026-10-08：生产账户登录恢复
+
+- 根因：`account.fipai.cn` 与 `auth.fipai.cn` 实际代理到 staging 账户服务（`:18001`），生产数据库没有账户与租户数据。
+- 新建独立的 `fipai-account-prod.service`，监听 `127.0.0.1:18000`，使用生产 PostgreSQL 数据库 `fipai_account`、独立 RSA/JWKS 与 systemd 沙箱。
+- 修复 Django migration 中缺失的索引名称，完成 36 张表、55 条 migration；`manage.py check` 与 `makemigrations --check` 均通过。
+- 将两个生产域名切换到 `:18000`，公网 JWKS 返回 `kid=fip-account-prod-2026-10`；staging 继续保留在 `:18001`。
+- 创建首个 `admin` 超级用户、FIP.AI 租户、owner membership 与 AgenticOrcha enterprise entitlement。
+- 重启 `fipai-console.service` 刷新 JWKS；无 token 请求 `/admin/api/v1/skills` 返回 401，生产 JWT 请求返回 200。
+
+---
+
 ## 0. 当前 dev 进程矩阵
 
 | 端口 | 服务 | 启动方式 | 备注 |
