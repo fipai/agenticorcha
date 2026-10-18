@@ -13,6 +13,7 @@ import java.io.IOException;
 public class TraceIdInterceptor implements ClientHttpRequestInterceptor {
 
     public static final String HEADER_REQUEST_ID = "X-Request-Id";
+    public static final String HEADER_CORRELATION_ID = "X-Correlation-Id";
     public static final String MDC_KEY_REQUEST_ID = "requestId";
 
     @Override
@@ -20,7 +21,9 @@ public class TraceIdInterceptor implements ClientHttpRequestInterceptor {
                                         ClientHttpRequestExecution execution) throws IOException {
         String requestId = MDC.get(MDC_KEY_REQUEST_ID);
         if (requestId != null && !requestId.isBlank()) {
-            request.getHeaders().set(HEADER_REQUEST_ID, requestId);
+            var headers = request.getHeaders();
+            headers.set(HEADER_REQUEST_ID, requestId);
+            headers.set(HEADER_CORRELATION_ID, requestId);
         }
         return execution.execute(request, body);
     }

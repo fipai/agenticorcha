@@ -128,4 +128,29 @@ class TraceIdFilterTest {
         filter.doFilter(req, res, new MockFilterChain());
         assertThat(res.getHeader(TraceIdFilter.HEADER)).isNotBlank();
     }
+
+    @Test
+    void honorsCorrelationHeaderAndKeepsLegacyRequestIdAlias() throws Exception {
+        MockHttpServletRequest req = new MockHttpServletRequest();
+        req.addHeader(TraceIdFilter.CORRELATION_HEADER, "corr-123");
+        MockHttpServletResponse res = new MockHttpServletResponse();
+
+        filter.doFilter(req, res, new MockFilterChain());
+
+        assertThat(res.getHeader(TraceIdFilter.CORRELATION_HEADER)).isEqualTo("corr-123");
+        assertThat(res.getHeader(TraceIdFilter.HEADER)).isEqualTo("corr-123");
+    }
+
+    @Test
+    void rejectsUnsafeCorrelationHeaderAndGeneratesSafeResponseId() throws Exception {
+        MockHttpServletRequest req = new MockHttpServletRequest();
+        req.addHeader(TraceIdFilter.CORRELATION_HEADER, "bad value");
+        MockHttpServletResponse res = new MockHttpServletResponse();
+
+        filter.doFilter(req, res, new MockFilterChain());
+
+        assertThat(res.getStatus()).isEqualTo(400);
+        assertThat(res.getHeader(TraceIdFilter.CORRELATION_HEADER)).isNotEqualTo("bad value");
+        assertThat(res.getHeader(TraceIdFilter.CORRELATION_HEADER)).matches("[0-9a-f-]{36}");
+    }
 }
