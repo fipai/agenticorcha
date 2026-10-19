@@ -41,6 +41,9 @@ public class TaskDecisionService {
         decisionJson.put("options", options);
         decisionJson.put("source", "AGENTICORCHA");
         decisionJson.put("task_run_id", runId);
+        if (request.effect() != null && !request.effect().isEmpty()) {
+            decisionJson.put("effects", List.of(request.effect()));
+        }
 
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("decisionDate", LocalDate.now());

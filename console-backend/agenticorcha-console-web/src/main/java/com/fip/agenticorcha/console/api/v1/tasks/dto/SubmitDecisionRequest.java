@@ -5,10 +5,12 @@ import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
 import java.util.UUID;
+import java.util.Map;
 
 public record SubmitDecisionRequest(
         @NotNull UUID caseId,
         @NotNull @DecimalMin("0.00") BigDecimal totalBudget,
         @NotNull @DecimalMin("0.00") BigDecimal totalAllocated,
-        String summary) {
+        String summary,
+        Map<String, Object> effect) {
 }
