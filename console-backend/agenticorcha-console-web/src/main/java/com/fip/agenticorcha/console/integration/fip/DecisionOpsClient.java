@@ -33,9 +33,9 @@ public class DecisionOpsClient {
                                                String idempotencyKey, Map<String, Object> body) {
         UUID tenantId;
         try {
-            tenantId = UUID.fromString(principal.tenantId());
+            tenantId = UUID.fromString(principal.tenantUuid());
         } catch (RuntimeException ex) {
-            throw new BizException(ErrorCode.VALIDATION_ERROR, "DecisionOps requires UUID tenant_id", ex);
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "DecisionOps requires tenant_uuid claim", ex);
         }
         String bearer = bearerToken();
         HttpHeaders headers = new HttpHeaders();
@@ -60,6 +60,10 @@ public class DecisionOpsClient {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication instanceof JwtAuthenticationToken jwt) {
             return jwt.getToken().getTokenValue();
+        }
+        if (authentication != null && authentication.getCredentials() instanceof String token
+                && !token.isBlank()) {
+            return token;
         }
         throw new BizException(ErrorCode.AUTH_INVALID_TOKEN, "当前请求没有可转发的 JWT");
     }
