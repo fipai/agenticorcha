@@ -137,6 +137,8 @@ class APIResponse:
 ### 4.1 AgenticOrchaConsole 内部（对齐 FIP JWT Claims v1）
 
 - 接受 `Authorization: Bearer <JWT>`（来自鉴权机 `https://account.fipai.cn`）
+- `principal_type=user` 时必须有 `user_id`，且 `service_name` 必须为 `null`；Console 不接受 service principal 访问用户控制台。
+- Gateway 对 `principal_type=service` 只接受非空 `service_name`、`user_id=null`、空 `roles` 和空 `platform_roles`。
 - **强制字段**（v1 schema，commit `db2a201`，tag `contracts-v1.0.0`）：
   - `iss=https://account.fipai.cn`
   - `aud=fip-api`

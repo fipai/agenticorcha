@@ -1,0 +1,45 @@
+"""Validation for the FIP JWT principal identity shape."""
+
+from __future__ import annotations
+
+from typing import Any
+
+
+def validate_principal_claims(payload: dict[str, Any]) -> dict[str, Any]:
+    """Validate mutually exclusive user and service principal claims.
+
+    Signature, issuer, audience, expiry, and product scopes are validated by
+    the gateway middleware. This function only enforces the identity shape
+    shared by FIP products.
+    """
+    principal_type = payload.get("principal_type")
+    service_name = payload.get("service_name")
+    user_id = payload.get("user_id")
+    roles = payload.get("roles")
+    platform_roles = payload.get("platform_roles")
+
+    if not isinstance(roles, list) or not isinstance(platform_roles, list):
+        raise ValueError("roles and platform_roles must be arrays")
+
+    if principal_type == "user":
+        if not isinstance(user_id, (str, int)) or not str(user_id).strip():
+            raise ValueError("user principal requires user_id")
+        if service_name is not None:
+            raise ValueError("user principal must not contain service_name")
+    elif principal_type == "service":
+        if not isinstance(service_name, str) or not service_name.strip():
+            raise ValueError("service principal requires service_name")
+        if user_id is not None:
+            raise ValueError("service principal must not contain user_id")
+        if roles or platform_roles:
+            raise ValueError("service principal must not contain roles")
+    else:
+        raise ValueError("principal_type must be user or service")
+
+    return {
+        "principal_type": principal_type,
+        "service_name": service_name,
+        "user_id": user_id,
+        "roles": roles,
+        "platform_roles": platform_roles,
+    }

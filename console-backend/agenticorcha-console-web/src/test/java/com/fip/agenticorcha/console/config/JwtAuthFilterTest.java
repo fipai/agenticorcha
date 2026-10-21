@@ -208,6 +208,49 @@ class JwtAuthFilterTest {
     }
 
     @Test
+    @DisplayName("service principal is rejected by the user-facing console")
+    void servicePrincipalRejected() throws Exception {
+        Jwt jwt = baseJwt(c -> c
+                .claim("principal_type", "service")
+                .claim("service_name", "decisionops")
+                .claim("user_id", null)
+                .claim("roles", List.of()));
+        filter = filterWith(c -> jwt, AuthMode.JWT);
+
+        MockHttpServletRequest req = new MockHttpServletRequest("GET", "/api/v1/users");
+        req.addHeader("Authorization", "Bearer tok");
+        req.addHeader("X-Tenant-Id", "t-1");
+        MockHttpServletResponse resp = new MockHttpServletResponse();
+        filter.doFilter(req, resp, chain);
+
+        assertThat(resp.getStatus()).isEqualTo(403);
+        assertThat(errorCode(resp)).isEqualTo("AUTH_FORBIDDEN");
+        assertThat(errorMessage(resp)).contains("user principal");
+        assertThat(chain.invoked).isFalse();
+    }
+
+    @Test
+    @DisplayName("user principal requires user_id and no service_name")
+    void malformedUserPrincipalRejected() throws Exception {
+        Jwt jwt = baseJwt(c -> c
+                .claim("principal_type", "user")
+                .claim("service_name", "decisionops")
+                .claim("user_id", null));
+        filter = filterWith(c -> jwt, AuthMode.JWT);
+
+        MockHttpServletRequest req = new MockHttpServletRequest("GET", "/api/v1/users");
+        req.addHeader("Authorization", "Bearer tok");
+        req.addHeader("X-Tenant-Id", "t-1");
+        MockHttpServletResponse resp = new MockHttpServletResponse();
+        filter.doFilter(req, resp, chain);
+
+        assertThat(resp.getStatus()).isEqualTo(403);
+        assertThat(errorCode(resp)).isEqualTo("AUTH_FORBIDDEN");
+        assertThat(errorMessage(resp)).contains("user principal");
+        assertThat(chain.invoked).isFalse();
+    }
+
+    @Test
     @DisplayName("Happy path: valid JWT binds UserPrincipal + authorities and continues chain")
     void validJwtBindsPrincipal() throws Exception {
         Jwt jwt = validAccessJwt();
@@ -274,6 +317,8 @@ class JwtAuthFilterTest {
                 .claim("aud", "fip-api")
                 .claim("token_type", "access")
                 .claim("jti", "test-jti")
+                .claim("principal_type", "user")
+                .claim("service_name", null)
                 .claim("user_id", "u-1")
                 .claim("tenant_id", "t-1")
                 .claim("product_scopes", List.of("agenticorcha"))

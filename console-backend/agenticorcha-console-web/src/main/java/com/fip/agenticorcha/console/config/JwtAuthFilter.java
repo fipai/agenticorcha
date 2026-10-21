@@ -112,6 +112,17 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     "token_type must be access, got: " + tokenType);
         }
 
+        String principalType = jwt.getClaimAsString("principal_type");
+        String userId = jwt.getClaimAsString("user_id");
+        String serviceName = jwt.getClaimAsString("service_name");
+        if (!"user".equals(principalType)
+                || userId == null
+                || userId.isBlank()
+                || (serviceName != null && !serviceName.isBlank())) {
+            throw new BizException(ErrorCode.AUTH_FORBIDDEN,
+                    "a valid user principal is required");
+        }
+
         List<String> scopes = jwt.getClaimAsStringList("product_scopes");
         if (scopes == null || !scopes.contains(PRODUCT_SCOPE_REQUIRED)) {
             throw new BizException(ErrorCode.AUTH_FORBIDDEN,

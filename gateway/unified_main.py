@@ -26,6 +26,7 @@ from yaml import safe_load
 from shared.llm_util import LlmUtil
 from gateway.skill_handle import SkillDescriptionService
 from gateway.unified_gateway import UnifiedGateway
+from gateway.identity_claims import validate_principal_claims
 from gateway.middleware_ops import (
     MetricsMiddleware,
     RequestIdMiddleware,
@@ -440,6 +441,13 @@ class _AuthMiddleware(BaseHTTPMiddleware):
                         {"error": "unauthorized", "detail": "token_type must be access"},
                         status_code=401,
                     )
+                try:
+                    identity = validate_principal_claims(payload)
+                except ValueError as exc:
+                    return JSONResponse(
+                        {"error": "forbidden", "detail": str(exc)},
+                        status_code=403,
+                    )
                 if tenant_id is None:
                     return JSONResponse(
                         {"error": "unauthorized", "detail": "tenant_id is required"},
@@ -453,10 +461,12 @@ class _AuthMiddleware(BaseHTTPMiddleware):
 
                 request.state.principal = {
                     "auth_mode": "jwt",
+                    "principal_type": identity["principal_type"],
+                    "service_name": identity["service_name"],
                     "subject": payload.get("user_id") or payload.get("sub"),
                     "tenant_id": tenant_id,
-                    "roles": roles,
-                    "platform_roles": platform_roles,
+                    "roles": identity["roles"],
+                    "platform_roles": identity["platform_roles"],
                     "product_scopes": product_scopes,
                     "raw": payload,
                 }
