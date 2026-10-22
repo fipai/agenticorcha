@@ -43,3 +43,15 @@ def validate_principal_claims(payload: dict[str, Any]) -> dict[str, Any]:
         "roles": roles,
         "platform_roles": platform_roles,
     }
+
+
+def validate_tenant_context(payload: dict[str, Any], tenant_header: str | None) -> str:
+    """Require the explicit tenant header to match the JWT tenant claim."""
+    tenant_id = payload.get("tenant_id") or payload.get("tid")
+    if tenant_id is None or not str(tenant_id).strip():
+        raise ValueError("tenant_id is required")
+    if tenant_header is None or not tenant_header.strip():
+        raise ValueError("X-Tenant-Id header is required")
+    if tenant_header != str(tenant_id):
+        raise ValueError("X-Tenant-Id header does not match tenant_id")
+    return str(tenant_id)

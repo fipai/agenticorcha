@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import unittest
 
-from gateway.identity_claims import validate_principal_claims
+from gateway.identity_claims import (
+    validate_principal_claims,
+    validate_tenant_context,
+)
 
 
 class TestGatewayIdentityClaims(unittest.TestCase):
@@ -59,6 +62,18 @@ class TestGatewayIdentityClaims(unittest.TestCase):
                     "platform_roles": [],
                 }
             )
+
+    def test_tenant_header_must_match_jwt_tenant(self) -> None:
+        self.assertEqual(
+            validate_tenant_context({"tenant_id": 42}, "42"),
+            "42",
+        )
+
+    def test_missing_or_mismatched_tenant_header_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            validate_tenant_context({"tenant_id": 42}, None)
+        with self.assertRaises(ValueError):
+            validate_tenant_context({"tenant_id": 42}, "99")
 
 
 if __name__ == "__main__":
