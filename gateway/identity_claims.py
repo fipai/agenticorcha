@@ -5,6 +5,13 @@ from __future__ import annotations
 from typing import Any
 
 
+def require_verified_jwt_payload(payload: dict[str, Any] | None) -> dict[str, Any]:
+    """Make a failed JWT verification terminal for Bearer requests."""
+    if not isinstance(payload, dict):
+        raise ValueError("invalid or expired token")
+    return payload
+
+
 def validate_principal_claims(payload: dict[str, Any]) -> dict[str, Any]:
     """Validate mutually exclusive user and service principal claims.
 

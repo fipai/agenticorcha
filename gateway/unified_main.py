@@ -26,7 +26,11 @@ from yaml import safe_load
 from shared.llm_util import LlmUtil
 from gateway.skill_handle import SkillDescriptionService
 from gateway.unified_gateway import UnifiedGateway
-from gateway.identity_claims import validate_principal_claims, validate_tenant_context
+from gateway.identity_claims import (
+    require_verified_jwt_payload,
+    validate_principal_claims,
+    validate_tenant_context,
+)
 from gateway.middleware_ops import (
     MetricsMiddleware,
     RequestIdMiddleware,
@@ -428,7 +432,14 @@ class _AuthMiddleware(BaseHTTPMiddleware):
         if auth_header.lower().startswith("bearer "):
             token = auth_header.split(" ", 1)[1].strip()
             payload = await _verify_jwt_token(token)
-            if payload:
+            try:
+                payload = require_verified_jwt_payload(payload)
+            except ValueError:
+                return JSONResponse(
+                    {"error": "unauthorized", "detail": "invalid or expired token"},
+                    status_code=401,
+                )
+            else:
                 # Account-specific authorization contract.
                 token_type = payload.get("token_type")
                 product_scopes = payload.get("product_scopes") if isinstance(payload.get("product_scopes"), list) else []
