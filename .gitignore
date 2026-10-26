@@ -69,3 +69,6 @@ dist/
 
 # Local implementation worktrees
 .worktrees/
+
+# local postgres data
+docker/postgres/pgdata/
