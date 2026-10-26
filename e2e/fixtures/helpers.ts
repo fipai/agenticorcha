@@ -41,6 +41,10 @@ export function baseFor(kind: 'user' | 'admin'): string {
  * 探测 admin SPA 真实端口 — Vite 3001 占用时落到 3002/3003。
  * 同时验证返回内容是 orcha console-frontend,不是其他项目(reader-agent 等)
  * 占着 3001 的同源 Vite — 通过页面里是否有 "智能体" 导航来区分。
+ *
+ * 注意: Playwright request context 在"连接被拒"(端口没监听)时是 **抛异常**,
+ * 不是返回非 2xx 响应。所以每个端口的探测都必须单独 try/catch ——
+ * 否则第一个没监听的端口就把整个 resolve 打断(E2E-04/05/09 曾因此全红)。
  */
 let _adminSpaCache: string | null = null
 export async function resolveAdminSpa(req: typeof pwRequest): Promise<string> {
@@ -48,14 +52,23 @@ export async function resolveAdminSpa(req: typeof pwRequest): Promise<string> {
   if (_adminSpaCache) return _adminSpaCache
   const ctx = await req.newContext()
   try {
-    for (const port of [3002, 3001, 3003]) {
+    // 3001 是 vite.config.js 的默认端口,优先探它;被占用时 Vite 才会 fallback 到 3002+
+    for (const port of [3001, 3002, 3003]) {
       // 先看 /admin/ 200,再 fetch SPA HTML 验证是 orcha
-      const r = await ctx.get(`http://localhost:${port}/admin/`, { timeout: 2_000 })
+      let r
+      try {
+        r = await ctx.get(`http://localhost:${port}/admin/`, { timeout: 2_000 })
+      } catch {
+        continue // 端口没监听
+      }
       if (!r.ok()) continue
-      const html = await r.text()
-      // 或cha Vite 模板带 vite client + /src/main.jsx;reader-agent 不带.
-      // 更稳的检测 — 通过 SPA 运行时 DOM (依赖 React Router):访问 /admin/api/v1/me 应 200
-      const meR = await ctx.get(`http://localhost:${port}/api/v1/me`, { timeout: 2_000 })
+      // 更稳的检测 — 通过 SPA 运行时 DOM (依赖 React Router):访问 /api/v1/me 应 200
+      let meR
+      try {
+        meR = await ctx.get(`http://localhost:${port}/api/v1/me`, { timeout: 2_000 })
+      } catch {
+        continue
+      }
       if (meR.ok()) {
         _adminSpaCache = `http://localhost:${port}`
         return _adminSpaCache
