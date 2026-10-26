@@ -61,8 +61,20 @@ class ErrorCodeTest {
     }
 
     @Test
-    void codeCountIs8() {
-        assertThat(ErrorCode.values()).hasSize(8);
+    void tenantHeaderRequiredIs400() {
+        assertThat(ErrorCode.TENANT_HEADER_REQUIRED.getHttpStatus()).isEqualTo(400);
+        assertThat(ErrorCode.TENANT_HEADER_REQUIRED.getCode()).isEqualTo("TENANT_HEADER_REQUIRED");
+    }
+
+    @Test
+    void tenantMismatchIs403() {
+        assertThat(ErrorCode.TENANT_MISMATCH.getHttpStatus()).isEqualTo(403);
+        assertThat(ErrorCode.TENANT_MISMATCH.getCode()).isEqualTo("TENANT_MISMATCH");
+    }
+
+    @Test
+    void codeCountIs10() {
+        assertThat(ErrorCode.values()).hasSize(10);
     }
 
     @Test

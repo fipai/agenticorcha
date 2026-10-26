@@ -112,6 +112,19 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     "token_type must be access, got: " + tokenType);
         }
 
+        // 控制台只服务自然人用户:服务主体(service principal)没有 user 身份,
+        // 不能借服务 token 进管理面。
+        String principalType = jwt.getClaimAsString("principal_type");
+        String userId = jwt.getClaimAsString("user_id");
+        String serviceName = jwt.getClaimAsString("service_name");
+        if (!"user".equals(principalType)
+                || userId == null
+                || userId.isBlank()
+                || (serviceName != null && !serviceName.isBlank())) {
+            throw new BizException(ErrorCode.AUTH_FORBIDDEN,
+                    "a valid user principal is required");
+        }
+
         List<String> scopes = jwt.getClaimAsStringList("product_scopes");
         if (scopes == null || !scopes.contains(PRODUCT_SCOPE_REQUIRED)) {
             throw new BizException(ErrorCode.AUTH_FORBIDDEN,
@@ -125,15 +138,15 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         }
 
         String headerTenantId = request.getHeader(TENANT_ID_HEADER);
-        if (headerTenantId == null) {
-            // Phase 5.A cookie SSO: 浏览器自动带 fip_access_token 但前端不会主动
-            // set X-Tenant-Id。header 缺失时 fallback 到 JWT 自己声明的 tenant_id
-            // (JWT 已经过签名校验, 信任的是 token 不是 client 传值, 跟原先
-            // "header 必须跟 token 一致" 是同一回事 — 只是允许 header 缺失)。
-            headerTenantId = tenantId;
+        if (headerTenantId == null || headerTenantId.isBlank()) {
+            // 契约口径（08Contract/ARCHITECTURE.md §7.3）：缺 header 是"客户端没给
+            // 租户上下文"，属于可自纠的 400，不是"身份没权限"的 403。
+            // 前端从已验签的 JWT 里解出 tenant_id 并主动带上该 header。
+            throw new BizException(ErrorCode.TENANT_HEADER_REQUIRED,
+                    "X-Tenant-Id header required for protected API");
         }
         if (!headerTenantId.equals(tenantId)) {
-            throw new BizException(ErrorCode.AUTH_FORBIDDEN,
+            throw new BizException(ErrorCode.TENANT_MISMATCH,
                     "X-Tenant-Id header mismatch with JWT tenant_id");
         }
 

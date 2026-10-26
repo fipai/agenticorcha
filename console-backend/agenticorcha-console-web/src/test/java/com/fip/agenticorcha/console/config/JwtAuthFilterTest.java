@@ -156,7 +156,7 @@ class JwtAuthFilterTest {
     }
 
     @Test
-    @DisplayName("§6 X-Tenant-Id mismatch → 403 AUTH_FORBIDDEN")
+    @DisplayName("§7 X-Tenant-Id mismatch → 403 TENANT_MISMATCH")
     void tenantIdHeaderMismatchRejected() throws Exception {
         Jwt jwt = validAccessJwt();
         filter = filterWith(c -> jwt, AuthMode.JWT);
@@ -168,7 +168,7 @@ class JwtAuthFilterTest {
         filter.doFilter(req, resp, chain);
 
         assertThat(resp.getStatus()).isEqualTo(403);
-        assertThat(errorCode(resp)).isEqualTo("AUTH_FORBIDDEN");
+        assertThat(errorCode(resp)).isEqualTo("TENANT_MISMATCH");
         assertThat(errorMessage(resp)).contains("X-Tenant-Id");
     }
 
@@ -190,7 +190,7 @@ class JwtAuthFilterTest {
     }
 
     @Test
-    @DisplayName("§6 X-Tenant-Id header missing → 403 AUTH_FORBIDDEN")
+    @DisplayName("§7 X-Tenant-Id header missing → 400 TENANT_HEADER_REQUIRED")
     void tenantIdHeaderMissingRejected() throws Exception {
         Jwt jwt = validAccessJwt();
         filter = filterWith(c -> jwt, AuthMode.JWT);
@@ -201,8 +201,27 @@ class JwtAuthFilterTest {
         MockHttpServletResponse resp = new MockHttpServletResponse();
         filter.doFilter(req, resp, chain);
 
+        assertThat(resp.getStatus()).isEqualTo(400);
+        assertThat(errorCode(resp)).isEqualTo("TENANT_HEADER_REQUIRED");
+    }
+
+    @Test
+    @DisplayName("§22 service principal → 403 AUTH_FORBIDDEN (控制台只服务自然人)")
+    void servicePrincipalRejected() throws Exception {
+        Jwt serviceJwt = baseJwt(c -> c.claim("principal_type", "service")
+                .claim("service_name", "bizgen")
+                .claim("user_id", null));
+        filter = filterWith(c -> serviceJwt, AuthMode.JWT);
+
+        MockHttpServletRequest req = new MockHttpServletRequest("GET", "/api/v1/users");
+        req.addHeader("Authorization", "Bearer tok");
+        req.addHeader("X-Tenant-Id", "t-1");
+        MockHttpServletResponse resp = new MockHttpServletResponse();
+        filter.doFilter(req, resp, chain);
+
         assertThat(resp.getStatus()).isEqualTo(403);
         assertThat(errorCode(resp)).isEqualTo("AUTH_FORBIDDEN");
+        assertThat(chain.invoked).isFalse();
     }
 
     @Test
@@ -272,6 +291,7 @@ class JwtAuthFilterTest {
                 .claim("aud", "fip-api")
                 .claim("token_type", "access")
                 .claim("jti", "test-jti")
+                .claim("principal_type", "user")
                 .claim("user_id", "u-1")
                 .claim("tenant_id", "t-1")
                 .claim("product_scopes", List.of("agenticorcha"))
