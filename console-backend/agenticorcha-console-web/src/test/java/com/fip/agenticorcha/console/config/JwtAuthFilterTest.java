@@ -190,8 +190,8 @@ class JwtAuthFilterTest {
     }
 
     @Test
-    @DisplayName("§7 X-Tenant-Id header missing → 400 TENANT_HEADER_REQUIRED")
-    void tenantIdHeaderMissingRejected() throws Exception {
+    @DisplayName("§7 X-Tenant-Id header missing → cookie SSO 有意偏离:用 JWT 里的 tenant_id")
+    void tenantIdHeaderMissingFallsBackToJwtTenant() throws Exception {
         Jwt jwt = validAccessJwt();
         filter = filterWith(c -> jwt, AuthMode.JWT);
 
@@ -201,8 +201,12 @@ class JwtAuthFilterTest {
         MockHttpServletResponse resp = new MockHttpServletResponse();
         filter.doFilter(req, resp, chain);
 
-        assertThat(resp.getStatus()).isEqualTo(400);
-        assertThat(errorCode(resp)).isEqualTo("TENANT_HEADER_REQUIRED");
+        // 控制台走 cookie SSO，header 缺失不报错；租户取自已验签的 token。
+        assertThat(chain.invoked).isTrue();
+        assertThat(resp.getStatus()).isEqualTo(200);
+        UserPrincipal p = (UserPrincipal) SecurityContextHolder.getContext()
+                .getAuthentication().getPrincipal();
+        assertThat(p.tenantId()).isEqualTo("t-1");
     }
 
     @Test

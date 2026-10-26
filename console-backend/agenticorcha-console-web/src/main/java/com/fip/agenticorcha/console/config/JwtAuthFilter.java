@@ -139,11 +139,12 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         String headerTenantId = request.getHeader(TENANT_ID_HEADER);
         if (headerTenantId == null || headerTenantId.isBlank()) {
-            // 契约口径（08Contract/ARCHITECTURE.md §7.3）：缺 header 是"客户端没给
-            // 租户上下文"，属于可自纠的 400，不是"身份没权限"的 403。
-            // 前端从已验签的 JWT 里解出 tenant_id 并主动带上该 header。
-            throw new BizException(ErrorCode.TENANT_HEADER_REQUIRED,
-                    "X-Tenant-Id header required for protected API");
+            // 控制台走 cookie SSO（fip_access_token 是 HttpOnly，浏览器自动带，
+            // SPA 读不到 JWT，也就无从自己拼 X-Tenant-Id）—— 缺 header 时用
+            // JWT 自己声明的 tenant_id（token 已验签，信任的是 token 不是客户端传值）。
+            // 这是对 08Contract/ARCHITECTURE.md §7.3「缺 header → 400」的有意偏离，
+            // 已在 docs/ARCHITECTURE.md §17 记录。
+            headerTenantId = tenantId;
         }
         if (!headerTenantId.equals(tenantId)) {
             throw new BizException(ErrorCode.TENANT_MISMATCH,

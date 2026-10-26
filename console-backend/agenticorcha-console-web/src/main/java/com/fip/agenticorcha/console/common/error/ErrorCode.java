@@ -10,9 +10,8 @@ public enum ErrorCode {
     VALIDATION_ERROR(400, "VALIDATION_ERROR", "Parameter validation failed"),
     AUTH_INVALID_TOKEN(401, "AUTH_INVALID_TOKEN", "Token is invalid or expired"),
     AUTH_FORBIDDEN(403, "AUTH_FORBIDDEN", "Access denied"),
-    // 契约口径（08Contract/ARCHITECTURE.md §7.3）：缺 tenant header 是"客户端没给
-    // 上下文"→ 400；header 与 JWT 不一致才是"身份没权限"→ 403。
-    TENANT_HEADER_REQUIRED(400, "TENANT_HEADER_REQUIRED", "X-Tenant-Id header required for protected API"),
+    // 契约口径（08Contract/ARCHITECTURE.md §7.3）：header 与 JWT 不一致是"身份没权限"
+    // → 403，且用独立机器码让调用方能区分"换租户"与"没角色"。
     TENANT_MISMATCH(403, "TENANT_MISMATCH", "X-Tenant-Id header mismatch with JWT tenant_id"),
     RESOURCE_NOT_FOUND(404, "RESOURCE_NOT_FOUND", "Resource not found"),
     RESOURCE_CONFLICT(409, "RESOURCE_CONFLICT", "Resource conflict"),
