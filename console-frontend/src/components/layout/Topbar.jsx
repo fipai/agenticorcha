@@ -31,7 +31,13 @@ export default function Topbar() {
   return (
     <header className="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between flex-shrink-0">
       <div className="flex items-center gap-3">
-        <span className="inline-block w-1 h-6 bg-brand-500 rounded" />
+        <img
+          src={`${import.meta.env.BASE_URL}branding/agenticorcha-logomark.svg`}
+          alt=""
+          width={32}
+          height={32}
+          className="w-8 h-8 rounded-lg"
+        />
         <span className="text-lg font-semibold tracking-tight">AgenticOrcha</span>
         <span className="text-xs bg-brand-50 text-brand-700 border border-brand-100 px-2 py-0.5 rounded font-semibold">Console</span>
       </div>
