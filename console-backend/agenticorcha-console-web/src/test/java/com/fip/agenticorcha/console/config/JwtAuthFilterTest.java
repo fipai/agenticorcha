@@ -190,8 +190,28 @@ class JwtAuthFilterTest {
     }
 
     @Test
-    @DisplayName("§7 X-Tenant-Id header missing → cookie SSO 有意偏离:用 JWT 里的 tenant_id")
-    void tenantIdHeaderMissingFallsBackToJwtTenant() throws Exception {
+    @DisplayName("§7 cookie SSO 缺 X-Tenant-Id → 回退用 JWT 里的 tenant_id(有意偏离 §7.3)")
+    void tenantIdHeaderMissingFallsBackToJwtTenantForCookieSso() throws Exception {
+        Jwt jwt = validAccessJwt();
+        filter = filterWith(c -> jwt, AuthMode.JWT);
+
+        MockHttpServletRequest req = new MockHttpServletRequest("GET", "/api/v1/users");
+        // 浏览器 SSO:fip_access_token 是 HttpOnly,SPA 读不到,自然也拼不出 X-Tenant-Id
+        req.setCookies(new jakarta.servlet.http.Cookie("fip_access_token", "cookie-tok"));
+        MockHttpServletResponse resp = new MockHttpServletResponse();
+        filter.doFilter(req, resp, chain);
+
+        // 控制台走 cookie SSO,header 缺失不报错;租户取自已验签的 token。
+        assertThat(chain.invoked).isTrue();
+        assertThat(resp.getStatus()).isEqualTo(200);
+        UserPrincipal p = (UserPrincipal) SecurityContextHolder.getContext()
+                .getAuthentication().getPrincipal();
+        assertThat(p.tenantId()).isEqualTo("t-1");
+    }
+
+    @Test
+    @DisplayName("§6 Bearer 调用缺 X-Tenant-Id → 403 AUTH_FORBIDDEN(程序化调用必须显式声明租户)")
+    void tenantIdHeaderMissingIsRejectedForBearerCaller() throws Exception {
         Jwt jwt = validAccessJwt();
         filter = filterWith(c -> jwt, AuthMode.JWT);
 
@@ -201,21 +221,21 @@ class JwtAuthFilterTest {
         MockHttpServletResponse resp = new MockHttpServletResponse();
         filter.doFilter(req, resp, chain);
 
-        // 控制台走 cookie SSO，header 缺失不报错；租户取自已验签的 token。
-        assertThat(chain.invoked).isTrue();
-        assertThat(resp.getStatus()).isEqualTo(200);
-        UserPrincipal p = (UserPrincipal) SecurityContextHolder.getContext()
-                .getAuthentication().getPrincipal();
-        assertThat(p.tenantId()).isEqualTo("t-1");
+        assertThat(chain.invoked).isFalse();
+        assertThat(resp.getStatus()).isEqualTo(403);
+        assertThat(errorCode(resp)).isEqualTo("AUTH_FORBIDDEN");
+        assertThat(errorMessage(resp)).contains("X-Tenant-Id");
     }
 
     @Test
     @DisplayName("§22 service principal → 403 AUTH_FORBIDDEN (控制台只服务自然人)")
     void servicePrincipalRejected() throws Exception {
-        Jwt serviceJwt = baseJwt(c -> c.claim("principal_type", "service")
-                .claim("service_name", "bizgen")
-                .claim("user_id", null));
-        filter = filterWith(c -> serviceJwt, AuthMode.JWT);
+        Jwt jwt = baseJwt(c -> c
+                .claim("principal_type", "service")
+                .claim("service_name", "decisionops")
+                .claim("user_id", null)
+                .claim("roles", List.of()));
+        filter = filterWith(c -> jwt, AuthMode.JWT);
 
         MockHttpServletRequest req = new MockHttpServletRequest("GET", "/api/v1/users");
         req.addHeader("Authorization", "Bearer tok");
@@ -225,6 +245,28 @@ class JwtAuthFilterTest {
 
         assertThat(resp.getStatus()).isEqualTo(403);
         assertThat(errorCode(resp)).isEqualTo("AUTH_FORBIDDEN");
+        assertThat(errorMessage(resp)).contains("user principal");
+        assertThat(chain.invoked).isFalse();
+    }
+
+    @Test
+    @DisplayName("user principal requires user_id and no service_name")
+    void malformedUserPrincipalRejected() throws Exception {
+        Jwt jwt = baseJwt(c -> c
+                .claim("principal_type", "user")
+                .claim("service_name", "decisionops")
+                .claim("user_id", null));
+        filter = filterWith(c -> jwt, AuthMode.JWT);
+
+        MockHttpServletRequest req = new MockHttpServletRequest("GET", "/api/v1/users");
+        req.addHeader("Authorization", "Bearer tok");
+        req.addHeader("X-Tenant-Id", "t-1");
+        MockHttpServletResponse resp = new MockHttpServletResponse();
+        filter.doFilter(req, resp, chain);
+
+        assertThat(resp.getStatus()).isEqualTo(403);
+        assertThat(errorCode(resp)).isEqualTo("AUTH_FORBIDDEN");
+        assertThat(errorMessage(resp)).contains("user principal");
         assertThat(chain.invoked).isFalse();
     }
 
@@ -296,6 +338,7 @@ class JwtAuthFilterTest {
                 .claim("token_type", "access")
                 .claim("jti", "test-jti")
                 .claim("principal_type", "user")
+                .claim("service_name", null)
                 .claim("user_id", "u-1")
                 .claim("tenant_id", "t-1")
                 .claim("product_scopes", List.of("agenticorcha"))

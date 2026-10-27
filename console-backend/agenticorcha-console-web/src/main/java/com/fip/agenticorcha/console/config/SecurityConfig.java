@@ -40,7 +40,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    private static final String[] PUBLIC_PATHS = {
+    static final String[] PUBLIC_PATHS = {
             "/health",
             "/ready",
             "/v3/api-docs",
@@ -51,11 +51,6 @@ public class SecurityConfig {
             "/actuator/health/**",
             "/actuator/info",
             "/actuator/prometheus",
-            // LegacyCompatController — dev-only stubs for the ruoyi-style
-            // permission boot path. See LegacyCompatController javadoc.
-            "/login",
-            "/getRouters",
-            "/api/admin/v1/permission/list/check"
     };
 
     private final TraceIdFilter traceIdFilter;

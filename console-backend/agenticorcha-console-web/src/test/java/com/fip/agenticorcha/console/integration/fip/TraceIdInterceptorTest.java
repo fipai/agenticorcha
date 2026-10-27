@@ -66,4 +66,22 @@ class TraceIdInterceptorTest {
 
         assertThat(headers.getFirst(TraceIdInterceptor.HEADER_REQUEST_ID)).isNull();
     }
+
+    @Test
+    void propagatesCorrelationHeaderAlongsideLegacyRequestId() throws Exception {
+        MDC.put(TraceIdInterceptor.MDC_KEY_REQUEST_ID, "corr-xyz");
+
+        ClientHttpRequest request = mock(ClientHttpRequest.class);
+        HttpHeaders headers = new HttpHeaders();
+        when(request.getHeaders()).thenReturn(headers);
+        ClientHttpResponse expected = mock(ClientHttpResponse.class);
+        when(expected.getBody()).thenReturn(new ByteArrayInputStream(new byte[0]));
+        ClientHttpRequestExecution execution = mock(ClientHttpRequestExecution.class);
+        when(execution.execute(any(), any())).thenReturn(expected);
+
+        interceptor.intercept(request, new byte[0], execution);
+
+        assertThat(headers.getFirst(TraceIdInterceptor.HEADER_CORRELATION_ID)).isEqualTo("corr-xyz");
+        assertThat(headers.getFirst(TraceIdInterceptor.HEADER_REQUEST_ID)).isEqualTo("corr-xyz");
+    }
 }

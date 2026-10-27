@@ -11,6 +11,24 @@ import ArtifactsPage from './pages/ArtifactsPage'
 import TasksPage from './pages/TasksPage'
 import NotificationsPage from './pages/NotificationsPage'
 import LoginPage from './pages/LoginPage'
+import ModulePlaceholderPage from './pages/ModulePlaceholderPage'
+import CapabilitiesAgentsPage from './pages/CapabilitiesAgentsPage'
+import CapabilitiesSkillsPage from './pages/CapabilitiesSkillsPage'
+import CapabilitiesResourcesPage from './pages/CapabilitiesResourcesPage'
+import CapabilitiesModelsPage from './pages/CapabilitiesModelsPage'
+import MonitoringOverviewPage from './pages/MonitoringOverviewPage'
+import MonitoringRunsPage from './pages/MonitoringRunsPage'
+import MonitoringInsightsPage from './pages/MonitoringInsightsPage'
+import MonitoringVersionsPage from './pages/MonitoringVersionsPage'
+import PlatformAuditPage from './pages/PlatformAuditPage'
+import PlatformSettingsPage from './pages/PlatformSettingsPage'
+import TaskDashboardPage from './pages/TaskDashboardPage'
+import TaskDetailPage from './pages/TaskDetailPage'
+import BusinessDeliverablesPage from './pages/BusinessDeliverablesPage'
+import TaskCreatePage from './pages/TaskCreatePage'
+import TaskTriggersPage from './pages/TaskTriggersPage'
+import TaskTemplatesPage from './pages/TaskTemplatesPage'
+import WorkflowBuilderPage from './pages/WorkflowBuilderPage'
 import { useUserStore } from './stores/userStore'
 
 // Phase 5 (Plan B): 启用登录拦截. 未登录用户访问受保护路由 → /login →
@@ -64,15 +82,46 @@ function App() {
             </RequireAuth>
           }
         >
-          <Route index element={<ChatPage />} />
+          <Route index element={<Navigate to="/tasks" replace />} />
+          <Route path="tasks" element={<TaskDashboardPage />} />
+          <Route path="tasks/create" element={<TaskCreatePage />} />
+          <Route path="tasks/triggers" element={<TaskTriggersPage />} />
+          <Route path="tasks/templates" element={<TaskTemplatesPage />} />
+          <Route path="tasks/list" element={<TasksPage />} />
+          <Route path="tasks/deliverables" element={<BusinessDeliverablesPage />} />
+          <Route path="tasks/:taskId" element={<TaskDetailPage />} />
+          <Route path="tasks/reviews" element={<TasksPage initialType="review" />} />
+          <Route path="tasks/workflows" element={<WorkflowBuilderPage />} />
+          <Route path="chat" element={<ChatPage />} />
           <Route path="chat/:convId" element={<ConversationPage />} />
           <Route path="agents" element={<AgentsPage />} />
           <Route path="skills" element={<SkillsPage />} />
           <Route path="resources" element={<ResourcesPage />} />
+          <Route path="capabilities/agents" element={<CapabilitiesAgentsPage />} />
+          <Route path="capabilities/skills" element={<CapabilitiesSkillsPage />} />
+          <Route path="capabilities/resources" element={<CapabilitiesResourcesPage />} />
           <Route path="sessions" element={<SessionsPage />} />
-          <Route path="artifacts" element={<ArtifactsPage />} />
-          <Route path="tasks" element={<TasksPage />} />
+          <Route path="artifacts" element={<BusinessDeliverablesPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="capabilities/models" element={<CapabilitiesModelsPage />} />
+          <Route
+            path="monitor"
+            element={<MonitoringOverviewPage />}
+          />
+          <Route
+            path="monitor/runs"
+            element={<MonitoringRunsPage />}
+          />
+          <Route
+            path="monitor/alerts"
+            element={<MonitoringRunsPage alertsOnly />}
+          />
+          <Route path="monitor/insights" element={<MonitoringInsightsPage />} />
+          <Route path="monitor/versions" element={<MonitoringVersionsPage />} />
+          <Route path="platform/integrations" element={<PlatformSettingsPage mode="integrations" />} />
+          <Route path="platform/notifications" element={<PlatformSettingsPage mode="notifications" />} />
+          <Route path="platform/audit" element={<PlatformAuditPage />} />
+          <Route path="platform/*" element={<ModulePlaceholderPage title="平台管理" description="管理外部系统集成和通知配置。账号、租户和权限由 07Account 统一负责。" />} />
         </Route>
 
         {/* 404 重定向 */}

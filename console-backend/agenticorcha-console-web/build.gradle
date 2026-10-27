@@ -80,8 +80,9 @@ tasks.withType(JavaCompile).configureEach { options.release = 21 }
 tasks.named('test') {
     useJUnitPlatform()
     // 透传 skip.docker.tests：Testcontainers IT 在无 Docker daemon 时优雅跳过
-    if (project.hasProperty('skip.docker.tests')) {
-        systemProperty 'skip.docker.tests', project.property('skip.docker.tests')
+    def skipDockerTests = project.findProperty('skip.docker.tests') ?: System.getProperty('skip.docker.tests')
+    if (skipDockerTests != null) {
+        systemProperty 'skip.docker.tests', skipDockerTests
     }
 }
 

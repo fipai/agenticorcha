@@ -29,12 +29,12 @@
 │ (orcha.fipai.cn)   │   │  http://localhost:8088                      │
 └─────────┬──────────┘   └─────────┬─────────────────┬───────────────┘
           │                        │                 │
-          │ GET 读接口(无 token)   │ X-Internal-Token │ Bearer JWT
+          │ GET 读接口(Bearer JWT)  │ X-Internal-Token │ Bearer JWT
           │                        │ (写接口 + admin) │ (用户请求)
           ▼                        ▼                 ▼
 ┌──────────────────────────────────────────────────────────────────────┐
 │ fip Unified Gateway :9998 (FastAPI, gateway/unified_main.py)         │
-│   - _AuthMiddleware  (AUTH_REQUIRED env 控读)                        │
+│   - _AuthMiddleware  (生产 AUTH_REQUIRED=true)                       │
 │   - _require_internal dependency (写/admin 永远要 X-Internal-Token)  │
 └─────┬──────────────────────────────────────────┬─────────────────────┘
       │ ORM (SQLAlchemy session_scope)            │ httpx 反向代理
@@ -94,9 +94,9 @@ prod 关键差异:
 
 ## 三、对接接口清单(以 fip Unified Gateway :9998 为锚点)
 
-文件:`02AgenticOrcha/gateway/unified_main.py`(1739 行)。所有接口分三类:① 读接口(GET,默认开放)、② 写接口(POST/PUT/DELETE,强制 `X-Internal-Token`)、③ admin 代理(强制 token,转发 :8081)。
+文件:`02AgenticOrcha/gateway/unified_main.py`。所有接口分三类:① 读接口(GET,生产强制 Bearer JWT；仅 health/metrics/OpenAPI 绕过)、② 写接口(POST/PUT/DELETE,强制 `X-Internal-Token`)、③ admin 代理(强制 token,转发 :8081)。
 
-### 3.1 读接口(GET)— 默认开放,`AUTH_REQUIRED=true` 时强制鉴权
+### 3.1 读接口(GET)— 开发环境可通过 `AUTH_REQUIRED=false` 兼容匿名，生产必须 `AUTH_REQUIRED=true`
 
 | 路径 | 用途 | Console 客户端 | 返回 schema |
 |------|------|----------------|-------------|

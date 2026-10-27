@@ -17,6 +17,15 @@ npm run build
 
 访问 http://localhost:3000
 
+## 统一产品结构
+
+前端是 AgenticOrcha 唯一的用户入口，按任务优先组织四个业务模块：
+
+- 任务中心：任务看板、我的任务、审核、模板、触发调度、流程编排
+- 能力配置：智能体、技能、资源、模型与通道
+- 执行监控：执行总览、运行记录、异常告警、业务效果、版本发布
+- 平台管理：集成、通知、业务审计；账号、租户和权限跳转到 `07Account`
+
 ## 项目结构
 
 ```
@@ -27,6 +36,7 @@ frontend/
 │   │   ├── chat/          # 聊天相关组件
 │   │   └── layout/        # 布局组件
 │   ├── pages/             # 页面组件
+│   ├── app/               # 统一路由和菜单配置
 │   ├── hooks/             # 自定义 Hooks
 │   ├── services/          # API 服务
 │   ├── stores/            # Zustand 状态
@@ -43,6 +53,7 @@ frontend/
 VITE_UNIFIED_URL=http://localhost:9998
 VITE_AGENT_URL=http://localhost:8080
 VITE_DIRECTLLM_URL=http://localhost:7998
+VITE_ACCOUNT_CENTER_URL=https://home.fipai.cn/account
 ```
 
 ## 技术栈

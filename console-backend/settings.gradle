@@ -6,3 +6,17 @@ rootProject.name = 'agenticorcha-console-service'
 include 'common'
 include 'core'
 include 'agenticorcha-console-web'
+
+// 构建产物移出 iCloud 同步目录。
+// 本仓库在 ~/Documents 下（iCloud 同步），构建产物里会冒出 "Foo 2.class" 冲突副本，
+// 污染测试执行（NoClassDefFoundError: ...Test 2）且会被 iCloud 还原，删不干净。
+// 容器内构建路径 /workspace 不匹配这段判断，Dockerfile 的 COPY 路径不受影响。
+def userHome = System.getProperty('user.home')
+def documentsDir = new File(userHome, 'Documents').canonicalPath
+def rootPath = rootDir.canonicalPath
+if (rootPath.startsWith(documentsDir + File.separator)) {
+    def rel = rootPath.substring(documentsDir.length() + 1).replace(File.separator, '-')
+    gradle.beforeProject { p ->
+        p.layout.buildDirectory = new File(userHome, ".gradle-build/agenticorcha/${rel}/${p.name}")
+    }
+}

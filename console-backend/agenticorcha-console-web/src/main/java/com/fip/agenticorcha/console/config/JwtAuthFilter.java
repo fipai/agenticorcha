@@ -72,12 +72,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             return;
         }
 
-        String token = extractBearer(request);
-        if (token == null) {
+        ExtractedToken extracted = extractToken(request);
+        if (extracted == null) {
             // No token: leave context empty; Spring Security entry point will return 401.
             chain.doFilter(request, response);
             return;
         }
+        String token = extracted.token();
 
         Jwt jwt;
         try {
@@ -91,7 +92,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         }
 
         try {
-            validateBusinessClaims(request, jwt);
+            validateBusinessClaims(request, jwt, extracted.fromCookie());
         } catch (BizException ex) {
             SecurityContextHolder.clearContext();
             ErrorResponse.of(request, ex.getCode(), ex.getMessage()).writeTo(response);
@@ -105,7 +106,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         chain.doFilter(request, response);
     }
 
-    private void validateBusinessClaims(HttpServletRequest request, Jwt jwt) {
+    private void validateBusinessClaims(HttpServletRequest request, Jwt jwt, boolean fromCookie) {
         String tokenType = jwt.getClaimAsString("token_type");
         if (!TOKEN_TYPE_ACCESS.equals(tokenType)) {
             throw new BizException(ErrorCode.AUTH_INVALID_TOKEN,
@@ -139,12 +140,18 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         String headerTenantId = request.getHeader(TENANT_ID_HEADER);
         if (headerTenantId == null || headerTenantId.isBlank()) {
-            // 控制台走 cookie SSO（fip_access_token 是 HttpOnly，浏览器自动带，
-            // SPA 读不到 JWT，也就无从自己拼 X-Tenant-Id）—— 缺 header 时用
-            // JWT 自己声明的 tenant_id（token 已验签，信任的是 token 不是客户端传值）。
-            // 这是对 08Contract/ARCHITECTURE.md §7.3「缺 header → 400」的有意偏离，
-            // 已在 docs/ARCHITECTURE.md §17 记录。
-            headerTenantId = tenantId;
+            if (fromCookie) {
+                // 控制台走 cookie SSO（fip_access_token 是 HttpOnly，浏览器自动带，
+                // SPA 读不到 JWT，也就无从自己拼 X-Tenant-Id）—— 缺 header 时用
+                // JWT 自己声明的 tenant_id（token 已验签，信任的是 token 不是客户端传值）。
+                // 这是对 08Contract/ARCHITECTURE.md §7.3「缺 header → 400」的有意偏离，
+                // 已在 docs/ARCHITECTURE.md §17 记录。
+                headerTenantId = tenantId;
+            } else {
+                // 程序化调用（Authorization: Bearer）必须显式声明租户上下文。
+                throw new BizException(ErrorCode.AUTH_FORBIDDEN,
+                        "X-Tenant-Id header required for protected API");
+            }
         }
         if (!headerTenantId.equals(tenantId)) {
             throw new BizException(ErrorCode.TENANT_MISMATCH,
@@ -162,7 +169,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         }
     }
 
-    private static String extractBearer(HttpServletRequest request) {
+    /** token 来源：Bearer 头 or cookie。cookie 来源走浏览器 SSO,租户头可回退。 */
+    private record ExtractedToken(String token, boolean fromCookie) {}
+
+    private static ExtractedToken extractToken(HttpServletRequest request) {
         // Phase 5.A: 跨子域 cookie SSO. 07Account 已经在 Set-Cookie 里下发了
         // fip_access_token=...; Domain=.fipai.cn, 浏览器自动带, 但 Java Servlet
         // 不会自动把 cookie 转成 Authorization header. 跟 Python 那边的
@@ -172,13 +182,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         String header = request.getHeader("Authorization");
         if (header != null && header.regionMatches(true, 0, "Bearer ", 0, 7)) {
             String token = header.substring(7).trim();
-            if (!token.isEmpty()) return token;
+            if (!token.isEmpty()) return new ExtractedToken(token, false);
         }
         if (request.getCookies() != null) {
             for (jakarta.servlet.http.Cookie c : request.getCookies()) {
                 if ("fip_access_token".equals(c.getName())) {
                     String v = c.getValue();
-                    return (v == null || v.isEmpty()) ? null : v;
+                    return (v == null || v.isEmpty()) ? null : new ExtractedToken(v, true);
                 }
             }
         }

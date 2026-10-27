@@ -26,6 +26,11 @@ from yaml import safe_load
 from shared.llm_util import LlmUtil
 from gateway.skill_handle import SkillDescriptionService
 from gateway.unified_gateway import UnifiedGateway
+from gateway.identity_claims import (
+    require_verified_jwt_payload,
+    validate_principal_claims,
+    validate_tenant_context,
+)
 from gateway.middleware_ops import (
     MetricsMiddleware,
     RequestIdMiddleware,
@@ -427,10 +432,16 @@ class _AuthMiddleware(BaseHTTPMiddleware):
         if auth_header.lower().startswith("bearer "):
             token = auth_header.split(" ", 1)[1].strip()
             payload = await _verify_jwt_token(token)
-            if payload:
+            try:
+                payload = require_verified_jwt_payload(payload)
+            except ValueError:
+                return JSONResponse(
+                    {"error": "unauthorized", "detail": "invalid or expired token"},
+                    status_code=401,
+                )
+            else:
                 # Account-specific authorization contract.
                 token_type = payload.get("token_type")
-                tenant_id = payload.get("tenant_id") or payload.get("tid")
                 product_scopes = payload.get("product_scopes") if isinstance(payload.get("product_scopes"), list) else []
                 roles = payload.get("roles") if isinstance(payload.get("roles"), list) else []
                 platform_roles = payload.get("platform_roles") if isinstance(payload.get("platform_roles"), list) else []
@@ -440,10 +451,15 @@ class _AuthMiddleware(BaseHTTPMiddleware):
                         {"error": "unauthorized", "detail": "token_type must be access"},
                         status_code=401,
                     )
-                if tenant_id is None:
+                try:
+                    identity = validate_principal_claims(payload)
+                    tenant_id = validate_tenant_context(
+                        payload, request.headers.get("X-Tenant-Id")
+                    )
+                except ValueError as exc:
                     return JSONResponse(
-                        {"error": "unauthorized", "detail": "tenant_id is required"},
-                        status_code=401,
+                        {"error": "forbidden", "detail": str(exc)},
+                        status_code=403,
                     )
                 if "agenticorcha" not in product_scopes and os.getenv("AUTH_REQUIRED", "false").lower() == "true":
                     return JSONResponse(
@@ -453,10 +469,12 @@ class _AuthMiddleware(BaseHTTPMiddleware):
 
                 request.state.principal = {
                     "auth_mode": "jwt",
+                    "principal_type": identity["principal_type"],
+                    "service_name": identity["service_name"],
                     "subject": payload.get("user_id") or payload.get("sub"),
                     "tenant_id": tenant_id,
-                    "roles": roles,
-                    "platform_roles": platform_roles,
+                    "roles": identity["roles"],
+                    "platform_roles": identity["platform_roles"],
                     "product_scopes": product_scopes,
                     "raw": payload,
                 }

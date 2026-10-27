@@ -72,20 +72,17 @@ class RuntimeOverviewControllerWireMockTest {
     }
 
     @Test
-    void overviewReturnsAggregateAndHealthChecks() throws Exception {
+    void overviewReturnsTaskFactsWithoutDemoHealthChecks() throws Exception {
         MvcResult result = mvc.perform(get("/api/v1/runtime/overview"))
                 .andExpect(status().isOk())
                 .andReturn();
 
         JsonNode body = mapper.readTree(result.getResponse().getContentAsString());
-        assertThat(body.get("instanceTotal").asInt()).isEqualTo(3);
-        assertThat(body.get("instanceOnline").asInt()).isEqualTo(3);
-        assertThat(body.get("qps").asDouble()).isGreaterThan(0);
-        assertThat(body.get("p95LatencyMs").asLong()).isPositive();
-        assertThat(body.get("p99LatencyMs").asLong()).isPositive();
-        assertThat(body.get("requestCount24h").asLong()).isPositive();
-        assertThat(body.get("checks")).hasSize(3);
-        assertThat(body.get("checks").get(0).get("status").asText()).isEqualTo("UP");
+        assertThat(body.get("running").asInt()).isZero();
+        assertThat(body.get("queued").asInt()).isZero();
+        assertThat(body.get("completedToday").asInt()).isZero();
+        assertThat(body.get("successRate").asDouble()).isEqualTo(0.0);
+        assertThat(body.get("checks")).isEmpty();
     }
 
     @Test
@@ -100,16 +97,13 @@ class RuntimeOverviewControllerWireMockTest {
     }
 
     @Test
-    void overviewIncludesThreeNamedHealthChecks() throws Exception {
+    void overviewDoesNotClaimUnavailableDependencyHealth() throws Exception {
         MvcResult result = mvc.perform(get("/api/v1/runtime/overview"))
                 .andExpect(status().isOk())
                 .andReturn();
 
         JsonNode body = mapper.readTree(result.getResponse().getContentAsString());
         JsonNode checks = body.get("checks");
-        assertThat(checks).hasSize(3);
-        assertThat(checks.get(0).get("name").asText()).isEqualTo("postgres");
-        assertThat(checks.get(1).get("name").asText()).isEqualTo("redis");
-        assertThat(checks.get(2).get("name").asText()).isEqualTo("fip");
+        assertThat(checks).isEmpty();
     }
 }

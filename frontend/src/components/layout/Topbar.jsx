@@ -1,20 +1,11 @@
 import { useLocation, Link } from 'react-router-dom'
 import AvatarMenu from './AvatarMenu'
-
-const pageTitleMap = {
-  '/': '新建对话',
-  '/sessions': '历史对话',
-  '/agents': '智能体',
-  '/skills': '技能',
-  '/resources': '资源',
-  '/artifacts': '产出物',
-  '/tasks': '任务',
-  '/notifications': '通知中心',
-}
+import { findNavigationItem } from '../../app/navigation'
 
 function Topbar() {
   const location = useLocation()
-  const title = pageTitleMap[location.pathname] || 'AgenticOrcha · MultiAgent'
+  const current = findNavigationItem(location.pathname)
+  const title = current ? `${current.section.label} / ${current.item.label}` : 'AgenticOrcha'
 
   return (
     <header className="h-16 bg-white border-b border-slate-200 px-8 flex items-center justify-between shrink-0">
@@ -28,7 +19,7 @@ function Topbar() {
           <i className="fas fa-search" />
         </button>
         <Link
-          to="/notifications"
+          to="/tasks/reviews"
           className="p-2 rounded-md hover:bg-slate-100 text-slate-500 transition-colors relative"
         >
           <i className="fas fa-bell" />

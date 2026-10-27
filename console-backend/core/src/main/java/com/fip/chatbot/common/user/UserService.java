@@ -1,6 +1,6 @@
 package com.fip.chatbot.common.user;
 
-import cn.dbn.userCenter.domain.UserArchive;
+import com.fip.chatbot.common.usercenter.UserArchive;
 
 public interface UserService {
 

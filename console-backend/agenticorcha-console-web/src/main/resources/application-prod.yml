@@ -1,6 +1,6 @@
 agenticorcha:
   auth:
-    mode: CAS
+    mode: JWT
     mock:
       enabled: false
   fip:

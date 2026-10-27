@@ -60,6 +60,21 @@ public class FipConfig {
                 .build();
     }
 
+    @Bean(name = "decisionOpsRestTemplate")
+    public RestTemplate decisionOpsRestTemplate(
+            RestTemplateBuilder builder,
+            @Value("${agenticorcha.fip.connect-timeout-ms}") int connectTimeoutMs,
+            @Value("${agenticorcha.fip.read-timeout-ms}") int readTimeoutMs,
+            @Value("${agenticorcha.fip.decisionops-base-url}") String baseUrl,
+            TraceIdInterceptor traceIdInterceptor) {
+        return builder
+                .rootUri(baseUrl)
+                .connectTimeout(Duration.ofMillis(connectTimeoutMs))
+                .readTimeout(Duration.ofMillis(readTimeoutMs))
+                .additionalInterceptors(traceIdInterceptor)
+                .build();
+    }
+
     @Bean
     public CircuitBreakerConfigCustomizer fipAgentBreakerCustomizer() {
         return CircuitBreakerConfigCustomizer.of("fip-agent", builder ->

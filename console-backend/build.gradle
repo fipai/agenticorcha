@@ -46,6 +46,56 @@ allprojects {
             }
         }
     }
+
+    // iCloud 冲突副本防护。本仓库在 iCloud 同步目录下，iCloud 会生成
+    // "Foo 2.java" / "Foo 2.class" 这类副本；javac 会把它们编译成带空格的类名，
+    // Gradle 测试执行器按类名加载时抛 NoClassDefFoundError
+    // （LegacyCompatControllerTest 2 就是这么挂的）。删掉源码里的副本没用，
+    // iCloud 会还原，已编译的 class 也会留在 build/ 里。
+    // 根治办法是把构建产物挪出同步树（见 settings.gradle 的 buildDirectory 重定向）。
+    def pruneConflictCopies = { File dir ->
+        if (dir == null || !dir.exists()) return
+        def victims = dir.traverse(type: groovy.io.FileType.FILES, nameFilter: { String n ->
+            n ==~ /.* \d+\.[A-Za-z0-9]+/
+        })
+        def n = 0
+        victims.each { if (it.delete()) n++ }
+        if (n > 0) logger.lifecycle("[prune-conflict-copies] removed ${n} file(s) under ${dir}")
+    }
+    tasks.matching { it.name in ['compileJava', 'compileTestJava', 'processResources', 'processTestResources', 'test', 'jar', 'bootJar'] }.configureEach {
+        doFirst {
+            pruneConflictCopies(project.file('src/main/java'))
+            pruneConflictCopies(project.file('src/main/resources'))
+            pruneConflictCopies(project.file('src/test/java'))
+            pruneConflictCopies(project.file('src/test/resources'))
+        }
+        doLast {
+            pruneConflictCopies(layout.buildDirectory.dir('classes/java/main').get().asFile)
+            pruneConflictCopies(layout.buildDirectory.dir('classes/java/test').get().asFile)
+        }
+    }
+    tasks.matching { it.name in ['jar', 'bootJar'] }.configureEach {
+        exclude '**/* 2.*'
+    }
+
+    // *IT 需要 Docker(testcontainers 起 PG)。放在单元测试里意味着没有 Docker 的
+    // 机器上 test 任务必然整类失败（PgMigrationIT initializationError），
+    // 于是「跑测试」这个最基本的反馈回路在本地不可用。
+    // 约定：test 跑单元测试，integrationTest 跑集成测试（需要 Docker）。
+    tasks.matching { it.name == 'test' }.configureEach {
+        exclude '**/*IT.class'
+    }
+    pluginManager.withPlugin('java') {
+        tasks.register('integrationTest', Test) {
+            description = '需要 Docker 的集成测试(testcontainers)'
+            group = 'verification'
+            testClassesDirs = sourceSets.test.output.classesDirs
+            classpath = sourceSets.test.runtimeClasspath
+            useJUnitPlatform()
+            include '**/*IT.class'
+            shouldRunAfter tasks.named('test')
+        }
+    }
 }
 
 // 所有子项目的通用配置

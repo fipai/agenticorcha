@@ -3,6 +3,12 @@ package com.fip.agenticorcha.console.api.v1.builder;
 import com.fip.agenticorcha.console.api.v1.builder.components.repo.ConsoleComponentRepository;
 import com.fip.agenticorcha.console.api.v1.builder.scheduler.service.SchedulerJobGateway;
 import com.fip.agenticorcha.console.api.v1.builder.workflows.repo.ConsoleWorkflowRepository;
+import com.fip.agenticorcha.console.api.v1.tasks.repo.BusinessDeliverableRepository;
+import com.fip.agenticorcha.console.api.v1.tasks.repo.DeliverableSpecRepository;
+import com.fip.agenticorcha.console.api.v1.tasks.repo.TaskDefinitionRepository;
+import com.fip.agenticorcha.console.api.v1.tasks.repo.TaskRunRepository;
+import com.fip.agenticorcha.console.api.v1.tasks.repo.TaskStepRunRepository;
+import com.fip.agenticorcha.console.api.v1.tasks.service.TaskExecutionPort;
 import com.fip.agenticorcha.console.api.v1.platform.audit.repo.AuditLogRepository;
 import com.fip.agenticorcha.console.api.v1.platform.permissions.repo.PlatformRoleRepository;
 import com.fip.agenticorcha.console.api.v1.platform.tenants.repo.PlatformTenantRepository;
@@ -59,6 +65,24 @@ public class Phase4BuilderTestSupport {
 
     @MockBean
     private ConsoleWorkflowRepository consoleWorkflowRepository;
+
+    @MockBean
+    private TaskDefinitionRepository taskDefinitionRepository;
+
+    @MockBean
+    private TaskRunRepository taskRunRepository;
+
+    @MockBean
+    private TaskStepRunRepository taskStepRunRepository;
+
+    @MockBean
+    private DeliverableSpecRepository deliverableSpecRepository;
+
+    @MockBean
+    private BusinessDeliverableRepository businessDeliverableRepository;
+
+    @MockBean
+    private TaskExecutionPort taskExecutionPort;
 
     @MockBean
     private SchedulerJobGateway schedulerJobGateway;

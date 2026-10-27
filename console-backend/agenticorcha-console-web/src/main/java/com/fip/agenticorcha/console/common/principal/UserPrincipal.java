@@ -32,6 +32,7 @@ public record UserPrincipal(
         String userId,
         String username,
         String tenantId,
+        String tenantUuid,
         Set<String> roles,
         Set<String> platformRoles,
         Set<String> productScopes,
@@ -52,6 +53,15 @@ public record UserPrincipal(
         avatarUrl = avatarUrl == null ? "" : avatarUrl;
     }
 
+    /** Backward-compatible constructor for existing console tests and callers. */
+    public UserPrincipal(String userId, String username, String tenantId,
+                         Set<String> roles, Set<String> platformRoles,
+                         Set<String> productScopes, String source,
+                         String name, String email, String avatarUrl) {
+        this(userId, username, tenantId, null, roles, platformRoles, productScopes,
+                source, name, email, avatarUrl);
+    }
+
     /**
      * Build a {@link UserPrincipal} from a decoded FIP JWT. {@code null} claims
      * become empty sets; only {@code user_id}, {@code tenant_id} (validated
@@ -62,6 +72,7 @@ public record UserPrincipal(
                 jwt.getClaimAsString("user_id"),
                 jwt.getClaimAsString("username"),
                 jwt.getClaimAsString("tenant_id"),
+                jwt.getClaimAsString("tenant_uuid"),
                 filteredSet(jwt.getClaimAsStringList("roles")),
                 filteredSet(jwt.getClaimAsStringList("platform_roles")),
                 filteredSet(jwt.getClaimAsStringList("product_scopes")),
