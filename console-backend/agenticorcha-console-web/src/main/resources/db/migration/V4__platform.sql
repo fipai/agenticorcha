@@ -50,25 +50,6 @@ CREATE TABLE IF NOT EXISTS platform_roles (
 
 CREATE INDEX IF NOT EXISTS idx_platform_roles_tenant ON platform_roles(tenant_id);
 
--- V1 created a legacy audit_logs shape. Preserve it before creating the V4
--- UUID-based audit model expected by the JPA entity.
-DO $$
-BEGIN
-    IF EXISTS (
-        SELECT 1 FROM information_schema.columns
-        WHERE table_schema = current_schema()
-          AND table_name = 'audit_logs'
-          AND column_name = 'created_at'
-    ) AND NOT EXISTS (
-        SELECT 1 FROM information_schema.columns
-        WHERE table_schema = current_schema()
-          AND table_name = 'audit_logs'
-          AND column_name = 'timestamp'
-    ) THEN
-        ALTER TABLE audit_logs RENAME TO audit_logs_legacy;
-    END IF;
-END $$;
-
 CREATE TABLE IF NOT EXISTS audit_logs (
     id              UUID PRIMARY KEY,
     timestamp       TIMESTAMP WITH TIME ZONE NOT NULL,
@@ -84,7 +65,7 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     user_agent      VARCHAR(256)
 );
 
-CREATE INDEX IF NOT EXISTS idx_audit_logs_ts ON audit_logs("timestamp" DESC);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_ts ON audit_logs(timestamp DESC);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_actor ON audit_logs(actor_id);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_resource ON audit_logs(resource, resource_id);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_tenant ON audit_logs(tenant_id);
