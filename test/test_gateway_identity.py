@@ -76,6 +76,22 @@ class TestGatewayIdentityClaims(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_tenant_context({"tenant_id": 42}, "99")
 
+    def test_cookie_sso_falls_back_to_jwt_tenant_when_header_missing(self) -> None:
+        # 浏览器 SSO:fip_access_token 是 HttpOnly,SPA 拼不出 X-Tenant-Id,
+        # 缺 header 时回退到已验签 JWT 里的 tenant_id(有意偏离契约 §7.3)。
+        self.assertEqual(
+            validate_tenant_context({"tenant_id": 42}, None, from_cookie=True),
+            "42",
+        )
+
+    def test_cookie_sso_still_rejects_mismatched_header(self) -> None:
+        with self.assertRaises(ValueError):
+            validate_tenant_context({"tenant_id": 42}, "99", from_cookie=True)
+
+    def test_cookie_sso_still_requires_tenant_claim(self) -> None:
+        with self.assertRaises(ValueError):
+            validate_tenant_context({"tenant_id": None}, None, from_cookie=True)
+
     def test_invalid_bearer_payload_is_terminal(self) -> None:
         with self.assertRaises(ValueError):
             require_verified_jwt_payload(None)

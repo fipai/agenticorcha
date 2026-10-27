@@ -417,6 +417,7 @@ class _AuthMiddleware(BaseHTTPMiddleware):
         # 经验证:`request.cookies` 在 BaseHTTPMiddleware 下不可靠(空 dict),
         # 直接 parse `Cookie` 头。
         auth_header = request.headers.get("Authorization", "")
+        from_cookie = False
         if not auth_header:
             cookie_token = _extract_fip_cookie(request)
             if cookie_token:
@@ -428,6 +429,7 @@ class _AuthMiddleware(BaseHTTPMiddleware):
                 scope_headers.append((b"authorization", b"Bearer " + cookie_token.encode("utf-8")))
                 request.scope["headers"] = scope_headers
                 auth_header = "Bearer " + cookie_token
+                from_cookie = True
 
         if auth_header.lower().startswith("bearer "):
             token = auth_header.split(" ", 1)[1].strip()
@@ -454,7 +456,7 @@ class _AuthMiddleware(BaseHTTPMiddleware):
                 try:
                     identity = validate_principal_claims(payload)
                     tenant_id = validate_tenant_context(
-                        payload, request.headers.get("X-Tenant-Id")
+                        payload, request.headers.get("X-Tenant-Id"), from_cookie=from_cookie
                     )
                 except ValueError as exc:
                     return JSONResponse(

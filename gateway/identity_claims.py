@@ -52,13 +52,30 @@ def validate_principal_claims(payload: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def validate_tenant_context(payload: dict[str, Any], tenant_header: str | None) -> str:
-    """Require the explicit tenant header to match the JWT tenant claim."""
+def validate_tenant_context(
+    payload: dict[str, Any],
+    tenant_header: str | None,
+    *,
+    from_cookie: bool = False,
+) -> str:
+    """Require the explicit tenant header to match the JWT tenant claim.
+
+    ``from_cookie`` marks a request whose token came from the ``fip_access_token``
+    cookie (browser SSO). Those callers cannot supply ``X-Tenant-Id`` — the cookie
+    is HttpOnly, so the SPA never sees the JWT and never builds the header. For
+    them the signed JWT's own ``tenant_id`` is the authoritative value.
+    """
     tenant_id = payload.get("tenant_id") or payload.get("tid")
     if tenant_id is None or not str(tenant_id).strip():
         raise ValueError("tenant_id is required")
     if tenant_header is None or not tenant_header.strip():
-        raise ValueError("X-Tenant-Id header is required")
+        if not from_cookie:
+            raise ValueError("X-Tenant-Id header is required")
+        # cookie SSO:浏览器自动带 fip_access_token(Domain=.fipai.cn),该 cookie 是
+        # HttpOnly —— SPA 读不到 JWT,也就无从自己拼 X-Tenant-Id。缺 header 时用
+        # 已验签 JWT 里声明的 tenant_id(信任的是 token,不是客户端传值)。
+        # 这是对契约 §7.3「缺 header → 400」的有意偏离,记在 docs/ARCHITECTURE.md §17.4。
+        return str(tenant_id)
     if tenant_header != str(tenant_id):
         raise ValueError("X-Tenant-Id header does not match tenant_id")
     return str(tenant_id)
