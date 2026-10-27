@@ -72,3 +72,8 @@ dist/
 
 # local postgres data
 docker/postgres/pgdata/
+
+### iCloud 冲突副本 ###
+# iCloud 同步会在仓库里生成 "Foo 2.java" / "Foo 2.class" 这类副本，
+# 它们进 javac 会导致「类重复」编译失败，污染 git 状态。
+* [0-9].*

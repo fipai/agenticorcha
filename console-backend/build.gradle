@@ -75,7 +75,25 @@ allprojects {
         }
     }
     tasks.matching { it.name in ['jar', 'bootJar'] }.configureEach {
-        exclude '**/* 2.*'
+        exclude '**/* ?.*'
+    }
+
+    // 编译/资源/打包阶段直接排除 iCloud 冲突副本。只 delete 不够：iCloud 会在
+    // 几分钟内把 "Foo 2.java" 还原回来，下一次编译又把同一批文件读进去。
+    // 副本进 javac 后先报「类重复 / 应在名为 Xxx.java 的文件中声明」，
+    // 编译在解析阶段就崩掉，后续所有 lombok 生成成员（log/getCode/...）
+    // 一起报「找不到符号」，看起来像 lombok 坏了，其实是假象。
+    //
+    // pattern 用 '**/* ?.*' 而不是 '**/* [0-9].*'：Gradle 的 Ant pattern
+    // 字符类在这类「空格 + 数字」的文件名上不匹配（实测 exclude 不生效），
+    // '?' 单字符通配可以。副本编号不限于 2（见过 3），所以不用写死数字。
+    plugins.withId('java') {
+        tasks.withType(JavaCompile).configureEach {
+            exclude '**/* ?.*'
+        }
+        tasks.matching { it.name in ['processResources', 'processTestResources'] }.configureEach {
+            exclude '**/* ?.*'
+        }
     }
 
     // *IT 需要 Docker(testcontainers 起 PG)。放在单元测试里意味着没有 Docker 的
