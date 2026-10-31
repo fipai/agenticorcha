@@ -656,6 +656,24 @@ def _mount_dify_routers() -> None:
 _mount_dify_routers()
 
 
+def _mount_businessbuilder_router() -> None:
+    """Mount the BusinessBuilder integration router (FIP contract §9).
+
+    BusinessBuilder 的 AI 生成功能通过这三个端点委托给 Orcha 的聊天模型。
+    Fail-soft: 导入失败只告警,不拖垮整个网关。
+    """
+    try:
+        from gateway.businessbuilder_integration import router as bb_router
+
+        app.include_router(bb_router)
+        logger.info("Mounted businessbuilder_integration_router")
+    except Exception as exc:
+        logger.warning("businessbuilder_integration_router not mounted: %s", exc)
+
+
+_mount_businessbuilder_router()
+
+
 @app.get("/health")
 async def health_check() -> dict[str, Any]:
     return {
