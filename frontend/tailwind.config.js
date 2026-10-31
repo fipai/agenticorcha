@@ -9,11 +9,11 @@ export default {
       colors: {
         // 主品牌色：与 DecisionOps / DataCognis 同族（琥珀 #FF7A1A / #EA580C）
         brand: {
-          50: '#FFF7ED',
-          100: '#FFEDD5',
-          300: '#FDBA74',
+          50: '#FFF8F1',
+          100: '#FFEFE1',
+          300: '#FFC396',
           500: '#FF7A1A',
-          700: '#C2410C',
+          700: '#B04A08',
         },
         // 文字主色（与 mark 渐变起点同色，保证品牌一致性）
         ink: {
@@ -23,10 +23,10 @@ export default {
         },
         // 兼容老代码：用 primary 别名到 brand.500
         primary: {
-          DEFAULT: '#F97316',
-          hover: '#EA580C',
-          light: '#FFF7ED',
-          border: '#FED7AA',
+          DEFAULT: '#FF7A1A',
+          hover: '#E5620A',
+          light: '#FFF8F1',
+          border: '#FFDCC0',
         },
         sidebar: {
           width: '240px',

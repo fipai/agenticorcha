@@ -10,11 +10,11 @@ export default {
     extend: {
       colors: {
         brand: {
-          50: '#FFF7ED',
-          100: '#FFEDD5',
-          300: '#FDBA74',
-          500: '#F97316',
-          700: '#C2410C',
+          50: '#FFF8F1',
+          100: '#FFEFE1',
+          300: '#FFC396',
+          500: '#FF7A1A',
+          700: '#B04A08',
         },
         ink: {
           900: '#0B1220',

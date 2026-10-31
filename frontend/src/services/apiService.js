@@ -322,7 +322,7 @@ export async function checkAllServicesHealth() {
 
 function getFallbackAgents() {
   return [
-    { id: 1, name: '销售分析', desc: '自动生成周报', icon: '📊', bg: '#FFF7ED', color: '#F97316', status: 'active', category: '数据分析' },
+    { id: 1, name: '销售分析', desc: '自动生成周报', icon: '📊', bg: '#FFF7ED', color: '#FF7A1A', status: 'active', category: '数据分析' },
     { id: 2, name: '财报解读', desc: '财报生成与解读', icon: '📈', bg: '#F5F3FF', color: '#7C3AED', status: 'pending', category: '数据分析' },
     { id: 3, name: '客服助手', desc: '智能问答', icon: '🤖', bg: '#ECFDF5', color: '#059669', status: 'active', category: '客服' },
     { id: 4, name: '运维助手', desc: '故障排查', icon: '🛠', bg: '#FFFBEB', color: '#D97706', status: 'active', category: '运维' },

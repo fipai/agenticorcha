@@ -1,35 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 60" aria-label="AgenticOrcha — MultiAgent 智能体编排平台">
-  <!-- mark -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 231 60" aria-label="AgenticOrcha">
   <defs>
-    <linearGradient id="ao-grad-full" x1="0" y1="0" x2="1" y2="1">
+    
+    <linearGradient id="agenticorcha-grad-full" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0B1220"/>
-      <stop offset="0.55" stop-color="#1F2937"/>
-      <stop offset="1" stop-color="#FF7A1A"/>
+      <stop offset="1" stop-color="#1F2937"/>
     </linearGradient>
-  </defs>
+    </defs>
   <g transform="translate(8 14)">
-    <rect width="32" height="32" rx="8" fill="url(#ao-grad-full)"/>
-    <g stroke="white" stroke-opacity="0.55" stroke-width="1.2" stroke-linecap="round" fill="none">
-      <path d="M16 16 L10 9"/>
-      <path d="M16 16 L22 10"/>
-      <path d="M16 16 L16 24"/>
-    </g>
-    <g fill="white">
-      <circle cx="10" cy="9" r="1.8"/>
-      <circle cx="16" cy="24" r="1.8"/>
-    </g>
-    <circle cx="22" cy="10" r="2.1" fill="#FF7A1A"/>
-    <circle cx="16" cy="16" r="2.5" fill="white"/>
+<rect width="32" height="32" rx="8" fill="url(#agenticorcha-grad-full)" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1"/>
+  <g stroke="white" stroke-opacity="0.55" stroke-width="1.2" stroke-linecap="round" fill="none">
+    <path d="M16 16 L9.5 8.5"/>
+    <path d="M16 16 L22.5 10.5"/>
+    <path d="M16 16 L16 23.5"/>
   </g>
-
-  <!-- wordmark -->
+  <g fill="white">
+    <circle cx="9.5" cy="8.5" r="1.8"/>
+    <circle cx="16" cy="23.5" r="1.8"/>
+  </g>
+  <circle cx="22.5" cy="10.5" r="2.2" fill="#FF7A1A"/>
+  <circle cx="16" cy="16" r="2.6" fill="white"/>  </g>
   <g transform="translate(52 0)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif">
     <text x="0" y="34" font-size="22" font-weight="600" fill="#0B1220" letter-spacing="-0.3">
       Agentic<tspan fill="#FF7A1A">Orcha</tspan>
     </text>
     <text x="0" y="50" font-size="9" font-weight="600" fill="#9A3412" letter-spacing="0.4">
-      MULTIAGENT 智能体编排 · v1
+      AGENTIC ORCHESTRATION 奥察智能体平台
     </text>
   </g>
 </svg>
