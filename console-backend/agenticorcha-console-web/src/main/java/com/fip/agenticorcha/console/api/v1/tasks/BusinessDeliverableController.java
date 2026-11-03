@@ -19,7 +19,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/v1/business-deliverables")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('member','admin','owner')")
+@PreAuthorize("hasAnyRole('viewer','member','admin','owner')")
 public class BusinessDeliverableController {
     private final TaskService taskService;
 

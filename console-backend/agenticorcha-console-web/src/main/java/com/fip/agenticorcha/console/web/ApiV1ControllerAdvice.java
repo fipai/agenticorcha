@@ -6,16 +6,21 @@ import com.fip.agenticorcha.console.common.error.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.TypeMismatchException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.BindException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.ServletRequestBindingException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpStatusCodeException;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
@@ -49,6 +54,24 @@ public class ApiV1ControllerAdvice {
         return ResponseEntity.badRequest()
                 .body(ErrorResponse.of(req, ErrorCode.VALIDATION_ERROR,
                         e.getConstraintViolations()));
+    }
+
+    /**
+     * Spring 自己的绑定/转换异常之前没有 handler，全部落到兜底的
+     * {@code Exception} → 500 INTERNAL_ERROR：客户端少传一个 query 参数
+     * （如 {@code GET /api/v1/search} 少了 {@code q}）被报成"服务端故障"，
+     * 调用方分不清是自己传错还是服务坏了。这些都是 400。
+     */
+    @ExceptionHandler({
+            ServletRequestBindingException.class,
+            HttpMessageNotReadableException.class,
+            TypeMismatchException.class,
+            BindException.class,
+            HandlerMethodValidationException.class
+    })
+    public ResponseEntity<ErrorResponse> handleBadRequest(Exception e, HttpServletRequest req) {
+        return ResponseEntity.badRequest()
+                .body(ErrorResponse.of(req, ErrorCode.VALIDATION_ERROR, e.getMessage()));
     }
 
     @ExceptionHandler({AccessDeniedException.class, AuthorizationDeniedException.class})

@@ -23,7 +23,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/v1/resources")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('member','admin','owner')")
+@PreAuthorize("hasAnyRole('viewer','member','admin','owner')")
 public class ResourceController {
 
     private final FipResourceClient fipResourceClient;

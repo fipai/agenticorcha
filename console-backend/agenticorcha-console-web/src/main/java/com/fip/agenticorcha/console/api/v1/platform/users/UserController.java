@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/users")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('member','admin','owner')")
+@PreAuthorize("hasAnyRole('viewer','member','admin','owner')")
 public class UserController {
 
     private final UserService userService;

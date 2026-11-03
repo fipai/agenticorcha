@@ -24,7 +24,7 @@ import java.time.Instant;
 @RestController
 @RequestMapping("/api/v1/runtime/logs")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('member','admin','owner')")
+@PreAuthorize("hasAnyRole('viewer','member','admin','owner')")
 public class RuntimeLogController {
 
     private final RuntimeLogService runtimeLogService;

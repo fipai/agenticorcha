@@ -23,7 +23,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/v1/eval/runs")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('member','admin','owner')")
+@PreAuthorize("hasAnyRole('viewer','member','admin','owner')")
 public class EvalController {
 
     private final FipEvalClient fipEvalClient;

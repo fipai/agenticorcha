@@ -20,7 +20,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/platform/settings")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('member','admin','owner')")
+@PreAuthorize("hasAnyRole('viewer','member','admin','owner')")
 public class PlatformSettingController {
     private final PlatformSettingService service;
 
@@ -31,6 +31,7 @@ public class PlatformSettingController {
     }
 
     @PutMapping
+    @PreAuthorize("hasAnyRole('member','admin','owner')")
     public List<PlatformSettingDto> save(@AuthenticationPrincipal UserPrincipal principal,
                                          @RequestParam String category,
                                          @Valid @RequestBody UpdatePlatformSettingsRequest request) {

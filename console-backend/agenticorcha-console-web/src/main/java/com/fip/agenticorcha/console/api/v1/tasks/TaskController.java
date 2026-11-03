@@ -28,7 +28,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/v1/tasks")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('member','admin','owner')")
+@PreAuthorize("hasAnyRole('viewer','member','admin','owner')")
 public class TaskController {
     private final TaskService taskService;
 
@@ -43,6 +43,7 @@ public class TaskController {
         return taskService.get(principal, id);
     }
 
+    @PreAuthorize("hasAnyRole('member','admin','owner')")
     @PostMapping
     public TaskDto create(@AuthenticationPrincipal UserPrincipal principal,
                           @Valid @RequestBody CreateTaskRequest request) {
@@ -54,11 +55,13 @@ public class TaskController {
         return taskService.runs(principal, id);
     }
 
+    @PreAuthorize("hasAnyRole('member','admin','owner')")
     @PostMapping("/{id}/runs")
     public TaskRunDto run(@AuthenticationPrincipal UserPrincipal principal, @PathVariable UUID id) {
         return taskService.run(principal, id);
     }
 
+    @PreAuthorize("hasAnyRole('member','admin','owner')")
     @PostMapping("/{id}/triggers/webhook")
     public TaskRunDto triggerWebhook(@AuthenticationPrincipal UserPrincipal principal,
                                      @PathVariable UUID id,
@@ -79,24 +82,28 @@ public class TaskController {
         return taskService.getConversationContent(principal, conversationId);
     }
 
+    @PreAuthorize("hasAnyRole('member','admin','owner')")
     @PostMapping("/{id}/runs/{runId}/retry")
     public TaskRunDto retry(@AuthenticationPrincipal UserPrincipal principal,
                             @PathVariable UUID id, @PathVariable UUID runId) {
         return taskService.retry(principal, id, runId);
     }
 
+    @PreAuthorize("hasAnyRole('member','admin','owner')")
     @PostMapping("/{id}/runs/{runId}/cancel")
     public TaskRunDto cancel(@AuthenticationPrincipal UserPrincipal principal,
                              @PathVariable UUID id, @PathVariable UUID runId) {
         return taskService.cancel(principal, id, runId);
     }
 
+    @PreAuthorize("hasAnyRole('member','admin','owner')")
     @PostMapping("/{id}/runs/{runId}/review/approve")
     public TaskRunDto approveReview(@AuthenticationPrincipal UserPrincipal principal,
                                     @PathVariable UUID id, @PathVariable UUID runId) {
         return taskService.approveReview(principal, id, runId);
     }
 
+    @PreAuthorize("hasAnyRole('member','admin','owner')")
     @PostMapping("/{id}/runs/{runId}/review/reject")
     public TaskRunDto rejectReview(@AuthenticationPrincipal UserPrincipal principal,
                                    @PathVariable UUID id, @PathVariable UUID runId,

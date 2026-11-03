@@ -16,6 +16,7 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 
 import java.util.List;
 import java.util.Set;
@@ -107,8 +108,19 @@ class ApiV1ControllerAdviceTest {
     }
 
     @Test
-    void unhandledExceptionReturns500InternalError() {
-        RuntimeException ex = new RuntimeException("secret stack trace");
+    void missingRequestParameterReturns400Not500() {
+        MissingServletRequestParameterException ex = new MissingServletRequestParameterException(
+                "q", "String");
+
+        ResponseEntity<ErrorResponse> resp = advice.handleBadRequest(ex, request);
+
+        assertThat(resp.getStatusCode().value()).isEqualTo(400);
+        assertThat(resp.getBody().errorCode()).isEqualTo("VALIDATION_ERROR");
+        assertThat(resp.getBody().errorMessage()).contains("q");
+    }
+
+    @Test
+    void unhandledExceptionReturns500InternalError() {        RuntimeException ex = new RuntimeException("secret stack trace");
         ResponseEntity<ErrorResponse> resp = advice.handleAny(ex, request);
         assertThat(resp.getStatusCode().value()).isEqualTo(500);
         assertThat(resp.getBody().errorCode()).isEqualTo("INTERNAL_ERROR");

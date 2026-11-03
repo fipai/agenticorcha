@@ -25,14 +25,14 @@ import java.util.Map;
 
 /**
  * Phase 2 builder-agents surface. Read endpoints are gated by
- * {@code hasAnyRole('member','admin','owner')} — a tenant member of any
- * tier is allowed to read. Phase 7 adds {@code POST /api/v1/agents}
- * (create) which requires admin/owner.
+ * {@code hasAnyRole('viewer','member','admin','owner')} — a tenant member of any
+ * tier, including the read-only {@code viewer}, is allowed to read.
+ * Write endpoints require admin/owner.
  */
 @RestController
 @RequestMapping("/api/v1/agents")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('member','admin','owner')")
+@PreAuthorize("hasAnyRole('viewer','member','admin','owner')")
 public class AgentController {
 
     private final AgentService agentService;
