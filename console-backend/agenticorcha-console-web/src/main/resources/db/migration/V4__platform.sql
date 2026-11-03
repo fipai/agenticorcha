@@ -50,6 +50,36 @@ CREATE TABLE IF NOT EXISTS platform_roles (
 
 CREATE INDEX IF NOT EXISTS idx_platform_roles_tenant ON platform_roles(tenant_id);
 
+-- audit_logs 有两个来源:V1 建的是 legacy 形态(BIGSERIAL id / user_id / details),
+-- 这里要建的是 JPA 实体期望的 UUID + timestamp 形态。CREATE TABLE IF NOT EXISTS
+-- 碰上 legacy 表会直接跳过,后面的索引又因为缺 timestamp 列而失败 ——
+-- 空库迁移就在这里断掉(2026-11-04 复现)。
+--
+-- 所以先把 legacy 表改名让路,再建权威形态。判据与 V10 一致。
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = current_schema()
+          AND table_name = 'audit_logs'
+          AND column_name = 'created_at'
+    ) AND NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = current_schema()
+          AND table_name = 'audit_logs'
+          AND column_name = 'timestamp'
+    ) THEN
+        IF EXISTS (
+            SELECT 1 FROM information_schema.tables
+            WHERE table_schema = current_schema()
+              AND table_name = 'audit_logs_legacy'
+        ) THEN
+            RAISE EXCEPTION 'audit_logs 与 audit_logs_legacy 同时存在，无法自动迁移 legacy 表，请人工处理';
+        END IF;
+        ALTER TABLE audit_logs RENAME TO audit_logs_legacy;
+    END IF;
+END $$;
+
 CREATE TABLE IF NOT EXISTS audit_logs (
     id              UUID PRIMARY KEY,
     timestamp       TIMESTAMP WITH TIME ZONE NOT NULL,
