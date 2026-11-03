@@ -20,18 +20,17 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
-import java.io.ByteArrayOutputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(
@@ -87,21 +86,28 @@ class AuditExportControllerWireMockTest {
     }
 
     /**
-     * Build a {@link StreamingResponseBody} that writes the supplied bytes
-     * to the output. We bypass the real JDBC path so the test does not
+     * Stub the service so it writes the supplied payload into the
+     * response stream. We bypass the real JDBC path so the test does not
      * require a PG connection.
      */
-    private StreamingResponseBody fakeBody(String payload) {
-        return out -> {
-            try (var w = new java.io.OutputStreamWriter(out, java.nio.charset.StandardCharsets.UTF_8)) {
-                w.write(payload);
-            }
-        };
+    private void stubWrite(String payload) throws java.io.IOException {
+        doAnswer(inv -> {
+            OutputStream out = inv.getArgument(0);
+            out.write(payload.getBytes(StandardCharsets.UTF_8));
+            out.flush();
+            return null;
+        }).when(auditExportService).writeCsv(any(OutputStream.class), any());
+        doAnswer(inv -> {
+            OutputStream out = inv.getArgument(0);
+            out.write(payload.getBytes(StandardCharsets.UTF_8));
+            out.flush();
+            return null;
+        }).when(auditExportService).writeJson(any(OutputStream.class), any());
     }
 
     @Test
     void csvReturnsTextCsvContentType() throws Exception {
-        when(auditExportService.streamCsv(any())).thenReturn(fakeBody("id,timestamp\r\n1,2026-08-30T00:00:00Z\r\n"));
+        stubWrite("id,timestamp\r\n1,2026-08-30T00:00:00Z\r\n");
 
         MvcResult result = mvc.perform(get("/api/v1/audit/export").param("format", "csv"))
                 .andExpect(status().isOk())
@@ -109,12 +115,12 @@ class AuditExportControllerWireMockTest {
 
         assertThat(result.getResponse().getContentType()).startsWith("text/csv");
         assertThat(result.getResponse().getContentAsString()).contains("id,timestamp");
-        verify(auditExportService).streamCsv(any(UserPrincipal.class));
+        verify(auditExportService).writeCsv(any(OutputStream.class), any(UserPrincipal.class));
     }
 
     @Test
     void jsonReturnsApplicationJsonContentType() throws Exception {
-        when(auditExportService.streamJson(any())).thenReturn(fakeBody("[{\"id\":\"1\"}]"));
+        stubWrite("[{\"id\":\"1\"}]");
 
         MvcResult result = mvc.perform(get("/api/v1/audit/export").param("format", "json"))
                 .andExpect(status().isOk())
@@ -122,19 +128,19 @@ class AuditExportControllerWireMockTest {
 
         assertThat(result.getResponse().getContentType()).startsWith("application/json");
         assertThat(result.getResponse().getContentAsString()).contains("\"id\":\"1\"");
-        verify(auditExportService).streamJson(any(UserPrincipal.class));
+        verify(auditExportService).writeJson(any(OutputStream.class), any(UserPrincipal.class));
     }
 
     @Test
     void defaultFormatIsCsv() throws Exception {
-        when(auditExportService.streamCsv(any())).thenReturn(fakeBody("id\r\n1\r\n"));
+        stubWrite("id\r\n1\r\n");
 
         MvcResult result = mvc.perform(get("/api/v1/audit/export"))
                 .andExpect(status().isOk())
                 .andReturn();
 
         assertThat(result.getResponse().getContentType()).startsWith("text/csv");
-        verify(auditExportService).streamCsv(any());
+        verify(auditExportService).writeCsv(any(OutputStream.class), any());
     }
 
     @Test
@@ -143,13 +149,35 @@ class AuditExportControllerWireMockTest {
                 .andExpect(status().isBadRequest());
     }
 
+    /**
+     * The export must be served by a single dispatch. A
+     * {@code StreamingResponseBody} would trigger an ASYNC dispatch,
+     * where Spring Security re-authorizes with an empty
+     * SecurityContext and denies the already-committed response.
+     */
+    @Test
+    void exportIsServedWithoutAsyncDispatch() throws Exception {
+        stubWrite("id\r\n1\r\n");
+
+        MvcResult result = mvc.perform(get("/api/v1/audit/export").param("format", "csv"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        assertThat(result.getRequest().isAsyncStarted()).isFalse();
+        assertThat(result.getResponse().getHeader("X-Stream-Fetch-Size")).isEqualTo("200");
+    }
+
     @Test
     void streamBodyReceivesPrincipalTenantId() throws Exception {
         // Capture the UserPrincipal passed to the service
         org.mockito.ArgumentCaptor<UserPrincipal> captor =
                 org.mockito.ArgumentCaptor.forClass(UserPrincipal.class);
-        when(auditExportService.streamCsv(captor.capture()))
-                .thenReturn(fakeBody("id\r\n1\r\n"));
+        doAnswer(inv -> {
+            OutputStream out = inv.getArgument(0);
+            out.write("id\r\n1\r\n".getBytes(StandardCharsets.UTF_8));
+            out.flush();
+            return null;
+        }).when(auditExportService).writeCsv(any(OutputStream.class), captor.capture());
 
         mvc.perform(get("/api/v1/audit/export").param("format", "csv"))
                 .andExpect(status().isOk());

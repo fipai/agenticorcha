@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Instant;
+import java.util.List;
 
 /**
  * Phase 6 platform-audit surface. Cross-tenant (admin/owner only) —
@@ -51,5 +52,15 @@ public class AuditController {
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable("id") String id) {
         return auditService.get(principal, id);
+    }
+
+    /**
+     * Action vocabulary actually present in the table. The UI's filter is
+     * built from this, so it can never offer an action the backend does
+     * not record.
+     */
+    @GetMapping("/actions")
+    public List<String> actions(@AuthenticationPrincipal UserPrincipal principal) {
+        return auditService.listActions(principal);
     }
 }

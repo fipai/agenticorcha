@@ -75,6 +75,17 @@ public class AuditService {
         return PageResponse.of(items, rows.getTotalElements(), page, pageSize);
     }
 
+    /**
+     * Action vocabulary present in the table — the UI's action filter is
+     * built from this so it can only offer actions that really exist.
+     */
+    public List<String> listActions(UserPrincipal principal) {
+        if (principal == null || principal.tenantId() == null) {
+            throw new BizException(ErrorCode.AUTH_FORBIDDEN, "tenant missing");
+        }
+        return repo.findDistinctActions();
+    }
+
     public AuditLogDto get(UserPrincipal principal, String id) {
         if (principal == null || principal.tenantId() == null) {
             throw new BizException(ErrorCode.AUTH_FORBIDDEN, "tenant missing");
@@ -123,6 +134,7 @@ public class AuditService {
                 row.getActorId(),
                 row.getActorName(),
                 row.getAction(),
+                row.getOutcome(),
                 row.getResource(),
                 row.getResourceId(),
                 row.getTenantId(),

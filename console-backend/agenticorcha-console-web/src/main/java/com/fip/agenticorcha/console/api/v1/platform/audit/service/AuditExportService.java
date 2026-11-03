@@ -6,7 +6,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -28,8 +27,16 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * memory + iterate". This implementation:
  *
  * <ul>
- *   <li>Uses {@link StreamingResponseBody} so the controller can return
- *       the body without buffering the full result.</li>
+ *   <li>Writes straight to the servlet response's output stream
+ *       (synchronously, on the request thread) instead of returning a
+ *       {@code StreamingResponseBody}. A {@code StreamingResponseBody}
+ *       makes Spring MVC perform an ASYNC dispatch; Spring Security
+ *       then re-authorizes that dispatch with an empty
+ *       SecurityContext, so {@code @PreAuthorize} denies and Tomcat
+ *       logs {@code AuthorizationDeniedException} for every export
+ *       (the CSV itself still returned 200). Writing synchronously
+ *       keeps the single-dispatch authorization semantics while the
+ *       rows are still streamed.</li>
  *   <li>Sets {@code Statement.setFetchSize(200)} on the underlying
  *       {@link java.sql.Statement} so the PG JDBC driver streams rows in
  *       chunks of 200 instead of pulling the entire result set into
@@ -41,8 +48,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *       flip autoCommit locally and the connection is returned to the
  *       pool on close.</li>
  *   <li>Uses a {@link org.springframework.jdbc.core.ConnectionCallback}
- *       so the streaming work happens on the response-write thread,
- *       with a single borrowed connection.</li>
+ *       so the streaming work happens with a single borrowed
+ *       connection.</li>
  * </ul>
  *
  * <p>CSV: header row + one record per line; values containing
@@ -56,12 +63,12 @@ public class AuditExportService {
 
     private static final int FETCH_SIZE = 200;
     private static final String[] COLUMNS = {
-            "id", "timestamp", "actor_id", "actor_name", "action",
+            "id", "timestamp", "actor_id", "actor_name", "action", "outcome",
             "resource", "resource_id", "tenant_id",
             "ip_address", "user_agent"
     };
     private static final String SELECT_SQL =
-            "SELECT id, timestamp, actor_id, actor_name, action, resource, "
+            "SELECT id, timestamp, actor_id, actor_name, action, outcome, resource, "
                     + "resource_id, tenant_id, ip_address, user_agent "
                     + "FROM audit_logs ORDER BY timestamp DESC";
 
@@ -79,19 +86,9 @@ public class AuditExportService {
         this.objectMapper = objectMapper;
     }
 
-    public StreamingResponseBody streamCsv(UserPrincipal principal) {
+    public void writeCsv(OutputStream out, UserPrincipal principal) throws IOException {
         log.info("auditExportCsv tenant={} (streaming, fetchSize={})",
                 principal != null ? principal.tenantId() : "?", FETCH_SIZE);
-        return this::writeCsv;
-    }
-
-    public StreamingResponseBody streamJson(UserPrincipal principal) {
-        log.info("auditExportJson tenant={} (streaming, fetchSize={})",
-                principal != null ? principal.tenantId() : "?", FETCH_SIZE);
-        return this::writeJson;
-    }
-
-    private void writeCsv(OutputStream out) throws IOException {
         OutputStreamWriter writer = new OutputStreamWriter(out, StandardCharsets.UTF_8);
         writer.write(String.join(",", COLUMNS));
         writer.write("\r\n");
@@ -112,7 +109,9 @@ public class AuditExportService {
         log.info("auditExportCsv streamed rows={}", rowCount[0]);
     }
 
-    private void writeJson(OutputStream out) throws IOException {
+    public void writeJson(OutputStream out, UserPrincipal principal) throws IOException {
+        log.info("auditExportJson tenant={} (streaming, fetchSize={})",
+                principal != null ? principal.tenantId() : "?", FETCH_SIZE);
         OutputStreamWriter writer = new OutputStreamWriter(out, StandardCharsets.UTF_8);
         writer.write("[");
         writer.flush();
@@ -185,6 +184,8 @@ public class AuditExportService {
         sb.append(',');
         appendCsv(sb, rs.getString("action"));
         sb.append(',');
+        appendCsv(sb, rs.getString("outcome"));
+        sb.append(',');
         appendCsv(sb, rs.getString("resource"));
         sb.append(',');
         appendCsv(sb, rs.getString("resource_id"));
@@ -205,6 +206,7 @@ public class AuditExportService {
         values.add(jsonString(rs.getString("actor_id")));
         values.add(jsonString(rs.getString("actor_name")));
         values.add(jsonString(rs.getString("action")));
+        values.add(jsonString(rs.getString("outcome")));
         values.add(jsonString(rs.getString("resource")));
         values.add(jsonString(rs.getString("resource_id")));
         values.add(jsonString(rs.getString("tenant_id")));

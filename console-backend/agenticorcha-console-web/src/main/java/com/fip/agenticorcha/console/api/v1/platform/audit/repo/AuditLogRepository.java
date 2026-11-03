@@ -3,7 +3,9 @@ package com.fip.agenticorcha.console.api.v1.platform.audit.repo;
 import com.fip.agenticorcha.console.api.v1.platform.audit.domain.AuditLog;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -21,4 +23,12 @@ public interface AuditLogRepository
     Optional<AuditLog> findById(UUID id);
 
     long count();
+
+    /**
+     * Action vocabulary actually present in the table. The UI builds its
+     * action filter from this instead of a hardcoded list, so the filter
+     * can never offer an action the backend does not record.
+     */
+    @Query("select distinct a.action from AuditLog a where a.action is not null order by a.action")
+    List<String> findDistinctActions();
 }

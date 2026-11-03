@@ -15,6 +15,7 @@ public record AuditLogDto(
         String actorId,
         String actorName,
         String action,
+        String outcome,
         String resource,
         String resourceId,
         String tenantId,

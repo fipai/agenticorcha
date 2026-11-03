@@ -41,6 +41,10 @@ public class AuditLog {
     @Column(name = "action", nullable = false, length = 64)
     private String action;
 
+    /** {@code success} / {@code failure} — null for rows written before V11. */
+    @Column(name = "outcome", length = 16)
+    private String outcome;
+
     @Column(name = "resource", length = 64)
     private String resource;
 

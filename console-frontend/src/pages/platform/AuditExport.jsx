@@ -21,8 +21,18 @@ export default function AuditExport() {
       const blob = await resp.blob()
       const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')
       downloadBlob(blob, `audit-logs-${stamp}.${format}`)
-      setMsg(`✅ 已导出审计日志(${format.toUpperCase()})到下载目录`)
-      setMsgKind('success')
+      // 数一遍真实条数 —— 只说"已导出"会让人以为文件里有内容。
+      const rows = countRows(await blob.text(), format)
+      if (rows < 0) {
+        setMsg(`✅ 已导出审计日志(${format.toUpperCase()})到下载目录`)
+        setMsgKind('success')
+      } else if (rows > 0) {
+        setMsg(`✅ 已导出审计日志(${format.toUpperCase()})到下载目录,共 ${rows} 条`)
+        setMsgKind('success')
+      } else {
+        setMsg(`⚠️ 导出成功(${format.toUpperCase()}),但审计表当前没有记录,文件里只有表头`)
+        setMsgKind('info')
+      }
     } catch (e) {
       setMsg(`❌ 导出失败:${e.message || e}`)
       setMsgKind('error')
@@ -64,8 +74,8 @@ export default function AuditExport() {
       </div>
 
       <div className="text-xs text-slate-400 px-1">
-        数据源:Console PG <code>audit_logs</code> 表(由后端审计中间件捕获所有
-        <code>/api/v1/*</code> 写操作)。导出的是全量审计轨迹,不支持按数据源或时间窗筛选 ——
+        数据源:Console PG <code>audit_logs</code> 表(由后端 <code>AuditWriteInterceptor</code>
+        捕获所有 <code>/api/v1/*</code> 写操作)。导出的是全量审计轨迹,不支持按数据源或时间窗筛选 ——
         需要筛选请用「平台 → 审计日志」页。
       </div>
     </div>
@@ -82,3 +92,24 @@ function downloadBlob(blob, filename) {
   document.body.removeChild(a)
   URL.revokeObjectURL(url)
 }
+
+/**
+ * 统计导出文件里的真实记录数。
+ *
+ * CSV:每条记录的第一行以 id 列(UUID)开头 —— 值里含换行的字段会被引号包住,
+ * 续行不可能以 UUID 开头,所以按 UUID 开头行计数是准的。
+ * JSON:顶层数组长度。
+ */
+function countRows(text, format) {
+  try {
+    if (format === 'json') {
+      const parsed = JSON.parse(text)
+      return Array.isArray(parsed) ? parsed.length : 0
+    }
+    return text.split('\n').filter((line) => UUID_LINE.test(line)).length
+  } catch (_) {
+    return -1
+  }
+}
+
+const UUID_LINE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12},/i
