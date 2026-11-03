@@ -11,6 +11,13 @@ export default defineConfig({
         target: 'http://127.0.0.1:9998',
         changeOrigin: true,
       },
+      // 控制面(Console :8088)。rewrite 去掉 /admin 前缀,与生产 nginx 的
+      // `rewrite ^/admin(/.*)$ $1 break` 保持一致。
+      '/admin/api': {
+        target: 'http://127.0.0.1:8088',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/admin/, ''),
+      },
     },
   },
 })

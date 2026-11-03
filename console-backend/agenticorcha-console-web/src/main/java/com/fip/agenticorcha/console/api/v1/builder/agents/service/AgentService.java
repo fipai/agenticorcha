@@ -6,6 +6,7 @@ import com.fip.agenticorcha.console.api.v1.builder.agents.dto.AgentStatus;
 import com.fip.agenticorcha.console.api.v1.builder.agents.dto.CreateAgentRequest;
 import com.fip.agenticorcha.console.api.v1.builder.agents.dto.OwnerType;
 import com.fip.agenticorcha.console.api.v1.builder.agents.dto.SkillRefDto;
+import com.fip.agenticorcha.console.common.datasource.DataSource;
 import com.fip.agenticorcha.console.common.error.BizException;
 import com.fip.agenticorcha.console.common.error.ErrorCode;
 import com.fip.agenticorcha.console.common.page.PageRequest;
@@ -203,7 +204,7 @@ public class AgentService {
         if (raw == null) {
             return new AgentDto(null, null, "", OwnerType.PLATFORM,
                     null, DEFAULT_VERSION_TYPE, DEFAULT_IDENTITY,
-                    AgentStatus.RUNNING, Instant.now());
+                    AgentStatus.RUNNING, Instant.now(), null);
         }
         String id = stringOrNull(raw.get("agent_id"));
         String name = stringOrNull(raw.get("name"));
@@ -223,9 +224,27 @@ public class AgentService {
         if (updatedAt == null) {
             updatedAt = Instant.now();
         }
+        DataSource dataSource = toDataSource(raw.get("dataSource"));
 
         return new AgentDto(id, name, description, ownerType, ownerId,
-                versionType, identity, status, updatedAt);
+                versionType, identity, status, updatedAt, dataSource);
+    }
+
+    /**
+     * gateway 侧的 {@code data_source} 列（{@code REAL} / {@code DEMO}）。
+     * 读不到时按 REAL 处理 —— 漏写只影响标记，不该把用户资产误标成演示数据。
+     */
+    private static DataSource toDataSource(Object raw) {
+        String value = stringOrNull(raw);
+        if (value == null) {
+            return DataSource.REAL;
+        }
+        for (DataSource ds : DataSource.values()) {
+            if (ds.name().equalsIgnoreCase(value)) {
+                return ds;
+            }
+        }
+        return DataSource.REAL;
     }
 
     /**

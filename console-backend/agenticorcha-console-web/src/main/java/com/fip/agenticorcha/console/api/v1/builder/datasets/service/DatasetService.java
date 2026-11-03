@@ -114,12 +114,11 @@ public class DatasetService {
 
     static DatasetDto toDatasetDto(Map<String, Object> raw) {
         if (raw == null || raw.isEmpty()) {
-            return new DatasetDto(null, null, "jsonl", null, 0L, "ready",
-                    Instant.now(), Instant.now());
+            return new DatasetDto(null, null, null, null, null, null, null, null, null);
         }
         Object idRaw = raw.get("dataset_id");
         if (idRaw == null) idRaw = raw.get("id");
-        long sizeBytes = 0L;
+        Long sizeBytes = null;
         Object sizeObj = raw.get("size_bytes");
         if (sizeObj instanceof Number n) {
             sizeBytes = n.longValue();
@@ -127,22 +126,20 @@ public class DatasetService {
             try {
                 sizeBytes = Long.parseLong(s.trim());
             } catch (NumberFormatException ignored) {
-                sizeBytes = 0L;
+                sizeBytes = null;
             }
         }
-        Instant createdAt = toInstant(raw.get("created_at"));
-        if (createdAt == null) createdAt = Instant.now();
-        Instant updatedAt = toInstant(raw.get("updated_at"));
-        if (updatedAt == null) updatedAt = Instant.now();
+        // 没有的事实来源就是 null —— 不拿 Instant.now() / "ready" 顶替
         return new DatasetDto(
                 idRaw == null ? null : idRaw.toString(),
                 stringOrNull(raw.get("name")),
-                stringOrDefault(raw.get("format"), "jsonl"),
+                stringOrNull(raw.get("format")),
                 stringOrNull(raw.get("version")),
                 sizeBytes,
-                stringOrDefault(raw.get("status"), "ready"),
-                createdAt,
-                updatedAt
+                stringOrNull(raw.get("status")),
+                toInstant(raw.get("created_at")),
+                toInstant(raw.get("updated_at")),
+                stringOrNull(raw.get("dataSource"))
         );
     }
 

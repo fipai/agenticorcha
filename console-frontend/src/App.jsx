@@ -33,6 +33,7 @@ import Tenants from './pages/platform/Tenants'
 import Permissions from './pages/platform/Permissions'
 import Audit from './pages/platform/Audit'
 import AuditExport from './pages/platform/AuditExport'
+import ConfigCenter from './pages/platform/ConfigCenter'
 
 import PlaceholderPage from './pages/PlaceholderPage'
 
@@ -91,6 +92,7 @@ export default function App() {
           <Route path="permissions" element={<Permissions />} />
           <Route path="audit"       element={<Audit />} />
           <Route path="export"      element={<AuditExport />} />
+          <Route path="config"      element={<ConfigCenter />} />
         </Route>
 
         <Route path="*" element={<PlaceholderPage title="页面不存在" />} />

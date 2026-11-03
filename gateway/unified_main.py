@@ -305,6 +305,42 @@ def _expected_internal_token() -> str:
     )
 
 
+# JWKS 进程内缓存 —— 原来每个请求都去 account.fipai.cn 拉一次公钥，
+# Account 抖动一下就把所有人打成 401（实测生产 23:03 出现过一串
+# /api/v1/* 401，几秒后自动恢复）。公钥轮换周期远长于 TTL，
+# 缓存 + 过期兜底不会影响验签正确性。
+_JWKS_CACHE: dict[str, Any] | None = None
+_JWKS_CACHE_AT: float = 0.0
+_JWKS_TTL_SECONDS: float = 300.0
+
+
+async def _load_jwks(jwks_uri: str, *, force_refresh: bool = False) -> dict[str, Any] | None:
+    """取 JWKS：TTL 缓存 + 拉取失败时沿用旧缓存。
+
+    - 缓存新鲜（<300s）直接用，不打扰 Account
+    - 拉取失败但有旧缓存 → 沿用旧缓存并告警（验签继续）
+    - 两者都没有 → None（此时才 401）
+    """
+    global _JWKS_CACHE, _JWKS_CACHE_AT
+    now = time.monotonic()
+    if not force_refresh and _JWKS_CACHE is not None and (now - _JWKS_CACHE_AT) < _JWKS_TTL_SECONDS:
+        return _JWKS_CACHE
+    try:
+        async with httpx.AsyncClient(timeout=3.0) as client:
+            resp = await client.get(jwks_uri)
+            resp.raise_for_status()
+        jwks_dict = resp.json()
+        _JWKS_CACHE = jwks_dict
+        _JWKS_CACHE_AT = now
+        return jwks_dict
+    except Exception as exc:
+        if _JWKS_CACHE is not None:
+            logger.warning("JWKS 拉取失败(%s)，沿用缓存(age=%.0fs)", exc, now - _JWKS_CACHE_AT)
+            return _JWKS_CACHE
+        logger.warning("JWKS 拉取/解析失败：%s", exc)
+        return None
+
+
 async def _verify_jwt_token(token: str) -> dict[str, Any] | None:
     """校验 JWT（HS256/RS256）。RS256 用 `OAUTH2_JWKS_URI` 拉公钥；
     HS256 用 `OAUTH2_HS_SECRET`。校验失败返回 None。
@@ -349,10 +385,9 @@ async def _verify_jwt_token(token: str) -> dict[str, Any] | None:
         if not jwks_uri:
             return None
         try:
-            async with httpx.AsyncClient(timeout=3.0) as client:
-                resp = await client.get(jwks_uri)
-                resp.raise_for_status()
-            jwks_dict = resp.json()
+            jwks_dict = await _load_jwks(jwks_uri)
+            if jwks_dict is None:
+                return None
             jwk_set = _jwt.JWKSet.from_dict(jwks_dict)
             # auth0 jwt 没有 get_unverified_header, 手动解 header
             import base64 as _b64
@@ -366,6 +401,15 @@ async def _verify_jwt_token(token: str) -> dict[str, Any] | None:
                 if jwk.get_kid() == target_kid:
                     signing_jwk = jwk
                     break
+            if signing_jwk is None:
+                # kid 对不上 → 大概率是 Account 刚轮换过公钥 → 强制刷新一次再找
+                fresh = await _load_jwks(jwks_uri, force_refresh=True)
+                if fresh is not None:
+                    jwk_set = _jwt.JWKSet.from_dict(fresh)
+                    for jwk in jwk_set.data:
+                        if jwk.get_kid() == target_kid:
+                            signing_jwk = jwk
+                            break
             if signing_jwk is None:
                 logger.warning("JWKS 中找不到 kid=%s 的 key", target_kid)
                 return None
@@ -509,9 +553,28 @@ class _AuthMiddleware(BaseHTTPMiddleware):
         return await call_next(request)
 
 
+class _PageSizeAliasMiddleware:
+    """主站 SPA 的分页参数叫 pageSize, 后端契约是 page_size。
+
+    FastAPI 会静默忽略未知 query 参数, 于是 pageSize=100 被丢掉、只按默认
+    50 条返回, 列表页看起来少了一批。这里在 ASGI 层做别名归一。
+    """
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            query = scope.get("query_string") or b""
+            if b"pageSize=" in query and b"page_size=" not in query:
+                scope["query_string"] = query.replace(b"pageSize=", b"page_size=")
+        await self.app(scope, receive, send)
+
+
 import secrets  # noqa: E402  放在 _AuthMiddleware 后以满足 M-W 顺序
 
 app.add_middleware(_AuthMiddleware)
+app.add_middleware(_PageSizeAliasMiddleware)
 from utils.cors_config import install_cors  # noqa: E402
 
 install_cors(app, allow_credentials=False)
@@ -786,6 +849,84 @@ async def dashboard_token(
         "byVendor": by_vendor,
         "byModel": by_model,
         "timeseries": timeseries,
+    }
+
+
+@app.get("/api/v1/dashboard/activity")
+async def dashboard_activity(
+    days: int = Query(30, ge=1, le=365),
+) -> dict[str, Any]:
+    """活跃度聚合 — DAU / 调用次数 / 每日曲线(Console 业务分析页消费)。
+
+    只统计 ``data_source='REAL'`` 的会话;平台内置的演示会话不计入任何数字,
+    否则 DAU / 调用量会被 seed 数据撑成假繁荣。
+
+    口径:
+      * 调用次数 = REAL 会话下 role='assistant' 的消息数(每条 = 一次模型调用)
+      * DAU = 近 24h 内有调用、且能归属到 user_id 的不同用户数;
+        窗口内有会话但都关联不到用户时返回 null(未接入),此时调用次数仍然可用
+      * daily = 近 days 天每天的调用次数
+    """
+    from datetime import datetime, timedelta
+
+    # DB 列是 naive UTC(DateTime without tz),比较时也必须用 naive,否则 TypeError
+    now = datetime.utcnow()
+    cutoff = now - timedelta(days=days)
+
+    with _dev_session() as s:
+        rows = (
+            s.query(_Message, _SessionRow)
+            .join(_SessionRow, _Message.session_id == _SessionRow.id)
+            .filter(_SessionRow.data_source == "REAL")
+            .filter(_Message.created_at >= cutoff)
+            .all()
+        )
+
+        daily: dict[str, int] = {}
+        total = 0
+        window_start = now - timedelta(hours=24)
+        users_24h: set[int] = set()
+        sessions_24h: set[str] = set()
+        invocations_24h = 0
+        for msg, sess in rows:
+            if msg.role != "assistant":
+                continue
+            total += 1
+            day = msg.created_at.date().isoformat()
+            daily[day] = daily.get(day, 0) + 1
+            if msg.created_at >= window_start:
+                invocations_24h += 1
+                sessions_24h.add(sess.id)
+                if sess.user_id is not None:
+                    users_24h.add(sess.user_id)
+
+    today = now.date().isoformat()
+    today_invocations = daily.get(today, 0)
+
+    # 窗口内有会话但都关联不到 user_id → DAU 无从归属,返回 null 而不是 0
+    if sessions_24h == 0:
+        dau: int | None = 0
+    elif users_24h:
+        dau = len(users_24h)
+    else:
+        dau = None
+
+    timeseries = [
+        {"date": (now.date() - timedelta(days=i)).isoformat(),
+         "count": daily.get((now.date() - timedelta(days=i)).isoformat(), 0)}
+        for i in range(days - 1, -1, -1)
+    ]
+
+    return {
+        "windowDays": days,
+        "dau": dau,
+        "dauAttributable": dau is not None,
+        "sessions24h": len(sessions_24h),
+        "totalInvocations": total,
+        "todayInvocations": today_invocations,
+        "invocations24h": invocations_24h,
+        "daily": timeseries,
+        "dataSource": "REAL",
     }
 
 
@@ -1614,6 +1755,12 @@ def _grade(actual: str, expected: str | None) -> tuple[int, bool]:
 
 
 def _serialize_eval_run(r: _EvalRun) -> dict[str, Any]:
+    metrics = json.loads(r.metrics_json) if r.metrics_json else {}
+    # scoredCount 只在「用例带真实 actual」的 run 上有。老数据是旧版 mock 打出来的
+    # （网关会给缺 actual 的用例编一句 "mock answer ..."），metrics 里没这个键。
+    scored_count = metrics.get("scoredCount")
+    mock_scored = scored_count is None
+    denominator = scored_count if scored_count is not None else r.dataset_size
     return {
         "id": r.id,
         "name": r.name,
@@ -1624,15 +1771,21 @@ def _serialize_eval_run(r: _EvalRun) -> dict[str, Any]:
         "datasetSize": r.dataset_size,
         "datasetPassed": r.dataset_passed,
         "score": float(r.score),
-        "metrics": json.loads(r.metrics_json) if r.metrics_json else {},
+        "metrics": metrics,
         "status": r.status,
         "note": r.note,
         "triggeredBy": r.triggered_by,
         "startedAt": r.started_at.isoformat() if r.started_at else None,
         "finishedAt": r.finished_at.isoformat() if r.finished_at else None,
         "createdAt": r.created_at.isoformat() if r.created_at else None,
+        "dataSource": r.data_source,
         # 派生指标
-        "passRate": round(r.dataset_passed * 100 / max(r.dataset_size, 1), 1),
+        "passRate": (
+            round(r.dataset_passed * 100 / denominator, 1) if denominator else None
+        ),
+        "scoredCount": scored_count,
+        "grader": metrics.get("grader"),
+        "mockScored": mock_scored,
         "durationMs": (
             int((r.finished_at - r.started_at).total_seconds() * 1000)
             if r.started_at and r.finished_at else None
@@ -1694,7 +1847,7 @@ async def get_eval_run(run_id: int) -> dict[str, Any]:
 
 @app.post("/api/v1/eval/runs", dependencies=[Depends(_require_internal)])
 async def create_eval_run(body: dict[str, Any]) -> dict[str, Any]:
-    """创建 eval run 并触发评分(mocker)。body:
+    """创建 eval run 并按关键词包含率评分。body:
 
     {
       "name": "销售分析 v3 baseline",
@@ -1702,10 +1855,14 @@ async def create_eval_run(body: dict[str, Any]) -> dict[str, Any]:
       "targetId": 1,
       "targetName": "销售分析",
       "datasetName": "qa-50",
-      "cases": [{"id": "q1", "question": "...", "expected": "..."}, ...],
+      "cases": [{"id": "q1", "question": "...", "expected": "...", "actual": "..."}, ...],
       "note": "...",
       "triggeredBy": "console"
     }
+
+    ``actual`` 是被评测 agent 的真实回答 —— 评分器只看它跟 ``expected`` 的
+    关键词命中。缺 ``actual`` 的用例记为未评分（不会编造答案），该 run 的
+    passRate 分母只含真正评过分的用例。评分类本身是关键词近似，不是 LLM judge。
     """
     name = (body.get("name") or "").strip()
     if not name:
@@ -1723,27 +1880,50 @@ async def create_eval_run(body: dict[str, Any]) -> dict[str, Any]:
     now = _utcnow_naive()
     total_score = 0
     passed = 0
+    scored = 0
+    scored_latencies: list[int] = []
     result_rows: list[_EvalResult] = []
     for i, c in enumerate(cases):
-        actual = c.get("actual") or f"mock answer {i} for '{c.get('question', '')[:30]}'"
+        case_id = str(c.get("id") or f"case-{i}")[:64]
+        question = str(c.get("question") or "")[:2048]
         expected = c.get("expected")
+        actual = c.get("actual")
+        if actual is None or not str(actual).strip():
+            # 没有真实执行器 —— 不给缺失的用例编答案。这条记为未评分,
+            # passRate 的分母不含它,免得一个假的 0% 混进真实指标里。
+            result_rows.append(_EvalResult(
+                case_id=case_id,
+                question=question,
+                expected=expected,
+                actual=None,
+                score=0,
+                passed=False,
+                latency_ms=0,
+                tokens_used=0,
+                error=c.get("error") or "no actual answer — eval harness 没有真实执行器，用例未评分",
+            ))
+            continue
+        actual = str(actual)
         score, ok = _grade(actual, expected)
+        scored += 1
         total_score += score
         if ok:
             passed += 1
+        latency_ms = int(c.get("latencyMs") or 0)
+        scored_latencies.append(latency_ms)
         result_rows.append(_EvalResult(
-            case_id=str(c.get("id") or f"case-{i}")[:64],
-            question=str(c.get("question") or "")[:2048],
+            case_id=case_id,
+            question=question,
             expected=expected,
-            actual=str(actual)[:4096],
+            actual=actual[:4096],
             score=score,
             passed=ok,
-            latency_ms=int(c.get("latencyMs") or 0),
+            latency_ms=latency_ms,
             tokens_used=int(c.get("tokensUsed") or 0),
             error=c.get("error"),
         ))
 
-    avg_score = round(total_score / max(len(cases), 1), 1)
+    avg_score = round(total_score / scored, 1) if scored else 0
 
     with _dev_session() as s:
         run = _EvalRun(
@@ -1757,10 +1937,13 @@ async def create_eval_run(body: dict[str, Any]) -> dict[str, Any]:
             score=int(avg_score),
             metrics_json=json.dumps({
                 "avg_score": avg_score,
-                "pass_rate": round(passed * 100 / max(len(cases), 1), 1),
+                "pass_rate": round(passed * 100 / scored, 1) if scored else None,
+                "scoredCount": scored,
+                "unscoredCount": len(cases) - scored,
+                "grader": "keyword-substring",
                 "latency_p50_ms": (
-                    sorted([r.latency_ms for r in result_rows])[len(result_rows) // 2]
-                    if result_rows else 0
+                    sorted(scored_latencies)[len(scored_latencies) // 2]
+                    if scored_latencies else None
                 ),
             }, ensure_ascii=False),
             status="completed",
@@ -1768,6 +1951,7 @@ async def create_eval_run(body: dict[str, Any]) -> dict[str, Any]:
             triggered_by=(body.get("triggeredBy") or "console")[:64],
             started_at=now,
             finished_at=now,
+            data_source="REAL",
         )
         s.add(run)
         s.flush()
@@ -1901,11 +2085,31 @@ def _fmt_iso(dt: object) -> str:
         return ""
 
 
+def _skill_binding_counts(session, skill_ids: list[int]) -> dict[int, int]:
+    """skill_id → 实际绑定它的 agent 数（来自 skill_bindings 表）。
+
+    skills.usage_count 只是 seed 写死的计数器，真实运行时没人更新它 ——
+    拿它当「几个智能体在用」是在显示一个编造的数字。
+    """
+    if not skill_ids:
+        return {}
+    rows = (
+        session.query(_SkillBinding.skill_id)
+        .filter(_SkillBinding.skill_id.in_(skill_ids))
+        .all()
+    )
+    counts: dict[int, int] = {}
+    for (skill_id,) in rows:
+        counts[skill_id] = counts.get(skill_id, 0) + 1
+    return counts
+
+
 def _serialize_skill(
     s: _Skill,
     *,
     agent_id: str | int | None = None,
     agent_ids: list[str] | None = None,
+    binding_count: int | None = None,
 ) -> dict[str, Any]:
     """Serialize Skill。返回双套字段名：
     - 前端用：id/name/name_cn/description/type/category/icon/bg/color/usage/status
@@ -1934,16 +2138,20 @@ def _serialize_skill(
         "icon": s.icon,
         "bg": s.bg,
         "color": s.color,
-        "usage": s.usage_count,
+        "usage": binding_count if binding_count is not None else s.usage_count,
         "status": s.status,
+        "dataSource": s.data_source,
         # ── Console FipSkillClient 期望（PHASE3-PLAN §3.1）──
         "skill_id": str(s.id),
         "display_name": s.name_cn,
-        "version": "",  # 占位：版本管理后台接入后填
-        "author": "system",  # 占位：内置技能均为 system
-        "binding_count": s.usage_count,  # alias（binding_count == usage_count 含义）
+        # skills 表没有 version / author / updated_at 列 —— 没有就是没有,
+        # 不填占位串。绑定数来自 skill_bindings 实际行数（usage_count 只是
+        # seed 写死的计数器,真实运行时没人更新它）。
+        "version": None,
+        "author": None,
+        "binding_count": binding_count if binding_count is not None else s.usage_count,
         "created_at": _fmt_iso(s.created_at),
-        "updated_at": _fmt_iso(s.created_at),  # 占位：fallback to created_at
+        "updated_at": None,
         # ── Console AgentService.filterSkillsForAgent 用 ──
         "agent_id": aid_str,
         # Phase P0-A — 共享 skill 修复：所有 binding 的 agent_id 列表，
@@ -1973,6 +2181,7 @@ def _serialize_agent(a: _Agent) -> dict[str, Any]:
         "color": a.color,
         "status": a.status,
         "category": a.category,
+        "dataSource": a.data_source,
         # ── Console FipAgentClient 期望（PHASE3-PLAN §3.1）──
         "agent_id": str(a.id),
         "description": a.description,
@@ -2156,6 +2365,7 @@ def _serialize_session(row: _SessionRow) -> dict[str, Any]:
         "agent": row.agent_name,
         "agent_id": row.agent_id,
         "status": row.status,
+        "dataSource": row.data_source,
     }
 
 
@@ -2165,6 +2375,18 @@ def _serialize_session_detail(row: _SessionRow) -> dict[str, Any]:
     base["created_at"] = _fmt_dt(row.created_at)
     base["messages"] = [_serialize_message(m) for m in row.messages]
     return base
+
+
+def _session_data_source(conv_id: str) -> str:
+    """会话的数据来源标记。查不到按 REAL 算 —— 查不到说明不是 seed 演示会话。"""
+    try:
+        with _dev_session() as s:
+            row = s.get(_SessionRow, conv_id)
+            if row is not None:
+                return row.data_source
+    except Exception:
+        logger.warning("Failed to read session data_source for %s", conv_id)
+    return "REAL"
 
 
 def _serialize_message(m: _Message) -> dict[str, Any]:
@@ -2185,6 +2407,7 @@ def _serialize_task(t: _Task) -> dict[str, Any]:
         "desc": t.description,
         "status": t.status,
         "time": t.schedule,
+        "dataSource": t.data_source,
     }
 
 
@@ -2193,10 +2416,13 @@ def _serialize_notification(n: _Notification) -> dict[str, Any]:
         "id": n.id,
         "title": n.title,
         "desc": n.description,
-        "time": n.time_label,
+        # time_label 是 seed 当天写死的相对时间（"10分钟前"），落库后就是过期文本 ——
+        # 空的就回落到真实 created_at（与 artifacts 同一口径）。
+        "time": n.time_label or _fmt_dt(n.created_at),
         "read": n.read,
         "icon": n.icon,
         "color": n.color,
+        "dataSource": n.data_source,
     }
 
 
@@ -2208,6 +2434,7 @@ def _serialize_artifact(a: _Artifact) -> dict[str, Any]:
         "time": a.time_label or _fmt_dt(a.created_at),
         "icon": a.icon,
         "color": a.color,
+        "dataSource": a.data_source,
     }
 
 
@@ -2311,22 +2538,28 @@ async def list_skills_get(
         # - 显式 ?agent_id=N：只返该 agent 的 skills，每条 agent_id/agent_ids 都填 N
         # - 未传 agent_id：每条 skill 取所有 binding 的 agent_id 填入 agent_ids[]；
         #   多 agent 共享同一 skill 时每个 agent 都能命中。
+        skill_ids = [sk.id for sk in rows]
+        bindings = (
+            s.query(_SkillBinding)
+            .filter(_SkillBinding.skill_id.in_(skill_ids))
+            .order_by(_SkillBinding.skill_id.asc(), _SkillBinding.id.asc())
+            .all()
+            if skill_ids else []
+        )
+        # skill_id → [agent_id, ...]；binding 按 id ASC 排列，命中顺序稳定
+        bindings_map: dict[int, list[int]] = {}
+        for b in bindings:
+            bindings_map.setdefault(b.skill_id, []).append(b.agent_id)
         if agent_id is not None:
-            skills = [_serialize_skill(sk, agent_id=agent_id) for sk in rows]
-        else:
-            skill_ids = [sk.id for sk in rows]
-            bindings = (
-                s.query(_SkillBinding)
-                .filter(_SkillBinding.skill_id.in_(skill_ids))
-                .order_by(_SkillBinding.skill_id.asc(), _SkillBinding.id.asc())
-                .all()
-            )
-            # skill_id → [agent_id, ...]；binding 按 id ASC 排列，命中顺序稳定
-            bindings_map: dict[int, list[int]] = {}
-            for b in bindings:
-                bindings_map.setdefault(b.skill_id, []).append(b.agent_id)
             skills = [
-                _serialize_skill(sk, agent_ids=[str(a) for a in bindings_map.get(sk.id, [])])
+                _serialize_skill(sk, agent_id=agent_id,
+                                 binding_count=len(bindings_map.get(sk.id, [])))
+                for sk in rows
+            ]
+        else:
+            skills = [
+                _serialize_skill(sk, agent_ids=[str(a) for a in bindings_map.get(sk.id, [])],
+                                 binding_count=len(bindings_map.get(sk.id, [])))
                 for sk in rows
             ]
     src = "DB"
@@ -2356,7 +2589,8 @@ async def get_skill(skill_id: int) -> dict[str, Any]:
         sk = s.query(_Skill).filter_by(id=skill_id).first()
         if sk is None:
             raise HTTPException(status_code=404, detail=f"skill {skill_id} not found")
-        return _serialize_skill(sk)
+        counts = _skill_binding_counts(s, [sk.id])
+        return _serialize_skill(sk, binding_count=counts.get(sk.id, 0))
 
 
 @app.get("/api/v1/skills/{skill_id}/bindings")
@@ -2521,7 +2755,11 @@ async def list_agent_skills(agent_id: int) -> list[Any]:
             .order_by(_Skill.id.asc())
             .all()
         )
-        skills = [_serialize_skill(sk, agent_id=agent_id, agent_ids=[str(agent_id)]) for sk in rows]
+        skills = [
+            _serialize_skill(sk, agent_id=agent_id, agent_ids=[str(agent_id)],
+                             binding_count=_skill_binding_counts(s, [sk.id]).get(sk.id, 0))
+            for sk in rows
+        ]
     logger.info("agent %d: %d skills bound", agent_id, len(skills))
     return skills
 
@@ -2610,28 +2848,28 @@ def _serialize_resource(r: _Resource) -> dict[str, Any]:
         "title": r.title,
         "meta": r.meta,
         "type": r.type,
+        "dataSource": r.data_source,
         # ── Console 通用字段（ISO 8601 给 Instant.parse）──
         "name": r.title,
         "created_at": _fmt_iso(r.created_at),
-        "updated_at": _fmt_iso(r.created_at),  # 占位：fallback to created_at
+        # resources 表没有 updated_at 列 —— 不拿 created_at 冒充
+        "updated_at": None,
     }
     if r.type == "ds":
+        # format / version 由 Console 写进 meta（"fmt · ver"），能解析出来就是真值，
+        # 解析不出来就是没有 —— 不填占位常量。size_bytes / status 这张表根本没有。
+        fmt, ver = _split_ds_meta(r.meta)
         base.update({
             "dataset_id": str(r.id),
-            "format": "jsonl",  # 占位
-            "version": "",      # 占位
-            "size_bytes": 0,    # 占位
-            "status": "ready",  # 占位
+            "format": fmt,
+            "version": ver,
+            "size_bytes": None,
+            "status": None,
         })
     elif r.type == "kb":
-        # Reconstruct index_config from a [index]{json} marker line in meta,
-        # if present. Fall back to default config when the marker is absent.
-        index_config: dict[str, Any] = {
-            "type": "dense",
-            "chunk_size": 512,
-            "overlap": 50,
-            "embedding_model": None,
-        }
+        # index_config 从 meta 里的 [index]{json} 标记行还原 —— 有标记才是真值,
+        # 没标记就是「没配过」,不填默认配置冒充。retrieval 这张表里根本没有来源。
+        index_config: dict[str, Any] | None = None
         if r.meta:
             for ln in r.meta.splitlines():
                 if ln.startswith("[index]"):
@@ -2639,20 +2877,43 @@ def _serialize_resource(r: _Resource) -> dict[str, Any]:
                         import json as _json
                         index_config = _json.loads(ln[len("[index]"):])
                     except Exception:
-                        pass
+                        index_config = None
                     break
         base.update({
             "knowledge_id": str(r.id),
-            "description": "",   # 占位
+            # description 就是 meta 里除 [index] 标记行以外的内容(Console 写进去的)
+            "description": _kb_meta_description(r.meta),
             "dataset_ids": [],   # 占位：等关联表接入后填
             "index_config": index_config,
-            "retrieval": {       # 占位：默认配置
-                "strategy": "vector",
-                "top_k": 5,
-                "min_score": 0.7,
-            },
+            "retrieval": None,
         })
     return base
+
+
+def _kb_meta_description(meta: str | None) -> str:
+    """知识库的描述 = meta 去掉 [index] 标记行后的正文。
+
+    Console 往 resources.meta 写描述,index_config 以 [index]{json} 单独一行附加。
+    没有标记行时 meta 整段就是描述。
+    """
+    if not meta:
+        return ""
+    lines = [ln for ln in meta.splitlines() if not ln.startswith("[index]")]
+    return "\n".join(lines).strip()
+
+
+def _split_ds_meta(meta: str | None) -> tuple[str | None, str | None]:
+    """把 Console 写进 resources.meta 的 "format · version" 拆回来。
+
+    Console 建/改数据集时按这个约定写 meta(见 DatasetService.create/update)。
+    拆不出来就返回 (None, None) —— 没有就是没有,不猜。
+    """
+    if not meta:
+        return None, None
+    parts = [p.strip() for p in meta.split("·")]
+    fmt = parts[0] or None if parts else None
+    ver = parts[1] or None if len(parts) > 1 else None
+    return fmt, ver
 
 
 @app.get("/api/v1/datasets")
@@ -2733,6 +2994,7 @@ def _serialize_trigger(t: _Trigger) -> dict[str, Any]:
         "enabled": bool(t.enabled),
         "created_at": _fmt_iso(t.created_at),
         "updated_at": _fmt_iso(t.updated_at),
+        "dataSource": t.data_source,
         # ── 兼容别名 ──
         "trigger_id": str(t.id),
         "title": t.name,
@@ -2788,6 +3050,7 @@ async def create_trigger(request: dict[str, Any]) -> dict[str, Any]:
             schedule=request.get("schedule") or "",
             agent_id=request.get("agent_id"),
             enabled=bool(request.get("enabled", True)),
+            data_source="REAL",
         )
         s.add(t)
         s.flush()
@@ -2844,35 +3107,67 @@ async def list_sessions(
     page_size: int = Query(_PAGE_SIZE_DEFAULT, ge=1, le=_PAGE_SIZE_MAX),
     paginated: bool = Query(False),
 ) -> list[Any] | dict[str, Any]:
-    """Get history sessions — proxied to the single agent gateway (LangGraph checkpointer)。
-    agent gateway 当前不支持分页，unified 这边拉全量后切片。默认裸数组。
+    """会话列表 — DB（unified 自己持久化的）为主，checkpointer 为底。
+
+    DB 里才有 data_source 标记（seed 演示会话 vs 真实会话），所以这里不能只代理
+    agent gateway —— 那样库里那批演示会话既显示不出来也没法打标记。
+    checkpointer 独有的会话（只在 LangGraph 侧落库的）补在后面。
     """
+    from sqlalchemy import func
+
     page, page_size = _normalize_pagination(page, page_size)
+
+    merged: dict[str, dict[str, Any]] = {}
+
+    # ── 底：agent gateway checkpointer（带 message_count）──
     try:
         data = await _agent_get_json(f"/api/sessions?user_id={user_id}&limit={limit}")
     except Exception as exc:
         logger.warning("Agent session list failed: %s", exc)
-        if paginated:
-            return _paginated_payload([], 0, page, page_size)
-        return []
-    all_sessions = []
-    for item in data.get("sessions", []):
-        all_sessions.append(
-            {
-                "id": item.get("session_id"),
-                "title": item.get("title") or "对话",
-                "time": "",
-                "agent": "SingleAgent",
-                "status": "completed",
-                "message_count": item.get("message_count", 0),
-            }
+        data = {}
+    for item in (data.get("sessions") or []):
+        sid = item.get("session_id")
+        if not sid:
+            continue
+        merged[sid] = {
+            "id": sid,
+            "title": item.get("title") or "对话",
+            "time": "",
+            "agent": "SingleAgent",
+            "status": "completed",
+            "message_count": item.get("message_count", 0),
+            "dataSource": "REAL",
+        }
+
+    # ── 主：DB 会话（覆盖同名条目，带 dataSource）──
+    with _dev_session() as s:
+        counts = dict(
+            s.query(_Message.session_id, func.count(_Message.id))
+            .group_by(_Message.session_id)
+            .all()
         )
+        rows = (
+            s.query(_SessionRow)
+            .order_by(_SessionRow.last_message_at.desc())
+            .limit(limit)
+            .all()
+        )
+        for row in rows:
+            payload = _serialize_session(row)
+            payload["message_count"] = int(counts.get(row.id, 0))
+            merged[row.id] = payload
+
+    all_sessions = sorted(
+        merged.values(),
+        key=lambda item: item.get("time") or "",
+        reverse=True,
+    )
     total = len(all_sessions)
     start = (page - 1) * page_size
     end = start + page_size
     sessions = all_sessions[start:end]
     logger.info(
-        "Returning %d/%d sessions (page=%d size=%d, agent gateway, paginated=%s)",
+        "Returning %d/%d sessions (page=%d size=%d, db+checkpointer, paginated=%s)",
         len(sessions), total, page, page_size, paginated,
     )
     return _maybe_paginate(sessions, total, page, page_size, paginated)
@@ -2911,6 +3206,7 @@ async def get_session(conv_id: str, user_id: str = "123") -> dict[str, Any]:
         "agent": data.get("agent") or "SingleAgent",
         "messages": messages,
         "thread_id": data.get("thread_id", ""),
+        "dataSource": _session_data_source(conv_id),
     }
 
 
@@ -3042,6 +3338,76 @@ async def list_tasks(
     return _maybe_paginate(tasks, total, page, page_size, paginated)
 
 
+@app.get("/api/v1/search")
+async def search_assets(
+    q: str = Query(..., min_length=1, description="搜索关键词"),
+    kind: str = Query("all", description="all | agent | skill | resource | task"),
+    limit: int = Query(20, ge=1, le=100),
+) -> dict[str, Any]:
+    """跨资产类型的关键词搜索。
+
+    命中的每一行都带 dataSource —— 演示资产要能被前端认出,不能混进真实结果。
+    """
+    keyword = q.strip()
+    if not keyword:
+        raise HTTPException(status_code=400, detail="q is required")
+    like = f"%{keyword}%"
+    hits: list[dict[str, Any]] = []
+
+    with _dev_session() as s:
+        if kind in ("all", "agent"):
+            for a in s.query(_Agent).filter(
+                _Agent.name.ilike(like) | _Agent.description.ilike(like)
+            ).order_by(_Agent.id.asc()).limit(limit).all():
+                hits.append({
+                    "kind": "agent",
+                    "id": str(a.id),
+                    "name": a.name,
+                    "description": a.description,
+                    "dataSource": a.data_source,
+                })
+        if kind in ("all", "skill"):
+            for sk in s.query(_Skill).filter(
+                _Skill.name.ilike(like)
+                | _Skill.name_cn.ilike(like)
+                | _Skill.description.ilike(like)
+            ).order_by(_Skill.id.asc()).limit(limit).all():
+                hits.append({
+                    "kind": "skill",
+                    "id": str(sk.id),
+                    "name": sk.name_cn or sk.name,
+                    "description": sk.description,
+                    "dataSource": sk.data_source,
+                })
+        if kind in ("all", "resource"):
+            for r in s.query(_Resource).filter(
+                _Resource.title.ilike(like) | _Resource.meta.ilike(like)
+            ).order_by(_Resource.id.asc()).limit(limit).all():
+                hits.append({
+                    "kind": "resource",
+                    "id": str(r.id),
+                    "name": r.title,
+                    "description": r.meta,
+                    "resourceType": r.type,
+                    "dataSource": r.data_source,
+                })
+        if kind in ("all", "task"):
+            for t in s.query(_Task).filter(
+                _Task.name.ilike(like) | _Task.description.ilike(like)
+            ).order_by(_Task.id.asc()).limit(limit).all():
+                hits.append({
+                    "kind": "task",
+                    "id": str(t.id),
+                    "name": t.name,
+                    "description": t.description,
+                    "dataSource": t.data_source,
+                })
+
+    hits.sort(key=lambda h: (h["kind"], h["id"]))
+    total = len(hits)
+    return {"query": keyword, "items": hits[:limit], "total": total}
+
+
 @app.get("/api/v1/tasks/{task_id}")
 async def get_task(task_id: int) -> dict[str, Any]:
     """Get task detail by id."""
@@ -3064,6 +3430,7 @@ async def create_task(body: dict[str, Any]) -> dict[str, Any]:
             description=(body.get("description") or body.get("desc") or "")[:255],
             schedule=(body.get("schedule") or body.get("time") or "")[:64],
             status=(body.get("status") or "待执行")[:16],
+            data_source="REAL",
         )
         s.add(t)
         s.flush()
@@ -3132,6 +3499,35 @@ async def list_notifications(
     return _maybe_paginate(notifs, total, page, page_size, paginated)
 
 
+@app.post("/api/v1/notifications/{notification_id}/read")
+async def mark_notification_read(notification_id: int) -> dict[str, Any]:
+    """标记单条通知为已读。主站浏览器带 cookie 调用，与列表读端点同级鉴权。"""
+    with _dev_session() as s:
+        n = s.query(_Notification).filter_by(id=notification_id).first()
+        if n is None:
+            raise HTTPException(status_code=404, detail=f"notification {notification_id} not found")
+        n.read = True
+        s.flush()
+        s.refresh(n)
+        result = _serialize_notification(n)
+    logger.info("mark_notification_read id=%s", notification_id)
+    return result
+
+
+@app.post("/api/v1/notifications/read-all")
+async def mark_all_notifications_read() -> dict[str, Any]:
+    """把全部未读通知标记为已读，返回本次实际更新的条数。"""
+    with _dev_session() as s:
+        updated = (
+            s.query(_Notification)
+            .filter(_Notification.read.is_(False))
+            .update({_Notification.read: True}, synchronize_session=False)
+        )
+        s.flush()
+    logger.info("mark_all_notifications_read updated=%s", updated)
+    return {"updated": updated}
+
+
 # ════════════════════════════════════════════════════════════════════════════
 # 写接口（POST/PUT/DELETE）— AgenticOrchaConsole 配置后台调用入口
 #
@@ -3159,6 +3555,7 @@ async def create_agent(body: dict[str, Any]) -> dict[str, Any]:
             category=body.get("category", "通用"),
             status=body.get("status", "active"),
             sort_order=int(body.get("sort_order") or 0),
+            data_source="REAL",
         )
         s.add(a)
         s.flush()
@@ -3215,11 +3612,12 @@ async def create_skill(body: dict[str, Any]) -> dict[str, Any]:
             category=body.get("category", "通用"),
             status=body.get("status", "active"),
             usage_count=int(body.get("usage_count") or 0),
+            data_source="REAL",
         )
         s.add(sk)
         s.flush()
         s.refresh(sk)
-        result = _serialize_skill(sk)
+        result = _serialize_skill(sk, binding_count=_skill_binding_counts(s, [sk.id]).get(sk.id, 0))
     logger.info("create_skill id=%s name=%s", result["id"], name)
     return result
 
@@ -3237,7 +3635,7 @@ async def update_skill(skill_id: int, body: dict[str, Any]) -> dict[str, Any]:
             sk.name = body["name"]
         s.flush()
         s.refresh(sk)
-        result = _serialize_skill(sk)
+        result = _serialize_skill(sk, binding_count=_skill_binding_counts(s, [sk.id]).get(sk.id, 0))
     logger.info("update_skill id=%s", skill_id)
     return result
 
@@ -3266,7 +3664,8 @@ async def list_models() -> list[dict[str, Any]]:
                 "display_name": r.display_name,
                 "base_url": r.base_url,
                 "model_name": r.model_name,
-                "api_key": r.api_key,
+                # 明文 key 不出网关：只回「是否已配置」，避免任何转发方把它带进浏览器。
+                "has_api_key": bool(r.api_key),
                 "is_default": bool(r.is_default),
                 "created_at": _fmt_iso(r.created_at),
             }
@@ -3301,7 +3700,7 @@ async def create_model(body: dict[str, Any]) -> dict[str, Any]:
             "display_name": m.display_name,
             "base_url": m.base_url,
             "model_name": m.model_name,
-            "api_key": m.api_key,
+            "has_api_key": bool(m.api_key),
             "is_default": bool(m.is_default),
             "created_at": _fmt_iso(m.created_at),
         }
@@ -3332,7 +3731,7 @@ async def update_model(model_id: str, body: dict[str, Any]) -> dict[str, Any]:
             "display_name": m.display_name,
             "base_url": m.base_url,
             "model_name": m.model_name,
-            "api_key": m.api_key,
+            "has_api_key": bool(m.api_key),
             "is_default": bool(m.is_default),
             "created_at": _fmt_iso(m.created_at),
         }
@@ -3358,7 +3757,7 @@ async def create_dataset(body: dict[str, Any]) -> dict[str, Any]:
     if not title:
         raise HTTPException(status_code=400, detail="title is required")
     with _dev_session() as s:
-        r = _Resource(title=title, meta=body.get("meta", ""), type="ds")
+        r = _Resource(title=title, meta=body.get("meta", ""), type="ds", data_source="REAL")
         s.add(r)
         s.flush()
         s.refresh(r)
@@ -3402,7 +3801,7 @@ async def create_knowledge(body: dict[str, Any]) -> dict[str, Any]:
     if not title:
         raise HTTPException(status_code=400, detail="title is required")
     with _dev_session() as s:
-        r = _Resource(title=title, meta=body.get("meta", ""), type="kb")
+        r = _Resource(title=title, meta=body.get("meta", ""), type="kb", data_source="REAL")
         s.add(r)
         s.flush()
         s.refresh(r)
@@ -3420,12 +3819,30 @@ async def update_knowledge(kb_id: int, body: dict[str, Any]) -> dict[str, Any]:
         if "title" in body and body["title"]:
             r.title = body["title"]
         if "meta" in body and body["meta"] is not None:
-            r.meta = body["meta"]
+            # meta 里混着 [index]{json} 标记行 —— 改描述时别把它冲掉
+            r.meta = _meta_with_index_preserved(r.meta, body["meta"])
         s.flush()
         s.refresh(r)
         result = _serialize_resource(r)
     logger.info("update_knowledge id=%s", kb_id)
     return result
+
+
+def _meta_with_index_preserved(old_meta: str | None, new_meta: str) -> str:
+    """改描述时保留 meta 里原有的 [index]{json} 标记行。
+
+    标记行是 index_config 的唯一存放处(等 ORM 加真列),描述覆盖会把索引配置冲没。
+    """
+    if not old_meta:
+        return new_meta
+    index_line = next(
+        (ln for ln in old_meta.splitlines() if ln.startswith("[index]")), None
+    )
+    if index_line is None:
+        return new_meta
+    if any(ln.startswith("[index]") for ln in (new_meta or "").splitlines()):
+        return new_meta
+    return f"{new_meta}\n{index_line}" if new_meta.strip() else index_line
 
 
 @app.delete("/api/v1/knowledge/{kb_id}", dependencies=[Depends(_require_internal)])
@@ -3472,60 +3889,6 @@ async def update_knowledge_index_config(kb_id: int, body: dict[str, Any]) -> dic
         result = _serialize_resource(r)
     logger.info("update_knowledge_index_config id=%s cfg=%s", kb_id, cfg)
     return result
-
-
-# ── triggers (Notification 行内映射) ──────────────────────────────────────
-@app.post("/api/v1/triggers", dependencies=[Depends(_require_internal)])
-async def create_trigger(body: dict[str, Any]) -> dict[str, Any]:
-    title = (body.get("title") or body.get("name") or "").strip()
-    if not title:
-        raise HTTPException(status_code=400, detail="title is required")
-    with _dev_session() as s:
-        n = _Notification(
-            title=title,
-            description=body.get("description", ""),
-            time_label=body.get("time_label", ""),
-            read=bool(body.get("enabled", True)) is False,  # enabled=True → read=false
-            icon=body.get("icon", "fa-info-circle"),
-            color=body.get("color", "#3B82F6"),
-        )
-        s.add(n)
-        s.flush()
-        s.refresh(n)
-        result = _serialize_trigger(n)
-    logger.info("create_trigger id=%s title=%s", result["id"], title)
-    return result
-
-
-@app.put("/api/v1/triggers/{trigger_id}", dependencies=[Depends(_require_internal)])
-async def update_trigger(trigger_id: int, body: dict[str, Any]) -> dict[str, Any]:
-    with _dev_session() as s:
-        n = s.query(_Notification).filter_by(id=trigger_id).first()
-        if n is None:
-            raise HTTPException(status_code=404, detail=f"trigger {trigger_id} not found")
-        if "title" in body and body["title"]:
-            n.title = body["title"]
-        for field in ("description", "time_label", "icon", "color"):
-            if field in body and body[field] is not None:
-                setattr(n, field, body[field])
-        if "enabled" in body and body["enabled"] is not None:
-            n.read = not bool(body["enabled"])
-        s.flush()
-        s.refresh(n)
-        result = _serialize_trigger(n)
-    logger.info("update_trigger id=%s", trigger_id)
-    return result
-
-
-@app.delete("/api/v1/triggers/{trigger_id}", dependencies=[Depends(_require_internal)])
-async def delete_trigger(trigger_id: int) -> Response:
-    with _dev_session() as s:
-        n = s.query(_Notification).filter_by(id=trigger_id).first()
-        if n is None:
-            raise HTTPException(status_code=404, detail=f"trigger {trigger_id} not found")
-        s.delete(n)
-    logger.info("delete_trigger id=%s", trigger_id)
-    return Response(status_code=204)
 
 
 # ════════════════════════════════════════════════════════════════════════════
@@ -3742,6 +4105,7 @@ def _persist_user_turn(
                     status="active",
                     user_id=user_id,
                     agent_id=agent_id,
+                    data_source="REAL",
                 )
                 s.add(row)
                 s.flush()
@@ -3784,6 +4148,7 @@ def _persist_assistant_message(
                     title="(streamed)",
                     agent_name="",
                     status="active",
+                    data_source="REAL",
                 )
                 s.add(row)
                 s.flush()

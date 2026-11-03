@@ -8,7 +8,6 @@ import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -30,10 +29,10 @@ public class FipMcpClient {
 
     @CircuitBreaker(name = "fip-unified", fallbackMethod = "listMcpServersFallback")
     @Retry(name = "fip-unified")
-    @SuppressWarnings("unchecked")
     public List<Map<String, Object>> listMcpServers() {
-        List<Map<String, Object>> body = rest.getForObject("/api/v1/mcp/servers", List.class);
-        return body == null ? Collections.emptyList() : body;
+        // 同 listChannels：gateway 返回分页对象，不是裸数组。
+        Object body = rest.getForObject("/api/v1/mcp/servers", Object.class);
+        return FipPayload.asItems(body);
     }
 
     @CircuitBreaker(name = "fip-unified", fallbackMethod = "getMcpServerFallback")

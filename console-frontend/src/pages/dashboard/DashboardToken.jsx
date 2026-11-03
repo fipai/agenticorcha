@@ -1,6 +1,7 @@
 import { useApi } from '../../hooks/useApi'
 import { Loading } from '../../components/common/Loading'
 import { ErrorState } from '../../components/common/ErrorState'
+import { NotConnected } from '../../components/common/NotConnected'
 
 const TITLE = '💰 Token 分析'
 const DESC = 'Token 消耗按 vendor / 按 agent 拆分,以及时序曲线'
@@ -14,6 +15,13 @@ function fmtTokens(n) {
 
 function TimeseriesChart({ buckets = [] }) {
   const max = Math.max(1, ...buckets.map(b => Number(b.tokens) || 0))
+  if (buckets.length === 0) {
+    return (
+      <div className="mt-6">
+        <NotConnected reason="gateway token 聚合端点不可用" />
+      </div>
+    )
+  }
   return (
     <div className="flex items-end gap-1 h-40 mt-2">
       {buckets.map((b, i) => {
@@ -78,12 +86,17 @@ function DistributionTable({ title, icon, data = {} }) {
 export default function DashboardToken() {
   const { data, loading, error, reload } = useApi('/api/v1/dashboard/token')
 
+  const unavailable = data?.dataSource === 'UNAVAILABLE'
+  const connected = data?.dataSource === 'REAL'
+
   const totalCards = data && (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
       <div className="bg-white rounded-xl border border-slate-200 p-5">
         <div className="text-sm text-slate-500">总 Token</div>
         <div className="text-3xl font-bold text-slate-800 mt-1">{fmtTokens(data.totalTokens)}</div>
-        <div className="text-xs text-slate-400 mt-2">Prompt + Completion</div>
+        <div className="text-xs text-slate-400 mt-2">
+          {data.totalTokens == null ? '未接入' : 'Prompt + Completion'}
+        </div>
       </div>
       <div className="bg-white rounded-xl border border-slate-200 p-5">
         <div className="text-sm text-slate-500">Prompt Token</div>
@@ -125,6 +138,19 @@ export default function DashboardToken() {
         <Loading label="加载中…" className="bg-white rounded-xl border border-slate-200 px-6 py-12" />
       ) : (
         <>
+          {unavailable && (
+            <div className="px-4 py-3 rounded-lg border border-amber-200 bg-amber-50 text-sm text-amber-800">
+              <i className="fa-solid fa-triangle-exclamation mr-2" />
+              gateway 的 token 聚合端点当前不可用 —— 数字显示「未接入」，不是 0。
+            </div>
+          )}
+          {connected && data.totalTokens === 0 && (
+            <div className="px-4 py-3 rounded-lg border border-slate-200 bg-slate-50 text-sm text-slate-600">
+              <i className="fa-solid fa-circle-info mr-2" />
+              数据源已接入，但当前窗口内没有任何 token 上报记录 —— 这里的 0 是真实的 0。
+            </div>
+          )}
+
           {totalCards}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <DistributionTable title="按 agent" icon="fa-solid fa-robot"
@@ -146,8 +172,9 @@ export default function DashboardToken() {
       )}
 
       <div className="text-xs text-slate-400 px-1">
-        数据源:Console Backend <code>/api/v1/dashboard/token</code>。
-        真实数据接 fip token-metrics 端点后填入。
+        数据源:Console Backend <code>/api/v1/dashboard/token</code> ← gateway
+        <code>/api/v1/dashboard/token</code>(对 <code>token_usage</code> 表的真实聚合,
+        由每次 chat 结束时上报)。
       </div>
     </div>
   )

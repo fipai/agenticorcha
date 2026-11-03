@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import DemoDataChip from '../components/common/DemoDataChip'
 import { Loading, Empty, Error } from '../components/common/Loading'
 import { useResources } from '../hooks/useData'
 
@@ -62,7 +63,10 @@ function ResourcesPage() {
               key={r.id}
               className="bg-white border border-slate-200 rounded-xl p-4 hover:border-primary-border hover:shadow-md transition-all cursor-pointer"
             >
-              <div className="font-semibold mb-1">{r.title}</div>
+              <div className="font-semibold mb-1 flex items-center gap-2">
+                {r.title}
+                {r.dataSource === 'DEMO' && <DemoDataChip />}
+              </div>
               <div className="text-sm text-slate-500">{r.meta}</div>
             </div>
           ))}

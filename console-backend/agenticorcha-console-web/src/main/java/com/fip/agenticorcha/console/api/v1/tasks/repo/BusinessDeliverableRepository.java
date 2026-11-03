@@ -26,8 +26,8 @@ public interface BusinessDeliverableRepository extends JpaRepository<BusinessDel
               and (:taskId is null or t.id = :taskId)
               and (:type is null or d.type = :type)
               and (:status is null or d.status = :status)
-              and (:keyword is null or lower(d.name) like lower(concat('%', :keyword, '%'))
-                   or lower(t.name) like lower(concat('%', :keyword, '%')))
+              and (:keyword is null or lower(d.name) like lower(concat('%', cast(:keyword as string), '%'))
+                   or lower(t.name) like lower(concat('%', cast(:keyword as string), '%')))
             """)
     Page<BusinessDeliverableListItemDto> search(
             @Param("tenantId") String tenantId,

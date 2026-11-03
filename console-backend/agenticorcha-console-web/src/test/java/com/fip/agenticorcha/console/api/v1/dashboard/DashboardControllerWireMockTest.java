@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.fip.agenticorcha.console.api.v1.ApiV1ControllerTestApp;
+import com.fip.agenticorcha.console.api.v1.tasks.repo.TaskRunRepository;
 import com.fip.agenticorcha.console.common.auth.AuthModeResolver;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,6 +21,9 @@ import org.springframework.test.web.servlet.MvcResult;
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -64,6 +68,9 @@ class DashboardControllerWireMockTest {
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     private JwtDecoder jwtDecoder;
 
+    @Autowired
+    private TaskRunRepository taskRunRepository;
+
     @DynamicPropertySource
     static void overrideFipBaseUrl(DynamicPropertyRegistry registry) {
         wireMock = new WireMockServer(0);
@@ -79,8 +86,12 @@ class DashboardControllerWireMockTest {
         assertThat(authModeResolver.currentMode().name()).isEqualTo("MOCK");
     }
 
+    /**
+     * 「今日调用」必须来自 {@code task_runs} 的真实计数 ——
+     * 早先的实现是 {@code recentAgents.size() * 10}，那是编造的数字。
+     */
     @Test
-    void overviewReturnsCardsAndRecentAgents() throws Exception {
+    void overviewCountsInvocationsFromTaskRuns() throws Exception {
         wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlEqualTo("/api/v1/agents"))
                 .willReturn(aResponse()
                 .withStatus(200)
@@ -89,22 +100,72 @@ class DashboardControllerWireMockTest {
                         + "{\"agent_id\":\"a2\",\"name\":\"beta\",\"owner_type\":1},"
                         + "{\"agent_id\":\"a3\",\"name\":\"gamma\",\"owner_type\":2}]")));
 
+        when(taskRunRepository.countByTenantIdAndCreatedAtGreaterThanEqual(anyString(), any()))
+                .thenReturn(7L);
+        when(taskRunRepository.countFailuresSince(anyString(), any())).thenReturn(2L);
+
         MvcResult result = mvc.perform(get("/api/v1/dashboard/overview"))
                 .andExpect(status().isOk())
                 .andReturn();
 
         JsonNode body = mapper.readTree(result.getResponse().getContentAsString());
         assertThat(body.get("agentTotal").asLong()).isEqualTo(3);
-        assertThat(body.get("todayInvocations").asLong()).isEqualTo(30);
-        assertThat(body.get("errorCount24h").asLong()).isEqualTo(0);
-        assertThat(body.get("tokenUsage7d")).hasSize(7);
-        // 7 entries, each {date, tokens:0}
-        for (JsonNode day : body.get("tokenUsage7d")) {
-            assertThat(day.get("tokens").asLong()).isEqualTo(0);
-            assertThat(day.get("date").asText()).isNotEmpty();
-        }
+        assertThat(body.get("todayInvocations").asLong()).isEqualTo(7L);
+        assertThat(body.get("errorCount24h").asLong()).isEqualTo(2L);
         assertThat(body.get("recentAgents")).hasSize(3);
         assertThat(body.get("recentAgents").get(0).get("id").asText()).isEqualTo("a1");
+    }
+
+    /**
+     * gateway 的 token 聚合可用时 —— 7 个 UTC 自然日，每天一个数。
+     */
+    @Test
+    void overviewTokenUsageIsSevenUtcDaysFromGateway() throws Exception {
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlEqualTo("/api/v1/agents"))
+                .willReturn(aResponse().withStatus(200)
+                        .withHeader("Content-Type", "application/json").withBody("[]")));
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(
+                        urlEqualTo("/api/v1/dashboard/token?days=7&bucket_days=1"))
+                .willReturn(aResponse().withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"totalTokens\":120,\"timeseries\":[{\"timestamp\":\"2026-11-02T00:00:00+00:00\",\"tokens\":40},"
+                                + "{\"timestamp\":\"2026-11-03T00:00:00+00:00\",\"tokens\":80}]}")));
+
+        MvcResult result = mvc.perform(get("/api/v1/dashboard/overview"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        JsonNode body = mapper.readTree(result.getResponse().getContentAsString());
+        assertThat(body.get("tokenUsage7d")).hasSize(7);
+        assertThat(body.get("dataSource").asText()).isEqualTo("REAL");
+
+        JsonNode last = body.get("tokenUsage7d").get(6);
+        assertThat(last.get("tokens").asLong()).isEqualTo(80L);
+        JsonNode sixth = body.get("tokenUsage7d").get(5);
+        assertThat(sixth.get("tokens").asLong()).isEqualTo(40L);
+        // 没有任何上报的那天 —— null，不是 0
+        assertThat(body.get("tokenUsage7d").get(0).get("tokens").isNull()).isTrue();
+    }
+
+    /**
+     * gateway token 聚合挂掉 —— 整块降级成 UNAVAILABLE，不抛 502。
+     */
+    @Test
+    void overviewDegradesWhenGatewayTokenUnavailable() throws Exception {
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlEqualTo("/api/v1/agents"))
+                .willReturn(aResponse().withStatus(200)
+                        .withHeader("Content-Type", "application/json").withBody("[]")));
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(
+                        urlEqualTo("/api/v1/dashboard/token?days=7&bucket_days=1"))
+                .willReturn(aResponse().withStatus(500)));
+
+        MvcResult result = mvc.perform(get("/api/v1/dashboard/overview"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        JsonNode body = mapper.readTree(result.getResponse().getContentAsString());
+        assertThat(body.get("dataSource").asText()).isEqualTo("UNAVAILABLE");
+        assertThat(body.get("tokenUsage7d")).isEmpty();
     }
 
     @Test
@@ -122,6 +183,5 @@ class DashboardControllerWireMockTest {
         JsonNode body = mapper.readTree(result.getResponse().getContentAsString());
         assertThat(body.get("agentTotal").asLong()).isEqualTo(0);
         assertThat(body.get("recentAgents")).isEmpty();
-        assertThat(body.get("tokenUsage7d")).hasSize(7);
     }
 }

@@ -1,7 +1,8 @@
 import { request } from './capabilityService'
+import { CONTROL_API } from './backend.js'
 
 export function getRuntimeOverview() {
-  return request('/api/v1/runtime/overview')
+  return request(`${CONTROL_API}/runtime/overview`)
 }
 
 export function listRuntimeLogs({ hours = 24, level = '' } = {}) {
@@ -12,18 +13,18 @@ export function listRuntimeLogs({ hours = 24, level = '' } = {}) {
     pageSize: '100',
   })
   if (level) params.set('level', level)
-  return request(`/api/v1/runtime/logs?${params.toString()}`)
+  return request(`${CONTROL_API}/runtime/logs?${params.toString()}`)
 }
 
 export function listRuntimeVersions() {
-  return request('/api/v1/runtime/versions?page=1&pageSize=100')
+  return request(`${CONTROL_API}/runtime/versions?page=1&pageSize=100`)
 }
 
 export function createRuntimeVersion({ agentId, version, compatibility = 'compatible', active = false }) {
   const params = new URLSearchParams({ agentId, version, compatibility, active: String(active) })
-  return request(`/api/v1/runtime/versions?${params.toString()}`, { method: 'POST' })
+  return request(`${CONTROL_API}/runtime/versions?${params.toString()}`, { method: 'POST' })
 }
 
 export function rollbackRuntimeVersion(id) {
-  return request(`/api/v1/runtime/versions/${encodeURIComponent(id)}/rollback`, { method: 'PUT' })
+  return request(`${CONTROL_API}/runtime/versions/${encodeURIComponent(id)}/rollback`, { method: 'PUT' })
 }

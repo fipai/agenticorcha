@@ -3,12 +3,11 @@ import { checkAllHealth } from '../services/api'
 
 /**
  * 服务状态 Hook
- * @returns {{ unified: boolean, agent: boolean, directllm: boolean, checking: boolean }}
+ * @returns {{ unified: boolean, directllm: boolean, checking: boolean }}
  */
 export function useServiceStatus() {
   const [status, setStatus] = useState({
     unified: false,
-    agent: false,
     directllm: false,
     checking: true,
   })

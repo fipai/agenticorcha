@@ -87,12 +87,13 @@ class McpServerControllerWireMockTest {
 
     @Test
     void listReturnsGatewayServers() throws Exception {
+        // gateway 的 /api/v1/mcp/servers 返回分页对象，桩要照抄线上形状。
         wireMock.stubFor(get(urlEqualTo("/api/v1/mcp/servers"))
                 .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader("Content-Type", "application/json")
-                        .withBody("[{\"id\":\"m-1\",\"name\":\"playwright\",\"displayName\":\"Playwright\","
-                                + "\"transport\":\"stdio\",\"enabled\":true,\"status\":\"healthy\"}]")));
+                        .withBody("{\"items\":[{\"id\":\"m-1\",\"name\":\"playwright\",\"displayName\":\"Playwright\","
+                                + "\"transport\":\"stdio\",\"enabled\":true,\"status\":\"healthy\"}],\"total\":1}")));
 
         MvcResult result = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/v1/mcp/servers"))
                 .andExpect(status().isOk())

@@ -107,4 +107,39 @@ class ModelControllerWireMockTest {
 
         assertThat(result.getResponse().getStatus()).isEqualTo(200);
     }
+
+    /**
+     * 明文 key 不许出现在响应里。
+     *
+     * <p>网关的 models 端点要内部 token，浏览器本来够不着；但 Console 会把网关的行原样转述给前端，
+     * 于是 key 就这样流进了页面。现在只回 {@code apiKeyConfigured} 布尔位。
+     */
+    @Test
+    void listNeverLeaksTheRawApiKey() throws Exception {
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(
+                        com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo("/api/v1/models"))
+                .willReturn(com.github.tomakehurst.wiremock.client.WireMock.okJson("""
+                        [{
+                          "id": "1",
+                          "model_id": "deepseek-chat",
+                          "display_name": "DeepSeek",
+                          "base_url": "https://api.deepseek.com",
+                          "model_name": "deepseek-chat",
+                          "api_key": "sk-leaked-secret-value",
+                          "is_default": true
+                        }]
+                        """)));
+
+        MvcResult result = mvc.perform(get("/api/v1/models"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String response = result.getResponse().getContentAsString();
+        assertThat(response).doesNotContain("sk-leaked-secret-value");
+
+        JsonNode body = mapper.readTree(response);
+        JsonNode item = body.get("items").get(0);
+        assertThat(item.get("apiKeyConfigured").asBoolean()).isTrue();
+        assertThat(item.has("apiKey")).isFalse();
+    }
 }

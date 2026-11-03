@@ -13,11 +13,6 @@ const nodeTypes = [
   { type: 'artifact', label: '业务交付物', icon: 'fa-file-circle-check', description: '产出报告、数据或应用' },
 ]
 
-const fallbackWorkflows = [
-  { id: 'demo-sales-report', name: '销售周报生成流程', description: '拉取数据、分析销售变化并生成业务报告', published: true, nodes: [{ id: 'n1', type: 'skill', name: '获取销售数据', config: {} }, { id: 'n2', type: 'agent', name: '销售分析助手', config: {} }, { id: 'n3', type: 'artifact', name: '生成销售周报', config: {} }], edges: [{ from: 'n1', to: 'n2', condition: '' }, { from: 'n2', to: 'n3', condition: '' }], entryNodeId: 'n1' },
-  { id: 'demo-review', name: '业务交付审核流程', description: '生成交付物后进入人工审核，确认后发布', published: false, nodes: [{ id: 'n1', type: 'agent', name: '业务分析助手', config: {} }, { id: 'n2', type: 'approval', name: '业务负责人审核', config: {} }, { id: 'n3', type: 'artifact', name: '发布交付物', config: {} }], edges: [{ from: 'n1', to: 'n2', condition: '' }, { from: 'n2', to: 'n3', condition: '' }], entryNodeId: 'n1' },
-]
-
 function newNode(type, index) {
   const definition = nodeTypes.find((item) => item.type === type) || nodeTypes[0]
   return { id: `n${Date.now()}-${index}`, type, name: definition.label, config: {} }
@@ -48,11 +43,9 @@ function WorkflowBuilderPage() {
       setSkills(skillItems)
       if (items.length) setSelectedId(items[0].id)
     } catch (e) {
-      setWorkflows(fallbackWorkflows)
-      setSelectedId(fallbackWorkflows[0].id)
-      setNotice('当前展示示例流程，连接控制面后可保存真实流程。')
-      try { setAgents(await listManagedAgents()) } catch {}
-      try { setSkills(await listManagedSkills()) } catch {}
+      setWorkflows([])
+      setSelectedId('')
+      setError(e.message || '流程加载失败')
     } finally { setLoading(false) }
   }
 
@@ -100,7 +93,7 @@ function WorkflowBuilderPage() {
     setSaving(true); setError(''); setNotice('')
     const payload = { name: draft.name.trim(), description: draft.description || '', nodes: draft.nodes, edges: draft.edges, entryNodeId: draft.entryNodeId || draft.nodes[0].id, published: Boolean(draft.published) }
     try {
-      const saved = draft.id?.startsWith('demo-') ? await createWorkflow(payload) : await updateWorkflow(draft.id, payload)
+      const saved = draft.id?.startsWith('draft-') ? await createWorkflow(payload) : await updateWorkflow(draft.id, payload)
       const normalized = normalizeWorkflow(saved)
       setWorkflows((current) => [normalized, ...current.filter((item) => item.id !== normalized.id)])
       setSelectedId(normalized.id)

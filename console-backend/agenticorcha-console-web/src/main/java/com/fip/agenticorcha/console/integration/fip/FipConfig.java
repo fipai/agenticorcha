@@ -75,6 +75,33 @@ public class FipConfig {
                 .build();
     }
 
+    /**
+     * Dashboard 聚合专用通道。
+     *
+     * <p>与 {@code fipUnifiedRestTemplate} 分开的原因：ECS 只有 1.6GB RAM、swap 满，
+     * 跨服务调用偶发 6~30 秒。业务 CRUD 走 fip-unified（3s connect / 5s read + 重试）
+     * 可以接受，但 Dashboard 的聚合类接口一次要打多张表，叠加重试最坏能拖到 25 秒。
+     *
+     * <p>所以这里收紧到 1.5s connect / 3s read，并且调用方
+     * ({@link FipDashboardClient}) 一律不加 {@code @Retry}——超时就降级成
+     * 「未接入」，而不是把用户挂在白屏上等 25 秒。
+     */
+    @Bean(name = "fipDashboardRestTemplate")
+    public RestTemplate fipDashboardRestTemplate(
+            RestTemplateBuilder builder,
+            @Value("${agenticorcha.fip.dashboard-connect-timeout-ms:1500}") int connectTimeoutMs,
+            @Value("${agenticorcha.fip.dashboard-read-timeout-ms:3000}") int readTimeoutMs,
+            @Value("${agenticorcha.fip.unified-base-url}") String baseUrl,
+            TraceIdInterceptor traceIdInterceptor,
+            InternalTokenInterceptor internalTokenInterceptor) {
+        return builder
+                .rootUri(baseUrl)
+                .connectTimeout(Duration.ofMillis(connectTimeoutMs))
+                .readTimeout(Duration.ofMillis(readTimeoutMs))
+                .additionalInterceptors(traceIdInterceptor, internalTokenInterceptor)
+                .build();
+    }
+
     @Bean
     public CircuitBreakerConfigCustomizer fipAgentBreakerCustomizer() {
         return CircuitBreakerConfigCustomizer.of("fip-agent", builder ->

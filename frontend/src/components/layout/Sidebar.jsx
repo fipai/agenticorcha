@@ -29,9 +29,6 @@ function Sidebar() {
               <div className="font-semibold text-[15px] tracking-tight text-ink-900 truncate">
                 Agentic<span className="text-brand-500">Orcha</span>
               </div>
-              <div className="mt-0.5 inline-block rounded-full bg-brand-50 text-brand-700 px-2 py-[1px] text-[8px] font-semibold">
-                MultiAgent · v1
-              </div>
             </div>
           </div>
         ) : (

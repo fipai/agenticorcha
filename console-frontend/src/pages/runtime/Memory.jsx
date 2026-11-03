@@ -3,11 +3,12 @@ import { useApi } from '../../hooks/useApi'
 import { Loading } from '../../components/common/Loading'
 import { Empty } from '../../components/common/Empty'
 import { ErrorState } from '../../components/common/ErrorState'
+import { DemoDataChip } from '../../components/common/DemoDataChip'
 
 const TITLE = '🧠 记忆管理'
-const DESC = '短期 / 长期记忆 — 当前由 sessions + messages 数量与 LangGraph checkpointer 支撑'
+const DESC = '短期记忆 = 会话列表(gateway DB + LangGraph checkpointer);长期记忆尚未实现'
 
-function Stat({ label, value, icon, color }) {
+function Stat({ label, value, icon, color, hint }) {
   const palette = {
     brand:   'bg-brand-50 text-brand-600 border-brand-100',
     emerald: 'bg-emerald-50 text-emerald-600 border-emerald-100',
@@ -22,27 +23,23 @@ function Stat({ label, value, icon, color }) {
       <div>
         <div className="text-2xl font-bold text-slate-800">{value}</div>
         <div className="text-xs text-slate-500">{label}</div>
+        {hint && <div className="text-[10px] text-slate-400 mt-0.5">{hint}</div>}
       </div>
     </div>
   )
 }
 
-/**
- * Phase P2-A.4 teaching sample. Replaces the previous inline `useState + useEffect`
- * fetch pattern with the shared {@link useApi} + {@link Loading} / {@link Empty} /
- * {@link ErrorState} primitives. Subsequent P2-A.5 sweep will migrate the other
- * 19 wired pages.
- */
 export default function Memory() {
   const { data, loading, error, reload } = useApi('/api/v1/sessions?page=1&pageSize=100')
   const [keyword, setKeyword] = useState('')
 
   const sessions = Array.isArray(data) ? data : (data?.items || [])
+  // total 来自后端(网关返回的全量条数)。没有 total 时不能拿当前页的条数冒充。
+  const total = typeof data?.total === 'number' ? data.total : null
 
-  const { total, active, completed, recent } = useMemo(() => {
+  const { active, completed, recent } = useMemo(() => {
     const cutoff = Date.now() - 24 * 3600 * 1000
     return {
-      total:     sessions.length,
       active:    sessions.filter((s) => s.status === 'active' || !s.status).length,
       completed: sessions.filter((s) => s.status === 'completed').length,
       recent:    sessions.filter((s) => {
@@ -75,10 +72,14 @@ export default function Memory() {
       </div>
 
       <div className="grid grid-cols-4 gap-4">
-        <Stat label="总会话" value={total}     icon="fa-comments"     color="brand" />
-        <Stat label="活跃"   value={active}    icon="fa-bolt"         color="emerald" />
-        <Stat label="已完成" value={completed} icon="fa-circle-check" color="sky" />
-        <Stat label="近 24h" value={recent}    icon="fa-clock"        color="amber" />
+        <Stat label="总会话" value={total == null ? '—' : total} icon="fa-comments" color="brand"
+              hint="网关返回的全量条数" />
+        <Stat label="本页活跃" value={active} icon="fa-bolt" color="emerald"
+              hint="当前页 status=active" />
+        <Stat label="本页已完成" value={completed} icon="fa-circle-check" color="sky"
+              hint="当前页 status=completed" />
+        <Stat label="本页近 24h" value={recent} icon="fa-clock" color="amber"
+              hint="当前页有消息时间" />
       </div>
 
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
@@ -90,7 +91,7 @@ export default function Memory() {
                    onChange={(e) => setKeyword(e.target.value)}
                    className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-200" />
           </div>
-          <div className="text-xs text-slate-500">共 {filtered.length} 条</div>
+          <div className="text-xs text-slate-500">本页 {filtered.length} 条 / 全量 {total == null ? '—' : total} 条</div>
         </div>
 
         {error ? (
@@ -117,7 +118,10 @@ export default function Memory() {
                     {s.id}
                   </td>
                   <td className="px-5 py-2.5 text-slate-700 max-w-md truncate" title={s.title}>
-                    {s.title || '—'}
+                    <span className="inline-flex items-center gap-2">
+                      {s.title || '—'}
+                      {s.dataSource === 'DEMO' && <DemoDataChip />}
+                    </span>
                   </td>
                   <td className="px-5 py-2.5 text-slate-600 text-xs">{s.agent || s.agent_name || '—'}</td>
                   <td className="px-5 py-2.5">
@@ -144,6 +148,7 @@ export default function Memory() {
         <i className="fa-solid fa-circle-info mr-2" />
         短期记忆由 LangGraph checkpointer 保 session,长期记忆(summary / facts)尚未实现;
         消息全文见 <code>/api/v1/sessions/{'{id}'}/messages</code>。
+        上面三张「本页」统计只覆盖当前加载的 {sessions.length} 条,不是全量口径。
       </div>
     </div>
   )

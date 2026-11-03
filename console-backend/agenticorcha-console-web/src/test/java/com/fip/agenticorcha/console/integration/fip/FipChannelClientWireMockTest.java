@@ -66,18 +66,45 @@ class FipChannelClientWireMockTest {
 
     @Test
     void listChannelsReturnsParsedListWhenUp() {
+        // gateway 的真实形状是分页对象 {"items":[...],"total":n} —— 之前按裸数组打桩，
+        // 生产上按数组反序列化会抛 Jackson 错并落进 fallback 变成 502。
         wireMock.stubFor(get(urlEqualTo("/api/v1/channels"))
                 .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader("Content-Type", "application/json")
-                        .withBody("[{\"id\":\"1\",\"name\":\"slack-main\",\"type\":\"slack\"},"
-                                + "{\"id\":\"2\",\"name\":\"webhook-1\",\"type\":\"webhook\"}]")));
+                        .withBody("{\"items\":[{\"id\":\"1\",\"name\":\"slack-main\",\"type\":\"slack\"},"
+                                + "{\"id\":\"2\",\"name\":\"webhook-1\",\"type\":\"webhook\"}],\"total\":2}")));
 
         List<Map<String, Object>> result = client.listChannels();
 
         assertThat(result).hasSize(2);
         assertThat(result.get(0).get("name")).isEqualTo("slack-main");
         assertThat(result.get(1).get("type")).isEqualTo("webhook");
+    }
+
+    @Test
+    void listChannelsAcceptsBareArrayShape() {
+        wireMock.stubFor(get(urlEqualTo("/api/v1/channels"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("[{\"id\":\"1\",\"name\":\"slack-main\",\"type\":\"slack\"}]")));
+
+        List<Map<String, Object>> result = client.listChannels();
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).get("name")).isEqualTo("slack-main");
+    }
+
+    @Test
+    void listChannelsReturnsEmptyWhenGatewayReturnsEmptyPage() {
+        wireMock.stubFor(get(urlEqualTo("/api/v1/channels"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"items\":[],\"total\":0}")));
+
+        assertThat(client.listChannels()).isEmpty();
     }
 
     @Test

@@ -4,6 +4,7 @@ import { api } from '../../services/api'
 import { useApi } from '../../hooks/useApi'
 import { Loading } from '../../components/common/Loading'
 import { ErrorState } from '../../components/common/ErrorState'
+import { DemoDataChip } from '../../components/common/DemoDataChip'
 
 const TITLE = '⚡ 触发规则'
 const DESC = '管理触发规则（定时 / 事件 / Webhook）'
@@ -15,8 +16,12 @@ function TypeBadge({ type }) {
     WEBHOOK:   'bg-violet-50 text-violet-700 border-violet-100',
     MANUAL:    'bg-slate-50 text-slate-500 border-slate-200',
   }
+  // 上游没给 type 就是没有 —— 不拿一个猜测的类型顶替
+  if (!type) {
+    return <span className="inline-block px-2 py-0.5 text-xs rounded border bg-slate-50 text-slate-400 border-slate-200">—</span>
+  }
   const cls = map[type] || 'bg-slate-50 text-slate-500 border-slate-200'
-  return <span className={`inline-block px-2 py-0.5 text-xs rounded border ${cls}`}>{type || 'UNKNOWN'}</span>
+  return <span className={`inline-block px-2 py-0.5 text-xs rounded border ${cls}`}>{type}</span>
 }
 
 function EnabledBadge({ enabled }) {
@@ -30,6 +35,7 @@ export default function Triggers() {
   const pageSize = 20
   const { data, loading, error, reload } = useApi(`/api/v1/triggers?page=${page}&pageSize=${pageSize}`, [page])
   const [keyword, setKeyword] = useState('')
+  const [actionError, setActionError] = useState('')
 
   function load() { reload() }
 
@@ -39,26 +45,24 @@ export default function Triggers() {
     : (data.items || [])
 
   async function toggleEnabled(t) {
+    setActionError('')
     try {
-      await api.put(`/api/v1/triggers/${t.id}`, {
-        name: t.name,
-        type: t.type,
-        schedule: t.schedule,
-        agentId: t.agentId,
-      })
+      // 只带 enabled —— 把 name/type 一起回抄一遍反而可能把没填的字段写成空
+      await api.put(`/api/v1/triggers/${t.id}`, { enabled: !t.enabled })
       load()
     } catch (e) {
-      setError(String(e.message || e))
+      setActionError(String(e.message || e))
     }
   }
 
   async function remove(t) {
     if (!window.confirm(`确认删除触发规则 "${t.name}" ?`)) return
+    setActionError('')
     try {
       await api.del(`/api/v1/triggers/${t.id}`)
       load()
     } catch (e) {
-      setError(String(e.message || e))
+      setActionError(String(e.message || e))
     }
   }
 
@@ -72,6 +76,11 @@ export default function Triggers() {
       </div>
 
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        {actionError && (
+          <div className="px-5 py-3 border-b border-red-100 bg-red-50 text-red-700 text-sm">
+            操作失败:{actionError}
+          </div>
+        )}
         <div className="px-5 py-3 border-b border-slate-100 flex items-center gap-3">
           <div className="flex-1 max-w-sm relative">
             <i className="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm" />
@@ -106,12 +115,19 @@ export default function Triggers() {
             <tbody className="divide-y divide-slate-100">
               {filtered.map(t => (
                 <tr key={t.id} className="hover:bg-slate-50">
-                  <td className="px-5 py-3 font-medium text-slate-800">{t.name}</td>
+                  <td className="px-5 py-3 font-medium text-slate-800">
+                    <span className="inline-flex items-center gap-1.5">
+                      {t.name || '—'}
+                      {t.dataSource === 'DEMO' && <DemoDataChip />}
+                    </span>
+                  </td>
                   <td className="px-5 py-3"><TypeBadge type={t.type} /></td>
-                  <td className="px-5 py-3 text-slate-500 font-mono text-xs">{t.schedule || '-'}</td>
-                  <td className="px-5 py-3 text-slate-500 text-xs">{t.agentId || '-'}</td>
+                  <td className="px-5 py-3 text-slate-500 font-mono text-xs">{t.schedule || '—'}</td>
+                  <td className="px-5 py-3 text-slate-500 text-xs">{t.agentId || '—'}</td>
                   <td className="px-5 py-3"><EnabledBadge enabled={t.enabled} /></td>
-                  <td className="px-5 py-3 text-slate-500 text-xs">{(t.updatedAt || '').replace('T', ' ').slice(0, 16)}</td>
+                  <td className="px-5 py-3 text-slate-500 text-xs">
+                    {t.updatedAt ? String(t.updatedAt).replace('T', ' ').slice(0, 16) : '—'}
+                  </td>
                   <td className="px-5 py-3 text-right">
                     <button onClick={() => toggleEnabled(t)}
                             className="text-xs text-brand-600 hover:underline mr-3">

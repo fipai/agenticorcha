@@ -33,6 +33,19 @@ public class FipKnowledgeWriteClient {
     }
 
     /**
+     * Rename / re-describe a knowledge base. Forwards to fip's
+     * {@code PUT /api/v1/knowledge/{id}}, which persists {@code title} and
+     * {@code meta} on the resources row.
+     */
+    @CircuitBreaker(name = "fip-unified", fallbackMethod = "updateKnowledgeFallback")
+    @Retry(name = "fip-unified")
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> updateKnowledge(String id, Map<String, Object> body) {
+        return rest.exchange("/api/v1/knowledge/{id}", HttpMethod.PUT,
+                new HttpEntity<>(body), Map.class, id).getBody();
+    }
+
+    /**
      * Phase 5c — dedicated index-config update. Forwards to fip's
      * {@code PUT /api/v1/knowledge/{id}/index-config} so the structured
      * {@code index_config} is persisted in a typed slot (fip side stores it
@@ -55,6 +68,11 @@ public class FipKnowledgeWriteClient {
     @SuppressWarnings("unused")
     private void deleteKnowledgeFallback(String id, Throwable t) {
         throw FipFallbacks.translate("deleteKnowledge(" + id + ")", t);
+    }
+
+    @SuppressWarnings("unused")
+    private Map<String, Object> updateKnowledgeFallback(String id, Map<String, Object> body, Throwable t) {
+        throw FipFallbacks.translate("updateKnowledge(" + id + ")", t);
     }
 
     @SuppressWarnings("unused")

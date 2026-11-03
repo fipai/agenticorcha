@@ -1,7 +1,6 @@
 package com.fip.agenticorcha.console.api.v1.builder;
 
 import com.fip.agenticorcha.console.api.v1.builder.components.repo.ConsoleComponentRepository;
-import com.fip.agenticorcha.console.api.v1.builder.scheduler.service.SchedulerJobGateway;
 import com.fip.agenticorcha.console.api.v1.builder.workflows.repo.ConsoleWorkflowRepository;
 import com.fip.agenticorcha.console.api.v1.tasks.repo.BusinessDeliverableRepository;
 import com.fip.agenticorcha.console.api.v1.tasks.repo.DeliverableSpecRepository;
@@ -11,9 +10,9 @@ import com.fip.agenticorcha.console.api.v1.tasks.repo.TaskStepRunRepository;
 import com.fip.agenticorcha.console.api.v1.tasks.service.TaskExecutionPort;
 import com.fip.agenticorcha.console.api.v1.platform.audit.repo.AuditLogRepository;
 import com.fip.agenticorcha.console.api.v1.platform.permissions.repo.PlatformRoleRepository;
+import com.fip.agenticorcha.console.api.v1.platform.settings.repo.PlatformSettingRepository;
 import com.fip.agenticorcha.console.api.v1.platform.tenants.repo.PlatformTenantRepository;
 import com.fip.agenticorcha.console.api.v1.platform.users.repo.PlatformUserRepository;
-import com.fip.agenticorcha.console.api.v1.runtime.gateway.service.GatewayChannelProvider;
 import com.fip.agenticorcha.console.api.v1.runtime.logs.repo.RuntimeLogRepository;
 import com.fip.agenticorcha.console.api.v1.runtime.versions.repo.RuntimeVersionRepository;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -33,7 +32,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * <p>Why: the {@code ApiV1ControllerTestApp} component-scans the whole
  * {@code api.v1.builder} / {@code api.v1.runtime} / {@code api.v1.platform}
  * tree. Without these mocks, the {@code ComponentController},
- * {@code WorkflowController}, {@code SchedulerController},
+ * {@code WorkflowController},
  * {@code RuntimeLogController}, {@code RuntimeVersionController},
  * {@code UserController}, {@code TenantController},
  * {@code PermissionController}, {@code AuditController} beans fail to
@@ -85,13 +84,7 @@ public class Phase4BuilderTestSupport {
     private TaskExecutionPort taskExecutionPort;
 
     @MockBean
-    private SchedulerJobGateway schedulerJobGateway;
-
-    @MockBean
     private RuntimeLogRepository runtimeLogRepository;
-
-    @MockBean
-    private GatewayChannelProvider gatewayChannelProvider;
 
     @MockBean
     private RuntimeVersionRepository runtimeVersionRepository;
@@ -107,6 +100,15 @@ public class Phase4BuilderTestSupport {
 
     @MockBean
     private AuditLogRepository auditLogRepository;
+
+    /**
+     * {@code PlatformSettingController} 之前挂着 {@code @ConditionalOnBean(PlatformSettingRepository.class)}，
+     * 而该条件在被组件扫描的 bean 上求值时机早于 repository 的 bean 定义 → 控制器从未注册
+     * → 生产上 {@code GET /api/v1/platform/settings} 404。条件已删除，测试侧改成直接 mock
+     * repository（测试上下文排除了 JPA）。
+     */
+    @MockBean
+    private PlatformSettingRepository platformSettingRepository;
 
     /**
      * {@link AuditExportService} is constructed with

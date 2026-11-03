@@ -82,34 +82,46 @@ class TokenControllerWireMockTest {
         assertThat(authModeResolver.currentMode().name()).isEqualTo("MOCK");
     }
 
+    /**
+     * token 用量来自 gateway 的 {@code token_usage} 聚合 ——
+     * 早先的实现按序号编造 {@code 1000*(i+1)}，那不是任何真实消耗。
+     */
     @Test
-    void tokenUsageReturnsAggregatedTimeseries() throws Exception {
-        wireMock.stubFor(WireMock.get(urlEqualTo("/api/v1/agents"))
+    void tokenUsageComesFromGatewayAggregate() throws Exception {
+        wireMock.stubFor(WireMock.get(urlEqualTo("/api/v1/dashboard/token?days=30&bucket_days=1"))
                 .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader("Content-Type", "application/json")
-                        .withBody("[{\"agent_id\":\"a1\",\"name\":\"alpha\",\"owner_type\":2}]")));
+                        .withBody("{\"totalTokens\":1500,\"promptTokens\":900,\"completionTokens\":600,"
+                                + "\"byAgent\":{\"alpha\":1500},\"byVendor\":{\"openai\":1500},"
+                                + "\"timeseries\":[{\"timestamp\":\"2026-11-02T00:00:00Z\",\"tokens\":600},"
+                                + "{\"timestamp\":\"2026-11-03T00:00:00Z\",\"tokens\":900}]}")));
 
         MvcResult result = mvc.perform(get("/api/v1/dashboard/token"))
                 .andExpect(status().isOk())
                 .andReturn();
 
         JsonNode body = mapper.readTree(result.getResponse().getContentAsString());
-        assertThat(body.get("totalTokens").asLong()).isEqualTo(1000L);
-        assertThat(body.get("promptTokens").asLong()).isEqualTo(500L);
-        assertThat(body.get("completionTokens").asLong()).isEqualTo(500L);
-        assertThat(body.get("byAgent").get("a1").asLong()).isEqualTo(1000L);
-        assertThat(body.get("byVendor").get("openai").asLong()).isZero();
-        assertThat(body.get("timeseries")).hasSize(24);
+        assertThat(body.get("totalTokens").asLong()).isEqualTo(1500L);
+        assertThat(body.get("promptTokens").asLong()).isEqualTo(900L);
+        assertThat(body.get("completionTokens").asLong()).isEqualTo(600L);
+        assertThat(body.get("byAgent").get("alpha").asLong()).isEqualTo(1500L);
+        assertThat(body.get("byVendor").get("openai").asLong()).isEqualTo(1500L);
+        assertThat(body.get("timeseries")).hasSize(2);
+        assertThat(body.get("dataSource").asText()).isEqualTo("REAL");
     }
 
+    /**
+     * 上游可用但库里没有上报记录 —— 真实的 0，不是「未接入」。
+     */
     @Test
-    void tokenUsageWithNoAgentsReturnsZeroes() throws Exception {
-        wireMock.stubFor(WireMock.get(urlEqualTo("/api/v1/agents"))
+    void tokenUsageReportsRealZeroWhenNoRowsUploaded() throws Exception {
+        wireMock.stubFor(WireMock.get(urlEqualTo("/api/v1/dashboard/token?days=30&bucket_days=1"))
                 .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader("Content-Type", "application/json")
-                        .withBody("[]")));
+                        .withBody("{\"totalTokens\":0,\"promptTokens\":0,\"completionTokens\":0,"
+                                + "\"byAgent\":{},\"byVendor\":{},\"timeseries\":[]}")));
 
         MvcResult result = mvc.perform(get("/api/v1/dashboard/token"))
                 .andExpect(status().isOk())
@@ -118,22 +130,25 @@ class TokenControllerWireMockTest {
         JsonNode body = mapper.readTree(result.getResponse().getContentAsString());
         assertThat(body.get("totalTokens").asLong()).isZero();
         assertThat(body.get("byAgent")).isEmpty();
-        assertThat(body.get("timeseries")).hasSize(24);
+        assertThat(body.get("dataSource").asText()).isEqualTo("REAL");
     }
 
+    /**
+     * gateway 挂掉 —— 全部字段 null + UNAVAILABLE，不抛 502。
+     */
     @Test
-    void tokenUsageFallsBackWhenFipReturnsEmptyArray() throws Exception {
-        wireMock.stubFor(WireMock.get(urlEqualTo("/api/v1/agents"))
-                .willReturn(aResponse()
-                        .withStatus(200)
-                        .withHeader("Content-Type", "application/json")
-                        .withBody("[]")));
+    void tokenUsageDegradesWhenGatewayUnavailable() throws Exception {
+        wireMock.stubFor(WireMock.get(urlEqualTo("/api/v1/dashboard/token?days=30&bucket_days=1"))
+                .willReturn(aResponse().withStatus(500)));
 
         MvcResult result = mvc.perform(get("/api/v1/dashboard/token"))
                 .andExpect(status().isOk())
                 .andReturn();
 
         JsonNode body = mapper.readTree(result.getResponse().getContentAsString());
-        assertThat(body.get("byVendor").size()).isEqualTo(3);
+        assertThat(body.get("totalTokens").isNull()).isTrue();
+        assertThat(body.get("promptTokens").isNull()).isTrue();
+        assertThat(body.get("timeseries")).isEmpty();
+        assertThat(body.get("dataSource").asText()).isEqualTo("UNAVAILABLE");
     }
 }

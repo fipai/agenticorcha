@@ -26,6 +26,7 @@ public record SkillDto(
         int bindingCount,
         Instant createdAt,
         Instant updatedAt,
-        List<String> agentIds
+        List<String> agentIds,
+        String dataSource
 ) {
 }

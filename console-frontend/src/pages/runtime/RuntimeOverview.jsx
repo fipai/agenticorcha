@@ -1,11 +1,12 @@
 import { useApi } from '../../hooks/useApi'
 import { Loading } from '../../components/common/Loading'
 import { ErrorState } from '../../components/common/ErrorState'
+import { NotConnected } from '../../components/common/NotConnected'
 
 const TITLE = '🚀 执行总览'
-const DESC = '实时运行状态监控 — 实例 / QPS / 错误率 / 延迟 / 依赖健康'
+const DESC = '实时运行状态监控 — 执行队列 / 错误率 / 依赖健康'
 
-function MetricCard({ icon, label, value, hint, tone }) {
+function MetricCard({ icon, label, value, hint, tone, notConnected }) {
   const toneCls = tone === 'bad'
     ? 'text-red-600'
     : tone === 'warn'
@@ -18,6 +19,11 @@ function MetricCard({ icon, label, value, hint, tone }) {
         <span>{label}</span>
       </div>
       <div className={`mt-2 text-2xl font-bold ${toneCls}`}>{value}</div>
+      {notConnected && (
+        <div className="mt-1">
+          <NotConnected inline reason={notConnected} />
+        </div>
+      )}
       {hint && <div className="mt-1 text-xs text-slate-400">{hint}</div>}
     </div>
   )
@@ -47,9 +53,10 @@ function HealthRow({ check }) {
 export default function RuntimeOverview() {
   const { data, loading, error, reload } = useApi('/api/v1/runtime/overview', [])
 
-  const fmtPct = (n) => `${(n * 100).toFixed(2)}%`
-  const fmtMs = (n) => `${n} ms`
+  // null = 未接入（没有数据源）；0 = 真实的 0。两者不能混。
+  const fmtPct = (n) => (n == null ? '未接入' : `${(n * 100).toFixed(2)}%`)
   const fmtCount = (n) => {
+    if (n == null) return '未接入'
     if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)} M`
     if (n >= 1_000) return `${(n / 1_000).toFixed(1)} K`
     return String(n)
@@ -62,7 +69,7 @@ export default function RuntimeOverview() {
           <h1 className="text-xl font-bold mb-1">{TITLE}</h1>
           <p className="text-slate-500 text-sm">{DESC}</p>
         </div>
-        <button onClick={load} title="刷新"
+        <button onClick={reload} title="刷新"
                 className="px-3 py-1.5 text-slate-500 hover:text-brand-500 text-sm border border-slate-200 rounded-lg">
           <i className="fa-solid fa-rotate mr-1" /> 刷新
         </button>
@@ -76,62 +83,98 @@ export default function RuntimeOverview() {
         <>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <MetricCard
-              icon="fa-solid fa-server"
-              label="实例"
-              value={`${data.instanceOnline} / ${data.instanceTotal}`}
-              hint="在线 / 总数"
+              icon="fa-solid fa-play"
+              label="运行中"
+              value={data.running == null ? '未接入' : data.running}
+              hint="状态 RUNNING 的执行"
             />
             <MetricCard
-              icon="fa-solid fa-bolt"
-              label="QPS"
-              value={data.qps?.toFixed(1) ?? '—'}
-              hint="近 1 分钟"
+              icon="fa-solid fa-hourglass-half"
+              label="排队中"
+              value={data.queued == null ? '未接入' : data.queued}
+              hint="状态 PENDING 的执行"
             />
             <MetricCard
-              icon="fa-solid fa-triangle-exclamation"
-              label="错误率"
-              value={fmtPct(data.errorRate ?? 0)}
-              tone={(data.errorRate ?? 0) > 0.05 ? 'bad' : (data.errorRate ?? 0) > 0.01 ? 'warn' : 'ok'}
-              hint=">5% 红色,>1% 黄色"
+              icon="fa-solid fa-circle-check"
+              label="今日成功"
+              value={data.completedToday == null ? '未接入' : data.completedToday}
+              hint="今日(UTC)终态成功"
             />
             <MetricCard
-              icon="fa-solid fa-chart-line"
-              label="P95 延迟"
-              value={fmtMs(data.p95LatencyMs ?? 0)}
-              tone={(data.p95LatencyMs ?? 0) > 1000 ? 'bad' : (data.p95LatencyMs ?? 0) > 500 ? 'warn' : 'ok'}
-              hint={`P99 ${fmtMs(data.p99LatencyMs ?? 0)}`}
+              icon="fa-solid fa-percent"
+              label="成功率"
+              value={fmtPct(data.successRate)}
+              tone={data.successRate != null && data.successRate < 0.9 ? 'warn' : 'ok'}
+              notConnected={data.successRate == null ? '租户内还没有终态执行记录' : null}
+              hint="成功 / (成功 + 失败)"
             />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className="bg-white rounded-xl border border-slate-200 p-4">
-              <div className="flex items-center gap-2 text-slate-500 text-xs uppercase mb-2">
-                <i className="fa-solid fa-arrow-trend-up" />
-                <span>24h 请求量</span>
-              </div>
-              <div className="text-2xl font-bold text-slate-800">
-                {fmtCount(data.requestCount24h ?? 0)}
-              </div>
-              <div className="text-xs text-slate-400 mt-1">含全部 gateway 入口 (chat/admin/api)</div>
+            <MetricCard
+              icon="fa-solid fa-arrow-trend-up"
+              label="24h 请求量"
+              value={fmtCount(data.requestCount24h)}
+              hint="近 24h 内创建的执行数"
+            />
+            <MetricCard
+              icon="fa-solid fa-triangle-exclamation"
+              label="错误率"
+              value={fmtPct(data.errorRate)}
+              tone={data.errorRate != null && data.errorRate > 0.05 ? 'bad'
+                : data.errorRate != null && data.errorRate > 0.01 ? 'warn' : 'ok'}
+              notConnected={data.errorRate == null ? '租户内还没有终态执行记录' : null}
+              hint="失败 / (成功 + 失败)"
+            />
+          </div>
+
+          <div className="bg-white rounded-xl border border-slate-200 p-5">
+            <div className="text-sm font-semibold text-slate-800 mb-3">基础设施指标</div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <MetricCard
+                icon="fa-solid fa-server"
+                label="实例"
+                value={data.instanceTotal == null ? '未接入' : `${data.instanceOnline ?? '—'} / ${data.instanceTotal}`}
+                notConnected={data.instanceTotal == null ? '平台没有实例注册表' : null}
+                hint="在线 / 总数"
+              />
+              <MetricCard
+                icon="fa-solid fa-bolt"
+                label="QPS"
+                value={data.qps == null ? '未接入' : data.qps.toFixed(1)}
+                notConnected={data.qps == null ? '平台没有网关侧的 QPS 采样点' : null}
+                hint="近 1 分钟"
+              />
+              <MetricCard
+                icon="fa-solid fa-chart-line"
+                label="P95 / P99 延迟"
+                value={data.p95LatencyMs == null ? '未接入' : `${data.p95LatencyMs} ms`}
+                notConnected={data.p95LatencyMs == null ? '平台没有网关侧的延迟采样点' : null}
+                hint={data.p99LatencyMs == null ? 'P99 未接入' : `P99 ${data.p99LatencyMs} ms`}
+              />
             </div>
-            <div className="bg-white rounded-xl border border-slate-200 p-4">
-              <div className="flex items-center gap-2 text-slate-500 text-xs uppercase mb-2">
-                <i className="fa-solid fa-heart-pulse" />
-                <span>依赖健康</span>
-              </div>
-              {(data.checks || []).length === 0 ? (
-                <div className="text-xs text-slate-400 py-2">无健康检查数据</div>
-              ) : (
-                (data.checks || []).map((c, i) => <HealthRow key={i} check={c} />)
-              )}
+          </div>
+
+          <div className="bg-white rounded-xl border border-slate-200 p-4">
+            <div className="flex items-center gap-2 text-slate-500 text-xs uppercase mb-2">
+              <i className="fa-solid fa-heart-pulse" />
+              <span>依赖健康</span>
             </div>
+            {(data.checks || []).length === 0 ? (
+              <div className="text-xs text-slate-400 py-2">
+                未接入 —— 平台还没有依赖探活数据源
+              </div>
+            ) : (
+              (data.checks || []).map((c, i) => <HealthRow key={i} check={c} />)
+            )}
           </div>
         </>
       )}
 
       <div className="text-xs text-slate-400 px-1">
-        数据源:Console Backend <code>/api/v1/runtime/overview</code>。
-        数字字段当前为 stub,接 Prometheus 后替换为真实指标。
+        数据源:Console Backend <code>/api/v1/runtime/overview</code> ← Console PG
+        <code>task_runs</code> 表(租户内真实执行记录)。
+        实例数 / QPS / P95 / P99 / 依赖健康目前没有数据源,显示「未接入」。
       </div>
     </div>
   )

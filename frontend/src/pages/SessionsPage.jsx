@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import CustomSelect from '../components/common/CustomSelect'
+import DemoDataChip from '../components/common/DemoDataChip'
 import { Loading, Empty, Error } from '../components/common/Loading'
 import { useSessions } from '../hooks/useData'
 
@@ -65,7 +66,10 @@ function SessionsPage() {
                 <i className="fas fa-comment text-slate-500" />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="font-medium">{s.title}</div>
+                <div className="font-medium flex items-center gap-2">
+                  {s.title}
+                  {s.dataSource === 'DEMO' && <DemoDataChip />}
+                </div>
                 <div className="text-sm text-slate-500">{s.agent} · {s.time}</div>
               </div>
               <span

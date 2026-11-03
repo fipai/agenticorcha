@@ -85,6 +85,24 @@ public class KnowledgeService {
     }
 
     /**
+     * Rename / re-describe a knowledge base.
+     *
+     * <p>Forwards to fip's {@code PUT /api/v1/knowledge/{id}}, which persists
+     * {@code title} (name) and {@code meta} (description) on the resources row.
+     */
+    public KnowledgeDto update(UserPrincipal principal, String id, String name, String description) {
+        if (id == null || id.isBlank()) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "knowledge id is required");
+        }
+        Map<String, Object> body = new java.util.LinkedHashMap<>();
+        if (name != null && !name.isBlank()) body.put("title", name);
+        if (description != null) body.put("meta", description);
+        log.info("updateKnowledge tenant={} id={}", principal.tenantId(), id);
+        Map<String, Object> raw = fipKnowledgeWriteClient.updateKnowledge(id, body);
+        return toKnowledgeDto(raw);
+    }
+
+    /**
      * Update the index configuration for a knowledge base.
      *
      * <p>Forwards to fip's dedicated {@code PUT /api/v1/knowledge/{id}/index-config}
@@ -117,9 +135,7 @@ public class KnowledgeService {
     static KnowledgeDto toKnowledgeDto(Map<String, Object> raw) {
         if (raw == null || raw.isEmpty()) {
             return new KnowledgeDto(null, null, "", Collections.emptyList(),
-                    new IndexConfigDto("dense", 512, 50, null),
-                    new RetrievalConfigDto("vector", 5, 0.7),
-                    Instant.now(), Instant.now());
+                    null, null, null, null, null);
         }
         Object idRaw = raw.get("knowledge_id");
         if (idRaw == null) idRaw = raw.get("id");
@@ -133,27 +149,24 @@ public class KnowledgeService {
             }
         }
 
+        // 没有索引配置就是 null —— 不拿默认策略(dense/512/50)冒充这个库的真实配置
         Map<String, Object> idxMap = castMap(raw.get("index_config"));
         IndexConfigDto idx = idxMap == null
-                ? new IndexConfigDto("dense", 512, 50, null)
+                ? null
                 : new IndexConfigDto(
-                        stringOrDefault(idxMap.get("type"), "dense"),
-                        intOrDefault(idxMap.get("chunk_size"), 512),
-                        intOrDefault(idxMap.get("overlap"), 50),
+                        stringOrNull(idxMap.get("type")),
+                        intOrDefault(idxMap.get("chunk_size"), 0),
+                        intOrDefault(idxMap.get("overlap"), 0),
                         stringOrNull(idxMap.get("embedding_model")));
 
         Map<String, Object> retrMap = castMap(raw.get("retrieval"));
         RetrievalConfigDto retr = retrMap == null
-                ? new RetrievalConfigDto("vector", 5, 0.7)
+                ? null
                 : new RetrievalConfigDto(
-                        stringOrDefault(retrMap.get("strategy"), "vector"),
-                        intOrDefault(retrMap.get("top_k"), 5),
-                        doubleOrDefault(retrMap.get("min_score"), 0.7));
+                        stringOrNull(retrMap.get("strategy")),
+                        intOrDefault(retrMap.get("top_k"), 0),
+                        doubleOrDefault(retrMap.get("min_score"), 0.0));
 
-        Instant createdAt = toInstant(raw.get("created_at"));
-        if (createdAt == null) createdAt = Instant.now();
-        Instant updatedAt = toInstant(raw.get("updated_at"));
-        if (updatedAt == null) updatedAt = Instant.now();
         return new KnowledgeDto(
                 idRaw == null ? null : idRaw.toString(),
                 stringOrNull(raw.get("name")),
@@ -161,8 +174,9 @@ public class KnowledgeService {
                 datasetIds,
                 idx,
                 retr,
-                createdAt,
-                updatedAt
+                toInstant(raw.get("created_at")),
+                toInstant(raw.get("updated_at")),
+                stringOrNull(raw.get("dataSource"))
         );
     }
 

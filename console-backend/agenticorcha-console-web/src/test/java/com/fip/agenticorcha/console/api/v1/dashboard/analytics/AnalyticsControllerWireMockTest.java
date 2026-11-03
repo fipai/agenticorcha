@@ -5,7 +5,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fip.agenticorcha.console.api.v1.ApiV1ControllerTestApp;
 import com.fip.agenticorcha.console.api.v1.builder.Phase4BuilderTestSupport;
 import com.fip.agenticorcha.console.api.v1.dashboard.analytics.service.FipAnalyticsClient;
+import com.fip.agenticorcha.console.api.v1.dashboard.dto.DailyCount;
 import com.fip.agenticorcha.console.common.auth.AuthModeResolver;
+import com.fip.agenticorcha.console.common.datasource.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +21,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -81,8 +84,9 @@ class AnalyticsControllerWireMockTest {
 
     private FipAnalyticsClient.AnalyticsSnapshot stubSnapshot() {
         return new FipAnalyticsClient.AnalyticsSnapshot(
-                1_250L, 0.42, 0.083, 92_345L,
-                List.of()
+                37L, null, null, 1_284L,
+                List.of(new DailyCount(LocalDate.of(2026, 11, 2), 41L)),
+                DataSource.REAL
         );
     }
 
@@ -95,10 +99,47 @@ class AnalyticsControllerWireMockTest {
                 .andReturn();
 
         JsonNode body = mapper.readTree(result.getResponse().getContentAsString());
-        assertThat(body.get("dau").asLong()).isEqualTo(1_250L);
-        assertThat(body.get("retentionRate7d").asDouble()).isEqualTo(0.42);
-        assertThat(body.get("conversionRate").asDouble()).isEqualTo(0.083);
-        assertThat(body.get("totalInvocations").asLong()).isEqualTo(92_345L);
+        assertThat(body.get("dau").asLong()).isEqualTo(37L);
+        assertThat(body.get("totalInvocations").asLong()).isEqualTo(1_284L);
+        assertThat(body.get("dataSource").asText()).isEqualTo("REAL");
+        assertThat(body.get("timeseries").get(0).get("date").asText()).isEqualTo("2026-11-02");
+        assertThat(body.get("timeseries").get(0).get("count").asLong()).isEqualTo(41L);
+    }
+
+    /**
+     * 留存率 / 转化率没有数据源 —— 必须是 JSON null（前端渲染「未接入」），
+     * 绝不能是 0 也不能是常量。
+     */
+    @Test
+    void analyticsUnwiredMetricsSerializeAsNull() throws Exception {
+        when(fipAnalyticsClient.snapshot(any())).thenReturn(stubSnapshot());
+
+        MvcResult result = mvc.perform(get("/api/v1/dashboard/analytics"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        JsonNode body = mapper.readTree(result.getResponse().getContentAsString());
+        assertThat(body.get("retentionRate7d").isNull()).isTrue();
+        assertThat(body.get("conversionRate").isNull()).isTrue();
+    }
+
+    /**
+     * 上游不可用时整块降级 —— 数值全 null + dataSource=UNAVAILABLE。
+     */
+    @Test
+    void analyticsDegradesToUnavailableWhenSnapshotHasNoSource() throws Exception {
+        when(fipAnalyticsClient.snapshot(any())).thenReturn(
+                new FipAnalyticsClient.AnalyticsSnapshot(
+                        null, null, null, null, List.of(), DataSource.UNAVAILABLE));
+
+        MvcResult result = mvc.perform(get("/api/v1/dashboard/analytics"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        JsonNode body = mapper.readTree(result.getResponse().getContentAsString());
+        assertThat(body.get("dataSource").asText()).isEqualTo("UNAVAILABLE");
+        assertThat(body.get("dau").isNull()).isTrue();
+        assertThat(body.get("totalInvocations").isNull()).isTrue();
     }
 
     @Test
@@ -114,20 +155,5 @@ class AnalyticsControllerWireMockTest {
         org.mockito.Mockito.verify(fipAnalyticsClient).snapshot(captor.capture());
         assertThat(captor.getValue()).isNotNull();
         assertThat(captor.getValue().tenantId()).isEqualTo("default-tenant");
-    }
-
-    @Test
-    void analyticsRetentionRateIsBetweenZeroAndOne() throws Exception {
-        when(fipAnalyticsClient.snapshot(any())).thenReturn(stubSnapshot());
-
-        MvcResult result = mvc.perform(get("/api/v1/dashboard/analytics"))
-                .andExpect(status().isOk())
-                .andReturn();
-
-        JsonNode body = mapper.readTree(result.getResponse().getContentAsString());
-        double retention = body.get("retentionRate7d").asDouble();
-        double conversion = body.get("conversionRate").asDouble();
-        assertThat(retention).isBetween(0.0, 1.0);
-        assertThat(conversion).isBetween(0.0, 1.0);
     }
 }

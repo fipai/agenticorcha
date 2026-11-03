@@ -8,7 +8,6 @@ import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,7 +20,6 @@ import java.util.UUID;
 @RequestMapping("/api/v1/business-deliverables")
 @RequiredArgsConstructor
 @PreAuthorize("hasAnyRole('member','admin','owner')")
-@ConditionalOnBean(TaskService.class)
 public class BusinessDeliverableController {
     private final TaskService taskService;
 

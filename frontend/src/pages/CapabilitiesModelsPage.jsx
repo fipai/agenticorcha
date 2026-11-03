@@ -2,11 +2,6 @@ import { useEffect, useState } from 'react'
 import { createModel, listModels } from '../services/modelService'
 import { Loading, Empty } from '../components/common/Loading'
 
-const fallbackModels = [
-  { modelId: 'demo-gpt-4o', displayName: '通用分析模型', vendor: '模型网关', modelName: 'gpt-4o', baseUrl: 'https://api.openai.com/v1', isDefault: true, enabled: true },
-  { modelId: 'demo-qwen-max', displayName: '中文业务模型', vendor: '模型网关', modelName: 'qwen-max', baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', isDefault: false, enabled: true },
-]
-
 function CapabilitiesModelsPage() {
   const [models, setModels] = useState([])
   const [loading, setLoading] = useState(true)
@@ -17,7 +12,7 @@ function CapabilitiesModelsPage() {
 
   async function load() {
     setLoading(true); setError('')
-    try { setModels(await listModels()) } catch (e) { setModels(fallbackModels); setNotice('当前展示本地示例模型，连接控制面后可管理真实通道。') } finally { setLoading(false) }
+    try { setModels(await listModels()) } catch (e) { setModels([]); setError(e.message || '模型通道加载失败') } finally { setLoading(false) }
   }
 
   useEffect(() => { load() }, [])

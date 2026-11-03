@@ -1,11 +1,13 @@
 import { request } from './capabilityService'
 
+// 空模板:所有字段都是"没有数据",不含任何编造的数字。
+// 真实值由 getBusinessInsights() 从 /api/v1/tasks 现场聚合。
 const fallbackInsights = {
-  total: 156,
-  completed: 128,
-  failed: 9,
-  humanIntervention: 19,
-  deliverables: 143,
+  total: 0,
+  completed: 0,
+  failed: 0,
+  humanIntervention: 0,
+  deliverables: 0,
   savedHours: null,
   trend: [],
   topTypes: [],

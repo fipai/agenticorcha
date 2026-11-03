@@ -5,6 +5,9 @@ import java.util.List;
 
 /**
  * Wire contract for {@code /api/v1/knowledge*} — see PHASE4-PLAN §3.2.
+ *
+ * <p>{@code indexConfig} / {@code retrieval} / {@code updatedAt} 可空:gateway 的
+ * resources 表里没有这些事实来源,填默认值等于编造。null 表示「没配过 / 没有」。
  */
 public record KnowledgeDto(
         String id,
@@ -14,6 +17,7 @@ public record KnowledgeDto(
         IndexConfigDto indexConfig,
         RetrievalConfigDto retrieval,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        String dataSource
 ) {
 }

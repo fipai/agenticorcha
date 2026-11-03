@@ -66,6 +66,7 @@ class Agent(Base):
     category: Mapped[str] = mapped_column(String(64), default="通用")
     sort_order: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+    data_source: Mapped[str] = mapped_column(String(16), default="REAL", nullable=False)
 
 
 class AgentConfig(Base):
@@ -134,6 +135,7 @@ class Skill(Base):
     category: Mapped[str] = mapped_column(String(64), default="通用")
     status: Mapped[str] = mapped_column(String(16), default="active")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+    data_source: Mapped[str] = mapped_column(String(16), default="REAL", nullable=False)
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -149,6 +151,7 @@ class Resource(Base):
     meta: Mapped[str] = mapped_column(String(255), default="")
     type: Mapped[str] = mapped_column(String(16), index=True)  # kb / ds / metric
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+    data_source: Mapped[str] = mapped_column(String(16), default="REAL", nullable=False)
 
 
 Index("ix_resources_type_id", Resource.type, Resource.id)
@@ -179,6 +182,7 @@ class Session(Base):
     )
     last_message_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+    data_source: Mapped[str] = mapped_column(String(16), default="REAL", nullable=False)
 
     user: Mapped[User | None] = relationship(back_populates="sessions")
     messages: Mapped[list["Message"]] = relationship(
@@ -255,6 +259,7 @@ class Task(Base):
     status: Mapped[str] = mapped_column(String(16), default="待执行")  # 启用/待执行/已停止
     schedule: Mapped[str] = mapped_column(String(64), default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+    data_source: Mapped[str] = mapped_column(String(16), default="REAL", nullable=False)
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -273,6 +278,7 @@ class Notification(Base):
     icon: Mapped[str] = mapped_column(String(64), default="fa-info-circle")
     color: Mapped[str] = mapped_column(String(16), default="#3B82F6")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+    data_source: Mapped[str] = mapped_column(String(16), default="REAL", nullable=False)
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -303,6 +309,7 @@ class Trigger(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime, default=_utcnow, onupdate=_utcnow
     )
+    data_source: Mapped[str] = mapped_column(String(16), default="REAL", nullable=False)
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -323,6 +330,7 @@ class Artifact(Base):
         ForeignKey("sessions.id", ondelete="SET NULL"), nullable=True
     )
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+    data_source: Mapped[str] = mapped_column(String(16), default="REAL", nullable=False)
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -515,6 +523,7 @@ class EvalRun(Base):
     started_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow, index=True)
+    data_source: Mapped[str] = mapped_column(String(16), default="REAL", nullable=False)
 
 
 class EvalResult(Base):

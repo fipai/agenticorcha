@@ -1,4 +1,5 @@
 import { cn } from '../../utils/cn'
+import DemoDataChip from './DemoDataChip'
 
 function AgentCard({ agent, showStatus = true, onClick }) {
   const statusStyles = {
@@ -12,6 +13,9 @@ function AgentCard({ agent, showStatus = true, onClick }) {
     pending: '⏳ 待更新',
     offline: '○ 离线',
   }
+
+  // 后端没给状态就不渲染状态徽章,也不替它编一个"离线"。
+  const statusText = agent.status ? (statusLabels[agent.status] || agent.status) : ''
 
   return (
     <div
@@ -28,16 +32,19 @@ function AgentCard({ agent, showStatus = true, onClick }) {
       >
         <i className={`fas ${agent.icon || 'fa-robot'}`} />
       </div>
-      <div className="font-semibold text-sm">{agent.name}</div>
+      <div className="font-semibold text-sm flex items-center justify-center gap-1.5">
+        {agent.name}
+        {agent.dataSource === 'DEMO' && <DemoDataChip />}
+      </div>
       <div className="text-xs text-slate-500 mt-0.5">{agent.description || agent.desc || '暂无描述'}</div>
-      {showStatus && (
+      {showStatus && statusText && (
         <span
           className={cn(
             'inline-block text-xs mt-2 px-2 py-0.5 rounded-full font-medium',
-            statusStyles[agent.status] || statusStyles.offline
+            statusStyles[agent.status] || 'bg-slate-100 text-slate-500'
           )}
         >
-          {statusLabels[agent.status] || statusLabels.offline}
+          {statusText}
         </span>
       )}
     </div>

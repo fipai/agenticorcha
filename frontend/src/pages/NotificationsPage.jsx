@@ -1,30 +1,39 @@
 import { useState } from 'react'
 import { Loading, Empty, Error } from '../components/common/Loading'
+import DemoDataChip from '../components/common/DemoDataChip'
 import { useNotifications } from '../hooks/useData'
 import { markNotificationRead, markAllNotificationsRead } from '../services/apiService'
 
 function NotificationsPage() {
   const { data: notifications, loading, error, refetch } = useNotifications()
   const [localNotifs, setLocalNotifs] = useState(null)
+  const [actionError, setActionError] = useState('')
 
-  // 使用本地状态以便实时更新
   const notifs = localNotifs || notifications || []
   const unreadCount = notifs.filter((n) => !n.read).length
 
-  const markAsRead = (id) => {
-    markNotificationRead(id)
-    setLocalNotifs(
-      notifs.map((n) => (n.id === id ? { ...n, read: true } : n))
-    )
+  const markAsRead = async (id) => {
+    setActionError('')
+    const previous = notifs
+    setLocalNotifs(notifs.map((n) => (n.id === id ? { ...n, read: true } : n)))
+    try {
+      await markNotificationRead(id)
+    } catch (e) {
+      setLocalNotifs(previous)
+      setActionError(e.message || '标记已读失败')
+    }
   }
 
-  const handleMarkAllRead = () => {
-    markAllNotificationsRead()
+  const handleMarkAllRead = async () => {
+    setActionError('')
+    const previous = notifs
     setLocalNotifs(notifs.map((n) => ({ ...n, read: true })))
-  }
-
-  const clearAll = () => {
-    setLocalNotifs([])
+    try {
+      await markAllNotificationsRead()
+    } catch (e) {
+      setLocalNotifs(previous)
+      setActionError(e.message || '标记全部已读失败')
+    }
   }
 
   if (loading) return <Loading text="加载通知..." />
@@ -37,26 +46,21 @@ function NotificationsPage() {
         <h2 className="text-xl font-bold">🔔 通知中心</h2>
         <div className="flex items-center gap-3 text-sm">
           {unreadCount > 0 && (
-            <>
-              <button
-                onClick={handleMarkAllRead}
-                className="text-primary hover:underline"
-              >
-                标记全部已读
-              </button>
-              <span className="text-slate-300">|</span>
-            </>
-          )}
-          {notifs.length > 0 && (
             <button
-              onClick={clearAll}
-              className="text-slate-500 hover:text-slate-700"
+              onClick={handleMarkAllRead}
+              className="text-primary hover:underline"
             >
-              清空所有
+              标记全部已读
             </button>
           )}
         </div>
       </div>
+
+      {actionError && (
+        <div className="mb-3 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {actionError}
+        </div>
+      )}
 
       {notifs.length === 0 ? (
         <Empty text="暂无通知" />
@@ -76,7 +80,10 @@ function NotificationsPage() {
                 <i className={`fas ${n.icon}`} />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="font-medium">{n.title}</div>
+                <div className="font-medium flex items-center gap-2">
+                  {n.title}
+                  {n.dataSource === 'DEMO' && <DemoDataChip />}
+                </div>
                 <div className="text-sm text-slate-500 mt-0.5">{n.desc}</div>
               </div>
               <div className="text-xs text-slate-400 whitespace-nowrap">{n.time}</div>

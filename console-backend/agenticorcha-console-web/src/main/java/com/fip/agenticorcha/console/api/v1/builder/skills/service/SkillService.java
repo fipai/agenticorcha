@@ -71,6 +71,23 @@ public class SkillService {
         throw new BizException(ErrorCode.RESOURCE_NOT_FOUND, "skill not found: " + id);
     }
 
+    /**
+     * 共享 skill 的反向绑定 —— 哪些智能体挂了这个 skill。
+     *
+     * <p>gateway 返回的是绑定 agent 的完整 serialize 输出(含 {@code dataSource}),
+     * 原样透传,前端不必再交叉引用 {@code /api/v1/agents}。
+     */
+    public List<Map<String, Object>> listBindings(UserPrincipal principal, String id) {
+        if (id == null || id.isBlank()) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "skill id is required");
+        }
+        try {
+            return fipSkillClient.listSkillBindings(id);
+        } catch (HttpClientErrorException.NotFound nf) {
+            throw new BizException(ErrorCode.RESOURCE_NOT_FOUND, "skill not found: " + id);
+        }
+    }
+
     public SkillDto create(UserPrincipal principal, CreateSkillRequest req) {
         if (principal == null) {
             throw new BizException(ErrorCode.AUTH_FORBIDDEN, "principal missing");
@@ -108,7 +125,7 @@ public class SkillService {
     static SkillDto toSkillDto(Map<String, Object> raw) {
         if (raw == null || raw.isEmpty()) {
             return new SkillDto(null, null, null, null, "", null, null, 0,
-                    Instant.now(), Instant.now(), Collections.emptyList());
+                    null, null, Collections.emptyList(), null);
         }
         Object idRaw = raw.get("skill_id");
         if (idRaw == null) idRaw = raw.get("id");
@@ -123,10 +140,7 @@ public class SkillService {
                 bindingCount = 0;
             }
         }
-        Instant createdAt = toInstant(raw.get("created_at"));
-        if (createdAt == null) createdAt = Instant.now();
-        Instant updatedAt = toInstant(raw.get("updated_at"));
-        if (updatedAt == null) updatedAt = Instant.now();
+        // 没有的事实来源就是 null —— 不拿 Instant.now() 冒充创建/更新时间
         return new SkillDto(
                 idRaw == null ? null : idRaw.toString(),
                 stringOrNull(raw.get("name")),
@@ -136,9 +150,10 @@ public class SkillService {
                 stringOrNull(raw.get("version")),
                 stringOrNull(raw.get("author")),
                 bindingCount,
-                createdAt,
-                updatedAt,
-                readAgentIds(raw)
+                toInstant(raw.get("created_at")),
+                toInstant(raw.get("updated_at")),
+                readAgentIds(raw),
+                stringOrNull(raw.get("dataSource"))
         );
     }
 

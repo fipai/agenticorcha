@@ -3,6 +3,7 @@ import { api } from '../../services/api'
 import { useApi } from '../../hooks/useApi'
 import { Loading } from '../../components/common/Loading'
 import { ErrorState } from '../../components/common/ErrorState'
+import { DemoDataChip } from '../../components/common/DemoDataChip'
 
 const TITLE = '🧰 技能管理'
 const DESC = '管理所有可被智能体调用的技能 — 直连 gateway /api/v1/skills'
@@ -231,7 +232,12 @@ export default function Skills() {
                 const id = s.skillId || s.id
                 return (
                   <tr key={id} className="hover:bg-slate-50">
-                    <td className="px-5 py-3 font-mono text-xs text-slate-800">{s.name || '—'}</td>
+                    <td className="px-5 py-3 font-mono text-xs text-slate-800">
+                      <span className="inline-flex items-center gap-1.5">
+                        {s.name || '—'}
+                        {s.dataSource === 'DEMO' && <DemoDataChip />}
+                      </span>
+                    </td>
                     <td className="px-5 py-3 text-slate-700">{s.displayName || '—'}</td>
                     <td className="px-5 py-3 text-slate-500 text-xs">{s.type || '—'}</td>
                     <td className="px-5 py-3 text-slate-500 text-xs font-mono">{s.version || '—'}</td>

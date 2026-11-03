@@ -1,39 +1,37 @@
 package com.fip.agenticorcha.console.api.v1.dashboard.analytics.service;
 
-import com.fip.agenticorcha.console.api.v1.dashboard.dto.TimeBucket;
+import com.fip.agenticorcha.console.api.v1.dashboard.dto.DailyCount;
+import com.fip.agenticorcha.console.common.datasource.DataSource;
 import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 
 import java.util.List;
 
 /**
- * Phase 6 — Interface for fetching aggregated analytics data from fip.
+ * 平台活跃度指标的数据源。
  *
- * <p>The {@link StubFipAnalyticsClient} provides deterministic data
- * until fip exposes its {@code /api/v1/metrics/analytics} endpoint.
- * Active when no other {@code FipAnalyticsClient} bean is on the
- * classpath (the {@code ignored=StubFipAnalyticsClient.class} prevents
- * the conditional from self-matching during bean registration).
+ * <p>实现类 {@code GatewayAnalyticsClient} 走 unified gateway 的
+ * {@code /api/v1/dashboard/activity}（对真实会话消息的聚合）。
  */
 public interface FipAnalyticsClient {
 
     /**
-     * Snapshot of the platform's headline analytics: daily active users,
-     * 7-day retention, conversion rate, total invocations, and a 30-day
-     * daily invocations timeseries.
+     * 活跃度快照。
+     *
+     * <p>字段为 null 表示「未接入」或「上游不可用」，绝不返回写死常量。
      */
     AnalyticsSnapshot snapshot(UserPrincipal principal);
 
     /**
-     * Plain snapshot holder. Using a record keeps the interface free of
-     * DTO dependencies — the {@link AnalyticsService} translates this
-     * to {@link com.fip.agenticorcha.console.api.v1.dashboard.dto.AnalyticsDto}.
+     * 快照持有者。用 record 让接口不依赖 DTO —— 由 {@link AnalyticsService}
+     * 翻译成 {@link com.fip.agenticorcha.console.api.v1.dashboard.dto.AnalyticsDto}。
      */
     record AnalyticsSnapshot(
-            long dau,
-            double retentionRate7d,
-            double conversionRate,
-            long totalInvocations,
-            List<TimeBucket> timeseries
+            Long dau,
+            Double retentionRate7d,
+            Double conversionRate,
+            Long totalInvocations,
+            List<DailyCount> timeseries,
+            DataSource dataSource
     ) {
     }
 }

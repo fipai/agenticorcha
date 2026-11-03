@@ -87,12 +87,13 @@ class ChannelControllerWireMockTest {
 
     @Test
     void listReturnsGatewayChannels() throws Exception {
+        // gateway 的 /api/v1/channels 返回分页对象，桩要照抄线上形状。
         wireMock.stubFor(get(urlEqualTo("/api/v1/channels"))
                 .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader("Content-Type", "application/json")
-                        .withBody("[{\"id\":\"1\",\"name\":\"slack-main\",\"displayName\":\"Slack Main\","
-                                + "\"type\":\"slack\",\"enabled\":true,\"status\":\"healthy\"}]")));
+                        .withBody("{\"items\":[{\"id\":\"1\",\"name\":\"slack-main\",\"displayName\":\"Slack Main\","
+                                + "\"type\":\"slack\",\"enabled\":true,\"status\":\"healthy\"}],\"total\":1}")));
 
         MvcResult result = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/v1/channels"))
                 .andExpect(status().isOk())

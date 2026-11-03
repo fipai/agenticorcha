@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { createManagedAgent, getManagedAgentConfig, listManagedAgents, publishManagedAgent, updateManagedAgentConfig } from '../services/capabilityService'
+import DemoDataChip from '../components/common/DemoDataChip'
 import { Loading, Empty } from '../components/common/Loading'
 
 function statusClass(status) {
@@ -133,7 +134,7 @@ function CapabilitiesAgentsPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><i className="fas fa-robot" /></div>
-                    <div className="min-w-0"><h2 className="truncate font-semibold text-slate-800">{agent.name || '未命名智能体'}</h2><p className="truncate text-xs text-slate-400">{agent.version ? `版本 ${agent.version}` : '尚未发布'}</p></div>
+                    <div className="min-w-0"><h2 className="truncate font-semibold text-slate-800 flex items-center gap-2">{agent.name || '未命名智能体'}{agent.dataSource === 'DEMO' && <DemoDataChip />}</h2><p className="truncate text-xs text-slate-400">{agent.version ? `版本 ${agent.version}` : '尚未发布'}</p></div>
                   </div>
                   <span className={`rounded-full px-2 py-1 text-xs ${statusClass(status)}`}>{status}</span>
                 </div>

@@ -3,9 +3,10 @@ import { api } from '../../services/api'
 import { useApi } from '../../hooks/useApi'
 import { Loading } from '../../components/common/Loading'
 import { ErrorState } from '../../components/common/ErrorState'
+import DemoDataChip from '../../components/common/DemoDataChip'
 
 const TITLE = '⏰ 调度器'
-const DESC = '计划 / 周期任务 — 来自 tasks 表,支持按状态 / 类型过滤'
+const DESC = '计划 / 周期任务 — 来自 gateway tasks 表,支持按状态 / 类型过滤'
 
 const STATUS_MAP = {
   pending:    'bg-slate-50 text-slate-500 border-slate-200',
@@ -15,6 +16,10 @@ const STATUS_MAP = {
   failed:     'bg-red-50 text-red-700 border-red-100',
   cancelled:  'bg-slate-50 text-slate-400 border-slate-200',
 }
+
+/** 演示数据里 type/status 是中文，真实数据是英文 —— 两边都得能显示、都能筛。 */
+const TYPE_OPTIONS = ['cron', 'once', 'interval', 'auto', 'manual']
+const STATUS_OPTIONS = ['scheduled', 'running', 'completed', 'failed', 'cancelled']
 
 function StatusBadge({ status }) {
   const cls = STATUS_MAP[status] || STATUS_MAP.pending
@@ -30,7 +35,7 @@ const EMPTY_FORM = {
 }
 
 export default function Scheduler() {
-  const { data, loading, error, reload } = useApi('/api/v1/tasks?page=1&pageSize=100', [])
+  const { data, loading, error, reload } = useApi('/api/v1/scheduler/tasks?page=1&pageSize=100', [])
   const [keyword, setKeyword] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [modal, setModal] = useState(null)
@@ -40,7 +45,13 @@ export default function Scheduler() {
 
   function load() { reload() }
 
-  const filtered = (data.items || []).filter(t => {
+  const rows = data.items || []
+
+  /** 下拉选项 = 固定候选 + 数据里实际出现过的值（演示数据是中文，不能只列英文）。 */
+  const typeOptions = [...new Set([...TYPE_OPTIONS, ...rows.map(t => t.type).filter(Boolean)])]
+  const statusOptions = [...new Set([...STATUS_OPTIONS, ...rows.map(t => t.status).filter(Boolean)])]
+
+  const filtered = rows.filter(t => {
     if (statusFilter && t.status !== statusFilter) return false
     if (keyword) {
       const k = keyword.toLowerCase()
@@ -93,9 +104,9 @@ export default function Scheduler() {
         status: form.status.trim() || 'scheduled',
       }
       if (isEdit) {
-        await api.put(`/api/v1/tasks/${encodeURIComponent(id)}`, body)
+        await api.put(`/api/v1/scheduler/tasks/${encodeURIComponent(id)}`, body)
       } else {
-        await api.post('/api/v1/tasks', body)
+        await api.post('/api/v1/scheduler/tasks', body)
       }
       setModal(null)
       await load()
@@ -109,7 +120,7 @@ export default function Scheduler() {
   async function remove(row) {
     if (!window.confirm(`确认删除任务「${row.name}」?`)) return
     try {
-      await api.del(`/api/v1/tasks/${encodeURIComponent(row.id)}`)
+      await api.del(`/api/v1/scheduler/tasks/${encodeURIComponent(row.id)}`)
       await load()
     } catch (e) {
       alert(`删除失败:${e.message || e}`)
@@ -141,11 +152,7 @@ export default function Scheduler() {
           <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}
                   className="px-2 py-1 text-sm border border-slate-200 rounded-lg">
             <option value="">全部状态</option>
-            <option value="scheduled">scheduled</option>
-            <option value="running">running</option>
-            <option value="completed">completed</option>
-            <option value="failed">failed</option>
-            <option value="cancelled">cancelled</option>
+            {statusOptions.map(s => <option key={s} value={s}>{s}</option>)}
           </select>
           <div className="text-xs text-slate-500">共 {data.total ?? filtered.length} 条</div>
           <button onClick={load} title="刷新"
@@ -173,7 +180,12 @@ export default function Scheduler() {
             <tbody className="divide-y divide-slate-100">
               {filtered.map(t => (
                 <tr key={t.id} className="hover:bg-slate-50">
-                  <td className="px-5 py-3 font-mono text-xs text-slate-800">{t.name || '—'}</td>
+                  <td className="px-5 py-3 font-mono text-xs text-slate-800">
+                    <span className="inline-flex items-center gap-2">
+                      {t.name || '—'}
+                      {t.dataSource === 'DEMO' && <DemoDataChip />}
+                    </span>
+                  </td>
                   <td className="px-5 py-3 text-slate-700 text-xs">{t.type || '—'}</td>
                   <td className="px-5 py-3 text-slate-500 text-xs font-mono">{t.schedule || t.time || '—'}</td>
                   <td className="px-5 py-3"><StatusBadge status={t.status} /></td>
@@ -197,7 +209,7 @@ export default function Scheduler() {
       </div>
 
       <div className="text-xs text-slate-400 px-1">
-        数据源:Console Backend <code>tasks</code> PG 表 (V1 migration)。
+        数据源:Gateway <code>tasks</code> 表(agent 定时任务)。带「演示数据」标记的是平台内置样例。
       </div>
 
       {modal !== null && (
@@ -220,20 +232,14 @@ export default function Scheduler() {
                   <label className="block text-sm font-medium text-slate-700 mb-1">类型</label>
                   <select value={form.type} onChange={e => update('type', e.target.value)}
                           className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg">
-                    <option value="cron">cron</option>
-                    <option value="once">once</option>
-                    <option value="interval">interval</option>
+                    {typeOptions.map(t => <option key={t} value={t}>{t}</option>)}
                   </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-1">状态</label>
                   <select value={form.status} onChange={e => update('status', e.target.value)}
                           className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg">
-                    <option value="scheduled">scheduled</option>
-                    <option value="running">running</option>
-                    <option value="completed">completed</option>
-                    <option value="failed">failed</option>
-                    <option value="cancelled">cancelled</option>
+                    {statusOptions.map(s => <option key={s} value={s}>{s}</option>)}
                   </select>
                 </div>
               </div>

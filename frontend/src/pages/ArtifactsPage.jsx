@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import CustomSelect from '../components/common/CustomSelect'
+import DemoDataChip from '../components/common/DemoDataChip'
 import { Loading, Empty, Error } from '../components/common/Loading'
 import { useArtifacts } from '../hooks/useData'
 
@@ -63,7 +64,10 @@ function ArtifactsPage() {
                 <i className={`fas ${a.icon}`} style={{ color: a.color }} />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="font-medium">{a.title}</div>
+                <div className="font-medium flex items-center gap-2">
+                  {a.title}
+                  {a.dataSource === 'DEMO' && <DemoDataChip />}
+                </div>
                 <div className="text-sm text-slate-500">{a.type}</div>
               </div>
               <div className="text-xs text-slate-400">

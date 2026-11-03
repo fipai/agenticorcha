@@ -16,10 +16,10 @@ const EMPTY_FORM = {
   isDefault: false,
 }
 
-function maskKey(k) {
-  if (!k) return <span className="text-slate-300">—</span>
-  if (k.length <= 10) return '••••'
-  return `${k.slice(0, 6)}…${k.slice(-4)}`
+function KeyBadge({ configured }) {
+  return configured
+    ? <span className="inline-block px-2 py-0.5 text-xs rounded border bg-emerald-50 text-emerald-700 border-emerald-100">已配置</span>
+    : <span className="inline-block px-2 py-0.5 text-xs rounded border bg-slate-50 text-slate-500 border-slate-200">未配置</span>
 }
 
 function DefaultBadge({ on }) {
@@ -63,7 +63,8 @@ export default function Models() {
       displayName: row.displayName || '',
       baseUrl: row.baseUrl || '',
       modelName: row.modelName || '',
-      apiKey: row.apiKey || '',
+      // 后端不再回显明文 key，编辑时一律留空：留空=不改现有 key。
+      apiKey: '',
       isDefault: !!(row.isDefault ?? row.enabled),
     })
     setSubmitError('')
@@ -182,7 +183,7 @@ export default function Models() {
                     <td className="px-5 py-3 text-slate-700">{m.displayName || '—'}</td>
                     <td className="px-5 py-3 text-slate-500 text-xs">{m.vendor || '—'}</td>
                     <td className="px-5 py-3 text-slate-600 text-xs">{m.modelName || '—'}</td>
-                    <td className="px-5 py-3 font-mono text-xs">{maskKey(m.apiKey)}</td>
+                    <td className="px-5 py-3"><KeyBadge configured={!!m.apiKeyConfigured} /></td>
                     <td className="px-5 py-3"><DefaultBadge on={m.isDefault ?? m.enabled} /></td>
                     <td className="px-5 py-3 text-right">
                       <button onClick={() => openEdit(m)}

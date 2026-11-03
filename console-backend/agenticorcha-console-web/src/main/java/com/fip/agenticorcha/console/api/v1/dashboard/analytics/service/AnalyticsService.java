@@ -9,12 +9,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
- * Phase 6 service for {@code GET /api/v1/dashboard/analytics}.
+ * {@code GET /api/v1/dashboard/analytics} 的服务层。
  *
- * <p>Pulls from {@link FipAnalyticsClient} (which falls back to
- * {@link StubFipAnalyticsClient} when fip analytics is not exposed).
- * The translation from fip's snake_case envelope happens in this
- * service, not the controller — see PHASE6-PLAN §3.1 + §5 design point.
+ * <p>数据源是 {@link FipAnalyticsClient}（unified gateway 的活跃度聚合）。
+ * 这里只做「快照 → DTO」的搬运，不加工数值。
  */
 @Service
 @RequiredArgsConstructor
@@ -33,7 +31,8 @@ public class AnalyticsService {
                 snap.retentionRate7d(),
                 snap.conversionRate(),
                 snap.totalInvocations(),
-                snap.timeseries()
+                snap.timeseries(),
+                snap.dataSource()
         );
     }
 }

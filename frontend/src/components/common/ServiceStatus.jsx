@@ -1,7 +1,9 @@
 import { useServiceStatus } from '../../hooks/useServiceStatus'
 
+// 只展示生产环境真实部署、且探针真实打到对应进程的服务。
+// Agent Gateway(:8081) 生产没有部署,列出来只会是一盏永远不灭的假绿灯。
 function ServiceStatus() {
-  const { unified, agent, directllm, checking } = useServiceStatus()
+  const { unified, directllm, checking } = useServiceStatus()
 
   if (checking) {
     return (
@@ -13,9 +15,8 @@ function ServiceStatus() {
   }
 
   const services = [
-    { name: 'Unified', port: '9998', ok: unified },
-    { name: 'Agent', port: '8081', ok: agent },
-    { name: 'DirectLLM', port: '7998', ok: directllm },
+    { name: 'Unified', ok: unified },
+    { name: 'DirectLLM', ok: directllm },
   ]
 
   const allOk = services.every((s) => s.ok)
@@ -44,7 +45,7 @@ function ServiceStatus() {
           <span
             key={s.name}
             className={`${s.ok ? 'text-emerald-600' : 'text-slate-400'}`}
-            title={`${s.name}:${s.port}`}
+            title={`${s.name}: ${s.ok ? '正常' : '不可达'}`}
           >
             {s.name}
           </span>

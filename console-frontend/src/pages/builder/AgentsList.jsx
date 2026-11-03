@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useApi } from '../../hooks/useApi'
 import { Loading } from '../../components/common/Loading'
 import { ErrorState } from '../../components/common/ErrorState'
+import { DemoDataChip } from '../../components/common/DemoDataChip'
 
 const TITLE = '🤖 智能体列表'
 const DESC = '管理所有智能体'
@@ -22,7 +23,7 @@ function StatusBadge({ status }) {
 export default function AgentsList() {
   const [page, setPage] = useState(1)
   const pageSize = 20
-  const { data, loading, error } = useApi(`/api/v1/agents?page=${page}&pageSize=${pageSize}`, [page])
+  const { data, loading, error, reload } = useApi(`/api/v1/agents?page=${page}&pageSize=${pageSize}`, [page])
   const [keyword, setKeyword] = useState('')
 
   const filtered = keyword
@@ -59,7 +60,7 @@ export default function AgentsList() {
         </div>
 
         {error ? (
-          <div className="px-5 py-4"><ErrorState error={`加载失败:${error}`} onRetry={() => setPage(p => p)} /></div>
+          <div className="px-5 py-4"><ErrorState error={`加载失败:${error}`} onRetry={reload} /></div>
         ) : loading ? (
           <Loading className="px-5 py-12" />
         ) : (
@@ -77,14 +78,19 @@ export default function AgentsList() {
               {filtered.map(a => (
                 <tr key={a.id || a.agentId} className="hover:bg-slate-50">
                   <td className="px-5 py-3 font-medium text-slate-800">
-                    <Link to={`/admin/builder/agents/${a.id || a.agentId}`} className="text-brand-700 hover:underline">
-                      {a.name}
-                    </Link>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Link to={`/admin/builder/agents/${a.id || a.agentId}`} className="text-brand-700 hover:underline">
+                        {a.name}
+                      </Link>
+                      {a.dataSource === 'DEMO' && <DemoDataChip />}
+                    </span>
                   </td>
                   <td className="px-5 py-3 text-slate-500 truncate max-w-md">{a.description}</td>
                   <td className="px-5 py-3"><StatusBadge status={a.status} /></td>
                   <td className="px-5 py-3 text-slate-500 text-xs">{a.ownerType || '-'} / {a.ownerId || '-'}</td>
-                  <td className="px-5 py-3 text-slate-500 text-xs">{(a.updatedAt || '').replace('T', ' ').slice(0, 16)}</td>
+                  <td className="px-5 py-3 text-slate-500 text-xs">
+                    {a.updatedAt ? String(a.updatedAt).replace('T', ' ').slice(0, 16) : '—'}
+                  </td>
                 </tr>
               ))}
               {filtered.length === 0 && (

@@ -176,6 +176,35 @@ class KnowledgeControllerWireMockTest {
     }
 
     @Test
+    void updateForwardsTitleAndMeta() throws Exception {
+        // Console 的「改名 / 改描述」→ gateway 的 PUT /api/v1/knowledge/{id}。
+        // gateway 侧把 name 落在 title 列、description 落在 meta 列。
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.put(urlEqualTo("/api/v1/knowledge/k1"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"id\":\"k1\",\"knowledge_id\":\"k1\",\"name\":\"renamed-kb\","
+                                + "\"description\":\"new description\",\"dataset_ids\":[],"
+                                + "\"created_at\":\"2026-01-01T00:00:00Z\","
+                                + "\"updated_at\":\"2026-01-02T00:00:00Z\"}")));
+
+        MvcResult result = mvc.perform(put("/api/v1/knowledge/k1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"renamed-kb\",\"description\":\"new description\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        wireMock.verify(com.github.tomakehurst.wiremock.client.WireMock.putRequestedFor(urlEqualTo("/api/v1/knowledge/k1"))
+                .withRequestBody(com.github.tomakehurst.wiremock.client.WireMock.equalToJson(
+                        "{\"title\":\"renamed-kb\",\"meta\":\"new description\"}", true, true)));
+
+        JsonNode resp = mapper.readTree(result.getResponse().getContentAsString());
+        assertThat(resp.get("id").asText()).isEqualTo("k1");
+        assertThat(resp.get("name").asText()).isEqualTo("renamed-kb");
+        assertThat(resp.get("description").asText()).isEqualTo("new description");
+    }
+
+    @Test
     void updateIndexConfigReturnsEchoesRequest() throws Exception {
         // The console forwards to fip's PUT /api/v1/knowledge/{id}/index-config
         // (FipKnowledgeWriteClient.updateIndexConfig). fip persists the cfg

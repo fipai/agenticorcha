@@ -7,6 +7,9 @@ import com.fip.agenticorcha.console.common.page.PageRequest;
 import com.fip.agenticorcha.console.common.page.PageResponse;
 import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import jakarta.validation.Valid;
+
+import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -45,6 +48,13 @@ public class SkillController {
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable("id") String id) {
         return skillService.get(principal, id);
+    }
+
+    @GetMapping("/{id}/bindings")
+    public List<Map<String, Object>> bindings(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable("id") String id) {
+        return skillService.listBindings(principal, id);
     }
 
     @PostMapping

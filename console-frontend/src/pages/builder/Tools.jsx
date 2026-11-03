@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useApi } from '../../hooks/useApi'
 import { Loading } from '../../components/common/Loading'
 import { ErrorState } from '../../components/common/ErrorState'
+import { DemoDataChip } from '../../components/common/DemoDataChip'
 
 const TITLE = '🔧 工具集成'
 const DESC = 'Agent 可调用的工具 — 来自 skills + resources 数据'
@@ -16,6 +17,10 @@ export default function Tools() {
   const error = skError
   const skills = Array.isArray(skillsData) ? skillsData : (skillsData?.items || [])
   const resources = Array.isArray(resourcesData) ? resourcesData : (resourcesData?.items || [])
+
+  // resources 表混着 kb / ds / metric 三种类型 —— 只有知识库才是「工具」，
+  // 数据集和指标不是工具，把它们算进「总调用入口」是在编数字
+  const kbResources = resources.filter(r => r.type === 'kb')
 
   function load() { skReload() }
 
@@ -43,9 +48,9 @@ export default function Tools() {
       </div>
 
       <div className="grid grid-cols-3 gap-4">
-        <Stat label="可用工具 (skill)" value={skills.length} icon="fa-toolbox" color="brand" />
-        <Stat label="资源 (resource)" value={resources.length} icon="fa-database" color="emerald" />
-        <Stat label="总调用入口" value={skills.length + resources.length} icon="fa-plug" color="amber" />
+        <Stat label="技能 (可调用工具)" value={skills.length} icon="fa-toolbox" color="brand" />
+        <Stat label="知识库资源 (kb)" value={kbResources.length} icon="fa-database" color="emerald" />
+        <Stat label="全部资源 (kb/ds/指标)" value={resources.length} icon="fa-plug" color="amber" />
       </div>
 
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
@@ -79,7 +84,12 @@ export default function Tools() {
             <tbody className="divide-y divide-slate-100">
               {filtered.map(s => (
                 <tr key={s.id} className="hover:bg-slate-50">
-                  <td className="px-5 py-3 font-mono text-xs text-slate-800">{s.nameCn || s.name_cn || s.name || '—'}</td>
+                  <td className="px-5 py-3 font-mono text-xs text-slate-800">
+                    <span className="inline-flex items-center gap-1.5">
+                      {s.nameCn || s.name_cn || s.name || '—'}
+                      {s.dataSource === 'DEMO' && <DemoDataChip />}
+                    </span>
+                  </td>
                   <td className="px-5 py-3 text-slate-600 text-xs">{s.type || '—'}</td>
                   <td className="px-5 py-3 text-slate-600 text-xs">{s.category || '—'}</td>
                   <td className="px-5 py-3 text-slate-500 text-xs max-w-md truncate" title={s.description || s.desc}>
@@ -98,7 +108,8 @@ export default function Tools() {
       </div>
 
       <div className="text-xs text-slate-400 px-1">
-        数据源:<code>skills</code> + <code>resources</code> · 工具启用 / 鉴权配置见 skill 详情
+        数据源:<code>skills</code> + <code>resources</code> · 工具启用 / 鉴权配置见 skill 详情。
+        资源表混着 kb / ds / metric 三种类型,只有知识库算工具入口。
       </div>
     </div>
   )

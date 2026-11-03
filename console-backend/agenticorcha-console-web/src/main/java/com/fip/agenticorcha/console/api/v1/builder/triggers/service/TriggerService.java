@@ -87,20 +87,10 @@ public class TriggerService {
             throw new BizException(ErrorCode.VALIDATION_ERROR, "trigger id is required");
         }
         Map<String, Object> body = new java.util.LinkedHashMap<>();
-        if (name != null && !name.isBlank()) body.put("title", name);
-        StringBuilder desc = new StringBuilder();
-        if (type != null && !type.isBlank()) {
-            desc.append("type=").append(type);
-        }
-        if (schedule != null && !schedule.isBlank()) {
-            if (desc.length() > 0) desc.append(" · ");
-            desc.append("schedule=").append(schedule);
-        }
-        if (agentId != null && !agentId.isBlank()) {
-            if (desc.length() > 0) desc.append(" · ");
-            desc.append("agent=").append(agentId);
-        }
-        if (desc.length() > 0) body.put("description", desc.toString());
+        if (name != null && !name.isBlank()) body.put("name", name);
+        if (type != null && !type.isBlank()) body.put("type", type);
+        if (schedule != null) body.put("schedule", schedule);
+        if (agentId != null && !agentId.isBlank()) body.put("agent_id", agentId);
         if (enabled != null) body.put("enabled", enabled);
         log.info("updateTrigger tenant={} id={}", principal.tenantId(), id);
         Map<String, Object> raw = fipTriggerWriteClient.updateTrigger(id, body);
@@ -119,8 +109,8 @@ public class TriggerService {
 
     static TriggerDto toTriggerDto(Map<String, Object> raw) {
         if (raw == null || raw.isEmpty()) {
-            return new TriggerDto(null, null, "cron", null, null, false,
-                    Instant.now(), Instant.now());
+            return new TriggerDto(null, null, null, null, null, false,
+                    null, null, null);
         }
         Object idRaw = raw.get("trigger_id");
         if (idRaw == null) idRaw = raw.get("id");
@@ -129,19 +119,17 @@ public class TriggerService {
         if (enRaw instanceof Boolean b) enabled = b;
         else if (enRaw instanceof String s) enabled = Boolean.parseBoolean(s);
 
-        Instant createdAt = toInstant(raw.get("created_at"));
-        if (createdAt == null) createdAt = Instant.now();
-        Instant updatedAt = toInstant(raw.get("updated_at"));
-        if (updatedAt == null) updatedAt = Instant.now();
+        // 没有的事实来源就是 null —— 不拿 Instant.now() / "cron" 冒充
         return new TriggerDto(
                 idRaw == null ? null : idRaw.toString(),
                 stringOrNull(raw.get("name")),
-                stringOrDefault(raw.get("type"), "cron"),
+                stringOrNull(raw.get("type")),
                 stringOrNull(raw.get("schedule")),
                 stringOrNull(raw.get("agent_id")),
                 enabled,
-                createdAt,
-                updatedAt
+                toInstant(raw.get("created_at")),
+                toInstant(raw.get("updated_at")),
+                stringOrNull(raw.get("dataSource"))
         );
     }
 
@@ -184,10 +172,5 @@ public class TriggerService {
         if (raw == null) return null;
         String s = raw.toString();
         return s.isEmpty() ? null : s;
-    }
-
-    private static String stringOrDefault(Object raw, String def) {
-        String s = stringOrNull(raw);
-        return s == null ? def : s;
     }
 }

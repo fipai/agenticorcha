@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import CustomSelect from '../components/common/CustomSelect'
+import DemoDataChip from '../components/common/DemoDataChip'
 import { Loading, Empty, Error } from '../components/common/Loading'
 import { useSkills } from '../hooks/useData'
 
@@ -64,7 +65,10 @@ function SkillsPage() {
                 <i className={`fas ${skill.icon || 'fa-cog'}`} />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="font-medium">{skill.name_cn || skill.name}</div>
+                <div className="font-medium flex items-center gap-2">
+                  {skill.name_cn || skill.name}
+                  {skill.dataSource === 'DEMO' && <DemoDataChip />}
+                </div>
                 <div className="text-sm text-slate-500">{skill.description || skill.desc}</div>
               </div>
               <div className="text-xs text-slate-400 bg-slate-100 px-2 py-1 rounded-full whitespace-nowrap">

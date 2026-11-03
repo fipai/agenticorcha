@@ -136,12 +136,29 @@ public class ModelService {
                 vendor,
                 baseUrl,
                 stringOrNull(raw.get("model_name")),
-                stringOrNull(raw.get("api_key")),
+                hasApiKey(raw),
                 0,
                 null,
                 isDefault,
                 isDefault
         );
+    }
+
+    /**
+     * 只回「有没有配 key」，不回明文。
+     *
+     * <p>新网关直接给 {@code has_api_key}；老网关（尚未升级）还会带 {@code api_key} 字段，
+     * 那时退化成看它是否非空 —— 但明文本身不往外传。
+     */
+    private static boolean hasApiKey(Map<String, Object> raw) {
+        Object flag = raw.get("has_api_key");
+        if (flag instanceof Boolean b) {
+            return b;
+        }
+        if (flag instanceof String s) {
+            return Boolean.parseBoolean(s);
+        }
+        return stringOrNull(raw.get("api_key")) != null;
     }
 
     private List<Map<String, Object>> safeListModels() {

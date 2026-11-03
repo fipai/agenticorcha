@@ -22,11 +22,14 @@ import org.springframework.test.web.servlet.MvcResult;
 import com.fip.agenticorcha.console.api.v1.builder.Phase4BuilderTestSupport;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.equalToJson;
+import static com.github.tomakehurst.wiremock.client.WireMock.putRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(
@@ -142,15 +145,15 @@ class TriggerControllerWireMockTest {
     void createReturnsEchoesRequest() throws Exception {
         // The console forwards POST /api/v1/triggers to fip via
         // fipUnifiedRestTemplate. fip's _serialize_trigger populates
-        // name (from title), type, and a placeholder schedule/agent_id.
-        // toTriggerDto maps trigger_id -> id and keeps enabled. The
-        // notification-backed store encodes enabled=true as read=false.
+        // name / type / schedule / agent_id / enabled from the real
+        // triggers table. toTriggerDto maps trigger_id -> id and keeps
+        // enabled.
         wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.post(urlEqualTo("/api/v1/triggers"))
                 .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader("Content-Type", "application/json")
                         .withBody("{\"id\":\"t1\",\"trigger_id\":\"t1\",\"name\":\"new-trigger\","
-                                + "\"schedule\":\"\",\"agent_id\":\"\","
+                                + "\"schedule\":\"/hooks/x\",\"agent_id\":\"a1\","
                                 + "\"type\":\"webhook\",\"enabled\":true,"
                                 + "\"created_at\":\"2026-01-01T00:00:00Z\","
                                 + "\"updated_at\":\"2026-01-01T00:00:00Z\"}")));
@@ -162,16 +165,46 @@ class TriggerControllerWireMockTest {
                 .andExpect(status().isOk())
                 .andReturn();
 
+        // 创建走真列契约：name / type / schedule / agent_id / enabled。
+        // 早先这里塞的是 notification 模型的 title / description，gateway
+        // 的 triggers 表接进去之后新建直接 400。
+        wireMock.verify(com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor(urlEqualTo("/api/v1/triggers"))
+                .withRequestBody(equalToJson("{\"name\":\"new-trigger\",\"type\":\"webhook\","
+                        + "\"schedule\":\"/hooks/x\",\"agent_id\":\"a1\",\"enabled\":true}", true, true)));
+
         JsonNode resp = mapper.readTree(result.getResponse().getContentAsString());
         assertThat(resp.get("name").asText()).isEqualTo("new-trigger");
         assertThat(resp.get("type").asText()).isEqualTo("webhook");
-        // fip's notification-backed store uses placeholder schedule/agent_id
-        // until a real trigger table is wired. The Console's toTriggerDto
-        // normalizes empty strings via stringOrNull → null in the DTO, which
-        // serializes as JSON null.
-        assertThat(resp.get("schedule").isNull()).isTrue();
-        assertThat(resp.get("agentId").isNull()).isTrue();
+        assertThat(resp.get("schedule").asText()).isEqualTo("/hooks/x");
+        assertThat(resp.get("agentId").asText()).isEqualTo("a1");
         assertThat(resp.get("enabled").asBoolean()).isTrue();
+    }
+
+    @Test
+    void updateWithOnlyEnabledForwardsPartialBody() throws Exception {
+        // 前端「停用 / 启用」只发 { enabled }。Console 必须原样转给 gateway ——
+        // 补上 name / type / schedule 会把没传的字段写成空串，把真配置冲掉。
+        wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.put(urlEqualTo("/api/v1/triggers/t1"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"trigger_id\":\"t1\",\"name\":\"cron-1\",\"type\":\"cron\","
+                                + "\"schedule\":\"0 0 * * * ?\",\"agent_id\":\"a1\",\"enabled\":false}")));
+
+        MvcResult result = mvc.perform(put("/api/v1/triggers/t1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"enabled\":false}"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        wireMock.verify(putRequestedFor(urlEqualTo("/api/v1/triggers/t1"))
+                .withRequestBody(equalToJson("{\"enabled\":false}", true, true)));
+
+        JsonNode resp = mapper.readTree(result.getResponse().getContentAsString());
+        assertThat(resp.get("enabled").asBoolean()).isFalse();
+        // 没传的字段不该被补成默认值
+        assertThat(resp.get("name").asText()).isEqualTo("cron-1");
+        assertThat(resp.get("schedule").asText()).isEqualTo("0 0 * * * ?");
     }
 
     @Test

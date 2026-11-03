@@ -54,6 +54,15 @@ public class KnowledgeController {
         return knowledgeService.create(principal, req.name(), req.description(), req.datasetIds());
     }
 
+    @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('admin','owner')")
+    public KnowledgeDto update(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable("id") String id,
+            @Valid @RequestBody CreateKnowledgeRequest req) {
+        return knowledgeService.update(principal, id, req.name(), req.description());
+    }
+
     @PutMapping("/{id}/index-config")
     @PreAuthorize("hasAnyRole('admin','owner')")
     public KnowledgeDto updateIndexConfig(

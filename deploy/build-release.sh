@@ -43,9 +43,13 @@ cp -R console-frontend/dist "$OUT/console/dist"
 
 # 3. Java backend
 echo "==> Java backend bootJar"
-(cd console-backend && ./gradlew :agenticorcha-console-web:bootJar -q)
-JAR="$(find console-backend/agenticorcha-console-web/build/libs -name '*.jar' -not -name '*sources*' -not -name '*javadoc*' | head -1)"
-[ -n "$JAR" ] || { echo "jar not found"; exit 1; }
+# 构建目录被 console-backend/settings.gradle 重定向到 ~/.gradle-build/（避开 iCloud
+# 冲突副本），所以不能去 build/libs 里猜路径 —— 那里可能躺着重定向之前的旧 jar，
+# 悄悄发出去就等于把本轮改动全丢了。直接问 Gradle 要产物路径。
+JAR="$(cd console-backend && ./gradlew :agenticorcha-console-web:printJarPath -q 2>/dev/null | tail -1)"
+[ -n "$JAR" ] || { echo "jar not found (gradle printJarPath failed)"; exit 1; }
+[ -f "$JAR" ] || { echo "jar path does not exist: $JAR"; exit 1; }
+echo "    jar: $JAR"
 cp "$JAR" "$OUT/console/agenticorcha-console-web.jar"
 
 # 4. nginx + systemd

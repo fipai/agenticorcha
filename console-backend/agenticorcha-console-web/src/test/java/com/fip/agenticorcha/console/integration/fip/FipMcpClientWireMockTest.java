@@ -66,18 +66,44 @@ class FipMcpClientWireMockTest {
 
     @Test
     void listMcpServersReturnsParsedListWhenUp() {
+        // gateway 的真实形状是分页对象 {"items":[...],"total":n}。
         wireMock.stubFor(get(urlEqualTo("/api/v1/mcp/servers"))
                 .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader("Content-Type", "application/json")
-                        .withBody("[{\"id\":\"m-1\",\"name\":\"playwright\",\"transport\":\"stdio\"},"
-                                + "{\"id\":\"m-2\",\"name\":\"fetch\",\"transport\":\"sse\"}]")));
+                        .withBody("{\"items\":[{\"id\":\"m-1\",\"name\":\"playwright\",\"transport\":\"stdio\"},"
+                                + "{\"id\":\"m-2\",\"name\":\"fetch\",\"transport\":\"sse\"}],\"total\":2}")));
 
         List<Map<String, Object>> result = client.listMcpServers();
 
         assertThat(result).hasSize(2);
         assertThat(result.get(0).get("name")).isEqualTo("playwright");
         assertThat(result.get(1).get("transport")).isEqualTo("sse");
+    }
+
+    @Test
+    void listMcpServersAcceptsBareArrayShape() {
+        wireMock.stubFor(get(urlEqualTo("/api/v1/mcp/servers"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("[{\"id\":\"m-1\",\"name\":\"playwright\",\"transport\":\"stdio\"}]")));
+
+        List<Map<String, Object>> result = client.listMcpServers();
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).get("name")).isEqualTo("playwright");
+    }
+
+    @Test
+    void listMcpServersReturnsEmptyWhenGatewayReturnsEmptyPage() {
+        wireMock.stubFor(get(urlEqualTo("/api/v1/mcp/servers"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"items\":[],\"total\":0}")));
+
+        assertThat(client.listMcpServers()).isEmpty();
     }
 
     @Test

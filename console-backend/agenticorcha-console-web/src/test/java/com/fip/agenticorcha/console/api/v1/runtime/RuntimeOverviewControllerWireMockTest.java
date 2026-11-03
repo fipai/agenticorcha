@@ -81,19 +81,38 @@ class RuntimeOverviewControllerWireMockTest {
         assertThat(body.get("running").asInt()).isZero();
         assertThat(body.get("queued").asInt()).isZero();
         assertThat(body.get("completedToday").asInt()).isZero();
-        assertThat(body.get("successRate").asDouble()).isEqualTo(0.0);
         assertThat(body.get("checks")).isEmpty();
     }
 
+    /**
+     * 终态执行数为 0 时没有比率可言 —— null（未接入），不是 0%。
+     */
     @Test
-    void overviewErrorRateIsWithinBounds() throws Exception {
+    void overviewRatiosAreNullWithoutTerminalRuns() throws Exception {
         MvcResult result = mvc.perform(get("/api/v1/runtime/overview"))
                 .andExpect(status().isOk())
                 .andReturn();
 
         JsonNode body = mapper.readTree(result.getResponse().getContentAsString());
-        double rate = body.get("errorRate").asDouble();
-        assertThat(rate).isBetween(0.0, 1.0);
+        assertThat(body.get("successRate").isNull()).isTrue();
+        assertThat(body.get("errorRate").isNull()).isTrue();
+    }
+
+    /**
+     * 实例数 / QPS / P95 / P99 没有数据源 —— 必须 null，不能是 1 或 0 冒充。
+     */
+    @Test
+    void overviewInfraMetricsAreNullNotZero() throws Exception {
+        MvcResult result = mvc.perform(get("/api/v1/runtime/overview"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        JsonNode body = mapper.readTree(result.getResponse().getContentAsString());
+        assertThat(body.get("instanceTotal").isNull()).isTrue();
+        assertThat(body.get("instanceOnline").isNull()).isTrue();
+        assertThat(body.get("qps").isNull()).isTrue();
+        assertThat(body.get("p95LatencyMs").isNull()).isTrue();
+        assertThat(body.get("p99LatencyMs").isNull()).isTrue();
     }
 
     @Test

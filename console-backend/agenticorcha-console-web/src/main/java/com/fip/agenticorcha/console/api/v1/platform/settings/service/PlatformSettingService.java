@@ -9,13 +9,11 @@ import com.fip.agenticorcha.console.common.principal.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-@ConditionalOnBean(PlatformSettingRepository.class)
 public class PlatformSettingService {
     private final PlatformSettingRepository repository;
 

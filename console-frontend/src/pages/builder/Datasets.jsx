@@ -3,6 +3,7 @@ import { api } from '../../services/api'
 import { useApi } from '../../hooks/useApi'
 import { Loading } from '../../components/common/Loading'
 import { ErrorState } from '../../components/common/ErrorState'
+import { DemoDataChip } from '../../components/common/DemoDataChip'
 
 const TITLE = '📊 数据集'
 const DESC = '管理结构化数据集 — 直连 gateway /api/v1/datasets'
@@ -20,8 +21,12 @@ function StatusBadge({ status }) {
     failed:    'bg-red-50 text-red-700 border-red-100',
     archived:  'bg-slate-50 text-slate-500 border-slate-200',
   }
+  // 没有 status 就是「上游没给」—— 不拿 unknown 当成一个状态显示
+  if (!status) {
+    return <span className="inline-block px-2 py-0.5 text-xs rounded border bg-slate-50 text-slate-400 border-slate-200">—</span>
+  }
   const cls = map[status] || map.archived
-  return <span className={`inline-block px-2 py-0.5 text-xs rounded border ${cls}`}>{status || 'unknown'}</span>
+  return <span className={`inline-block px-2 py-0.5 text-xs rounded border ${cls}`}>{status}</span>
 }
 
 function fmtSize(bytes) {
@@ -165,7 +170,12 @@ export default function Datasets() {
                 const id = d.id || d.datasetId
                 return (
                   <tr key={id} className="hover:bg-slate-50">
-                    <td className="px-5 py-3 text-slate-800">{d.name || '—'}</td>
+                    <td className="px-5 py-3 text-slate-800">
+                      <span className="inline-flex items-center gap-1.5">
+                        {d.name || '—'}
+                        {d.dataSource === 'DEMO' && <DemoDataChip />}
+                      </span>
+                    </td>
                     <td className="px-5 py-3 text-slate-500 text-xs font-mono">{d.format || '—'}</td>
                     <td className="px-5 py-3 text-slate-500 text-xs font-mono">{d.version || '—'}</td>
                     <td className="px-5 py-3 text-right text-slate-700">{fmtSize(d.sizeBytes)}</td>
@@ -195,7 +205,8 @@ export default function Datasets() {
       </div>
 
       <div className="text-xs text-slate-400 px-1">
-        数据源:gateway Resource 表 (type='ds')。
+        数据源:gateway Resource 表 (type='ds')。size / status / updated_at 在上游没有对应字段,
+        显示「—」而不是补默认值。
       </div>
 
       {modal !== null && (

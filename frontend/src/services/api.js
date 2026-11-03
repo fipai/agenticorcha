@@ -1,13 +1,9 @@
 /**
  * SSE 流式请求核心服务
- * 对接后端 Unified Gateway / Agent Gateway / DirectLLM
+ * 对接后端 Unified Gateway / DirectLLM
  */
 
-const API_BASE = {
-  UNIFIED: import.meta.env.DEV ? 'http://localhost:9998' : '',
-  AGENT: import.meta.env.DEV ? 'http://localhost:8081' : '',
-  DIRECTLLM: import.meta.env.DEV ? 'http://localhost:7998' : '',
-}
+import { API_BASE } from './backend'
 
 /**
  * SSE 流式请求
@@ -156,57 +152,6 @@ export function chatWithUnified(conversationId, message, env = {}, options = {})
 }
 
 /**
- * Agent Gateway 对话
- */
-export function chatWithAgent(userId, sessionId, message, options = {}) {
-  const payload = {
-    user_id: userId,
-    session_id: sessionId,
-    message,
-    model_id: options.modelId || 'default',
-    owned_skills: options.ownedSkills || [],
-    selected_skills: options.selectedSkills || [],
-    debug: false,
-    image_urls: [],
-  }
-
-  return streamSSE(`${API_BASE.AGENT}/api/chat`, payload, options)
-}
-
-/**
- * Partner API 对话
- */
-export function chatWithPartner(conversationId, message, env = {}, options = {}) {
-  const payload = {
-    conversation_id: conversationId,
-    feedback_id: `feedback-${Date.now()}`,
-    env: {
-      userId: String(env.userId || env.user_id || 0),
-      enterpriseId: String(env.enterpriseId || env.enterprise_id || 0),
-      groupId: String(env.groupId || env.group_id || 0),
-      pigFarmId: String(env.pigFarmId || '0'),
-    },
-    user_chats: [{ role: 'user', content: message, fileUrl: null, fileType: null }],
-    agent_data: {
-      role_name: options.roleName || 'Assistant',
-      role_settings: options.roleSettings || '你是一个农业助手',
-      model_type: options.modelType || '1',
-      model_name: options.modelName || 'deepseek-v4-flash',
-    },
-    ext_config: { system_id: options.systemId || '20' },
-    zsk_knowledge: { knowledge_base_ids: options.knowledgeBaseIds || [] },
-    debug: false,
-  }
-
-  if (options.skillName) {
-    payload.at_general_skill_info = { name: options.skillName }
-    payload.general_skills_info = [{ name: options.skillName, name_cn: options.skillName, owner_type: 1, owner_id: '0', version_type: 2 }]
-  }
-
-  return streamSSE(`${API_BASE.AGENT}/api/partner/chat`, payload, options)
-}
-
-/**
  * DirectLLM 数字人对话
  */
 export function chatWithDirectLLM(conversationId, message, env = {}, options = {}) {
@@ -237,11 +182,13 @@ export function chatWithDirectLLM(conversationId, message, env = {}, options = {
 
 /**
  * 健康检查
+ *
+ * <p>只探生产环境真实部署的服务：gateway(:9998) 和 DirectLLM(:7998)。
+ * Agent Gateway(:8081) 生产没有部署，探它只会得到一个假绿灯。
  */
 export async function checkHealth(service = 'UNIFIED') {
   const endpoints = {
     UNIFIED: `${API_BASE.UNIFIED}/health`,
-    AGENT: `${API_BASE.AGENT}/healthz`,
     DIRECTLLM: `${API_BASE.DIRECTLLM}/health`,
   }
 
@@ -257,10 +204,9 @@ export async function checkHealth(service = 'UNIFIED') {
  * 批量健康检查
  */
 export async function checkAllHealth() {
-  const [unified, agent, directllm] = await Promise.all([
+  const [unified, directllm] = await Promise.all([
     checkHealth('UNIFIED'),
-    checkHealth('AGENT'),
     checkHealth('DIRECTLLM'),
   ])
-  return { unified, agent, directllm }
+  return { unified, directllm }
 }

@@ -8,7 +8,6 @@ import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -30,10 +29,11 @@ public class FipChannelClient {
 
     @CircuitBreaker(name = "fip-unified", fallbackMethod = "listChannelsFallback")
     @Retry(name = "fip-unified")
-    @SuppressWarnings("unchecked")
     public List<Map<String, Object>> listChannels() {
-        List<Map<String, Object>> body = rest.getForObject("/api/v1/channels", List.class);
-        return body == null ? Collections.emptyList() : body;
+        // gateway 返回分页对象 {"items":[...],"total":n}，不是裸数组 —— 按数组反序列化会抛
+        // Jackson 错，落进 fallback 变成 502，页面显示「加载失败」。
+        Object body = rest.getForObject("/api/v1/channels", Object.class);
+        return FipPayload.asItems(body);
     }
 
     @CircuitBreaker(name = "fip-unified", fallbackMethod = "getChannelFallback")

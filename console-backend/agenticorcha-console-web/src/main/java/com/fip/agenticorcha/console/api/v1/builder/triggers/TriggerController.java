@@ -2,6 +2,7 @@ package com.fip.agenticorcha.console.api.v1.builder.triggers;
 
 import com.fip.agenticorcha.console.api.v1.builder.triggers.dto.CreateTriggerRequest;
 import com.fip.agenticorcha.console.api.v1.builder.triggers.dto.TriggerDto;
+import com.fip.agenticorcha.console.api.v1.builder.triggers.dto.UpdateTriggerRequest;
 import com.fip.agenticorcha.console.api.v1.builder.triggers.service.TriggerService;
 import com.fip.agenticorcha.console.common.page.PageRequest;
 import com.fip.agenticorcha.console.common.page.PageResponse;
@@ -67,8 +68,8 @@ public class TriggerController {
     public TriggerDto update(
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable("id") String id,
-            @Valid @RequestBody CreateTriggerRequest req) {
+            @Valid @RequestBody UpdateTriggerRequest req) {
         return triggerService.update(principal, id, req.name(), req.type(),
-                req.schedule(), req.agentId(), null);
+                req.schedule(), req.agentId(), req.enabled());
     }
 }

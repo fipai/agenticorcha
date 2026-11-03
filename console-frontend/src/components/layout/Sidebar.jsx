@@ -4,13 +4,57 @@ import clsx from 'clsx'
 // Sidebar 配置: 跟老 index.html 的 menuConfig 一致.
 // 顶部 4 个 tab (dashboard / builder / runtime / platform) 对应顶层路由,
 // 每个 tab 下的二级菜单作为子路由.
+//
+// 一级菜单用 end 精确匹配 —— 否则 /builder/agents 会同时点亮 /builder 和
+// /builder/agents 两个高亮。
 
 const NAV = [
   {
+    key: 'dashboard', label: '概览看板', icon: 'fa-chart-line', to: '/dashboard',
+    children: [
+      { to: '/dashboard/overview',  label: '运行概览' },
+      { to: '/dashboard/token',     label: 'Token 用量' },
+      { to: '/dashboard/analytics', label: '业务分析' },
+    ],
+  },
+  {
     key: 'builder', label: '智能体构建', icon: 'fa-robot', to: '/builder',
     children: [
-      { to: '/builder/agents',      label: '智能体列表' },
-      { to: '/builder/agents/new',  label: '创建智能体' },
+      { to: '/builder/agents',     label: '智能体列表' },
+      { to: '/builder/agents/new', label: '创建智能体' },
+      { to: '/builder/channels',   label: '渠道管理' },
+      { to: '/builder/models',     label: '模型管理' },
+      { to: '/builder/skills',     label: '技能管理' },
+      { to: '/builder/tools',      label: '工具集成' },
+      { to: '/builder/mcp',        label: 'MCP 设置' },
+      { to: '/builder/datasets',   label: '数据集' },
+      { to: '/builder/knowledge',  label: '知识库' },
+      { to: '/builder/components', label: '组件' },
+      { to: '/builder/triggers',   label: '触发规则' },
+      { to: '/builder/workflows',  label: '工作流' },
+      { to: '/builder/scheduler',  label: '调度器' },
+    ],
+  },
+  {
+    key: 'runtime', label: '运行时', icon: 'fa-server', to: '/runtime',
+    children: [
+      { to: '/runtime/overview', label: '运行概览' },
+      { to: '/runtime/logs',     label: '运行日志' },
+      { to: '/runtime/gateway',  label: '网关通道' },
+      { to: '/runtime/memory',   label: '记忆存储' },
+      { to: '/runtime/optimize', label: '评测与优化' },
+      { to: '/runtime/versions', label: '版本管理' },
+    ],
+  },
+  {
+    key: 'platform', label: '平台治理', icon: 'fa-shield-halved', to: '/platform',
+    children: [
+      { to: '/platform/users',       label: '用户管理' },
+      { to: '/platform/tenants',     label: '租户管理' },
+      { to: '/platform/permissions', label: '权限矩阵' },
+      { to: '/platform/audit',       label: '审计日志' },
+      { to: '/platform/export',      label: '审计导出' },
+      { to: '/platform/config',      label: '配置中心' },
     ],
   },
 ]
@@ -40,6 +84,7 @@ export default function Sidebar() {
               <NavLink
                 key={c.to}
                 to={c.to}
+                end
                 className={({ isActive }) =>
                   clsx(
                     'block px-3 py-1 rounded text-[13px]',

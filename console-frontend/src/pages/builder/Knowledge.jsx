@@ -3,6 +3,7 @@ import { api } from '../../services/api'
 import { useApi } from '../../hooks/useApi'
 import { Loading } from '../../components/common/Loading'
 import { ErrorState } from '../../components/common/ErrorState'
+import { DemoDataChip } from '../../components/common/DemoDataChip'
 
 const TITLE = '📚 知识库'
 const DESC = '管理知识库 — RAGFlow/ZSK 索引配置与检索参数'
@@ -145,11 +146,16 @@ export default function Knowledge() {
             <tbody className="divide-y divide-slate-100">
               {filtered.map(k => {
                 const id = k.id || k.knowledgeId
-                const ic = k.indexConfig || {}
-                const rt = k.retrieval || {}
+                const ic = k.indexConfig
+                const rt = k.retrieval
                 return (
                   <tr key={id} className="hover:bg-slate-50">
-                    <td className="px-5 py-3 text-slate-800">{k.name || '—'}</td>
+                    <td className="px-5 py-3 text-slate-800">
+                      <span className="inline-flex items-center gap-1.5">
+                        {k.name || '—'}
+                        {k.dataSource === 'DEMO' && <DemoDataChip />}
+                      </span>
+                    </td>
                     <td className="px-5 py-3 text-slate-500 text-xs max-w-xs truncate" title={k.description}>
                       {k.description || '—'}
                     </td>
@@ -159,10 +165,14 @@ export default function Knowledge() {
                         : <span className="text-slate-300">—</span>}
                     </td>
                     <td className="px-5 py-3 text-slate-500 text-xs font-mono">
-                      {ic.provider || '—'}{ic.chunkSize ? ` · ${ic.chunkSize}` : ''}
+                      {ic
+                        ? <>{ic.type || '—'}{ic.chunkSize ? ` · ${ic.chunkSize}` : ''}</>
+                        : <span className="text-slate-300">—</span>}
                     </td>
                     <td className="px-5 py-3 text-slate-500 text-xs font-mono">
-                      {rt.topK ? `topK=${rt.topK}` : '—'}{rt.threshold ? `, ≥${rt.threshold}` : ''}
+                      {rt
+                        ? <>{rt.strategy || '—'}{rt.topK ? ` · topK=${rt.topK}` : ''}{rt.minScore ? ` ≥${rt.minScore}` : ''}</>
+                        : <span className="text-slate-300">—</span>}
                     </td>
                     <td className="px-5 py-3 text-slate-500 text-xs">
                       {k.updatedAt ? new Date(k.updatedAt).toLocaleString() : '—'}
@@ -190,7 +200,7 @@ export default function Knowledge() {
 
       <div className="text-xs text-slate-400 px-1">
         数据源:gateway Resource 表 (type='kb')。
-        index_config / retrieval 字段默认无,接 RAGFlow/ZSK 后填实值。
+        index_config / retrieval / updated_at 上游没给就显示「—」,不填默认策略。
       </div>
 
       {modal !== null && (

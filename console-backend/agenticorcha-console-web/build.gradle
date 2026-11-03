@@ -90,3 +90,13 @@ tasks.named('test') {
 bootJar {
     archiveFileName = 'agenticorcha-console-web.jar'
 }
+
+// 构建目录被 settings.gradle 重定向到 ~/.gradle-build/（避开 iCloud 冲突副本），
+// 所以 build-release.sh 不能猜路径 —— 直接问 Gradle 要产物绝对路径。
+tasks.register('printJarPath') {
+    dependsOn tasks.named('bootJar')
+    doLast {
+        def boot = tasks.named('bootJar', org.springframework.boot.gradle.tasks.bundling.BootJar).get()
+        println boot.archiveFile.get().asFile.absolutePath
+    }
+}

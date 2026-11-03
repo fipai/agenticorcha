@@ -29,7 +29,9 @@ const TRANSPORT_ICON = {
 }
 
 export default function Mcp() {
-  const { data, loading, error, reload } = useApi('/api/v1/mcp/servers?limit=200', [])
+  // 后端用 PageRequest(page/pageSize,pageSize 上限 100) —— 传 limit 会被静默忽略,
+  // 只回默认的 20 条,看起来像「只有 20 个 server」
+  const { data, loading, error, reload } = useApi('/api/v1/mcp/servers?page=1&pageSize=100', [])
   const servers = data?.items || []
   const [editing, setEditing] = useState(null)  // null | 'new' | server
   const [busy, setBusy] = useState(false)

@@ -325,6 +325,7 @@ def seed_all(*, force: bool = True) -> None:
 
         # ── eval_runs + eval_results ────────────────────────────
         # 两条历史 eval run 撑起 Optimize 页右边的表格
+        # 数据是编的(dataset_size=50 但只挂 3 条 eval_result),标 DEMO 让前端打标记
         now = datetime.utcnow()
         eval_runs = [
             EvalRun(
@@ -344,6 +345,7 @@ def seed_all(*, force: bool = True) -> None:
                 finished_at=now - timedelta(days=2, hours=-1),
                 created_at=now - timedelta(days=2),
                 note="上周基线",
+                data_source="DEMO",
             ),
             EvalRun(
                 id=2,
@@ -362,6 +364,7 @@ def seed_all(*, force: bool = True) -> None:
                 finished_at=now - timedelta(days=1, hours=-1),
                 created_at=now - timedelta(days=1),
                 note="回归测试 — 略微下滑",
+                data_source="DEMO",
             ),
         ]
         _idempotent_add_all(s, EvalRun, eval_runs)
@@ -411,7 +414,7 @@ def seed_all(*, force: bool = True) -> None:
         agents = [
             Agent(
                 id=i, name=name, description=desc, icon=icon, bg=bg, color=color,
-                status="active", category=cat, sort_order=i,
+                status="active", category=cat, sort_order=i, data_source="DEMO",
             )
             for i, (name, desc, icon, bg, color, cat) in enumerate(agent_data, start=1)
         ]
@@ -432,7 +435,7 @@ def seed_all(*, force: bool = True) -> None:
             Skill(
                 id=i, name=name, name_cn=name_cn, description=desc,
                 icon=icon, bg=bg, color=color,
-                usage_count=usage, category=cat, status="active",
+                usage_count=usage, category=cat, status="active", data_source="DEMO",
             )
             for i, (name, name_cn, desc, icon, bg, color, usage, cat) in enumerate(skill_data, start=1)
         ]
@@ -474,7 +477,7 @@ def seed_all(*, force: bool = True) -> None:
             ("metric", "客单价",       "¥2,350 · 稳定"),
         ]
         resources = [
-            Resource(id=i, type=typ, title=title, meta=meta)
+            Resource(id=i, type=typ, title=title, meta=meta, data_source="DEMO")
             for i, (typ, title, meta) in enumerate([
                 ("kb", "产品手册 v2.1",  "PDF · 15页 · 更新于2026-07-20"),
                 ("kb", "销售数据",      "Excel · 12MB · 更新于2026-07-22"),
@@ -506,6 +509,7 @@ def seed_all(*, force: bool = True) -> None:
                 user_id=user_id,
                 created_at=_dt(ts),
                 last_message_at=_dt(ts),
+                data_source="DEMO",
             )
             for i, (title, agent, status, user_id, ts) in enumerate(session_data, start=1)
         ]
@@ -523,37 +527,29 @@ def seed_all(*, force: bool = True) -> None:
         tasks = [
             Task(
                 id=i, type=typ, name=name, description=desc,
-                status=status, schedule=sched,
+                status=status, schedule=sched, data_source="DEMO",
             )
             for i, (typ, name, desc, status, sched) in enumerate(task_data, start=1)
         ]
         _idempotent_add_all(s, Task, tasks)
 
         # ── notifications ─────────────────────────────────────────
-        notif_data = [
-            ("销售周报生成完成",   "Agent 已生成本周销售周报，请前往产出物查看。",
-                "10分钟前", False, "fa-check-circle",        "#10B981"),
-            ("模型调用超时告警",   "Agent「客服助手」在 12:30 调用模型超时，请检查模型网关状态。",
-                "1小时前",   False, "fa-exclamation-triangle", "#D97706"),
-            ("新版本发布通知",     "Agent「竞品分析助手」v3.2 已成功发布，灰度比例 10%。",
-                "昨天",      False, "fa-info-circle",         "#3B82F6"),
-            ("系统升级完成",       "平台已升级至 v2.1，新增多Agent协作能力。",
-                "2天前",     True,  "fa-check-circle",        "#10B981"),
-        ]
+        # time_label 留空：相对时间（"10分钟前"）是 seed 当天算出来的，落库就是过期文本 ——
+        # 生产库里这些行灌于 2026-09-10，界面上却还写着"10分钟前"。序列化时回落到 created_at。
         notifications = [
             Notification(
-                id=i, title=title, description=desc, time_label=time_lbl,
-                read=read, icon=icon, color=color,
+                id=i, title=title, description=desc, time_label="",
+                read=read, icon=icon, color=color, data_source="DEMO",
             )
-            for i, (title, desc, time_lbl, read, icon, color) in enumerate([
+            for i, (title, desc, read, icon, color) in enumerate([
                 ("销售周报生成完成",   "Agent 已生成本周销售周报，请前往产出物查看。",
-                    "10分钟前", False, "fa-check-circle",        "#10B981"),
+                    False, "fa-check-circle",        "#10B981"),
                 ("模型调用超时告警",   "Agent「客服助手」在 12:30 调用模型超时，请检查模型网关状态。",
-                    "1小时前",   False, "fa-exclamation-triangle", "#D97706"),
+                    False, "fa-exclamation-triangle", "#D97806"),
                 ("新版本发布通知",     "Agent「竞品分析助手」v3.2 已成功发布，灰度比例 10%。",
-                    "昨天",      False, "fa-info-circle",         "#3B82F6"),
+                    False, "fa-info-circle",         "#3B82F6"),
                 ("系统升级完成",       "平台已升级至 v2.1，新增多Agent协作能力。",
-                    "2天前",     True,  "fa-check-circle",        "#10B981"),
+                    True,  "fa-check-circle",        "#10B981"),
             ], start=1)
         ]
         _idempotent_add_all(s, Notification, notifications)
@@ -574,7 +570,7 @@ def seed_all(*, force: bool = True) -> None:
             Trigger(
                 id=i + 1,  # 从 2 开始（避开 notification 旧占位 id=1）
                 name=name, type=typ, schedule=sched,
-                agent_id=aid, enabled=en,
+                agent_id=aid, enabled=en, data_source="DEMO",
             )
             for i, (name, typ, sched, aid, en) in enumerate(trigger_data)
         ]
@@ -584,7 +580,7 @@ def seed_all(*, force: bool = True) -> None:
         artifacts = [
             Artifact(
                 id=i, title=title, type=typ, time_label=time_lbl,
-                icon=icon, color=color,
+                icon=icon, color=color, data_source="DEMO",
             )
             for i, (title, typ, time_lbl, icon, color) in enumerate([
                 ("华东区销售周报.pptx",   "文档", "2026-07-22 14:35", "fa-file-powerpoint", "#EF4444"),

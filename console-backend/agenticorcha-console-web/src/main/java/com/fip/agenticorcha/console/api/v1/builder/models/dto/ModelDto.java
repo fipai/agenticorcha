@@ -8,6 +8,11 @@ package com.fip.agenticorcha.console.api.v1.builder.models.dto;
  * ({@code vendor}, {@code contextWindow}, {@code defaultTemperature}) are
  * kept for backward compatibility with the M0 single-page
  * {@code static/index.html}.
+ *
+ * <p>{@code apiKeyConfigured} replaces the former raw {@code apiKey} field: the
+ * provider key never travels back to a browser — the gateway only reports
+ * whether one is set, and the UI shows that as a flag. Editing keeps the
+ * stored key unless the operator types a new one.
  */
 public record ModelDto(
         String id,
@@ -16,7 +21,7 @@ public record ModelDto(
         String vendor,
         String baseUrl,
         String modelName,
-        String apiKey,
+        boolean apiKeyConfigured,
         int contextWindow,
         Double defaultTemperature,
         boolean enabled,
