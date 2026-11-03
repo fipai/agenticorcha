@@ -256,6 +256,9 @@ private Map<String, Object> createAgentFallback(Map<String, Object> body, Throwa
 - Console 启动读 `agenticorcha.fip.api-token`(`application.yml` 已配 `${AGENTICORCHA_FIP_API_TOKEN:?msg}` 在 prod profile 下强制)。
 - dev:`dev-internal-123`(与 `02AgenticOrcha/start.sh` export 的值一致)。
 - prod:`openssl rand -hex 32` 生成,fip 端 env `AGENTICORCHA_FIP_API_TOKEN` 与 Console 端必须**相同**。
+  prod profile 下 `ProdAuthGuard` 会在启动时拒绝:空值 / 仓库里公开过的弱口令
+  (`dev-internal-123` 等) / 短于 32 字符的 token —— 进过仓库的值不再是秘密。
+  gateway 侧同口径:`AUTH_REQUIRED=true` 时 `_assert_internal_token_strength()` 拒绝弱口令启动。
 - `InternalTokenInterceptor` 自动注入到每个出站请求。
 - fip 端 `_require_internal`(`unified_main.py:367-381`)用 `secrets.compare_digest` 常数时间比较。
 
@@ -352,7 +355,7 @@ Console 只存:**用户绑定、审计、Apollo 配置、Job 调度**,**不存**
 | 镜像 build | — | CI:`.github/workflows/prod-image.yml`(push main 或 workflow_dispatch) → `docker/setup-buildx-action@v3` + `docker/login-action@v3` |
 | 镜像构建脚本 | — | `scripts/build-prod-image.sh` + `scripts/lib-image.sh`(共享 IMAGE_REGISTRY/REPO/TAG 解析) |
 | 镜像推送 | — | CI 自动或本地 `PUSH=1 ./scripts/build-prod-image.sh` |
-| `AGENTICORCHA_FIP_API_TOKEN` | `dev-internal-123` | `openssl rand -hex 32`,**两端一致** |
+| `AGENTICORCHA_FIP_API_TOKEN` | `dev-internal-123`(仅本地) | `openssl rand -hex 32`,**两端一致**;prod 拒绝弱口令启动 |
 | `AUTH_REQUIRED` | `false`(默认) | `true`(**强制**) |
 | `SPRING_PROFILES_ACTIVE` | `dev` | `prod`(触发 `${VAR:?msg}` 校验) |
 | Console DB | H2 in-memory | Postgres(`SPRING_DATASOURCE_URL/USER/PASSWORD`) |
@@ -427,11 +430,14 @@ cd 02AgentOrchaConsole
 # 预期: 275 tests, 0 failures, 1 skipped
 
 # 3. AUTH_REQUIRED=true 验证
+#    AUTH_REQUIRED=true 就是"生产模式":token 必须是强随机值,
+#    弱口令(仓库里公开过的)会让 gateway 直接拒绝启动。
 cd 02AgenticOrcha
-AUTH_REQUIRED=true AGENTICORCHA_FIP_API_TOKEN=dev-internal-123 \
+STRONG_TOKEN=$(openssl rand -hex 32)
+AUTH_REQUIRED=true AGENTICORCHA_FIP_API_TOKEN=$STRONG_TOKEN \
   uvicorn gateway.unified_main:app --host 0.0.0.0 --port 9998 &
 sleep 2
 curl -o /dev/null -w "%{http_code}\n" http://localhost:9998/api/agents           # 401
-curl -o /dev/null -w "%{http_code}\n" -H "X-Internal-Token: dev-internal-123" \
+curl -o /dev/null -w "%{http_code}\n" -H "X-Internal-Token: $STRONG_TOKEN" \
   http://localhost:9998/api/agents                                                # 200
 ```

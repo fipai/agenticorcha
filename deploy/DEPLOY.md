@@ -141,7 +141,7 @@ sudo ln -sfn /opt/orcha/releases/<initial-ver> /opt/orcha/current
 | 端点 | 用途 | Auth |
 |---|---|---|
 | `https://orcha.fipai.cn/metrics` | Prometheus 0.0.4 text format (counters / histogram / in-flight) | 无（nginx location 直接 proxy 9998） |
-| `https://orcha.fipai.cn/api/v1/observability/dashboard` | DB 大小 + 表行数 + token_usage 24h/7d + 最近 5 个 eval_run/audit_log | `X-Internal-Token: dev-internal-123` |
+| `https://orcha.fipai.cn/api/v1/observability/dashboard` | DB 大小 + 表行数 + token_usage 24h/7d + 最近 5 个 eval_run/audit_log | `X-Internal-Token: $AGENTICORCHA_FIP_API_TOKEN`（生产是轮换后的强随机值，不是仓库里的 dev 默认值） |
 | `https://orcha.fipai.cn/api/v1/observability/dashboard?ping=true` | 上述 + 探测 execd/direct_llm/console 三个 service 的 health | 同上 |
 
 实现：`gateway/middleware_ops.py`（`RequestIdMiddleware` + `MetricsMiddleware`，零外部依赖）。Dashboard 在 `gateway/unified_main.py` 内的 endpoint。

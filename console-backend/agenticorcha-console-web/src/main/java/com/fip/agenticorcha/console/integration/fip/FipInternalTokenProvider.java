@@ -11,8 +11,10 @@ import org.springframework.stereotype.Component;
  *
  * <p>Production is expected to inject {@code AGENTICORCHA_FIP_API_TOKEN}
  * via env; {@code application-prod.yml} uses {@code ${VAR:?msg}} which
- * fails fast at startup if missing. Dev profile falls back to
- * {@code dev-internal-123} so local dev works out of the box.
+ * fails fast at startup if missing, and {@link com.fip.agenticorcha.console.config.ProdAuthGuard}
+ * additionally rejects a blank / published-dev-default / too-short value.
+ * Dev profile falls back to {@code dev-internal-123} so local dev works out
+ * of the box — that value is in the repository, so it must never reach prod.
  *
  * <p>An empty token is logged at WARN at boot — the interceptor then
  * silently skips the header, so any write/admin call lands as 401 on fip

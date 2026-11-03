@@ -158,7 +158,48 @@ def _log_auth_state() -> None:
     )
 
 
+# 这些值进过仓库就不再是秘密 —— 公开源码里任何人都能对生产 gateway 写库。
+# dev-internal-123 真的在生产当过凭据，直到 2026-11-04 才轮换掉。
+_PUBLISHED_WEAK_INTERNAL_TOKENS = frozenset(
+    {
+        "dev-internal-123",
+        "change-me-internal",
+        "your-random-token",
+        "your-random-internal-token",
+    }
+)
+_MIN_INTERNAL_TOKEN_LENGTH = 32
+
+
+def _assert_internal_token_strength() -> None:
+    """AUTH_REQUIRED=true 就是生产模式：内部写接口的凭据必须是强随机值。
+
+    与 Console 侧 ProdAuthGuard 同一口径 —— 宁可在启动时炸掉，
+    也不要让一个可猜测的凭据静默守在写接口前面。
+    """
+    if os.getenv("AUTH_REQUIRED", "false").lower() != "true":
+        return  # dev 模式：dev-internal-123 是有意为之
+    for env_name in ("AGENTICORCHA_FIP_API_TOKEN", "AGENTICORCHA_INTERNAL_ADMIN_TOKEN"):
+        value = (os.getenv(env_name) or "").strip()
+        if not value:
+            raise RuntimeError(
+                f"{env_name} 未配置：生产模式不允许内部写接口用空凭据。"
+                f"生成方式: openssl rand -hex 32"
+            )
+        if value in _PUBLISHED_WEAK_INTERNAL_TOKENS:
+            raise RuntimeError(
+                f"{env_name} 是仓库里公开过的弱口令，生产上等于没有凭据。"
+                f"生成方式: openssl rand -hex 32"
+            )
+        if len(value) < _MIN_INTERNAL_TOKEN_LENGTH:
+            raise RuntimeError(
+                f"{env_name} 长度不足 {_MIN_INTERNAL_TOKEN_LENGTH} 字符。"
+                f"生成方式: openssl rand -hex 32"
+            )
+
+
 _log_auth_state()
+_assert_internal_token_strength()
 
 
 def _resolve_runtime_env(argv: list[str]) -> str:

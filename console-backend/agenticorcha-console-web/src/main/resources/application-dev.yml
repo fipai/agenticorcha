@@ -7,6 +7,7 @@ agenticorcha:
   fip:
     # 内网 token：与 AgenticOrcha AGENTICORCHA_FIP_API_TOKEN 保持一致
     # （dev 默认 dev-internal-123；生产通过环境变量注入 secret，不要提交明文）
+    # ⚠️ 这个 dev 默认值在仓库里是公开的，prod profile 的 ProdAuthGuard 会拒绝它启动
     api-token: ${AGENTICORCHA_FIP_API_TOKEN:dev-internal-123}
     # dev override: 把 agent gateway 调用全部走 unified (:9998)
     # 原因：agent_gateway (:8081) 不暴露 /api/agents、/api/sessions，
