@@ -108,6 +108,9 @@ class BaseLLM(ABC):
         self.config = config
         self.temperature = temperature
         self.http_client = http_client
+        # LLM 客户端的超时。不设的话 openai SDK 默认 read timeout 600s ——
+        # 上游大模型卡一次，聊天请求就挂十分钟，前端一直转圈。
+        self.request_timeout = getattr(http_client, 'request_timeout', 60)
         self.langflow_client = langflow_client
         self.nlp = nlp
         self.logger = logger
@@ -352,7 +355,7 @@ class BaseLLM(ABC):
         """强制工具选择：用 tool_choice 锁定指定工具，执行后 yield 工具结果。"""
         if isinstance(choice_tool, Tool):
             choice_tool= self._parse_tool(choice_tool)
-        model = AsyncOpenAI(api_key=self.config.key, base_url=self.config.endpoint)
+        model = AsyncOpenAI(api_key=self.config.key, base_url=self.config.endpoint, timeout=self.request_timeout)
         tool_choice: Any = {"type": "function", "function": {"name": choice_tool['function']['name']}}
         response = await model.chat.completions.create(
             model=self.config.llm_name,

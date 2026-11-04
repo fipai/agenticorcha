@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { cn } from '../../utils/cn'
+import ThinkingBlock from './ThinkingBlock'
 
 function MessageBubble({ message }) {
   const isUser = message.role === 'user'
@@ -35,7 +36,7 @@ function MessageBubble({ message }) {
             <span>思考中...</span>
           </span>
         ) : (
-          <p className="whitespace-pre-wrap break-all leading-relaxed">{message.content}</p>
+          <ThinkingBlock content={message.content} />
         )}
       </div>
     </div>

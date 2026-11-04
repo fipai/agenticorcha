@@ -38,7 +38,7 @@ class ChatGlm(BaseLLM):
     """
     def __init__(self, config: LlmConfig, temperature: int | float, http_client: HttpClient, langflow_client: LangFlowClient, nlp: Nlp, logger: Logger, request: ChatRequest):
         super().__init__(config, temperature, http_client, langflow_client, nlp, logger, request)
-        self.model = AsyncOpenAI(api_key=config.key, base_url=config.endpoint)
+        self.model = AsyncOpenAI(api_key=config.key, base_url=config.endpoint, timeout=self.request_timeout)
         self.encoding = get_encoding(config.encoding_name)
         self.data_type_mapping = {'string': 'string', 'text': 'string', 'char': 'string', 'date': 'string', 'int': 'number', 'integer': 'number', 'long': 'number', 'float': 'number', 'dict': 'object', 'list': 'array', 'bool': 'boolean', 'none': 'null'}
         self.env_user = request.env.user_id

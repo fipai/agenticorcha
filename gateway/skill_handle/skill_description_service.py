@@ -136,9 +136,9 @@ class SkillDescriptionService:
         logger.info("Skill description mock mode: %s", cls._use_mock)
 
     @classmethod
-    def get_mock_skills(cls) -> list[dict[str, Any]]:
-        """Return mock skills data for development."""
-        return MOCK_SKILLS
+    def get_mock_skills(cls) -> dict[str, dict[str, Any]]:
+        """Mock skills keyed by name — 本地开发用(USE_MOCK_SKILLS=true)。"""
+        return {skill["name"]: skill for skill in MOCK_SKILLS}
 
     @staticmethod
     def query_user_skill_descriptions(
@@ -147,19 +147,30 @@ class SkillDescriptionService:
         enterprise_id: int,
         is_farm: bool = False,
         conversation_id: str | None = None,
-    ) -> list[dict[str, Any]] | None:
-        """Query skills from external API or return mock data."""
+    ) -> dict[str, Any]:
+        """查询用户可用技能描述,返回 ``{技能名: 技能记录}``。
+
+        没有真实数据源时返回空 dict —— **不拿 MOCK_SKILLS 冒充真实技能**。
+        生产里 mock 只会变成 UI 上编造的技能行(带编造的 usage 计数),
+        而且列表形状跟消费方(路由按 name 取描述)对不上,会让技能匹配每次都抛
+        AttributeError。只有显式 ``USE_MOCK_SKILLS=true``(本地开发)才走 mock。
+        """
         if not SkillDescriptionService._initialized:
             SkillDescriptionService.initialize()
 
-        # Return mock data if enabled or if external API is not configured
-        if SkillDescriptionService._use_mock or not SkillDescriptionService._base_url:
-            logger.info("Returning mock skills data")
-            return MOCK_SKILLS
+        if SkillDescriptionService._use_mock:
+            logger.info("Returning mock skills data (USE_MOCK_SKILLS=true)")
+            return SkillDescriptionService.get_mock_skills()
+
+        if not SkillDescriptionService._base_url:
+            logger.warning(
+                "CHATAPI_BASE_URL not configured — no skill descriptions available"
+            )
+            return {}
 
         if not SkillDescriptionService._api_key or SkillDescriptionService._api_key.lower() == "null":
-            logger.warning("CHATAPI_API_KEY not configured, using mock data")
-            return MOCK_SKILLS
+            logger.warning("CHATAPI_API_KEY not configured — no skill descriptions available")
+            return {}
 
         payload: dict[str, Any] = {
             "userId": user_id,
@@ -181,22 +192,22 @@ class SkillDescriptionService:
             response.raise_for_status()
             result = response.json()
         except httpx.HTTPError as exc:
-            logger.exception("Failed to query skill descriptions: %s, falling back to mock", exc)
-            return MOCK_SKILLS
+            logger.warning("Failed to query skill descriptions: %s — no skills", exc)
+            return {}
         except ValueError as exc:
-            logger.exception("Invalid skill descriptions response JSON: %s, falling back to mock", exc)
-            return MOCK_SKILLS
+            logger.warning("Invalid skill descriptions response JSON: %s — no skills", exc)
+            return {}
 
         if result.get("code") != 0:
             logger.warning(
-                "Skill descriptions request failed, code=%s, msg=%s, falling back to mock",
+                "Skill descriptions request failed, code=%s, msg=%s — no skills",
                 result.get("code"),
                 result.get("msg"),
             )
-            return MOCK_SKILLS
+            return {}
 
         data = result.get("data")
         if not isinstance(data, dict):
-            logger.warning("Skill descriptions response data is not a dict, falling back to mock")
-            return MOCK_SKILLS
+            logger.warning("Skill descriptions response data is not a dict — no skills")
+            return {}
         return data

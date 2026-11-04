@@ -46,6 +46,9 @@ from .utils.multimodal_util import parse_file_type, parse_file_url_content
 from .utils.sse_response_util import EventType, StreamResponseGenerator
 
 # ── 常量 ──────────────────────────────────────────────────────────────────────
+# 后台任务引用集合：create_task 建的任务没有强引用会被 GC 提前回收，
+# 任务就静默丢了。存一份引用，done 时移除。
+_BACKGROUND_TASKS: set = set()
 _THINK_RE = re.compile(r'<think_deeply>.*?</think_deeply>\s*', re.DOTALL)
 _INTENT_RECOGNITION_PROMPT_TMPL = 'intent_recognition_system_prompt.md'
 _ECHARTS_PROMPT_TMPL = 'plotting_echarts_prompt.md'
@@ -180,11 +183,10 @@ class DirectLLM:
     ) -> AsyncIterator[str]:
         """dev 环境下的 mock SSE 流：完全跳过 DB / LLM / KB 检索。
 
-        与正式路径保持同样的 SSE 帧类型（start / generating / end），使前端
+        与正式路径保持同样的 SSE 帧类型（start / status / generating / end），使前端
         代码可以无差别地消费这两种输出。
 
-        副作用：把会话 + 用户消息 + 助手整段回复写入 dev SQLite（db/sessions,
-        db/messages）。失败时只记录日志，不影响 SSE 流。
+        不写 dev SQLite —— 会话与消息由网关写，直连时再写一遍会重复。
         """
         conv_id = (
             request.conversation_id
@@ -209,13 +211,7 @@ class DirectLLM:
         }, ensure_ascii=False) + '\n\n'
 
         # thinking
-        yield json.dumps({
-            'type': 'generating',
-            'feedback_id': request.feedback_id,
-            'conversation_id': conv_id,
-            'content': '正在生成 mock 回答…',
-            'content_type': 'text',
-        }, ensure_ascii=False) + '\n\n'
+        yield self._sse_status(request, conv_id, '正在生成 mock 回答…')
 
         # chunked mock 回答
         mock_reply = (
@@ -237,15 +233,6 @@ class DirectLLM:
                 'content_type': 'text',
             }, ensure_ascii=False) + '\n\n'
 
-        # ── 持久化：会话 + 用户消息 + 助手回复（统一一个事务）─────────────
-        self._persist_session_and_messages(
-            conv_id=conv_id,
-            user_content=query,
-            assistant_content=mock_reply,
-            user_id=user_id,
-            agent_name=role_name,
-        )
-
         # end（自包含 token_total，不依赖 chat() 聚合逻辑）
         yield json.dumps({
             'type': 'end',
@@ -257,94 +244,6 @@ class DirectLLM:
         }, ensure_ascii=False) + '\n\n'
 
         self.logger.info('mock_chat stream 完成: %d 字符', reply_chars)
-
-    # ── 持久化辅助（mock 旁路与正常 chat 路径共用） ────────────────────────────────
-    def _persist_session_and_messages(
-        self,
-        conv_id: str,
-        user_content: str,
-        assistant_content: str,
-        request: Optional[ChatRequest] = None,
-        agent_name: Optional[str] = None,
-        user_id: Optional[int] = None,
-    ) -> None:
-        """统一持久化：upsert Session + 写 user / assistant 两条 Message。
-
-        mock 旁路和正常 chat 路径都在同一事务里写 ``data/dev.db``，行为一致。
-        失败仅记录日志，不影响 SSE 流。
-
-        Args:
-            conv_id: 会话 ID（即 conversation_id）
-            user_content: 用户消息文本（多模态 content 自动 str 化）
-            assistant_content: 助手最终回复文本；为空时跳过
-            request: 用于读取 user_id / agent_name 的请求对象（mock 路径可省）
-            agent_name: 兜底 — mock 路径直接传
-            user_id: 兜底 — mock 路径直接传
-        """
-        from db.database import session_scope
-        from db.models import Message as MsgModel, Session as SessionModel
-
-        if not conv_id:
-            return
-
-        # 兜底：request 缺失时用显式参数
-        if request is not None:
-            user_id = user_id or getattr(getattr(request, 'env', None), 'user_id', 0) or 0
-            agent_name = (
-                agent_name
-                or getattr(getattr(request, 'agent_data', None), 'role_name', '')
-                or ''
-            )
-
-        user_text = str(user_content) if user_content is not None else ''
-        assistant_text = str(assistant_content) if assistant_content else ''
-        now = datetime.now(timezone.utc)
-        title = user_text[:50] + ('…' if len(user_text) > 50 else '')
-
-        try:
-            with session_scope() as s:
-                existing = s.query(SessionModel).filter_by(id=conv_id).one_or_none()
-                if existing is None:
-                    s.add(SessionModel(
-                        id=conv_id,
-                        title=title,
-                        agent_name=agent_name or '',
-                        status='active',
-                        user_id=user_id or None,
-                        created_at=now,
-                        last_message_at=now,
-                    ))
-                else:
-                    existing.last_message_at = now
-                    if not existing.title and title:
-                        existing.title = title
-                    if agent_name and not existing.agent_name:
-                        existing.agent_name = agent_name
-
-                if user_text:
-                    s.add(MsgModel(
-                        session_id=conv_id,
-                        role='user',
-                        content=user_text,
-                        content_type='text',
-                        created_at=now,
-                    ))
-                if assistant_text:
-                    s.add(MsgModel(
-                        session_id=conv_id,
-                        role='assistant',
-                        content=assistant_text,
-                        content_type='text',
-                        created_at=now,
-                    ))
-            self.logger.info(
-                '持久化完成 conv_id=%s user=%d字 assistant=%d字',
-                conv_id, len(user_text), len(assistant_text),
-            )
-        except Exception as exc:  # noqa: BLE001
-            self.logger.warning(
-                '持久化失败 conv_id=%s: %s', conv_id, exc, exc_info=True
-            )
 
     def _log_chat_frame_parse_warning(
         self,
@@ -391,7 +290,7 @@ class DirectLLM:
         Yields:
             JSON 字符串帧（业务帧含 ``type`` 字段，token 计数帧含模型名 key）。
         """
-        yield self._sse_generating(request, conversation_id, '正在思考/处理中')
+        yield self._sse_status(request, conversation_id, '正在思考/处理中')
 
         # ── 步骤 1: 工具收集 & LLM 初始化 ──────────────────────────────────
         self.logger.info(
@@ -529,7 +428,19 @@ class DirectLLM:
         model_result: List[Message] = []
         # 图片请求时 deep_thinking 已被 _prepare_user_chats 重置为 0，需同步更新 is_deep_thinking
         is_deep_thinking = bool(request.user_chats[0].deep_thinking)
-        llm_name = 'deepseek-r1-huoshan' if is_deep_thinking else request.agent_data.llm_name
+        # llm_name 是 token 计数帧的 key（end 帧的 token_total），上报侧靠它认模型。
+        # 不能直接用 request.agent_data.llm_name —— 前端没带模型时它是 None，
+        # json.dumps({None: n}) 会序列化成 {"null": n}，落库就只剩一个叫 "null" 的模型。
+        # 这里改用真正落到这次请求上的模型名（llm_config 是上面解析出来的实际配置）。
+        if is_deep_thinking:
+            llm_name = 'deepseek-r1-huoshan'
+        else:
+            llm_name = (
+                llm_config.model_name
+                or llm_config.model_id
+                or request.agent_data.llm_name
+                or 'unknown'
+            )
 
         if len(tools) == 0:
             # 分支 A — 无工具：直接 LLM 流式回复
@@ -622,10 +533,14 @@ class DirectLLM:
             f'conv_id={conversation_id}, query={flatten_user_content_for_token_count(request.user_chats[0].content)}, '
             f'run_path=direct_llm->_run, 步骤7-持久化, conversation_id={conversation_id}, llm_id={llm_config.id}, tools={[t.name for t in tools]}'
         )
-        await self._persist_conversation(
+        # 持久化是后置副作用，不该卡住 SSE 收尾 —— 生产 MySQL 不可达时两次
+        # 连接超时就是 6s，用户会看到"答案已经出来了还在转圈"。丢后台跑。
+        task = asyncio.create_task(self._persist_conversation(
             conversation_id, request, llm_config.id, temperature,
             tools, knowledge, user_chats, model_result, role_prompt, ans
-        )
+        ))
+        _BACKGROUND_TASKS.add(task)
+        task.add_done_callback(_BACKGROUND_TASKS.discard)
 
     # ── 分支 A：无工具 ─────────────────────────────────────────────────────────
 
@@ -1777,13 +1692,13 @@ class DirectLLM:
     ) -> None:
         """保存对话记录和操作日志到数据库。
 
-        写三处:
-          - chat_msg / chat_log: 完整对话上下文 + 操作审计（通过 store；prod 走 MySQL，
-            dev 连不上自动降级，不阻塞）
-          - dev SQLite sessions + messages: 统一 helper，与 mock 旁路走同一张表，
-            前端 GET /api/v1/sessions 才能立即看到新会话
+        只写 store（生产 MySQL；dev 连不上自动降级，不阻塞）。
+        dev SQLite 的 sessions / messages 由网关写 —— 直连 :7998 时
+        这里再写一遍，同一条用户消息会在会话历史里出现两次。
         """
         # 1) 原有通道（生产数据库；dev MySQL 不可达会被 store 内部 try/except 吞掉）
+        # 这个方法跑在后台任务里，异常不能逃出去 —— 逃出去就是 "Task exception
+        # was never retrieved"，日志里只剩一行看不懂的告警。
         try:
             await self.store.save_chat(ChatMsg(
                 id=conversation_id, env=request.env,
@@ -1804,16 +1719,11 @@ class DirectLLM:
         except Exception as exc:  # noqa: BLE001
             self.logger.warning('direct_llm store 持久化失败（prod 数据库不可达?）: %s', exc)
 
-        # 2) dev 数据层（与 mock 旁路共用同一 helper）
-        self._persist_session_and_messages(
-            conv_id=conversation_id,
-            user_content=str(user_chats[-1].content) if user_chats else '',
-            assistant_content=ans,
-            request=request,
-        )
-
-        self.logger.info(f'回复内容为[{ans[:100]}]')
-        self.logger.info(f'结尾内容为[{ans[-600:]}]')
+        try:
+            self.logger.info(f'回复内容为[{ans[:100]}]')
+            self.logger.info(f'结尾内容为[{ans[-600:]}]')
+        except Exception as exc:  # noqa: BLE001
+            self.logger.warning('direct_llm 回复日志失败: %s', exc)
 
     # ── SSE 帧构造辅助 ─────────────────────────────────────────────────────────
 
@@ -1843,6 +1753,25 @@ class DirectLLM:
             'conversation_id': conv_id,
             'token_total': tk_count,
         }) + '\n\n'
+
+    @staticmethod
+    def _sse_status(
+        request: ChatRequest,
+        conv_id: str,
+        content: str,
+    ) -> str:
+        """构造状态帧（占位提示），与正文帧区分开。
+
+        之前占位提示也走 generating 帧，前端把 "正在思考/处理中" 直接拼进了
+        回答正文 —— 用户看到的第一句话就是这行提示。状态帧单独一类，
+        消费方（前端 / 网关）按 type 过滤掉即可。
+        """
+        return json.dumps({
+            'type': 'status',
+            'feedback_id': request.feedback_id,
+            'conversation_id': conv_id,
+            'content': content,
+        }, ensure_ascii=False) + '\n\n'
 
     @staticmethod
     def _sse_generating(

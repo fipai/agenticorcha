@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import Card from '../components/common/Card'
+import DemoDataChip from '../components/common/DemoDataChip'
 import ChatInput from '../components/chat/ChatInput'
 import MessageList from '../components/chat/MessageList'
 import { chatWithUnified, extractTextFromSSEData, isSSEEnd } from '../services/api'
@@ -16,6 +17,7 @@ function ConversationPage() {
   const [streaming, setStreaming] = useState(false)
   const [streamController, setStreamController] = useState(null)
   const [sessionTitle, setSessionTitle] = useState('')
+  const [sessionDataSource, setSessionDataSource] = useState('')
   const [selectedAgentId, setSelectedAgentId] = useState('')
   const [loadError, setLoadError] = useState(null)
 
@@ -33,6 +35,7 @@ function ConversationPage() {
     setMessages([])
     setStreaming(false)
     setSessionTitle('')
+    setSessionDataSource('')
     setLoadError(null)
     const pending = pendingInitialMessage.value || {}
     initialRef.current = pending.content || null
@@ -49,6 +52,7 @@ function ConversationPage() {
       .then((detail) => {
         if (cancelled) return
         setSessionTitle(detail.title || '')
+        setSessionDataSource(detail.dataSource || '')
         setMessages(
           (detail.messages || []).map((m) => ({
             id: `${m.role}-${m.id}`,
@@ -84,7 +88,9 @@ function ConversationPage() {
       const controller = chatWithUnified(
         convId,
         content,
-        { user_id: 123, group_id: 456, enterprise_id: 789 },
+        // 不编造身份：user/group/enterprise 是旧 CHATAPI 通道的概念，
+        // 这里没有真实值就不发（123/456/789 是当年 demo 环境的固定值）。
+        {},
         {
           agentId: agentId || selectedAgentId || undefined,
           onMessage: (data) => {
@@ -163,7 +169,10 @@ function ConversationPage() {
           <i className="fas fa-arrow-left" />
         </button>
         <div className="min-w-0">
-          <h2 className="text-lg font-bold truncate">{sessionTitle || '对话'}</h2>
+          <h2 className="text-lg font-bold truncate flex items-center gap-2">
+            {sessionTitle || '对话'}
+            {sessionDataSource === 'DEMO' && <DemoDataChip />}
+          </h2>
         <p className="text-xs text-slate-500 font-mono truncate">{convId}</p>
         {selectedAgentId && <p className="text-xs text-brand-600">Agent #{selectedAgentId}</p>}
         </div>

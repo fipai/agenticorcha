@@ -98,6 +98,25 @@ def session_scope() -> Iterator[Session]:
         session.close()
 
 
+@contextmanager
+def readonly_session_scope() -> Iterator[Session]:
+    """只读事务作用域 —— 退出时 rollback，不 commit。
+
+    session_scope() 退出时 commit()，只读查询也得提交一个空事务：SQLite 下
+    这是拿排他锁，写请求一多就 SQLITE_BUSY，而 busy_timeout 默认 5s。
+    dashboard 聚合这类只读查询改走这里：rollback() 释放读锁，不跟写入抢锁。
+
+    只在确定不写库的查询里用；有 pending 变更时用 session_scope()。
+    """
+    factory = get_session_factory()
+    session = factory()
+    try:
+        yield session
+    finally:
+        session.rollback()
+        session.close()
+
+
 def init_db() -> None:
     """Apply all pending Alembic migrations (idempotent — 没有 pending 就什么也不做)。
 

@@ -361,6 +361,10 @@ class TokenUsage(Base):
 
     ``provider`` = vendor (openai/anthropic/...), ``model`` = 实际模型名。
     ``at`` 用毫秒时间戳落库,方便时序聚合按 bucket 切。
+
+    ``prompt_tokens`` / ``completion_tokens`` / ``cache_*`` 可以为 NULL：
+    direct_llm 的 token 计数帧只带总量，拆分拿不到就留 NULL，
+    不能写 0 —— 0 会被渲染成「没消耗 prompt token」这种不存在的结论。
     """
 
     __tablename__ = "token_usage"
@@ -374,11 +378,11 @@ class TokenUsage(Base):
     agent_name: Mapped[str | None] = mapped_column(String(64), default=None, index=True)
     provider: Mapped[str] = mapped_column(String(32), default="unknown", index=True)
     model: Mapped[str] = mapped_column(String(64), default="")
-    prompt_tokens: Mapped[int] = mapped_column(Integer, default=0)
-    completion_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    prompt_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    completion_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
     total_tokens: Mapped[int] = mapped_column(Integer, default=0)
-    cache_hit_tokens: Mapped[int] = mapped_column(Integer, default=0)
-    cache_miss_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    cache_hit_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    cache_miss_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
     at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow, index=True)
 
 

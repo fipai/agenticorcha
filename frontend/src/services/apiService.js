@@ -116,10 +116,12 @@ export async function fetchCurrentUser() {
  * 注：unified 端 list 走 GET（query 参数），POST 留给 create_skill（Console）。
  */
 export async function fetchSkillList({ groupId, userId, enterpriseId, conversationId, isFarm = false } = {}) {
+  // 只在真有值时才带身份参数。456/123/789 是旧 demo 环境的固定值，
+  // 拿它们去查"用户可用技能"只会换回一份编造的技能列表。
   return get(ENDPOINTS.UNIFIED_SKILLS, {
-    group_id: groupId || 456,
-    user_id: userId || 123,
-    enterprise_id: enterpriseId || 789,
+    group_id: groupId,
+    user_id: userId,
+    enterprise_id: enterpriseId,
     is_farm: isFarm,
     conversation_id: conversationId || '',
   })

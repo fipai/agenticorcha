@@ -45,6 +45,9 @@ class HttpClient:
         context.check_hostname = False
         context.verify_mode = ssl.CERT_NONE
         self.timeout = ClientTimeout(connect=15, total=timeout)
+        # 同一个超时值给 SDK 类客户端(openai)用 —— 它们不认 aiohttp 的
+        # ClientTimeout,只认秒数。
+        self.request_timeout = timeout
         self.session = ClientSession(connector=TCPConnector(keepalive_timeout=15, limit=100, ssl_context=context))
         self.context = context
         self.logger = logger

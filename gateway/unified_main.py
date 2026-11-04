@@ -42,6 +42,7 @@ from shared.pg_db_util import PgDbUtil
 # ── dev 数据层（SQLite via db/）────────────────────────────────────────
 from db import init_db as _init_dev_db
 from db.database import session_scope as _dev_session
+from db.database import readonly_session_scope as _dev_readonly_session
 from db.models import (
     Agent as _Agent,
     AgentConfig as _AgentConfig,
@@ -72,9 +73,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 _APP_LOGGERS = (
     "main",
     "unified_gateway",
+    # 名字必须跟模块里的 getLogger(__name__) 完全一致 —— 对不上就拿不到
+    # 显式 handler，路由决策("unified chat")会静默消失,线上根本查不到
+    # 这次走了哪条路。
+    "gateway.unified_gateway",
     "gateway.unified_main",
+    "gateway.businessbuilder_integration",
+    "gateway_proxy",
     "skill_handle",
     "skill_handle.skill_description_service",
+    "gateway.skill_handle.skill_description_service",
     "shared.llm_util",
     "shared.pg_db_util",
     "dify",
@@ -134,6 +142,11 @@ def _setup_logging() -> Logger:
     config = _build_logging_config()
     config["disable_existing_loggers"] = False  # 避免 uvicorn 后续 dictConfig 副作用
     logging.config.dictConfig(config)
+    # dictConfig 不会把已存在的 logger 的 disabled 标志复位；任何第三方
+    # fileConfig/dictConfig（默认 disable_existing_loggers=True）一旦在进程里
+    # 跑过，应用 logger 就永久静音。这里逐个复位。
+    for name in _APP_LOGGERS:
+        getLogger(name).disabled = False
     lg = getLogger(__name__)
     lg.disabled = False  # 防御: uvicorn configure_logging() 后可能又把 logger.disabled 翻回去
     return lg
@@ -257,6 +270,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     # dev 数据层：建表（首次启动）+ seed（如空）
     try:
         _init_dev_db()
+        # alembic 的 fileConfig 会把进程级日志配置换成它自己的(root 变成 WARNING +
+        # alembic console handler)，迁移跑完把网关的 JSON 日志配置装回去，
+        # 否则 root 上的记录不再进 unified_runtime.log。
+        _setup_logging()
         with _dev_session() as s:
             n_agents = s.query(_Agent).count()
             n_skills = s.query(_Skill).count()
@@ -821,6 +838,15 @@ async def api_me(request: Request) -> dict[str, Any]:
 # ── P2-1 Token 用量聚合(DashboardToken 消费)───────────────────────────
 
 
+def _sum_optional(rows: list, attr: str) -> int | None:
+    """对可空列求和 —— 全是 NULL 时返回 None（未接入），不是 0。"""
+    values = [getattr(r, attr) for r in rows if getattr(r, attr, None) is not None]
+    if not values:
+        return None
+    return sum(values)
+
+
+
 @app.get("/api/v1/dashboard/token")
 async def dashboard_token(
     days: int = Query(30, ge=1, le=365),
@@ -835,7 +861,7 @@ async def dashboard_token(
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
     bucket_seconds = bucket_days * 86400
 
-    with _dev_session() as s:
+    with _dev_readonly_session() as s:
         rows = (
             s.query(_TokenUsage)
             .filter(_TokenUsage.at >= cutoff)
@@ -843,9 +869,11 @@ async def dashboard_token(
         )
 
         total_tokens = sum(r.total_tokens for r in rows)
-        prompt_tokens = sum(r.prompt_tokens for r in rows)
-        completion_tokens = sum(r.completion_tokens for r in rows)
-        cache_hit_tokens = sum(r.cache_hit_tokens for r in rows)
+        # 拆分列可能是 NULL（direct_llm 只报总量，拆不出来）。
+        # 全为 NULL 时返回 None ——「未接入」，不是 0。
+        prompt_tokens = _sum_optional(rows, "prompt_tokens")
+        completion_tokens = _sum_optional(rows, "completion_tokens")
+        cache_hit_tokens = _sum_optional(rows, "cache_hit_tokens")
 
         by_agent: dict[str, int] = {}
         by_vendor: dict[str, int] = {}
@@ -884,7 +912,7 @@ async def dashboard_token(
         "cacheHitTokens": cache_hit_tokens,
         "cacheHitRate": (
             round(cache_hit_tokens / prompt_tokens * 100, 1)
-            if prompt_tokens > 0 else 0
+            if prompt_tokens else None
         ),
         "byAgent": by_agent,
         "byVendor": by_vendor,
@@ -914,7 +942,7 @@ async def dashboard_activity(
     now = datetime.utcnow()
     cutoff = now - timedelta(days=days)
 
-    with _dev_session() as s:
+    with _dev_readonly_session() as s:
         rows = (
             s.query(_Message, _SessionRow)
             .join(_SessionRow, _Message.session_id == _SessionRow.id)
@@ -944,8 +972,11 @@ async def dashboard_activity(
     today = now.date().isoformat()
     today_invocations = daily.get(today, 0)
 
+    # 窗口内一个会话都没有 → DAU 是真实的 0
     # 窗口内有会话但都关联不到 user_id → DAU 无从归属,返回 null 而不是 0
-    if sessions_24h == 0:
+    # 注意 sessions_24h 是集合,拿它跟 0 比永远 False —— 那会让 DAU 恒为 null(未接入),
+    # 哪怕压根没人用过平台也显示「未接入」。
+    if not sessions_24h:
         dau: int | None = 0
     elif users_24h:
         dau = len(users_24h)
@@ -2015,9 +2046,11 @@ async def delete_eval_run(run_id: int) -> dict[str, Any]:
 # ==================== Request Models ====================
 
 class SkillsRequest(BaseModel):
-    group_id: int = 456
-    user_id: int = 123
-    enterprise_id: int = 789
+    # 身份三元组是旧 CHATAPI 通道的概念。没有真实值就是 None ——
+    # 不填 123/456/789 这种编造数字(它们只是当年 demo 环境的固定值)。
+    group_id: int | None = None
+    user_id: int | None = None
+    enterprise_id: int | None = None
     is_farm: bool = False
     conversation_id: str = ""
 
@@ -2521,8 +2554,13 @@ def _maybe_paginate(
     return items
 
 
-# ── 兼容老通道：若 dev DB 拿不到数据，回退到 SkillDescriptionService ──
+# ── 兼容老通道：若 DB 拿不到数据，回退到 SkillDescriptionService ──
 def _fallback_skills(req: SkillsRequest) -> list[dict[str, Any]]:
+    # 外部通道要按身份查用户可用技能;身份不全就没法查,直接返回空 ——
+    # 不拿编造的身份去换一个编造的技能列表。
+    if req.user_id is None or req.group_id is None or req.enterprise_id is None:
+        logger.info("Skill fallback skipped: request carries no user/group/enterprise identity")
+        return []
     try:
         data = SkillDescriptionService.query_user_skill_descriptions(
             group_id=req.group_id,
@@ -2531,7 +2569,7 @@ def _fallback_skills(req: SkillsRequest) -> list[dict[str, Any]]:
             is_farm=req.is_farm,
             conversation_id=req.conversation_id,
         )
-        return list(data) if data else []
+        return list(data.values()) if data else []
     except Exception as exc:  # noqa: BLE001
         logger.warning("SkillDescriptionService fallback failed: %s", exc)
         return []
@@ -2543,9 +2581,9 @@ def _fallback_skills(req: SkillsRequest) -> list[dict[str, Any]]:
 
 @app.get("/api/v1/skills")
 async def list_skills_get(
-    group_id: int = 456,
-    user_id: int = 123,
-    enterprise_id: int = 789,
+    group_id: int | None = Query(None, description="旧 CHATAPI 通道的用户身份；没有就不查外部通道"),
+    user_id: int | None = Query(None, description="旧 CHATAPI 通道的用户身份；没有就不查外部通道"),
+    enterprise_id: int | None = Query(None, description="旧 CHATAPI 通道的用户身份；没有就不查外部通道"),
     is_farm: bool = False,
     conversation_id: str = "",
     page: int = Query(1, ge=1),
@@ -2660,9 +2698,6 @@ async def list_skill_bindings(skill_id: int) -> list[Any]:
 
 @app.get("/api/v1/agents")
 async def list_agents(
-    group_id: int = 456,
-    user_id: int = 123,
-    enterprise_id: int = 789,
     page: int = Query(1, ge=1, description="1-based page index"),
     page_size: int = Query(_PAGE_SIZE_DEFAULT, ge=1, le=_PAGE_SIZE_MAX),
     paginated: bool = Query(False, description="默认裸数组；设 true 返回 {items,total,page,page_size}"),
@@ -3142,7 +3177,7 @@ async def _agent_get_json(path: str) -> dict[str, Any]:
 
 @app.get("/api/v1/sessions")
 async def list_sessions(
-    user_id: str = "123",
+    user_id: str | None = None,
     limit: int = 1000,
     page: int = Query(1, ge=1),
     page_size: int = Query(_PAGE_SIZE_DEFAULT, ge=1, le=_PAGE_SIZE_MAX),
@@ -3153,6 +3188,9 @@ async def list_sessions(
     DB 里才有 data_source 标记（seed 演示会话 vs 真实会话），所以这里不能只代理
     agent gateway —— 那样库里那批演示会话既显示不出来也没法打标记。
     checkpointer 独有的会话（只在 LangGraph 侧落库的）补在后面。
+
+    user_id 是 checkpointer 侧的用户维度 —— 没有真实 user_id 就不去查它
+    （拿 123 这种编造身份去查,查回来的会话归属也是错的）。
     """
     from sqlalchemy import func
 
@@ -3161,11 +3199,13 @@ async def list_sessions(
     merged: dict[str, dict[str, Any]] = {}
 
     # ── 底：agent gateway checkpointer（带 message_count）──
-    try:
-        data = await _agent_get_json(f"/api/sessions?user_id={user_id}&limit={limit}")
-    except Exception as exc:
-        logger.warning("Agent session list failed: %s", exc)
-        data = {}
+    data: dict[str, Any] = {}
+    if user_id:
+        try:
+            data = await _agent_get_json(f"/api/sessions?user_id={user_id}&limit={limit}")
+        except Exception as exc:
+            logger.warning("Agent session list failed: %s", exc)
+            data = {}
     for item in (data.get("sessions") or []):
         sid = item.get("session_id")
         if not sid:
@@ -3215,45 +3255,59 @@ async def list_sessions(
 
 
 @app.get("/api/v1/sessions/{conv_id}")
-async def get_session(conv_id: str, user_id: str = "123") -> dict[str, Any]:
-    """Get one session with full message history — proxied to the single agent gateway.
+async def get_session(conv_id: str, user_id: str | None = None) -> dict[str, Any]:
+    """Get one session with full message history.
 
-    返回 schema 对齐 Console wiremock 期望：{id, title, agent, messages, thread_id}。
-    agent gateway 不可达或会话不存在 → 404 + 中文 detail。
+    优先走 agent gateway(LangGraph checkpointer);agent gateway 不可达时回落到
+    本库 _SessionRow/_Message —— 生产上 SINGLE_AGENT_URL 指向的 single-agent
+    服务没有部署,只代理的话这个端点永远 404,主站的会话历史根本打不开。
+    返回 schema 对齐 Console wiremock 期望:{id, title, agent, messages, thread_id}。
     """
     try:
         data = await _agent_get_json(
-            f"/api/sessions/detail?user_id={user_id}&session_id={conv_id}"
+            f"/api/sessions/detail?session_id={conv_id}" + (f"&user_id={user_id}" if user_id else "")
         )
     except Exception as exc:
-        logger.info("Session %s not found via agent gateway: %s", conv_id, exc)
-        raise HTTPException(status_code=404, detail=f"session {conv_id} not found") from None
-    messages = []
-    for i, ev in enumerate(data.get("events", [])):
-        if ev.get("event") not in {"user", "assistant"}:
-            continue
-        messages.append(
-            {
-                "id": f"m{i}",
-                "role": ev.get("event"),
-                "content": ev.get("payload", "") or "",
-                "content_type": "text",
-                "created_at": ev.get("at", "") or "",
-            }
+        logger.info(
+            "Session %s not available via agent gateway (%s); falling back to local DB",
+            conv_id, exc,
         )
-    return {
-        "id": data.get("session_id", conv_id),
-        "title": data.get("title") or "对话",
-        "agent": data.get("agent") or "SingleAgent",
-        "messages": messages,
-        "thread_id": data.get("thread_id", ""),
-        "dataSource": _session_data_source(conv_id),
-    }
+        data = {}
+    if data:
+        messages = []
+        for i, ev in enumerate(data.get("events", [])):
+            if ev.get("event") not in {"user", "assistant"}:
+                continue
+            messages.append(
+                {
+                    "id": f"m{i}",
+                    "role": ev.get("event"),
+                    "content": ev.get("payload", "") or "",
+                    "content_type": "text",
+                    "created_at": ev.get("at", "") or "",
+                }
+            )
+        return {
+            "id": data.get("session_id", conv_id),
+            "title": data.get("title") or "对话",
+            "agent": data.get("agent") or "SingleAgent",
+            "messages": messages,
+            "thread_id": data.get("thread_id", ""),
+            "dataSource": _session_data_source(conv_id),
+        }
+
+    with _dev_session() as s:
+        row = s.get(_SessionRow, conv_id)
+        if row is None:
+            raise HTTPException(status_code=404, detail=f"session {conv_id} not found")
+        detail = _serialize_session_detail(row)
+    detail["thread_id"] = conv_id
+    return detail
 
 
 @app.get("/api/sessions", include_in_schema=False)
 async def list_sessions_legacy_alias(
-    user_id: str = "123",
+    user_id: str | None = None,
     limit: int = Query(50, ge=1, le=200),
     page: int = Query(1, ge=1),
     page_size: int = Query(_PAGE_SIZE_DEFAULT, ge=1, le=_PAGE_SIZE_MAX),
@@ -3269,14 +3323,14 @@ async def list_sessions_legacy_alias(
 @app.get("/api/sessions/detail", include_in_schema=False)
 async def get_session_detail_legacy_alias(
     sessionId: str = Query("", description="alias: agent_id (FipSessionClient)"),
-    user_id: str = "123",
+    user_id: str | None = None,
 ) -> dict[str, Any]:
     """`/api/sessions/detail?sessionId=X` legacy alias — Console FipSessionClient.getSessionDetail 调此路径。"""
     return await get_session(conv_id=sessionId, user_id=user_id)
 
 
 @app.get("/api/sessions/{conv_id}", include_in_schema=False)
-async def get_session_legacy_alias(conv_id: str, user_id: str = "123") -> dict[str, Any]:
+async def get_session_legacy_alias(conv_id: str, user_id: str | None = None) -> dict[str, Any]:
     """`/api/sessions/{conv_id}` legacy alias。"""
     return await get_session(conv_id=conv_id, user_id=user_id)
 
@@ -3284,7 +3338,7 @@ async def get_session_legacy_alias(conv_id: str, user_id: str = "123") -> dict[s
 @app.get("/api/v1/sessions/{conv_id}/messages")
 async def list_session_messages(
     conv_id: str,
-    user_id: str = "123",
+    user_id: str | None = None,
 ) -> list[dict[str, Any]]:
     """Get message list for one session — proxied to the single agent gateway (LangGraph checkpointer).
 
@@ -3293,7 +3347,7 @@ async def list_session_messages(
     """
     try:
         data = await _agent_get_json(
-            f"/api/sessions/detail?user_id={user_id}&session_id={conv_id}"
+            f"/api/sessions/detail?session_id={conv_id}" + (f"&user_id={user_id}" if user_id else "")
         )
         messages: list[dict[str, Any]] = []
         for i, ev in enumerate(data.get("events", [])):
@@ -4063,6 +4117,23 @@ def _replay_request(request: Request, body: bytes) -> Request:
     return Request(request.scope, receive=receive)
 
 
+def _principal_user_id(request: Request) -> int | None:
+    """从已认证身份里取用户 id —— 会话归属的真实来源。
+
+    请求体里的 env.user_id 是客户端自述的,可以随便填;真正的身份在 JWT 里
+    (auth 中间件放进 request.state.principal)。只有数字型的 subject 能落进
+    sessions.user_id(int 外键),拿不到就返回 None,让会话以"未归属"落库。
+    """
+    principal = getattr(request.state, "principal", None) or {}
+    subject = principal.get("subject")
+    if subject is None:
+        return None
+    try:
+        return int(str(subject).strip())
+    except (TypeError, ValueError):
+        return None
+
+
 def _extract_chat_meta(
     payload: dict[str, Any],
 ) -> tuple[str | None, int | None, int | None, str | None, str]:
@@ -4236,6 +4307,8 @@ async def chat(request: Request) -> StreamingResponse:
     conv_id, user_id, agent_id, agent_name, user_text = _extract_chat_meta(
         payload if isinstance(payload, dict) else {}
     )
+    if user_id is None:
+        user_id = _principal_user_id(request)
     if conv_id:
         _persist_user_turn(conv_id, user_id, agent_id, agent_name or "", user_text)
 
@@ -4260,6 +4333,9 @@ async def chat(request: Request) -> StreamingResponse:
             assembled = _extract_assistant_text(raw)
             if assembled:
                 _persist_assistant_message(conv_id, assembled)
+            token_total = _extract_token_total(raw)
+            if token_total:
+                _record_token_usage(conv_id, user_id, agent_name, token_total)
 
     return StreamingResponse(
         wrapped_body(),
@@ -4271,26 +4347,41 @@ async def chat(request: Request) -> StreamingResponse:
 _SSE_DATA_PREFIX = "data: "
 _SSE_DONE_EVENTS = frozenset({"done", "stop", "complete", "finished"})
 _SSE_TEXT_EVENTS = frozenset({"text", "message", "delta"})
+# 正文帧：direct_llm 的 generating（分片正文）/ caption（字幕）/ text
+_SSE_BODY_TYPES = frozenset({"generating", "caption", "text"})
+# 过程帧：占位提示与检索提示，不进回答正文
+_SSE_STATUS_TYPES = frozenset({"status", "caption_search"})
 
 
 def _extract_assistant_text(raw_sse: str) -> str:
-    """从 SSE 流里把 assistant 的 text payload 拼回完整字符串。
+    """从 SSE 流里把 assistant 的正文拼回完整字符串。
 
-    兼容两种上游编码：
-      - data: {"event": "text", "payload": "..."}         (gateway 自家格式)
-      - data: {"choices": [{"delta": {"content": "..."}}]} (OpenAI 风格)
+    上游实际会发三种编码，都得认：
+      - data: {"event": "text", "payload": "..."}          (gateway 自家格式)
+      - {"type": "generating", "content": "..."}            (direct_llm 裸 JSON 帧，
+                                                             没有 "data: " 前缀)
+      - data: {"choices": [{"delta": {"content": "..."}}]}  (OpenAI 风格)
+
+    之前只认 "data: " 前缀，direct_llm 的裸 JSON 帧一条都读不出来 ——
+    于是网关自己写的 assistant 消息永远是空的，落库只剩用户那句话。
     """
     parts: list[str] = []
     for line in raw_sse.splitlines():
         line = line.strip()
-        if not line.startswith(_SSE_DATA_PREFIX):
+        if not line:
             continue
-        payload = line[len(_SSE_DATA_PREFIX):].strip()
-        if not payload or payload == "[DONE]":
+        if line.startswith(_SSE_DATA_PREFIX):
+            line = line[len(_SSE_DATA_PREFIX):].strip()
+        if not line or line == "[DONE]":
             continue
         try:
-            obj = json.loads(payload)
+            obj = json.loads(line)
         except json.JSONDecodeError:
+            continue
+        if not isinstance(obj, dict):
+            continue
+        # 状态帧（"正在思考/处理中"）与检索提示帧是过程信息，不是回答正文
+        if obj.get("type") in _SSE_STATUS_TYPES:
             continue
         ev = obj.get("event")
         if ev in _SSE_TEXT_EVENTS and isinstance(obj.get("payload"), str):
@@ -4298,12 +4389,115 @@ def _extract_assistant_text(raw_sse: str) -> str:
             continue
         if ev in _SSE_DONE_EVENTS:
             continue
+        if obj.get("type") in _SSE_BODY_TYPES and isinstance(obj.get("content"), str):
+            parts.append(obj["content"])
+            continue
         for choice in obj.get("choices") or []:
             delta = choice.get("delta") or {}
             content = delta.get("content")
             if isinstance(content, str):
                 parts.append(content)
     return "".join(parts)
+
+
+def _extract_token_total(raw_sse: str) -> dict[str, int]:
+    """从 SSE 流里取 end 帧的 token 计数 —— {模型名: 总 token 数}。
+
+    direct_llm 的 token 计数帧是 ``{"<模型名>": <总token数>}``（没有 type 字段），
+    chat() 把它们累加进 end 帧的 ``token_total``。这是唯一能拿到用量的地方。
+
+    ``"null"`` / ``"None"`` 这类 key 是模型名缺失时 ``json.dumps({None: n})`` 的产物，
+    不是模型 —— 收进来只会让库里多一行叫 "null" 的 provider，直接丢掉。
+    """
+    for line in raw_sse.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        if line.startswith(_SSE_DATA_PREFIX):
+            line = line[len(_SSE_DATA_PREFIX):].strip()
+        if not line:
+            continue
+        try:
+            obj = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(obj, dict) or obj.get("type") != "end":
+            continue
+        total = obj.get("token_total")
+        if isinstance(total, dict):
+            return {
+                str(k): int(v)
+                for k, v in total.items()
+                if isinstance(v, (int, float)) and v > 0
+                and str(k).strip().lower() not in ("", "null", "none", "unknown")
+            }
+    return {}
+
+
+# 模型名 → vendor。direct_llm 只报模型名，Console 的 byVendor 聚合按 provider 分组，
+# 这里按前缀映射；认不出来的就用前缀本身，不编造。
+_VENDOR_BY_MODEL_PREFIX = {
+    "deepseek": "deepseek",
+    "qwen": "qwen",
+    "tongyi": "qwen",
+    "gpt": "openai",
+    "chatgpt": "openai",
+    "o1": "openai",
+    "o3": "openai",
+    "claude": "anthropic",
+    "glm": "zhipu",
+    "chatglm": "zhipu",
+    "doubao": "doubao",
+    "ark": "doubao",
+    "moonshot": "moonshot",
+    "kimi": "moonshot",
+}
+
+
+def _vendor_of(model_name: str) -> str:
+    head = (model_name or "").split("-")[0].lower()
+    return _VENDOR_BY_MODEL_PREFIX.get(head, head or "unknown")
+
+
+def _record_token_usage(
+    conv_id: str,
+    user_id: int | None,
+    agent_name: str,
+    token_total: dict[str, int],
+) -> None:
+    """把一次聊天的 token 用量写进 token_usage 表。
+
+    direct_llm 的 token 计数帧只带总量，prompt/completion 拆分拿不到 ——
+    拆分列留 NULL，Console 的 Token 页据此显示「未接入」，不显示 0。
+    """
+    from datetime import datetime, timezone
+
+    total = sum(token_total.values())
+    if total <= 0:
+        return
+    model_name = max(token_total, key=lambda k: token_total[k])
+    try:
+        with _dev_session() as s:
+            row = _TokenUsage(
+                conversation_id=conv_id,
+                user_id=user_id,
+                agent_name=agent_name or None,
+                provider=_vendor_of(model_name)[:32],
+                model=model_name[:64],
+                prompt_tokens=None,
+                completion_tokens=None,
+                total_tokens=total,
+                cache_hit_tokens=None,
+                cache_miss_tokens=None,
+                at=datetime.now(timezone.utc),
+            )
+            s.add(row)
+            s.flush()
+        logger.info(
+            "token_usage recorded conv=%s model=%s total=%d", conv_id, model_name, total
+        )
+    except Exception as e:  # 计量失败不该让聊天失败
+        logger.warning("token_usage 落库失败 conv=%s: %s", conv_id, e)
 
 
 app.add_middleware(RequestIdMiddleware)

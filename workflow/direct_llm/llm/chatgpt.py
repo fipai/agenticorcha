@@ -33,7 +33,7 @@ class ChatGpt(BaseLLM):
 
     def __init__(self, config: LlmConfig, temperature: int | float, http_client: HttpClient, langflow_client: LangFlowClient, nlp: Nlp, logger: Logger, request: ChatRequest):
         super().__init__(config, temperature, http_client, langflow_client, nlp, logger, request)
-        self.model = AsyncAzureOpenAI(azure_endpoint=config.endpoint, api_key=config.key, api_version=config.llm_version)
+        self.model = AsyncAzureOpenAI(azure_endpoint=config.endpoint, api_key=config.key, api_version=config.llm_version, timeout=self.request_timeout)
         self.encoding = get_encoding(config.encoding_name)
         self.data_type_mapping = {'string': 'string', 'text': 'string', 'char': 'string', 'date': 'string', 'int': 'number', 'integer': 'number', 'long': 'number', 'float': 'number', 'dict': 'object', 'list': 'array', 'bool': 'boolean', 'none': 'null'}
         self.keyword_rewrite_mapping = {'猪场': '猪舍', '猪价': '生猪价格', '肥猪': '育肥猪', '母猪': '繁育母猪', '仔猪': '幼猪', '序列数据': '时间序列数据'}

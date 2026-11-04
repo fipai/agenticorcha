@@ -143,6 +143,20 @@ def _build_container() -> Container:
                ),
                scope=Scope.singleton)
 
+    # 生产的 MySQL（mysql-master56.nxin.com:8104）在 ECS 上连不通，
+    # 而 asyncmy 默认 connect_timeout=10s —— 一次聊天有 load_chat / save_chat /
+    # add_chat_log 三次 DB 操作，等于白等 30s 才拿到回答。
+    # 这里把连接超时压到 3s：DB 不可用时快速失败，store 层吞掉异常降级，不阻塞 SSE。
+    _driver = getenv('db.driver', '')
+    _connect_args: dict = {}
+    if _driver.startswith(('mysql', 'postgresql')):
+        # ECS PG 用 RDS 阿里云, asyncpg 默认会查 ~/.postgresql/postgresql.key
+        # 导致 PermissionError; 显式关闭客户端 SSL, 让 PG 自己处理 (密码已 TLS 加密)。
+        if getenv('db.ssl', 'false').lower() == 'false':
+            _connect_args['ssl'] = False
+        _connect_args['connect_timeout' if _driver.startswith('mysql') else 'timeout'] = \
+            int(getenv('db.connect_timeout', '3'))
+
     c.register(AsyncEngine,
                instance=create_async_engine(
                    URL.create(
@@ -161,9 +175,7 @@ def _build_container() -> Container:
                    pool_size=20,
                    max_overflow=10,
                    pool_timeout=10,
-                   # ECS PG 用 RDS 阿里云, asyncpg 默认会查 ~/.postgresql/postgresql.key
-                   # 导致 PermissionError; 显式关闭客户端 SSL, 让 PG 自己处理 (密码已 TLS 加密)。
-                   connect_args={'ssl': False} if getenv('db.ssl', 'false').lower() == 'false' else {},
+                   connect_args=_connect_args,
                ),
                scope=Scope.singleton)
 

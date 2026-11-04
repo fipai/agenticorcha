@@ -79,8 +79,17 @@ export function streamSSE(url, payload, { onMessage, onError, onDone }) {
  * 从 SSE data 中提取文本内容
  * 支持多种后端格式
  */
+
+// 过程帧：占位提示 / 检索提示。不是回答正文，拼进去会让用户第一眼看到
+// "正在思考/处理中" 这种内部状态串（direct_llm 的 status 帧）。
+const SSE_STATUS_TYPES = new Set(['status', 'caption_search'])
+
 export function extractTextFromSSEData(data) {
   if (!data) return ''
+
+  if (typeof data === 'string') return data
+
+  if (data.type && SSE_STATUS_TYPES.has(data.type)) return ''
 
   // Unified Gateway 格式: { content: "..." }
   if (data.content) return data.content
@@ -93,9 +102,6 @@ export function extractTextFromSSEData(data) {
 
   // DirectLLM 格式: { type: "caption", content: "..." }
   if (data.type === 'caption' && data.content) return data.content
-
-  // 通用兜底
-  if (typeof data === 'string') return data
 
   return ''
 }
@@ -113,40 +119,50 @@ export function isSSEEnd(data) {
 
 /**
  * Unified Gateway 智能路由对话
+ *
+ * 只发真实可得的上下文：
+ * - env 里的 userId/groupId/enterpriseId 是旧 CHATAPI 通道的身份三元组。
+ *   direct_llm 的 Env 把它们按 int 校验，拿不到就别发 —— 填 123/456/789
+ *   （当年 demo 环境的固定值）等于拿着假身份去查真实的用户技能接口，
+ *   还会让会话落库时挂上一个不存在的 user_id。
+ * - model_name 不在前端钉死。留空时 direct_llm 用 llm_configs 里 is_default=1
+ *   的那套配置，避免前端写死一个后端已经不认的模型名。
  */
 export function chatWithUnified(conversationId, message, env = {}, options = {}) {
-  // PartnerEnv 按 camelCase alias 校验（userId/groupId/enterpriseId/pigFarmId），
-  // 必须用 camelCase，否则 pydantic 422。
   const payload = {
     conversation_id: conversationId,
     user_chats: [{ role: 'user', content: message }],
-    env: {
-      userId: String(env.userId || env.user_id || 123),
-      groupId: String(env.groupId || env.group_id || 456),
-      enterpriseId: String(env.enterpriseId || env.enterprise_id || 789),
-      pigFarmId: '0',
-      ...env,
-    },
-    // agent_data 必填 — direct_llm 根据 llm_name 查 llm_config 决定走哪个真实 LLM。
-    // 不填会导致所有字段默认为 None, _run() 里 float(None) / get_config(None) 直接抛 TypeError。
+    env: { ...env },
+    // agent_data 必填 — direct_llm 直接取 agent_data.temperature 传 float()，
+    // 缺字段会 500。llm_name 缺失时后端回落到默认 LLM 配置。
     agent_data: {
       role_name: options.roleName || 'Assistant',
       role_settings: options.roleSettings || '你是一个有帮助的助手',
       model_type: options.modelType || '1',
-      model_name: options.modelName || 'deepseek-v4-flash',
       temperature: options.temperature || '0.7',
     },
+  }
+
+  if (options.modelName) {
+    payload.agent_data.model_name = options.modelName
   }
 
   if (options.agentId) {
     payload.agent_id = Number(options.agentId)
   }
 
-  // single agent 要求至少一个 version_type=2 技能（resolve_owned_skills 校验），
-  // 未显式选择时用默认 demo 技能。
-  const skillName = options.skillName || 'demo-echo'
-  payload.at_general_skill_info = { name: skillName }
-  payload.general_skills_info = [{ name: skillName, name_cn: skillName, owner_type: 1, owner_id: '0', version_type: 2 }]
+  // 只有真的选了技能才带技能信息。之前这里无条件塞一个叫 demo-echo 的技能 ——
+  // 它在任何地方都不存在，却让请求看起来"带着技能"。
+  if (options.skillName) {
+    payload.at_general_skill_info = { name: options.skillName, version_type: 2 }
+    payload.general_skills_info = [{
+      name: options.skillName,
+      name_cn: options.skillName,
+      owner_type: 1,
+      owner_id: '0',
+      version_type: 2,
+    }]
+  }
 
   return streamSSE(`${API_BASE.UNIFIED}/api/v1/chat`, payload, options)
 }

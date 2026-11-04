@@ -43,7 +43,7 @@ function TimeseriesChart({ buckets = [] }) {
   )
 }
 
-function DistributionTable({ title, icon, data = {} }) {
+function DistributionTable({ title, icon, data = {}, unknownLabel }) {
   const entries = Object.entries(data || {})
   const total = entries.reduce((sum, [, v]) => sum + (Number(v) || 0), 0)
   const max = Math.max(1, ...entries.map(([, v]) => Number(v) || 0))
@@ -64,10 +64,11 @@ function DistributionTable({ title, icon, data = {} }) {
             .map(([k, v]) => {
               const pct = ((Number(v) || 0) / max) * 100
               const pctTotal = total > 0 ? ((Number(v) || 0) / total) * 100 : 0
+              const label = k === '(unknown)' ? unknownLabel : k
               return (
                 <div key={k}>
                   <div className="flex items-center justify-between text-xs text-slate-600 mb-1">
-                    <span className="font-mono">{k}</span>
+                    <span className="font-mono">{label}</span>
                     <span>{fmtTokens(v)} <span className="text-slate-400">({pctTotal.toFixed(1)}%)</span></span>
                   </div>
                   <div className="w-full h-1.5 bg-slate-100 rounded overflow-hidden">
@@ -95,26 +96,52 @@ export default function DashboardToken() {
         <div className="text-sm text-slate-500">总 Token</div>
         <div className="text-3xl font-bold text-slate-800 mt-1">{fmtTokens(data.totalTokens)}</div>
         <div className="text-xs text-slate-400 mt-2">
-          {data.totalTokens == null ? '未接入' : 'Prompt + Completion'}
+          {data.totalTokens == null
+            ? '未接入'
+            : data.promptTokens == null
+              ? '全部模型上报的总用量'
+              : 'Prompt + Completion'}
         </div>
       </div>
       <div className="bg-white rounded-xl border border-slate-200 p-5">
         <div className="text-sm text-slate-500">Prompt Token</div>
-        <div className="text-3xl font-bold text-slate-800 mt-1">{fmtTokens(data.promptTokens)}</div>
-        <div className="text-xs text-slate-400 mt-2">
-          {data.totalTokens > 0
-            ? `${((data.promptTokens / data.totalTokens) * 100).toFixed(1)}%`
-            : '—'} of total
-        </div>
+        {data.promptTokens == null ? (
+          <div className="mt-2">
+            <NotConnected
+              inline
+              reason="模型只上报总 token 数，没有 prompt / completion 拆分"
+            />
+          </div>
+        ) : (
+          <>
+            <div className="text-3xl font-bold text-slate-800 mt-1">{fmtTokens(data.promptTokens)}</div>
+            <div className="text-xs text-slate-400 mt-2">
+              {data.totalTokens > 0
+                ? `${((data.promptTokens / data.totalTokens) * 100).toFixed(1)}%`
+                : '—'} of total
+            </div>
+          </>
+        )}
       </div>
       <div className="bg-white rounded-xl border border-slate-200 p-5">
         <div className="text-sm text-slate-500">Completion Token</div>
-        <div className="text-3xl font-bold text-slate-800 mt-1">{fmtTokens(data.completionTokens)}</div>
-        <div className="text-xs text-slate-400 mt-2">
-          {data.totalTokens > 0
-            ? `${((data.completionTokens / data.totalTokens) * 100).toFixed(1)}%`
-            : '—'} of total
-        </div>
+        {data.completionTokens == null ? (
+          <div className="mt-2">
+            <NotConnected
+              inline
+              reason="模型只上报总 token 数，没有 prompt / completion 拆分"
+            />
+          </div>
+        ) : (
+          <>
+            <div className="text-3xl font-bold text-slate-800 mt-1">{fmtTokens(data.completionTokens)}</div>
+            <div className="text-xs text-slate-400 mt-2">
+              {data.totalTokens > 0
+                ? `${((data.completionTokens / data.totalTokens) * 100).toFixed(1)}%`
+                : '—'} of total
+            </div>
+          </>
+        )}
       </div>
     </div>
   )
@@ -147,15 +174,17 @@ export default function DashboardToken() {
           {connected && data.totalTokens === 0 && (
             <div className="px-4 py-3 rounded-lg border border-slate-200 bg-slate-50 text-sm text-slate-600">
               <i className="fa-solid fa-circle-info mr-2" />
-              数据源已接入，但当前窗口内没有任何 token 上报记录 —— 这里的 0 是真实的 0。
+              数据源已接入，但当前窗口内还没有聊天产生过 token 上报 —— 这里的 0 是真实的 0。
             </div>
           )}
 
           {totalCards}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <DistributionTable title="按 agent" icon="fa-solid fa-robot"
+                               unknownLabel="未绑定 Agent"
                                data={data.byAgent || {}} />
             <DistributionTable title="按 vendor" icon="fa-solid fa-microchip"
+                               unknownLabel="未知厂商"
                                data={data.byVendor || {}} />
           </div>
           <div className="bg-white rounded-xl border border-slate-200 p-5">
@@ -174,7 +203,7 @@ export default function DashboardToken() {
       <div className="text-xs text-slate-400 px-1">
         数据源:Console Backend <code>/api/v1/dashboard/token</code> ← gateway
         <code>/api/v1/dashboard/token</code>(对 <code>token_usage</code> 表的真实聚合,
-        由每次 chat 结束时上报)。
+        由网关在每次 chat 流结束时按 end 帧的 token 计数落库)。
       </div>
     </div>
   )

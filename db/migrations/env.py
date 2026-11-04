@@ -37,8 +37,13 @@ from db import models  # noqa: E402,F401  触发模型注册到 Base.metadata
 config = context.config
 
 # 日志（拿 .ini 里的 [loggers] / [handlers]）
+#
+# disable_existing_loggers 必须显式关掉：logging.config.fileConfig 默认 True，
+# 会把进程里已存在的 logger 全部置 disabled。alembic 在 gateway 启动期跑迁移，
+# 于是迁移一执行，gateway 自己的应用 logger 就被静音 —— 线上只剩 alembic 的日志，
+# 路由决策（"unified chat"）、持久化失败这类记录全部查不到。
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 # ── 关键：URL 从环境变量走，不在 .ini 里硬编码 ──────────────────────
 _url = get_database_url()
