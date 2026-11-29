@@ -47,3 +47,23 @@ export function decideReview(id, runId, approved, reason = '') {
     ...(approved ? {} : { body: JSON.stringify({ reason }) }),
   })
 }
+
+/**
+ * 从一次运行里读出审批门禁的状态。
+ *
+ * <p>没有开启审批门禁的任务返回 null —— 界面上就不该出现审批相关的字样。
+ * 门禁语义是「产出物扣住」：批准前交付物不生效，驳回后这次执行算失败。
+ */
+export function readApprovalState(run) {
+  if (!run) return null
+  if (run.status === 'WAITING_APPROVAL') {
+    return { state: 'PENDING', label: '待审批', decisionId: run.approvalDecisionId ?? null, caseId: run.approvalCaseId ?? null, submittedAt: run.approvalSubmittedAt ?? null }
+  }
+  if (run.errorCode === 'APPROVAL_REJECTED') {
+    return { state: 'REJECTED', label: '审批驳回', reason: run.errorMessage || '', decisionId: run.approvalDecisionId ?? null }
+  }
+  if (run.approvalDecisionId && ['SUCCEEDED', 'PARTIAL_SUCCESS'].includes(run.status)) {
+    return { state: 'APPROVED', label: '已审批放行', decisionId: run.approvalDecisionId, caseId: run.approvalCaseId ?? null, submittedAt: run.approvalSubmittedAt ?? null }
+  }
+  return null
+}

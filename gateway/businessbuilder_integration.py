@@ -24,6 +24,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from db.database import session_scope
 from db.models import LlmConfig
+from gateway.usage_recorder import record_token_usage
 
 logger = logging.getLogger(__name__)
 
@@ -215,13 +216,34 @@ def _strip_fences(text: str) -> str:
     return stripped
 
 
+def _usage_int(value: Any) -> int | None:
+    """用量字段转 int —— 拿不到就是 None，不写 0。
+
+    0 会被算成「这次消耗了 0 个 token」，那是在编造结论；
+    provider 没报这个字段时，None（未知）才是事实。
+    """
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    ivalue = int(value)
+    return ivalue if ivalue >= 0 else None
+
+
 async def _chat_json(
     system_prompt: str,
     user_prompt: str,
     *,
     max_tokens: int = 1200,
-) -> dict[str, Any]:
-    """Ask the configured chat model for one JSON object."""
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Ask the configured chat model for one JSON object.
+
+    返回 ``(解析结果, 用量元信息)``。用量元信息取自 provider 响应的
+    ``usage``：``model`` / ``prompt_tokens`` / ``completion_tokens`` /
+    ``total_tokens``。拿不到的字段是 **None**（不是 0）。
+
+    以前这里只返回解析结果、把 ``usage`` 整个丢掉 —— 这一跳的 LLM 消耗
+    于是完全没被计量，BizGen 侧的 llm_token 是 0。阶段 1 按 credit 计价时
+    这段收入会整段算成 0。
+    """
     base_url, model, api_key = _llm_config()
     if not (base_url and model and api_key):
         raise HTTPException(status_code=500, detail="Chat model is not configured")
@@ -260,6 +282,15 @@ async def _chat_json(
             status_code=500, detail="Model returned an unusable response"
         ) from exc
 
+    usage = body.get("usage") if isinstance(body, dict) else None
+    usage = usage if isinstance(usage, dict) else {}
+    meta = {
+        "model": body.get("model") if isinstance(body, dict) else None,
+        "prompt_tokens": _usage_int(usage.get("prompt_tokens")),
+        "completion_tokens": _usage_int(usage.get("completion_tokens")),
+        "total_tokens": _usage_int(usage.get("total_tokens")),
+    }
+
     try:
         parsed = json.loads(_strip_fences(content))
     except (ValueError, TypeError) as exc:
@@ -271,7 +302,56 @@ async def _chat_json(
         raise HTTPException(
             status_code=500, detail="Model returned invalid JSON"
         )
-    return parsed
+    return parsed, meta
+
+
+def _record_integration_usage(
+    principal: dict[str, Any],
+    endpoint: str,
+    meta: dict[str, Any],
+) -> None:
+    """把 BizGen 委托调用产生的 token 消耗记一行 token_usage。
+
+    **llm_token 只在 Orcha 侧记一次** —— BizGen 那边只记 ``api_call``。
+    两边都记就等于 credit 翻倍。
+
+    **租户**取已验签 JWT 里的 ``tenant_id`` / ``tenant_uuid``；拿不到就留空，
+    不猜 —— 没有依据的键比空键更糟。
+
+    **本地 ``user_id`` 留空**：端到端用户是 Account 的 user，不是 Orcha 本地
+    ``users.id``（那列是外键）。写进去会指向一个不存在的本地行。
+
+    **provider 没报用量就不记这一行** —— 这一行唯一的意义是「消耗了多少」，
+    拿不到数量时写 0 等于断言「没消耗」。改记一条 WARNING，不装作记到了。
+    """
+    total = meta.get("total_tokens")
+    prompt = meta.get("prompt_tokens")
+    completion = meta.get("completion_tokens")
+    if total is None:
+        if prompt is None and completion is None:
+            logger.warning(
+                "businessbuilder integration: provider reported no usage, "
+                "token usage not recorded endpoint=%s",
+                endpoint,
+            )
+            return
+        total = (prompt or 0) + (completion or 0)
+
+    model_name = meta.get("model") or "unknown"
+    raw = principal.get("raw") or {}
+    record_token_usage(
+        conv_id=f"bizgen:{endpoint}",
+        user_id=None,
+        agent_name="businessbuilder",
+        token_total={model_name: total},
+        model=model_name,
+        prompt_tokens=prompt,
+        completion_tokens=completion,
+        tenant={
+            "tenant_id": principal.get("tenant_id"),
+            "tenant_uuid": raw.get("tenant_uuid"),
+        },
+    )
 
 
 # ── 布局归一化 ──────────────────────────────────────────────────────────
@@ -351,7 +431,7 @@ def _plain_text(value: Any) -> str:
 @router.post("/layout")
 async def generate_businessbuilder_layout(request: Request) -> dict[str, Any]:
     """根据需求生成组件布局。"""
-    _businessbuilder_principal(request)
+    principal = _businessbuilder_principal(request)
     req = _parse_body(await _json_body(request), LayoutRequest)
 
     system_prompt = (
@@ -379,7 +459,8 @@ async def generate_businessbuilder_layout(request: Request) -> dict[str, Any]:
     if req.template_id:
         user_prompt = f"{user_prompt}\n(基于模板 {req.template_id})"
 
-    parsed = await _chat_json(system_prompt, user_prompt, max_tokens=1600)
+    parsed, meta = await _chat_json(system_prompt, user_prompt, max_tokens=1600)
+    _record_integration_usage(principal, "layout", meta)
     layout = parsed.get("layout")
     raw_components = layout.get("components") if isinstance(layout, dict) else None
     components = _normalize_components(raw_components)
@@ -399,7 +480,7 @@ async def generate_businessbuilder_layout(request: Request) -> dict[str, Any]:
 @router.post("/content")
 async def generate_businessbuilder_content(request: Request) -> dict[str, Any]:
     """为单个组件生成内容。"""
-    _businessbuilder_principal(request)
+    principal = _businessbuilder_principal(request)
     req = _parse_body(await _json_body(request), ContentRequest)
 
     system_prompt = (
@@ -411,7 +492,8 @@ async def generate_businessbuilder_content(request: Request) -> dict[str, Any]:
     )
     user_prompt = f"组件 ID: {req.component_id}\n生成要求: {req.instruction}"
 
-    parsed = await _chat_json(system_prompt, user_prompt, max_tokens=1200)
+    parsed, meta = await _chat_json(system_prompt, user_prompt, max_tokens=1200)
+    _record_integration_usage(principal, "content", meta)
     content = _plain_text(parsed.get("content"))
     if not content:
         raise HTTPException(
@@ -425,7 +507,7 @@ async def generate_businessbuilder_content(request: Request) -> dict[str, Any]:
 @router.post("/suggestions")
 async def suggest_businessbuilder_improvements(request: Request) -> dict[str, Any]:
     """针对页面上下文给出改进建议。"""
-    _businessbuilder_principal(request)
+    principal = _businessbuilder_principal(request)
     req = _parse_body(await _json_body(request), SuggestionsRequest)
 
     system_prompt = (
@@ -434,7 +516,8 @@ async def suggest_businessbuilder_improvements(request: Request) -> dict[str, An
         '{"suggestions":["...","..."]}。'
         "每条建议是一句中文,不要 Markdown、不要 HTML 标签,最多 5 条。"
     )
-    parsed = await _chat_json(system_prompt, req.context, max_tokens=800)
+    parsed, meta = await _chat_json(system_prompt, req.context, max_tokens=800)
+    _record_integration_usage(principal, "suggestions", meta)
     raw = parsed.get("suggestions")
     if not isinstance(raw, list):
         raise HTTPException(

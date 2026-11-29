@@ -8,6 +8,7 @@ import logging
 import os
 import re
 from collections.abc import AsyncIterator
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 import httpx
@@ -17,6 +18,7 @@ from starlette.responses import StreamingResponse
 from shared.llm_util import LlmUtil
 from gateway.skill_handle import SkillDescriptionService
 from shared.pg_db_util import PgDbUtil
+from shared import judgement as judgement_lib
 
 if TYPE_CHECKING:
     from workflow.direct_llm.entity.chat_request import ChatRequest
@@ -26,6 +28,9 @@ logger = logging.getLogger(__name__)
 DEFAULT_ROUTE_THRESHOLD = 65
 SINGLE_AGENT_CHAT_PATH = "/api/partner/chat"
 DIRECTLLM_CHAT_PATH = "/fast_direct_llm"
+
+#: 候选池最多记多少条技能。超出的在 constraints 里写明总数 —— 截断了就得说截断了。
+MAX_JUDGEMENT_CANDIDATES = 50
 
 _HOP_BY_HOP_REQUEST_HEADERS = frozenset({
     "host",
@@ -50,6 +55,20 @@ _HOP_BY_HOP_RESPONSE_HEADERS = frozenset({
     "trailer",
     "upgrade",
 })
+
+
+def _principal_tenant(request: Request) -> dict[str, Any]:
+    """请求里的租户上下文。
+
+    ``tenant_uuid`` 取自已验签 JWT 的 claim —— 跨产品汇总按这一列对齐。
+    拿不到就留空，不猜：没有依据的键比空键更糟。
+    """
+    principal = getattr(request.state, "principal", None) or {}
+    raw = principal.get("raw") or {}
+    return {
+        "tenant_id": principal.get("tenant_id"),
+        "tenant_uuid": raw.get("tenant_uuid"),
+    }
 
 
 def _join_url(base: str, path: str) -> str:
@@ -124,6 +143,75 @@ def _skill_match_score(query: str, skill_text: str) -> float:
     return score
 
 
+#: 技能描述里能当「说明」用的字段名。生产返回的是结构化记录，字段名各版本不一。
+_DESCRIPTION_KEYS = (
+    "description",
+    "desc",
+    "description_cn",
+    "name_cn",
+    "summary",
+    "描述",
+    "技能描述",
+)
+
+#: 触发词字段名 —— 只认结构化字段。
+_TRIGGER_KEYS = ("triggers", "trigger_words", "triggerWords", "触发词")
+
+
+def _candidate_attributes(description: Any, skill_text: str) -> dict[str, Any]:
+    """候选的说明属性 —— 如实说这个候选是什么。
+
+    触发词只从**结构化字段**取。技能描述在生产里是结构化记录，
+    拿整条记录序列化后的 JSON 当「触发词」记进留痕，事后看是一坨噪音 ——
+    更糟的是它看着像依据，其实不是。
+    """
+    excerpt = ""
+    triggers: list[str] = []
+
+    if isinstance(description, dict):
+        for key in _DESCRIPTION_KEYS:
+            value = description.get(key)
+            if isinstance(value, str) and value.strip():
+                excerpt = value.strip()
+                break
+        for key in _TRIGGER_KEYS:
+            value = description.get(key)
+            if isinstance(value, list):
+                triggers = [str(v).strip() for v in value if str(v).strip()]
+                break
+            if isinstance(value, str) and value.strip():
+                triggers = [p.strip() for p in re.split(r"[、,，]", value) if p.strip()]
+                break
+    elif isinstance(description, str):
+        excerpt = description.strip()
+
+    if not excerpt:
+        excerpt = skill_text
+
+    attrs: dict[str, Any] = {"description_excerpt": excerpt[:200]}
+    if triggers:
+        attrs["triggers"] = triggers[:20]
+    return attrs
+
+
+@dataclass
+class _SkillMatch:
+    """一次技能匹配判定的结果与依据。
+
+    判据本身是规则（相似度 + 触发词加权 + 阈值）；规则分不够时用 LLM 做
+    二次语义消歧 —— 那一步是模型判定。两段谁定下的答案，``method`` 就写谁。
+    """
+
+    skill_name: str | None = None
+    score: float = 0.0
+    candidates: list[dict[str, Any]] = field(default_factory=list)
+    method: str = "rule"
+    rationale: str | None = None
+    llm_checked: bool = False
+    llm_candidates: list[str] = field(default_factory=list)
+    error: str | None = None
+
+
 class UnifiedGateway:
     """Route requests: single_agent over HTTP, direct_llm via in-process DirectLLM.
 
@@ -170,33 +258,146 @@ class UnifiedGateway:
             return False, None
         return True, str(name)
 
-    async def choose_route(self, payload: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    async def choose_route(
+        self,
+        payload: dict[str, Any],
+        tenant: dict[str, Any] | None = None,
+    ) -> tuple[str, dict[str, Any]]:
         query = self._query_text(payload)
         has_choose_skill, skill_name = await self.has_at_skill(payload)
         if has_choose_skill:
+            # 客户端点名了技能 —— 那是透传，不是判定，不落判断留痕。
             return "single_agent", {
                 "reason": "skill_match",
                 "skill": skill_name,
                 "score": 100.0,
                 "threshold": self.threshold,
             }
-        skill_name, score = await self._match_skill(query, payload)
-        if skill_name and score >= self.threshold:
+        match = await self._match_skill(query, payload)
+        self._record_route_judgement(query, payload, match, tenant)
+        if match.skill_name and match.score >= self.threshold:
             return "single_agent", {
                 "reason": "skill_match",
-                "skill": skill_name,
-                "score": round(score, 2),
+                "skill": match.skill_name,
+                "score": round(match.score, 2),
                 "threshold": self.threshold,
             }
 
         return "direct_llm", {
             "reason": "no_skill_match",
-            "skill": skill_name,
-            "score": round(score, 2),
+            "skill": match.skill_name,
+            "score": round(match.score, 2),
             "threshold": self.threshold,
         }
 
-    async def _match_skill(self, query: str, request: Any) -> tuple[str | None, float]:
+    def _route_rule_ref(self) -> str:
+        """路由判据的内容指纹 —— 阈值变了、算法变了，指纹就变。
+
+        指纹证明「这次是按哪套判据判的」，不证明「这套判据是对的」。
+        """
+        return judgement_lib.fingerprint_of({
+            "algorithm": "similarity_with_trigger_weight",
+            "threshold": self.threshold,
+            "trigger_exact_hit_floor": DEFAULT_ROUTE_THRESHOLD,
+            "llm_disambiguation": {"enabled": True, "baseline": 30},
+        })
+
+    def _record_route_judgement(
+        self,
+        query: str,
+        payload: dict[str, Any],
+        match: _SkillMatch,
+        tenant: dict[str, Any] | None,
+    ) -> None:
+        """把这次技能路由判定落成判断留痕。
+
+        这是本产品**唯一**真做了方案选择的地方：用户可用技能进候选池，
+        规则分（相似度 + 触发词加权）先筛，规则分不够时交 LLM 语义消歧，
+        选出一个技能送 single_agent。
+        """
+        try:
+            conversation_id = self._field(payload, "conversation_id", "conversationId")
+            env = self._field(payload, "env")
+            enterprise_id = self._field(env, "enterprise_id", "enterpriseId")
+            tenant_id = str(enterprise_id) if enterprise_id is not None else None
+            tenant_uuid = (tenant or {}).get("tenant_uuid")
+
+            is_mock = bool(
+                getattr(SkillDescriptionService, "_use_mock", False)
+            )
+
+            constraints = [
+                f"路由判据：相似度 + 触发词加权，阈值 {self.threshold}"
+                f"（触发词完全命中时保底 {DEFAULT_ROUTE_THRESHOLD}）",
+                f"候选池：{len(match.candidates)} 个用户可用技能",
+            ]
+            if match.llm_checked:
+                constraints.append(
+                    f"规则分不足，{len(match.llm_candidates)} 个候选进入 LLM 语义消歧"
+                )
+            if match.error:
+                constraints.append(f"未完成判定：{match.error}")
+
+            tradeoffs: list[dict[str, Any]] = []
+            selected_id = judgement_lib.selected_candidate_id(match.candidates)
+            if len(match.candidates) > 1:
+                rejected = [
+                    c["candidate_id"]
+                    for c in match.candidates
+                    if not c.get("selected")
+                ]
+                tradeoffs.append(judgement_lib.tradeoff(
+                    "skill_route",
+                    f"选中「{selected_id}」" if selected_id else "没有技能入选，转 direct_llm",
+                    rejected,
+                    match.rationale or "没有给出理由",
+                ))
+
+            doc = judgement_lib.build_judgement(
+                judgement_id=judgement_lib.new_judgement_id(),
+                produced_at=judgement_lib.utc_now(),
+                method=match.method,
+                rule_ref=self._route_rule_ref() if match.method == "rule" else None,
+                input_refs=[
+                    judgement_lib.resource_ref(
+                        "conversation",
+                        str(conversation_id) if conversation_id is not None else "unknown",
+                        judgement_lib.utc_now().isoformat(),
+                    )
+                ],
+                constraints=constraints,
+                candidates=match.candidates,
+                tradeoffs=tradeoffs,
+                summary=(
+                    f"技能路由：{'命中「%s」' % selected_id if selected_id else '没有技能命中，转 direct_llm'}"
+                    f"，最高规则分 {round(match.score, 2)}，阈值 {self.threshold}"
+                    f"（{match.method}）"
+                ),
+                action_type="skill_route_selected",
+                rejected_reason=(
+                    None if selected_id else (match.rationale or match.error or "没有技能命中")
+                ),
+                is_mock=is_mock,
+                mock_reason=(
+                    "技能候选来自 USE_MOCK_SKILLS 的模拟数据，判定建立在假候选上"
+                    if is_mock
+                    else "候选来自真实的用户可用技能列表，规则分与语义消歧都是真实计算"
+                ),
+                principal_type="service",
+                principal_id="agenticorcha.gateway",
+                display_name="网关技能路由",
+            )
+            judgement_lib.record_judgement(
+                doc,
+                tenant_id=tenant_id,
+                tenant_uuid=tenant_uuid,
+                subject_type="skill_route",
+                subject_id=str(conversation_id) if conversation_id is not None else "unknown",
+            )
+        except Exception as exc:  # 留痕写失败不能影响路由
+            logger.warning("route judgement write failed (ignored): %s", exc)
+
+    async def _match_skill(self, query: str, request: Any) -> _SkillMatch:
         try:
             conversation_id = self._field(request, "conversation_id", "conversationId")
             env = self._field(request, "env")
@@ -209,7 +410,9 @@ class UnifiedGateway:
                 logger.warning(
                     "Skip skill matching: user_id, group_id or enterprise_id missing in request env"
                 )
-                return None, 0.0
+                return _SkillMatch(
+                    error="请求 env 缺 user_id/group_id/enterprise_id，跳过技能匹配"
+                )
 
             try:
                 user_id_int = int(user_id)
@@ -222,7 +425,7 @@ class UnifiedGateway:
                     group_id,
                     enterprise_id,
                 )
-                return None, 0.0
+                return _SkillMatch(error="请求 env 的 id 不是整数，跳过技能匹配")
 
             skills = await asyncio.to_thread(
                 SkillDescriptionService.query_user_skill_descriptions,
@@ -233,17 +436,19 @@ class UnifiedGateway:
                 conversation_id=str(conversation_id) if conversation_id is not None else None,
             )
             if not skills:
-                return None, 0.0
+                return _SkillMatch(error="用户可用技能列表为空，没有候选可比")
 
             best_name: str | None = None
             best_score = 0.0
             # query跟用户可用技能相似度匹配得分较低，需要基于借助llm的语义理解做二次check
             base_line_score = 30
             need_check_skill_list = []
+            scored: list[tuple[str, float, Any]] = []
 
             for skill_name, description in skills.items():
                 skill_text = self._skill_text(description)
                 score = _skill_match_score(query, skill_text)
+                scored.append((str(skill_name), score, description))
                 if score > best_score:
                     best_name = str(skill_name)
                     best_score = score
@@ -254,19 +459,90 @@ class UnifiedGateway:
 
             # 如果 最好得分超过阈值，命中技能，直接返回
             if best_score >= self.threshold:
-                return best_name, best_score
+                return _SkillMatch(
+                    skill_name=best_name,
+                    score=best_score,
+                    candidates=self._candidate_pool(scored, best_name),
+                    method="rule",
+                    rationale=(
+                        f"规则分 {round(best_score, 2)} ≥ 阈值 {self.threshold}，"
+                        f"技能「{best_name}」命中"
+                    ),
+                )
 
             # 基于llm执行二次语义校验
             if need_check_skill_list:
                 match_result = await LlmUtil.match_skill(query, need_check_skill_list)
                 matched_skill = match_result.get("skill")
+                # LLM 给的消歧理由以前在这里被丢掉 —— 「为什么选它不选别的」就此查不到。
+                reason = match_result.get("reason")
+                llm_candidates = [str(item["skill_name"]) for item in need_check_skill_list]
                 if matched_skill and matched_skill != "none":
-                    return str(matched_skill), self.threshold
+                    return _SkillMatch(
+                        skill_name=str(matched_skill),
+                        score=self.threshold,
+                        candidates=self._candidate_pool(scored, str(matched_skill)),
+                        method="model",
+                        rationale=reason,
+                        llm_checked=True,
+                        llm_candidates=llm_candidates,
+                    )
+                return _SkillMatch(
+                    skill_name=best_name,
+                    score=best_score,
+                    candidates=self._candidate_pool(scored, None),
+                    method="rule",
+                    rationale=(
+                        f"最高规则分 {round(best_score, 2)} 低于阈值 {self.threshold}，"
+                        f"语义校验也未命中"
+                    ),
+                    llm_checked=True,
+                    llm_candidates=llm_candidates,
+                )
 
-            return best_name, best_score
-        except Exception:
+            return _SkillMatch(
+                skill_name=best_name,
+                score=best_score,
+                candidates=self._candidate_pool(scored, None),
+                method="rule",
+                rationale=(
+                    f"最高规则分 {round(best_score, 2)} 低于阈值 {self.threshold}，"
+                    f"且没有候选达到语义校验的入选线 {base_line_score}"
+                ),
+            )
+        except Exception as exc:
             logger.exception("Skill matching failed")
-            return None, 0.0
+            return _SkillMatch(error=f"{type(exc).__name__}: {exc}"[:200])
+
+    def _candidate_pool(
+        self,
+        scored: list[tuple[str, float, Any]],
+        selected: str | None,
+    ) -> list[dict[str, Any]]:
+        """候选池：每个被考虑过的技能，带分数与是否被选中。
+
+        没拿到候选的技能也要在 attributes 里说清为什么没拿到 —— 只留赢家，
+        事后就分不清「没比过」和「比过了但输了」。
+        """
+        pool: list[dict[str, Any]] = []
+        for name, score, description in scored:
+            if len(pool) >= MAX_JUDGEMENT_CANDIDATES:
+                break
+            is_selected = selected is not None and name == selected
+            attributes = _candidate_attributes(description, self._skill_text(description))
+            if not is_selected:
+                if selected is None:
+                    attributes["rejected_reason"] = "没有技能入选，转 direct_llm"
+                elif score < self.threshold:
+                    attributes["rejected_reason"] = (
+                        f"规则分 {round(score, 2)} 未达阈值 {self.threshold}"
+                    )
+                else:
+                    attributes["rejected_reason"] = "有更高分或语义校验选中的技能"
+            pool.append(
+                judgement_lib.candidate(name, name, round(score, 2), is_selected, attributes)
+            )
+        return pool
 
     async def _proxy_post(self, url: str, request: Request, body: bytes) -> StreamingResponse:
         if self._client is None:
@@ -353,7 +629,7 @@ class UnifiedGateway:
                     "cached_add_datetime": route_record.get("add_datetime"),
                 }
             else:
-                route, metadata = await self.choose_route(payload)
+                route, metadata = await self.choose_route(payload, _principal_tenant(request))
 
         user_chats_contents = self._user_chats_contents(payload)
         logger.info(

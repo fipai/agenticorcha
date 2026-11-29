@@ -11,7 +11,9 @@
 #   - SPRING_PROFILES_ACTIVE=prod  强制 prod profile(application-prod.yml 校验 AGENTICORCHA_FIP_API_TOKEN)
 #   - AGENTICORCHA_FIP_API_TOKEN    必须由部署方注入(参考 fip/docker/.env.example)
 #   - AUTH_REQUIRED=true           fip unified_gateway 读接口鉴权
-#   - AGENTICORCHA_AUTH_MODE=CAS   JWT RS256 走 account.fipai.cn JWKS
+#   - AGENTICORCHA_AUTH_MODE=JWT   JWT RS256 走 account.fipai.cn JWKS
+#     (2026-11-11: 原默认值是 CAS —— 那是一个代码从未实现的枚举值,行为等同 JWT;
+#      AuthMode.CAS 已从枚举里删除,继续写 CAS 会让服务直接启动失败)
 
 services:
   console:
@@ -23,8 +25,9 @@ services:
     environment:
       # 强制 prod profile — 启动时校验 token 是否注入,未注入直接失败
       SPRING_PROFILES_ACTIVE: prod
-      # CAS + JWKS 走 account.fipai.cn;若部署在内网可换自有 issuer
-      AGENTICORCHA_AUTH_MODE: ${AGENTICORCHA_AUTH_MODE:-CAS}
+      # JWT + JWKS 走 account.fipai.cn;若部署在内网可换自有 issuer
+      # 2026-11-11: CAS 枚举已删除(代码从未实现它,行为等同 JWT),保留会启动失败
+      AGENTICORCHA_AUTH_MODE: ${AGENTICORCHA_AUTH_MODE:-JWT}
       AGENTICORCHA_AUTH_MOCK_ENABLED: 'false'
       # Prefer the cross-service FIP_JWT_* env vars; keep legacy AGENTICORCHA_JWT_* for compatibility.
       FIP_JWT_ISSUER: ${FIP_JWT_ISSUER:-https://account.fipai.cn}

@@ -138,6 +138,7 @@ public class AuditService {
                 row.getResource(),
                 row.getResourceId(),
                 row.getTenantId(),
+                row.getTenantUuid(),
                 deserializeState(row.getBeforeState()),
                 deserializeState(row.getAfterState()),
                 row.getIpAddress(),

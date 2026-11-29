@@ -30,8 +30,15 @@ server:
 
 agenticorcha:
   auth:
-    # CAS 已裁剪（2026-09-01）：开发默认走 MOCK，后续接 fip account 验证时显式覆盖。
-    mode: ${AGENTICORCHA_AUTH_MODE:MOCK}
+    # 认证模式没有默认值 —— 漏配就启动失败，而不是默默落进 MOCK。
+    # 历史（2026-11-11 修）：这里曾是 ${AGENTICORCHA_AUTH_MODE:MOCK}，
+    # 而 MOCK 模式下身份 / 角色全部来自客户端请求头（X-Mock-User，默认主体带
+    # admin + platform_admin）—— 漏配 = 任何能连到端口的人都能自称管理员。
+    # 现在空默认 → AuthModeResolver 直接 fail fast（端口打开之前就拒绝启动）。
+    # dev profile 显式声明 mode=MOCK，但 mock.enabled 仍是「必须显式 opt-in」
+    # （落进 dev profile 本身不构成「MOCK 是有意的」）；
+    # pre / prod profile 显式声明 mode=JWT + mock.enabled=false。
+    mode: ${AGENTICORCHA_AUTH_MODE:}
     jwt:
       required-issuer: ${AGENTICORCHA_JWT_ISSUER:https://account.fipai.cn}
       required-audience: ${AGENTICORCHA_JWT_AUDIENCE:fip-api}
@@ -40,8 +47,11 @@ agenticorcha:
       required-token-type: ${AGENTICORCHA_JWT_TOKEN_TYPE:access}
       clock-skew-seconds: ${AGENTICORCHA_JWT_CLOCK_SKEW:60}
     mock:
-      # 默认开启 mock auth，配合 mode=MOCK 默认值；生产接 fip auth 时同时关掉。
-      enabled: ${AGENTICORCHA_AUTH_MOCK_ENABLED:true}
+      # MOCK 同样默认关闭：必须同时满足「mode=MOCK」与「mock.enabled=true」两条才生效。
+      # 只满足 mode=MOCK 而 mock.enabled=false 时，JwtAuthFilter 会整体跳过 JWT 校验
+      # 却不合成主体 —— 结果是全站 401，不是防护。所以两条都要显式打开。
+      # dev / test profile 显式声明 mode=MOCK，但同样要求 mock.enabled 显式为 true。
+      enabled: ${AGENTICORCHA_AUTH_MOCK_ENABLED:false}
       default-user: ${AGENTICORCHA_AUTH_MOCK_USER:dev_admin}
   fip:
     # 默认指向 unified gateway (:9998)：单 unified 架构。
@@ -54,12 +64,42 @@ agenticorcha:
     decisionops-base-url: ${DECISIONOPS_BASE_URL:http://localhost:8090}
     connect-timeout-ms: 3000
     read-timeout-ms: 5000
+    # direct-llm 单独一套超时：它是一次真实的模型生成，
+    # 生产实测单次 5.4 秒 / 125 帧 —— shared 的 5 秒 read 会把正常回答砍成超时失败。
+    directllm-connect-timeout-ms: 3000
+    directllm-read-timeout-ms: 180000
     retry:
       max-attempts: 2
       backoff-ms: 200
     circuit-breaker:
       failure-rate-threshold: 50
       sliding-window-size: 10
+  agent:
+    # 任务中心的 agent 执行开关。默认关 —— 控制台进程里没有旧 agent 的实现，
+    # 打开这个开关才会把 run 交给同机的 direct-llm 真跑一次。
+    enabled: ${AGENTICORCHA_AGENT_ENABLED:false}
+    # direct-llm 按 model_id 匹配 llm_configs；生产上 model_id='default' 指向 deepseek-chat。
+    llm-name: ${AGENTICORCHA_AGENT_LLM_NAME:default}
+    # 必须是字符串：direct-llm 那边做的是 float(request.agent_data.temperature)。
+    temperature: ${AGENTICORCHA_AGENT_TEMPERATURE:0.7}
+    # 角色提示词，作为 system prompt 下发给模型。
+    role-settings: ${AGENTICORCHA_AGENT_ROLE_SETTINGS:你是企业任务中心的执行助手，负责按任务目标给出可核查的结论。}
+    # 任务目标与输入参数的截断长度，防止超长输入打爆上下文。
+    max-input-chars: ${AGENTICORCHA_AGENT_MAX_INPUT_CHARS:8000}
+    # 执行线程数（线程不是进程，不额外占内存）。
+    worker-threads: ${AGENTICORCHA_AGENT_WORKER_THREADS:2}
+    # 排队上限。满了直接判失败，不阻塞 HTTP 请求线程。
+    queue-capacity: ${AGENTICORCHA_AGENT_QUEUE_CAPACITY:128}
+  approval:
+    gate:
+      # 审批门禁作业：把「产出物扣住」那半段闭环接上 ——
+      # 一段提交（在 DecisionOps 建案 + 建决策），一段回读（放行 / 打死产出物）。
+      # 默认关：跑起来需要 DecisionOps 的内部端点与共享密钥都在位。
+      enabled: ${AGENTICORCHA_APPROVAL_GATE_ENABLED:false}
+      period-ms: ${AGENTICORCHA_APPROVAL_GATE_PERIOD_MS:30000}
+      initial-delay-ms: ${AGENTICORCHA_APPROVAL_GATE_INITIAL_DELAY_MS:15000}
+      # 一轮作业的时间预算：超了留给下一轮，别让一条慢调用把整轮拖死。
+      tick-budget-seconds: ${AGENTICORCHA_APPROVAL_GATE_TICK_BUDGET_SECONDS:20}
 
 springdoc:
   api-docs:

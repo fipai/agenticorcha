@@ -62,6 +62,27 @@ public class TaskRun {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    /**
+     * 租户 UUID（JWT {@code tenant_uuid} claim）—— 从任务定义继承。
+     *
+     * <p>{@code tenantId} 是 slug，DecisionOps 只认 UUID。审批门禁的作业要在
+     * 没有请求上下文的后台线程里调 DecisionOps，只能靠这一列。
+     */
+    @Column(name = "tenant_uuid", length = 64)
+    private String tenantUuid;
+
+    /** DecisionOps 的决策 id（Long —— DecisionOps 的 decision 主键是自增整数，不是 UUID）。 */
+    @Column(name = "approval_decision_id")
+    private Long approvalDecisionId;
+
+    /** DecisionOps 的 case id（UUID）。 */
+    @Column(name = "approval_case_id")
+    private UUID approvalCaseId;
+
+    /** 决策提交到 DecisionOps 的时刻 —— 与 {@code approvalDecisionId} 同时写。 */
+    @Column(name = "approval_submitted_at")
+    private Instant approvalSubmittedAt;
+
     @PrePersist
     void onCreate() {
         if (id == null) id = UUID.randomUUID();

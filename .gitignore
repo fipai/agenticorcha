@@ -77,3 +77,6 @@ docker/postgres/pgdata/
 # iCloud 同步会在仓库里生成 "Foo 2.java" / "Foo 2.class" 这类副本，
 # 它们进 javac 会导致「类重复」编译失败，污染 git 状态。
 * [0-9].*
+
+# WIP 目录（未编译的中间产物，不入库）
+console-backend/_wip-uncompiled/

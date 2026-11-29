@@ -100,7 +100,10 @@ class AgentTaskHandlerTest {
         detail.setCode("legacy_code");
         detail.setVersionType(1);
         when(functionDetailService.selectByCode("legacy_code")).thenReturn(detail);
-        when(scheduleDatasetTokenService.resolveForInstance(inst)).thenReturn(null);
+        // 技能模式要求 dataset token 已注入（没有就返回 TOKEN_FAIL，见
+        // injectDatasetToken）。这条用例要验的是「技能注入 functionCode」，
+        // 所以必须给一个 token 让流程走到注入那一步。
+        when(scheduleDatasetTokenService.resolveForInstance(inst)).thenReturn("dataset-token");
         stubChannelFactory();
 
         handler.execute(inst, def);
@@ -120,7 +123,8 @@ class AgentTaskHandlerTest {
         detail.setCode("std_code");
         detail.setVersionType(2);
         when(functionDetailService.selectByCode("std_code")).thenReturn(detail);
-        when(scheduleDatasetTokenService.resolveForInstance(inst)).thenReturn(null);
+        // 同上：给 token 让流程走到技能注入，否则停在 TOKEN_FAIL。
+        when(scheduleDatasetTokenService.resolveForInstance(inst)).thenReturn("dataset-token");
         stubChannelFactory();
 
         handler.execute(inst, def);

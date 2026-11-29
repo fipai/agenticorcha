@@ -17,5 +17,6 @@ public record TaskDto(
         Instant createdAt,
         Instant updatedAt,
         List<TaskRunDto> recentRuns,
-        List<BusinessDeliverableDto> deliverables) {
+        List<BusinessDeliverableDto> deliverables,
+        boolean requiresApproval) {
 }

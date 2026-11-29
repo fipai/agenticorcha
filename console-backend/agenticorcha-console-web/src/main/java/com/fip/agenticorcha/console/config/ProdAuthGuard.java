@@ -3,11 +3,9 @@ package com.fip.agenticorcha.console.config;
 import com.fip.agenticorcha.console.common.auth.AuthMode;
 import com.fip.agenticorcha.console.common.auth.AuthModeResolver;
 import com.fip.agenticorcha.console.integration.fip.FipInternalTokenProvider;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.ApplicationArguments;
-import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
@@ -16,7 +14,7 @@ import java.util.Set;
 /**
  * Hardens the production profile: refuses to start if
  * <ul>
- *   <li>{@code agenticorcha.auth.mode} is {@code MOCK}, or</li>
+ *   <li>{@code agenticorcha.auth.mode} is not {@code JWT}, or</li>
  *   <li>{@code agenticorcha.auth.mock.enabled} is {@code true}, or</li>
  *   <li>{@code agenticorcha.fip.api-token} is blank / a published dev default /
  *       shorter than {@value #MIN_INTERNAL_TOKEN_LENGTH} chars.</li>
@@ -30,12 +28,18 @@ import java.util.Set;
  * credential for fip's write endpoints until it was rotated on 2026-11-04.
  * A value that has been public is no longer a secret, so production refuses
  * to boot with it.
+ *
+ * <p><b>Timing.</b> This used to be an {@code ApplicationRunner}, which runs
+ * <em>after</em> {@code finishRefresh()} — Tomcat had already opened the port,
+ * so a misconfigured production instance was briefly reachable with the wrong
+ * auth mode before it died. It is an {@link InitializingBean} now: the check
+ * fires during {@code finishBeanFactoryInitialization()}, before the port is
+ * ever opened.
  */
 @Component
 @Profile("prod")
-@RequiredArgsConstructor
 @Slf4j
-public class ProdAuthGuard implements ApplicationRunner {
+public class ProdAuthGuard implements InitializingBean {
 
     /** Dev defaults that have been committed to this repository. */
     private static final Set<String> PUBLISHED_WEAK_TOKENS = Set.of(
@@ -48,17 +52,23 @@ public class ProdAuthGuard implements ApplicationRunner {
 
     private final AuthModeResolver authModeResolver;
     private final FipInternalTokenProvider fipInternalTokenProvider;
+    private final boolean mockEnabled;
 
-    @Value("${agenticorcha.auth.mock.enabled:false}")
-    private boolean mockEnabled;
+    public ProdAuthGuard(AuthModeResolver authModeResolver,
+                         FipInternalTokenProvider fipInternalTokenProvider,
+                         @Value("${agenticorcha.auth.mock.enabled:false}") boolean mockEnabled) {
+        this.authModeResolver = authModeResolver;
+        this.fipInternalTokenProvider = fipInternalTokenProvider;
+        this.mockEnabled = mockEnabled;
+    }
 
     @Override
-    public void run(ApplicationArguments args) {
+    public void afterPropertiesSet() {
         AuthMode mode = authModeResolver.currentMode();
-        if (mode == AuthMode.MOCK) {
+        if (!authModeResolver.isJwt()) {
             throw new IllegalStateException(
-                    "Refusing to start in 'prod' profile with agenticorcha.auth.mode=MOCK. "
-                            + "Production MUST use JWT (or CAS) authentication.");
+                    "Refusing to start in 'prod' profile with agenticorcha.auth.mode=" + mode
+                            + ". Production MUST use JWT authentication.");
         }
         if (mockEnabled) {
             throw new IllegalStateException(

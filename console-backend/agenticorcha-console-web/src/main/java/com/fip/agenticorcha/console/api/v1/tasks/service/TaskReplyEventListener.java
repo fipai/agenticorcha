@@ -6,6 +6,7 @@ import com.fip.agenticorcha.console.api.v1.tasks.domain.BusinessDeliverable;
 import com.fip.agenticorcha.console.api.v1.tasks.domain.DeliverableSpec;
 import com.fip.agenticorcha.console.api.v1.tasks.domain.TaskDefinition;
 import com.fip.agenticorcha.console.api.v1.tasks.domain.TaskRun;
+import com.fip.agenticorcha.console.api.v1.tasks.domain.TaskStatus;
 import com.fip.agenticorcha.console.api.v1.tasks.domain.TaskStepRun;
 import com.fip.agenticorcha.console.api.v1.tasks.repo.BusinessDeliverableRepository;
 import com.fip.agenticorcha.console.api.v1.tasks.repo.DeliverableSpecRepository;
@@ -49,26 +50,41 @@ public class TaskReplyEventListener {
             log.info("ignore late reply for canceled taskRunId={}", event.getTaskRunId());
             return;
         }
+        // 已被审批门禁扣住的 run：迟到的回复不能把 WAITING_APPROVAL 覆盖掉。
+        // 覆盖掉的话产出物会在人批之前就变成 READY —— 门禁形同虚设。
+        if (TaskStatus.WAITING_APPROVAL.name().equals(run.getStatus())) {
+            log.info("ignore late reply for approval-gated taskRunId={}", event.getTaskRunId());
+            return;
+        }
         TaskDefinition task = taskRepository.findByTenantIdAndId(run.getTenantId(), run.getTaskDefinitionId()).orElse(null);
         if (task == null) return;
         Instant now = Instant.now();
-        boolean requiresReview = "REVIEW".equalsIgnoreCase(task.getTaskType());
-        run.setStatus(requiresReview ? "WAITING_REVIEW" : "SUCCEEDED");
+        boolean requiresApproval = Boolean.TRUE.equals(task.getRequiresApproval());
+        boolean requiresReview = !requiresApproval && "REVIEW".equalsIgnoreCase(task.getTaskType());
+        // 三种门禁产出三种终态：审批门禁 → 产出物扣住（人批了才生效）；
+        // 本机复核 → 产出物等人看一眼；都没有 → 直接生效。
+        String gateStatus = requiresApproval ? TaskStatus.WAITING_APPROVAL.name()
+                : requiresReview ? TaskStatus.WAITING_REVIEW.name() : TaskStatus.SUCCEEDED.name();
+        String deliverableStatus = requiresApproval ? "PENDING_APPROVAL"
+                : requiresReview ? "PENDING_REVIEW" : "READY";
+        boolean held = requiresApproval || requiresReview;
+
+        run.setStatus(gateStatus);
         run.setStartedAt(run.getStartedAt() == null ? now : run.getStartedAt());
-        run.setCompletedAt(requiresReview ? null : now); run.setErrorCode(null); run.setErrorMessage(null); runRepository.save(run);
+        run.setCompletedAt(held ? null : now); run.setErrorCode(null); run.setErrorMessage(null); runRepository.save(run);
 
         TaskStepRun step = stepRepository.findByTaskRunIdAndStepIndex(runId, 0).orElseGet(TaskStepRun::new);
         step.setTenantId(run.getTenantId()); step.setTaskRunId(runId); step.setStepIndex(0);
-        step.setName("Agent 会话执行"); step.setStatus(requiresReview ? "WAITING_REVIEW" : "SUCCEEDED");
+        step.setName("Agent 会话执行"); step.setStatus(gateStatus);
         step.setStartedAt(step.getStartedAt() == null ? run.getStartedAt() : step.getStartedAt());
-        step.setCompletedAt(requiresReview ? null : now); step.setOutputPayload(event.getReply()); stepRepository.save(step);
+        step.setCompletedAt(held ? null : now); step.setOutputPayload(event.getReply()); stepRepository.save(step);
 
         String type = resolveType(task);
         BusinessDeliverable message = deliverableRepository
                 .findFirstByTenantIdAndTaskRunIdAndTypeOrderByCreatedAtAsc(run.getTenantId(), runId, type)
                 .orElseGet(BusinessDeliverable::new);
         message.setTenantId(run.getTenantId()); message.setTaskRunId(runId); message.setType(type);
-        message.setName(task.getName() + "结果"); message.setVersion("v1"); message.setStatus(requiresReview ? "PENDING_REVIEW" : "READY");
+        message.setName(task.getName() + "结果"); message.setVersion("v1"); message.setStatus(deliverableStatus);
         message.setQualityStatus("UNVERIFIED"); message.setResourceUri(conversationUri(event));
         message.setMetadata(metadata(event)); deliverableRepository.save(message);
 
@@ -81,7 +97,7 @@ public class TaskReplyEventListener {
                     .findFirstByTenantIdAndTaskRunIdAndTypeOrderByCreatedAtAsc(run.getTenantId(), runId, "DATASET")
                     .orElseGet(BusinessDeliverable::new);
             file.setTenantId(run.getTenantId()); file.setTaskRunId(runId); file.setType("DATASET");
-            file.setName(task.getName() + "文件结果"); file.setVersion("v1"); file.setStatus(requiresReview ? "PENDING_REVIEW" : "READY");
+            file.setName(task.getName() + "文件结果"); file.setVersion("v1"); file.setStatus(deliverableStatus);
             file.setQualityStatus("UNVERIFIED"); file.setResourceUri(fileUrl);
             file.setMetadata(metadata(event)); deliverableRepository.save(file);
         }

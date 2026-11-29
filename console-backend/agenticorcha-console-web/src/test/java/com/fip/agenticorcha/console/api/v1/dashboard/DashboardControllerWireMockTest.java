@@ -18,6 +18,9 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -121,6 +124,13 @@ class DashboardControllerWireMockTest {
      */
     @Test
     void overviewTokenUsageIsSevenUtcDaysFromGateway() throws Exception {
+        // 时间戳必须相对「今天」算：DashboardService 的窗口是 today.minusDays(i)，
+        // index 6 = 今天。写死日期的版本在写完的第 2 天就开始红（提交于 2026-11-03，
+        // 断言的是 11-02/11-03，到 11-04 就整体错位 —— 一个没人注意的日期炸弹）。
+        LocalDate today = LocalDate.now(ZoneOffset.UTC);
+        String dayMinus1 = today.minusDays(1).toString();
+        String day0 = today.toString();
+
         wireMock.stubFor(com.github.tomakehurst.wiremock.client.WireMock.get(urlEqualTo("/api/v1/agents"))
                 .willReturn(aResponse().withStatus(200)
                         .withHeader("Content-Type", "application/json").withBody("[]")));
@@ -128,8 +138,9 @@ class DashboardControllerWireMockTest {
                         urlEqualTo("/api/v1/dashboard/token?days=7&bucket_days=1"))
                 .willReturn(aResponse().withStatus(200)
                         .withHeader("Content-Type", "application/json")
-                        .withBody("{\"totalTokens\":120,\"timeseries\":[{\"timestamp\":\"2026-11-02T00:00:00+00:00\",\"tokens\":40},"
-                                + "{\"timestamp\":\"2026-11-03T00:00:00+00:00\",\"tokens\":80}]}")));
+                        .withBody("{\"totalTokens\":120,\"timeseries\":[{\"timestamp\":\"" + dayMinus1
+                                + "T00:00:00+00:00\",\"tokens\":40},"
+                                + "{\"timestamp\":\"" + day0 + "T00:00:00+00:00\",\"tokens\":80}]}")));
 
         MvcResult result = mvc.perform(get("/api/v1/dashboard/overview"))
                 .andExpect(status().isOk())

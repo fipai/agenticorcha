@@ -250,6 +250,9 @@ private Map<String, Object> createAgentFallback(Map<String, Object> body, Throwa
 - Console 用 `application.yml:agenticorcha.auth.jwt` 配置的 JWKS 验签（推荐用 `FIP_JWT_JWKS=https://account.fipai.cn/.well-known/jwks.json`；兼容 `AGENTICORCHA_JWT_JWKS`）。
 - 校验项:`required-issuer`、`required-audience=fip-api`、`required-product-scope=agenticorcha`、`required-token-type=access`、`clock-skew-seconds=60`。
 - dev 模式 `AGENTICORCHA_AUTH_MOCK_ENABLED=true` 时跳过 JWT,默认用户 `dev_admin`。
+  ⚠️ 2026-11-11:`mode=MOCK` 与 `mock.enabled=true` **两条必须同时成立**,少一条服务直接拒绝启动
+  (`AuthModeGuard`,端口从不打开)。dev profile 里 `mock.enabled` 默认 false ——
+  「落进 dev profile」本身不构成「MOCK 是有意的」,必须显式 opt-in。
 
 ### 5.2 Console ↔ fip(`X-Internal-Token`)
 
@@ -359,7 +362,8 @@ Console 只存:**用户绑定、审计、Apollo 配置、Job 调度**,**不存**
 | `AUTH_REQUIRED` | `false`(默认) | `true`(**强制**) |
 | `SPRING_PROFILES_ACTIVE` | `dev` | `prod`(触发 `${VAR:?msg}` 校验) |
 | Console DB | H2 in-memory | Postgres(`SPRING_DATASOURCE_URL/USER/PASSWORD`) |
-| `AGENTICORCHA_AUTH_MODE` | `CAS`(dev mock 可开) | `CAS`(必须,关 `AGENTICORCHA_AUTH_MOCK_ENABLED=false`) |
+| `AGENTICORCHA_AUTH_MODE` | `MOCK`(dev 显式声明) | `JWT`(必须,关 `AGENTICORCHA_AUTH_MOCK_ENABLED=false`)<br>2026-11-11:`CAS` 枚举已删除 —— 代码从未实现它(行为等同 `JWT`),继续写会让服务启动失败 |
+| `AGENTICORCHA_AUTH_MOCK_ENABLED` | `true`(必须显式 opt-in;dev profile 默认 false) | `false`(必须) |
 | 健康检查 | — | `wget -qO- http://localhost:8088/actuator/health`,30s interval |
 
 ---

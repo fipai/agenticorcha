@@ -234,13 +234,20 @@ class DirectLLM:
             }, ensure_ascii=False) + '\n\n'
 
         # end（自包含 token_total，不依赖 chat() 聚合逻辑）
+        #
+        # token_total 留空：mock 旁路根本没调 provider，**没有 token 计数**。
+        # 之前这里报 {'mock_chat_chars': reply_chars} —— 字符数塞进 token 计数字段，
+        # 网关照单全收进了 token_usage 表，于是「mock 回复有 480 个字」被当成
+        # 「这次消耗了 480 个 token」。单位错了，后面按 token 计价时是纯亏的。
+        # 字符数另放在 mock_chars 里 —— 它是长度，不是消耗量，不进任何计量表。
         yield json.dumps({
             'type': 'end',
             'time': int(time.time()),
             'feedback_id': feedback_id or None,
             'question_id': feedback_id.split('#')[-1] if feedback_id else '',
             'conversation_id': conv_id,
-            'token_total': {'mock_chat_chars': reply_chars},
+            'token_total': {},
+            'mock_chars': reply_chars,
         }, ensure_ascii=False) + '\n\n'
 
         self.logger.info('mock_chat stream 完成: %d 字符', reply_chars)

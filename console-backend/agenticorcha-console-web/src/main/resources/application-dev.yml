@@ -2,7 +2,15 @@ agenticorcha:
   auth:
     mode: MOCK
     mock:
-      enabled: true
+      # dev profile 也必须显式 opt-in（2026-11-11 修）。
+      # 原先是硬编码 true —— 于是「漏配 SPRING_PROFILES_ACTIVE / profile 名写错」
+      # 落进 dev profile 就等于自动 MOCK：身份、角色、租户全部来自客户端请求头
+      # （X-Mock-User，默认主体带 admin + platform_admin）——
+      # 这跟 application.yml 里 mode 的空默认是同一个洞，只是从 profile 这条路漏进来。
+      # 现在默认 false ⇒ 落进 dev profile 但没显式 opt-in 时，
+      # AuthModeGuard 拒绝启动（端口从未打开），而不是默默降级成「信任客户端头」。
+      # 本地开发：AGENTICORCHA_AUTH_MOCK_ENABLED=true
+      enabled: ${AGENTICORCHA_AUTH_MOCK_ENABLED:false}
       default-user: dev_admin
   fip:
     # 内网 token：与 AgenticOrcha AGENTICORCHA_FIP_API_TOKEN 保持一致

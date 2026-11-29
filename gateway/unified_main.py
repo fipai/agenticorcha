@@ -25,7 +25,7 @@ from yaml import safe_load
 
 from shared.llm_util import LlmUtil
 from gateway.skill_handle import SkillDescriptionService
-from gateway.unified_gateway import UnifiedGateway
+from gateway.unified_gateway import UnifiedGateway, _principal_tenant
 from gateway.identity_claims import (
     require_verified_jwt_payload,
     validate_principal_claims,
@@ -79,6 +79,7 @@ _APP_LOGGERS = (
     "gateway.unified_gateway",
     "gateway.unified_main",
     "gateway.businessbuilder_integration",
+    "gateway.usage_recorder",
     "gateway_proxy",
     "skill_handle",
     "skill_handle.skill_description_service",
@@ -157,9 +158,45 @@ logger = _setup_logging()
 
 # ── 启动自检：暴露当前鉴权配置，便于 ops / docker logs 排查 ────────────────────
 # 写接口 + admin 代理始终由 _require_internal 强制 X-Internal-Token
-# AUTH_REQUIRED 仅控制读接口是否匿名通过；生产部署应翻 true
+# AUTH_REQUIRED 仅控制读接口是否匿名通过；生产部署必须翻 true
+_AUTH_REQUIRED_TRUE = frozenset({"true", "1", "yes", "on"})
+_AUTH_REQUIRED_FALSE = frozenset({"false", "0", "no", "off"})
+
+
+def _parse_auth_required(raw: str | None) -> bool:
+    """把 AUTH_REQUIRED 解析成布尔值；**缺失 / 空 / 不认识的值一律报错**。
+
+    以前这里是 `os.getenv("AUTH_REQUIRED", "false")` —— 漏配就等于「不鉴权」，
+    读接口对全网匿名放行，而日志里只有一行 "AUTH_REQUIRED=False"，没人会去读。
+    配置漏掉是运维事故，默默降级是安全事故 —— 所以宁可起不来。
+    """
+    value = (raw or "").strip().lower()
+    if not value:
+        raise RuntimeError(
+            "AUTH_REQUIRED 未声明：必须显式写成 true（生产）或 false（本地开发）。"
+            "不声明就默认放行 = 读接口对全网匿名可访问。"
+        )
+    if value in _AUTH_REQUIRED_TRUE:
+        return True
+    if value in _AUTH_REQUIRED_FALSE:
+        return False
+    raise RuntimeError(
+        f"AUTH_REQUIRED 的值 {value!r} 不认识：只接受 true / false"
+        f"（也接受 1 / 0、yes / no、on / off）。"
+    )
+
+
+def _auth_required() -> bool:
+    """每次都重新读环境变量 —— 缓存会被 mock.patch.dict 之类的改值污染。"""
+    return _parse_auth_required(os.getenv("AUTH_REQUIRED"))
+
+
 def _log_auth_state() -> None:
-    auth_required = os.getenv("AUTH_REQUIRED", "false").lower() == "true"
+    """只做披露，不在这里抛异常 —— 抛异常的职责在 _assert_auth_config。"""
+    try:
+        auth_required: object = _parse_auth_required(os.getenv("AUTH_REQUIRED"))
+    except RuntimeError as exc:
+        auth_required = f"INVALID ({exc})"
     fip_token = (os.getenv("AGENTICORCHA_FIP_API_TOKEN") or "").strip()
     admin_token = (os.getenv("AGENTICORCHA_INTERNAL_ADMIN_TOKEN") or "").strip()
     logger.warning(
@@ -184,13 +221,22 @@ _PUBLISHED_WEAK_INTERNAL_TOKENS = frozenset(
 _MIN_INTERNAL_TOKEN_LENGTH = 32
 
 
-def _assert_internal_token_strength() -> None:
+def _assert_auth_config() -> None:
     """AUTH_REQUIRED=true 就是生产模式：内部写接口的凭据必须是强随机值。
 
     与 Console 侧 ProdAuthGuard 同一口径 —— 宁可在启动时炸掉，
     也不要让一个可猜测的凭据静默守在写接口前面。
+
+    这里的第一个动作不是检查口令，而是**要求 AUTH_REQUIRED 被显式声明** ——
+    声明本身缺失/非法 ⇒ RuntimeError ⇒ 进程在模块导入期就退出，
+    端口从未打开。
     """
-    if os.getenv("AUTH_REQUIRED", "false").lower() != "true":
+    auth_required = _auth_required()  # 缺失 / 非法 ⇒ RuntimeError（fail-fast）
+    if not auth_required:
+        logger.warning(
+            "[startup] AUTH_REQUIRED=false —— 这是**开发口径**：读接口对全网匿名放行，"
+            "内部写接口的凭据强度也不做检查。生产部署必须是 true。"
+        )
         return  # dev 模式：dev-internal-123 是有意为之
     for env_name in ("AGENTICORCHA_FIP_API_TOKEN", "AGENTICORCHA_INTERNAL_ADMIN_TOKEN"):
         value = (os.getenv(env_name) or "").strip()
@@ -211,10 +257,6 @@ def _assert_internal_token_strength() -> None:
             )
 
 
-_log_auth_state()
-_assert_internal_token_strength()
-
-
 def _resolve_runtime_env(argv: list[str]) -> str:
     if len(argv) > 1 and argv[1] in {"prod", "dev"}:
         return argv[1]
@@ -228,6 +270,11 @@ def _load_runtime_env() -> str:
     env_file_name = ".env" if runtime_env == "prod" else ".env.dev"
     env_file_path = BASE_DIR / env_file_name
     local_env_path = BASE_DIR / ".env.local"
+    prod_env_path = BASE_DIR / ".env"
+
+    # dotenv 用的是 override=True —— 加载完 env 文件后的值才是真正生效的值。
+    # 这里先记住加载前的值，才能披露「AUTH_REQUIRED 到底来自哪」。
+    auth_required_before = os.getenv("AUTH_REQUIRED")
 
     if not env_file_path.exists():
         logger.warning("Runtime env file not found: %s", env_file_path)
@@ -236,6 +283,33 @@ def _load_runtime_env() -> str:
     if local_env_path.exists():
         load_dotenv(local_env_path, override=True)
         logger.info("Loaded local secrets: %s", local_env_path)
+
+    auth_required_after = os.getenv("AUTH_REQUIRED")
+    if auth_required_before != auth_required_after:
+        logger.warning(
+            "AUTH_REQUIRED 在加载 env 文件后从 %r 变成 %r（dotenv override=True）—— "
+            "生效值以 env 文件为准，OS 环境变量里的值被覆盖了。",
+            auth_required_before,
+            auth_required_after,
+        )
+    elif auth_required_after is None:
+        logger.warning(
+            "AUTH_REQUIRED 未在任何地方声明（OS 环境变量与 env 文件都没有）—— "
+            "服务会以「鉴权配置非法」拒绝启动。"
+        )
+
+    # 只披露、不修：把 prod/dev 判定改对会让 9 月 29 日那份旧 .env 真的被加载，
+    # 而 load_dotenv(override=True) 会用它**覆盖** runtime.env 里的正确配置 ——
+    # 修一半比不修更危险。要修就得连带把 override 语义一起改，属于另一件事。
+    if runtime_env != "prod" and prod_env_path.exists():
+        logger.warning(
+            "解析出的运行环境是 %r，但 %s 存在且**从未被加载** —— "
+            "_resolve_runtime_env() 只认 argv[1] ∈ {prod, dev}，"
+            "而生产启动命令是 `python -m uvicorn gateway.unified_main:app`（argv[1] == '-m'）"
+            "⇒ 回落 dev 分支 ⇒ 生产用的 .env 一直没生效。",
+            runtime_env,
+            prod_env_path,
+        )
 
     chatapi_base_url = os.getenv("CHATAPI_BASE_URL", "")
     api_key = os.getenv("CHATAPI_API_KEY", "")
@@ -247,6 +321,11 @@ def _load_runtime_env() -> str:
 
 
 _load_runtime_env()
+# 鉴权自检必须排在 env 加载之后 —— 排在前面读的是 OS 环境变量，不是 runtime.env 里的值
+# （旧代码就是这样，于是自检与弱口令检查看的都是「没注入的空气」）。
+# 放在模块导入期 = 起不来 ⇒ 端口从未打开（比 lifespan 更早，也不受 --lifespan off 影响）。
+_log_auth_state()
+_assert_auth_config()
 SkillDescriptionService.initialize()
 LlmUtil.initialize()
 PgDbUtil.initialize()
@@ -510,6 +589,20 @@ class _AuthMiddleware(BaseHTTPMiddleware):
         if request.url.path in _AUTH_BYPASS_PATHS:
             return await call_next(request)
 
+        # AUTH_REQUIRED 没声明或值非法 ⇒ 拒绝放行（503），**绝不**按「不鉴权」处理。
+        # 旧代码这里是 `os.getenv("AUTH_REQUIRED", "false")` —— 漏配 = 匿名放行。
+        try:
+            auth_required = _auth_required()
+        except RuntimeError as exc:
+            logger.error("[auth] AUTH_REQUIRED 未声明或非法，拒绝以匿名身份放行：%s", exc)
+            return JSONResponse(
+                {
+                    "error": "service_unavailable",
+                    "detail": "鉴权配置非法，服务拒绝以匿名身份放行请求。",
+                },
+                status_code=503,
+            )
+
         # Phase 5 (Plan B): 跨子域 cookie SSO. 07Account 已在 Set-Cookie 里下发
         # fip_access_token=...; Domain=.fipai.cn, 浏览器自动带, 但 Starlette
         # request.headers 是按 ASGI scope 快照的; 改成: header 缺失时把 cookie
@@ -565,7 +658,17 @@ class _AuthMiddleware(BaseHTTPMiddleware):
                         {"error": "forbidden", "detail": str(exc)},
                         status_code=403,
                     )
-                if "agenticorcha" not in product_scopes and os.getenv("AUTH_REQUIRED", "false").lower() == "true":
+                # /api/v1/me 是用户读自己身份(topbar 用),不该被 product scope 卡住 ——
+                # 已登录但没 console 权限的用户也应该能看到自己的名字/退出。
+                # 其余业务 endpoint 仍然要求 product_scopes 含 'agenticorcha'。
+                # (docs/architecture-product.md §「产品级权限」早就写了这条放行口径,
+                #  实现里漏了,导致顶栏直接 403。)
+                is_me_endpoint = request.url.path == "/api/v1/me"
+                if (
+                    not is_me_endpoint
+                    and "agenticorcha" not in product_scopes
+                    and auth_required
+                ):
                     return JSONResponse(
                         {"error": "forbidden", "detail": "No access to AgenticOrcha"},
                         status_code=403,
@@ -595,7 +698,7 @@ class _AuthMiddleware(BaseHTTPMiddleware):
             }
             return await call_next(request)
 
-        if os.getenv("AUTH_REQUIRED", "false").lower() == "true":
+        if auth_required:
             return JSONResponse(
                 {
                     "error": "unauthorized",
@@ -1138,9 +1241,12 @@ async def observability_dashboard(
 async def internal_record_token_usage(body: dict[str, Any]) -> dict[str, Any]:
     """Agent gateway 在 chat 流结束时调用 — 写入一条 token_usage。
 
-    body 字段(可选):conversation_id, user_id, tenant_id, agent_name,
+    body 字段(可选):conversation_id, user_id, tenant_id, tenant_uuid, agent_name,
     provider, model, prompt_tokens, completion_tokens, total_tokens,
-    cache_hit_tokens, cache_miss_tokens。
+    cache_hit_tokens, cache_miss_tokens, is_mock。
+
+    tenant_uuid 是跨产品统一租户键（Account 的 tenant_uuid），与 tenant_id 并存。
+    拿不到就留 null,不猜:没有依据的键比空键更糟。
     """
     from datetime import datetime, timezone
 
@@ -1165,6 +1271,7 @@ async def internal_record_token_usage(body: dict[str, Any]) -> dict[str, Any]:
             conversation_id=(body.get("conversation_id") or None),
             user_id=body.get("user_id") if isinstance(body.get("user_id"), int) else None,
             tenant_id=(body.get("tenant_id") or None),
+            tenant_uuid=(body.get("tenant_uuid") or None),
             agent_name=(body.get("agent_name") or None),
             provider=(body.get("provider") or "unknown")[:32],
             model=(body.get("model") or "")[:64],
@@ -1173,6 +1280,7 @@ async def internal_record_token_usage(body: dict[str, Any]) -> dict[str, Any]:
             total_tokens=total,
             cache_hit_tokens=int(body.get("cache_hit_tokens") or 0),
             cache_miss_tokens=int(body.get("cache_miss_tokens") or 0),
+            is_mock=1 if body.get("is_mock") else 0,
             at=at or datetime.now(timezone.utc),
         )
         s.add(row)
@@ -4334,8 +4442,16 @@ async def chat(request: Request) -> StreamingResponse:
             if assembled:
                 _persist_assistant_message(conv_id, assembled)
             token_total = _extract_token_total(raw)
-            if token_total:
-                _record_token_usage(conv_id, user_id, agent_name, token_total)
+            is_mock = _is_mock_token_frame(raw)
+            if token_total or is_mock:
+                _record_token_usage(
+                    conv_id,
+                    user_id,
+                    agent_name,
+                    token_total,
+                    tenant=_principal_tenant(request),
+                    is_mock=is_mock,
+                )
 
     return StreamingResponse(
         wrapped_body(),
@@ -4345,6 +4461,9 @@ async def chat(request: Request) -> StreamingResponse:
 
 
 _SSE_DATA_PREFIX = "data: "
+# dev mock 旁路在 end 帧里报 token 计数的 key —— 它是**字符数**，不是 token。
+# 认它是为了把这行标成 mock（照收照留痕、阶段 1 不进账），不是把这行当 token。
+_MOCK_TOKEN_KEY = "mock_chat_chars"
 _SSE_DONE_EVENTS = frozenset({"done", "stop", "complete", "finished"})
 _SSE_TEXT_EVENTS = frozenset({"text", "message", "delta"})
 # 正文帧：direct_llm 的 generating（分片正文）/ caption（字幕）/ text
@@ -4408,6 +4527,11 @@ def _extract_token_total(raw_sse: str) -> dict[str, int]:
 
     ``"null"`` / ``"None"`` 这类 key 是模型名缺失时 ``json.dumps({None: n})`` 的产物，
     不是模型 —— 收进来只会让库里多一行叫 "null" 的 provider，直接丢掉。
+
+    ``mock_chat_chars`` 是 dev mock 旁路报的**字符数，单位不是 token**：
+    mock 回复根本没调 provider。把它当 token 收进来，库里的 token 总量就掺了
+    字符数，后面按 token 计价时这部分是纯亏的。所以这里直接丢掉，
+    并用 :func:`_is_mock_token_frame` 把这是 mock 帧这件事标出来。
     """
     for line in raw_sse.splitlines():
         line = line.strip()
@@ -4430,33 +4554,42 @@ def _extract_token_total(raw_sse: str) -> dict[str, int]:
                 for k, v in total.items()
                 if isinstance(v, (int, float)) and v > 0
                 and str(k).strip().lower() not in ("", "null", "none", "unknown")
+                and str(k).strip().lower() != _MOCK_TOKEN_KEY
             }
     return {}
 
 
-# 模型名 → vendor。direct_llm 只报模型名，Console 的 byVendor 聚合按 provider 分组，
-# 这里按前缀映射；认不出来的就用前缀本身，不编造。
-_VENDOR_BY_MODEL_PREFIX = {
-    "deepseek": "deepseek",
-    "qwen": "qwen",
-    "tongyi": "qwen",
-    "gpt": "openai",
-    "chatgpt": "openai",
-    "o1": "openai",
-    "o3": "openai",
-    "claude": "anthropic",
-    "glm": "zhipu",
-    "chatglm": "zhipu",
-    "doubao": "doubao",
-    "ark": "doubao",
-    "moonshot": "moonshot",
-    "kimi": "moonshot",
-}
+def _is_mock_token_frame(raw_sse: str) -> bool:
+    """这一帧是不是 mock 旁路报出来的。
 
+    mock 旁路（``workflow/direct_llm/direct_llm.py``）跳过 provider，压根没有
+    token 计数 —— 现在的 end 帧是 ``token_total: {}`` 加一个 ``mock_chars``。
+    旧版帧把字符数塞在 ``token_total.mock_chat_chars`` 里，两个都认。
 
-def _vendor_of(model_name: str) -> str:
-    head = (model_name or "").split("-")[0].lower()
-    return _VENDOR_BY_MODEL_PREFIX.get(head, head or "unknown")
+    **这一行仍然要落库** —— mock 照收照留痕，阶段 1 算 credit 时按 ``is_mock``
+    排除、不进账；「mock 不进账」不等于「mock 不留痕」。真把 mock 流量抹掉，
+    就再也说不清线上有多少消耗是假的。
+    """
+    for line in raw_sse.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        if line.startswith(_SSE_DATA_PREFIX):
+            line = line[len(_SSE_DATA_PREFIX):].strip()
+        if not line:
+            continue
+        try:
+            obj = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(obj, dict) or obj.get("type") != "end":
+            continue
+        if obj.get("mock_chars") is not None:
+            return True
+        total = obj.get("token_total")
+        if isinstance(total, dict):
+            return any(str(k).strip().lower() == _MOCK_TOKEN_KEY for k in total)
+    return False
 
 
 def _record_token_usage(
@@ -4464,40 +4597,27 @@ def _record_token_usage(
     user_id: int | None,
     agent_name: str,
     token_total: dict[str, int],
+    tenant: dict[str, Any] | None = None,
+    is_mock: bool = False,
 ) -> None:
     """把一次聊天的 token 用量写进 token_usage 表。
+
+    实际落库在 :mod:`gateway.usage_recorder` —— BizGen 委托的那三个生成端点
+    也要往同一张表写，两边共用一个入口才不会写出两套口径。
 
     direct_llm 的 token 计数帧只带总量，prompt/completion 拆分拿不到 ——
     拆分列留 NULL，Console 的 Token 页据此显示「未接入」，不显示 0。
     """
-    from datetime import datetime, timezone
+    from gateway.usage_recorder import record_token_usage
 
-    total = sum(token_total.values())
-    if total <= 0:
-        return
-    model_name = max(token_total, key=lambda k: token_total[k])
-    try:
-        with _dev_session() as s:
-            row = _TokenUsage(
-                conversation_id=conv_id,
-                user_id=user_id,
-                agent_name=agent_name or None,
-                provider=_vendor_of(model_name)[:32],
-                model=model_name[:64],
-                prompt_tokens=None,
-                completion_tokens=None,
-                total_tokens=total,
-                cache_hit_tokens=None,
-                cache_miss_tokens=None,
-                at=datetime.now(timezone.utc),
-            )
-            s.add(row)
-            s.flush()
-        logger.info(
-            "token_usage recorded conv=%s model=%s total=%d", conv_id, model_name, total
-        )
-    except Exception as e:  # 计量失败不该让聊天失败
-        logger.warning("token_usage 落库失败 conv=%s: %s", conv_id, e)
+    record_token_usage(
+        conv_id,
+        user_id,
+        agent_name,
+        token_total,
+        tenant=tenant,
+        is_mock=is_mock,
+    )
 
 
 app.add_middleware(RequestIdMiddleware)

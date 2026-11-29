@@ -14,5 +14,8 @@ public record TaskRunDto(
         String errorMessage,
         String reviewedBy,
         Instant reviewedAt,
-        String reviewReason) {
+        String reviewReason,
+        Long approvalDecisionId,
+        UUID approvalCaseId,
+        Instant approvalSubmittedAt) {
 }

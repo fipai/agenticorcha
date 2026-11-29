@@ -77,6 +77,10 @@ public class TaskService {
         task.setInputSpec(request.inputSpec());
         task.setExecutionPolicy(request.executionPolicy());
         task.setCreatedBy(principal.userId());
+        task.setRequiresApproval(request.requiresApproval());
+        // 租户 UUID 只有建任务这一刻拿得到（principal 在手上），之后只能靠落库传递。
+        task.setTenantUuid(principal.tenantUuid());
+        validateApprovalGate(task);
         task.setDeliverableSpecs(writeJson(request.deliverableSpecs()));
         TaskDefinition saved = taskRepository.save(task);
         bindScheduleIfNeeded(saved, request, tenantId);
@@ -244,6 +248,7 @@ public class TaskService {
         }
         TaskRun run = new TaskRun();
         run.setTenantId(tenantId); run.setTaskDefinitionId(task.getId());
+        run.setTenantUuid(task.getTenantUuid());
         run.setTriggerSource(triggerSource);
         run.setIdempotencyKey(idempotencyKey == null
                 ? tenantId + ":" + task.getId() + ":" + triggerSource + ":" + UUID.randomUUID()
@@ -258,6 +263,26 @@ public class TaskService {
     private TaskDefinition find(UserPrincipal principal, UUID id) {
         return taskRepository.findByTenantIdAndId(tenant(principal), id)
                 .orElseThrow(() -> new BizException(ErrorCode.RESOURCE_NOT_FOUND, "task not found: " + id));
+    }
+
+    /**
+     * 审批门禁的两条前置校验 —— 都在建任务时挡住，而不是等作业跑到一半才失败。
+     *
+     * <p>① 与 REVIEW 互斥：两道门禁挂在同一个产出物上会打架（谁先放行？驳回算谁的？），
+     * 所以直接拒。
+     * <p>② 必须有 tenant_uuid：审批作业要在没有请求上下文的后台线程里调 DecisionOps，
+     * 而 DecisionOps 只认真 UUID。缺了就永远提不上去 —— fail-closed 优于跑一半才卡住。
+     */
+    private void validateApprovalGate(TaskDefinition task) {
+        if (!Boolean.TRUE.equals(task.getRequiresApproval())) return;
+        if ("REVIEW".equalsIgnoreCase(task.getTaskType())) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR,
+                    "REVIEW 任务与审批门禁互斥：一个产出物只能有一道门禁");
+        }
+        if (task.getTenantUuid() == null || task.getTenantUuid().isBlank()) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR,
+                    "审批门禁需要 tenant_uuid（当前令牌未带 tenant_uuid claim）");
+        }
     }
 
     private String tenant(UserPrincipal principal) {
@@ -275,7 +300,8 @@ public class TaskService {
                 .map(d -> new BusinessDeliverableDto(d.getId(), d.getType(), d.getName(), d.getVersion(), d.getStatus(), d.getQualityStatus(), d.getArtifactId(), d.getResourceUri()))
                 .toList();
         return new TaskDto(task.getId(), task.getName(), task.getGoal(), task.getTaskType(), task.getTriggerType(),
-                task.getTriggerSpec(), task.getScheduleTaskDefId(), task.getStatus(), task.getAgentId(), task.getCreatedAt(), task.getUpdatedAt(), runs, deliverables);
+                task.getTriggerSpec(), task.getScheduleTaskDefId(), task.getStatus(), task.getAgentId(), task.getCreatedAt(), task.getUpdatedAt(), runs, deliverables,
+                Boolean.TRUE.equals(task.getRequiresApproval()));
     }
 
     private void bindScheduleIfNeeded(TaskDefinition task, CreateTaskRequest request, String tenantId) {
@@ -315,7 +341,8 @@ public class TaskService {
     }
 
     private TaskRunDto toDto(TaskRun run) {
-        return new TaskRunDto(run.getId(), run.getTaskDefinitionId(), run.getStatus(), run.getTriggerSource(), run.getStartedAt(), run.getCompletedAt(), run.getErrorCode(), run.getErrorMessage(), run.getReviewedBy(), run.getReviewedAt(), run.getReviewReason());
+        return new TaskRunDto(run.getId(), run.getTaskDefinitionId(), run.getStatus(), run.getTriggerSource(), run.getStartedAt(), run.getCompletedAt(), run.getErrorCode(), run.getErrorMessage(), run.getReviewedBy(), run.getReviewedAt(), run.getReviewReason(),
+                run.getApprovalDecisionId(), run.getApprovalCaseId(), run.getApprovalSubmittedAt());
     }
 
     private TaskStepRunDto toDto(TaskStepRun step) {

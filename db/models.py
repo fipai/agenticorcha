@@ -365,6 +365,9 @@ class TokenUsage(Base):
     ``prompt_tokens`` / ``completion_tokens`` / ``cache_*`` 可以为 NULL：
     direct_llm 的 token 计数帧只带总量，拆分拿不到就留 NULL，
     不能写 0 —— 0 会被渲染成「没消耗 prompt token」这种不存在的结论。
+
+    ``tenant_uuid`` / ``is_mock`` / ``per_model`` 三列是 credit 阶段 0 加的
+    （2026-11-27）：用量计量口径见 08Contract 的 usage_conventions 段。
     """
 
     __tablename__ = "token_usage"
@@ -375,6 +378,10 @@ class TokenUsage(Base):
         ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
     )
     tenant_id: Mapped[str | None] = mapped_column(String(64), default=None, index=True)
+    # 跨产品统一租户键 —— Account 的 tenant_uuid（取自已验签 JWT 的 claim）。
+    # 与 tenant_id 并存：有的场景直填 uuid，有的场景只有本地 id 由采集侧换算，
+    # 两列互相不替代。拿不到就留 NULL，不猜：没有依据的键比空键更糟。
+    tenant_uuid: Mapped[str | None] = mapped_column(String(36), default=None, index=True)
     agent_name: Mapped[str | None] = mapped_column(String(64), default=None, index=True)
     provider: Mapped[str] = mapped_column(String(32), default="unknown", index=True)
     model: Mapped[str] = mapped_column(String(64), default="")
@@ -383,6 +390,15 @@ class TokenUsage(Base):
     total_tokens: Mapped[int] = mapped_column(Integer, default=0)
     cache_hit_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
     cache_miss_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # mock 流量标记。**可空**：加列之前写的历史行无从判断是不是 mock，
+    # 留 NULL 是「不知道」，填 0 是「断言不是 mock」。mock 照收照留痕，
+    # 阶段 1 算 credit 时不进账 —— 留痕和计费是两件事。
+    is_mock: Mapped[bool | None] = mapped_column(Boolean, default=None)
+    # 一次聊天内各模型的完整 token 分布（JSON 字符串）。
+    # 一行 = 一次 chat，多模型时 model 列只记最大的那个 —— 总量对、模型归属失真。
+    # 这一列存完整分布，阶段 1 按 model 精确计价时用。行语义不变（Console 的
+    # Token 页按 chat 聚合展示，改行数会动它的口径）。
+    per_model: Mapped[str | None] = mapped_column(Text, default=None)
     at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow, index=True)
 
 
@@ -623,3 +639,40 @@ class Channel(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime, default=_utcnow, onupdate=_utcnow
     )
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# 18. 判断留痕 (judgements)
+# ═══════════════════════════════════════════════════════════════════════
+
+
+class JudgementRecord(Base):
+    """判断留痕落库行 —— 对应契约层 schemas/judgement-record.schema.json。
+
+    **索引列是文档的投影，不是另存一份。** ``judgement`` 列是权威来源，
+    其余各列都等于文档里对应位置的值（x-fip-consistency 六条）。同一件事
+    记两遍必然分叉，分叉之后没人知道该信哪一份。
+
+    租户键：``tenant_id`` 是本地键（企业 id 的字符串形式），``tenant_uuid``
+    是跨产品键 —— 本产品换算不出 Account 的 tenant_uuid 时留 None，
+    **不猜**：没有依据的键比空键更糟。换算在 AuditHub 采集侧做。
+    """
+
+    __tablename__ = "judgements"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    tenant_id: Mapped[str | None] = mapped_column(String(128), default=None, index=True)
+    tenant_uuid: Mapped[str | None] = mapped_column(String(128), default=None, index=True)
+    produced_at: Mapped[datetime] = mapped_column(DateTime, index=True)
+    subject_type: Mapped[str] = mapped_column(String(100), index=True)
+    subject_id: Mapped[str] = mapped_column(String(128), index=True)
+    action_ref: Mapped[str | None] = mapped_column(String(128), default=None)
+    basis_method: Mapped[str] = mapped_column(String(16), index=True)
+    basis_rule_ref: Mapped[str | None] = mapped_column(String(200), default=None)
+    confidence_score: Mapped[float] = mapped_column(default=1.0)
+    simulation_is_mock: Mapped[int] = mapped_column(Integer, default=0)
+    judgement: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+
+
+Index("ix_judgements_subject", JudgementRecord.subject_type, JudgementRecord.subject_id)

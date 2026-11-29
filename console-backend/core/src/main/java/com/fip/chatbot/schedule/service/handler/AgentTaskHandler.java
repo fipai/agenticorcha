@@ -66,6 +66,10 @@ public class AgentTaskHandler {
 
     /** 面向新任务中心的结构化入口，最终完成由异步回复事件确认。 */
     public StructuredAgentExecutionResult executeStructured(StructuredAgentExecutionRequest request) {
+        if (request != null && StringUtils.isNotBlank(request.getSkipReason())) {
+            return StructuredAgentExecutionResult.builder().accepted(false)
+                    .errorCode("SKIPPED").errorMessage(request.getSkipReason()).build();
+        }
         if (request == null || StringUtils.isBlank(request.getTaskRunId())
                 || StringUtils.isBlank(request.getTaskName())
                 || StringUtils.isBlank(request.getAgentCode())) {

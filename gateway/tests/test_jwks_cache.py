@@ -8,6 +8,7 @@
 """
 
 import asyncio
+import os
 import sys
 import types
 from unittest import mock
@@ -19,6 +20,8 @@ FAKE_JWKS = {"keys": [{"kid": "k1", "kty": "RSA"}]}
 
 def _load_module():
     """只加载 unified_main 里与 JWKS 缓存相关的片段，避免拉起整个 app。"""
+    # 导入前必须先声明 AUTH_REQUIRED —— 模块导入期就会做这个检查。
+    os.environ.setdefault("AUTH_REQUIRED", "false")
     import gateway.unified_main as um  # noqa: F401
     return um
 

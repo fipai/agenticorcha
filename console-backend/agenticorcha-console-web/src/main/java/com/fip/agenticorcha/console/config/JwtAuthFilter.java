@@ -126,10 +126,18 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     "a valid user principal is required");
         }
 
-        List<String> scopes = jwt.getClaimAsStringList("product_scopes");
-        if (scopes == null || !scopes.contains(PRODUCT_SCOPE_REQUIRED)) {
-            throw new BizException(ErrorCode.AUTH_FORBIDDEN,
-                    "missing product scope: " + PRODUCT_SCOPE_REQUIRED);
+        // /api/v1/me 是用户读自己身份(topbar 用),不该被 product scope 卡住 ——
+        // 已登录但没 console 权限的用户也应该能看到自己的名字/退出。
+        // 其余业务 endpoint 仍然要求 product_scopes 含 'agenticorcha'。
+        // (DecisionOps / DataCognis / Gateway 都有这条豁免,Console 之前漏了:
+        //  生产实测无 agenticorcha 权限的账号打 /api/v1/me → 403,顶栏读不到名字。)
+        boolean isMeEndpoint = "/api/v1/me".equals(request.getRequestURI());
+        if (!isMeEndpoint) {
+            List<String> scopes = jwt.getClaimAsStringList("product_scopes");
+            if (scopes == null || !scopes.contains(PRODUCT_SCOPE_REQUIRED)) {
+                throw new BizException(ErrorCode.AUTH_FORBIDDEN,
+                        "missing product scope: " + PRODUCT_SCOPE_REQUIRED);
+            }
         }
 
         String tenantId = jwt.getClaimAsString("tenant_id");

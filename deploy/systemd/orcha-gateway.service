@@ -5,6 +5,10 @@ Documentation=https://github.com/fipai/agenticorcha
 # 所以 network 起来就行; 不强依赖 console.
 After=network-online.target
 Wants=network-online.target
+# 崩了要能自己爬起来, 但别热循环: 默认的 10s/5 限流会让「启动即失败」的服务
+# 5 次就永久死掉 (start request repeated too quickly), 没人再拉它.
+StartLimitIntervalSec=60
+StartLimitBurst=10
 
 [Service]
 Type=simple
@@ -15,12 +19,17 @@ Environment=PYTHONUNBUFFERED=1
 EnvironmentFile=/opt/orcha/runtime.env
 ExecStart=/opt/orcha/launch-orcha.sh
 ExecReload=/bin/kill -HUP $MAINPID
-ExecStop=/bin/kill -QUIT $MAINPID
-Restart=on-failure
+# 不用 ExecStop: `/bin/kill -QUIT $MAINPID` 在主进程已退出时 $MAINPID 为空,
+# kill 报错退出 1 → systemd 判成 Failed with result 'exit-code'.
+# 直接用 KillSignal 由 systemd 发给整个 cgroup.
+#
+# uvicorn 的优雅退出信号是 SIGTERM (会 drain 在途请求再退);
+# SIGQUIT 对它不是优雅信号 —— Python 默认动作是直接终止 + core dump.
+KillSignal=SIGTERM
+Restart=always
 RestartSec=5s
 TimeoutStartSec=120s
 TimeoutStopSec=30s
-KillSignal=SIGQUIT
 
 # 安全 hardening (与 console 对齐)
 NoNewPrivileges=true

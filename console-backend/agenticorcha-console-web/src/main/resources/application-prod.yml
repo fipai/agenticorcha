@@ -8,6 +8,11 @@ agenticorcha:
     # 未设时启动直接失败（${VAR:?msg} 占位符语义），避免空 token 静默放过写接口
     # dev profile 有 fallback (dev-internal-123)，prod 不允许
     api-token: ${AGENTICORCHA_FIP_API_TOKEN:?AGENTICORCHA_FIP_API_TOKEN is required in prod profile}
+  approval:
+    gate:
+      # 生产开启审批门禁作业：DecisionOps 的内部端点先上线，本作业再开始提交/回读。
+      # DecisionOps 还没就位时本作业只会记日志并下轮重试（幂等键固定，不会重复建）。
+      enabled: ${AGENTICORCHA_APPROVAL_GATE_ENABLED:true}
 
 spring:
   # ── Datasource + Hikari ──────────────────────────────────

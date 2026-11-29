@@ -15,5 +15,15 @@ public record CreateTaskRequest(
         String triggerSpec,
         String inputSpec,
         String executionPolicy,
-        @NotEmpty List<@Valid DeliverableSpecRequest> deliverableSpecs) {
+        @NotEmpty List<@Valid DeliverableSpecRequest> deliverableSpecs,
+        /** 产出物扣住：跑完后停在「待审批」，人批了才生效。与 taskType=REVIEW 互斥。 */
+        boolean requiresApproval) {
+
+    /** 兼容旧调用方（不带审批门禁）。 */
+    public CreateTaskRequest(String name, String goal, String taskType, String agentId,
+                             String triggerType, String triggerSpec, String inputSpec,
+                             String executionPolicy, List<DeliverableSpecRequest> deliverableSpecs) {
+        this(name, goal, taskType, agentId, triggerType, triggerSpec, inputSpec,
+                executionPolicy, deliverableSpecs, false);
+    }
 }

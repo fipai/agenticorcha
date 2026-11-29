@@ -54,6 +54,16 @@ public class AuditLog {
     @Column(name = "tenant_id", length = 64)
     private String tenantId;
 
+    /**
+     * Cross-product tenant key — the {@code tenant_uuid} JWT claim.
+     *
+     * <p>{@code tenantId} holds the slug (e.g. {@code "1"}), which means
+     * nothing outside this database. Cross-product audit aggregation needs
+     * the same identifier every other product uses.
+     */
+    @Column(name = "tenant_uuid", length = 64)
+    private String tenantUuid;
+
     /** JSON-serialized snapshot of the resource before the action. */
     @Column(name = "before_state", columnDefinition = "TEXT")
     private String beforeState;

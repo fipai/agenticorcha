@@ -26,6 +26,8 @@ sys.path.insert(0, str(ROOT))
 
 os.environ["DATABASE_URL"] = f"sqlite:///{tempfile.gettempdir()}/chat_persist_test_{uuid.uuid4().hex}.db"
 os.environ.setdefault("LOG_LEVEL", "warning")
+# 导入前必须先声明 AUTH_REQUIRED —— 模块导入期就会做这个检查。
+os.environ.setdefault("AUTH_REQUIRED", "false")
 
 from fastapi import FastAPI, Request
 from fastapi.testclient import TestClient

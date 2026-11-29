@@ -267,9 +267,12 @@ services:
       FIP_UNIFIED_BASE_URL: http://unified_gateway:9998
       # 与 unified_gateway 的 AGENTICORCHA_FIP_API_TOKEN 保持一致（默认 dev-internal-123）
       AGENTICORCHA_FIP_API_TOKEN: ${AGENTICORCHA_FIP_API_TOKEN:-dev-internal-123}
-      # dev compose 默认开 MOCK auth；生产部署时改为 CAS 并配 JWKS
+      # MOCK 必须是显式 opt-in（2026-11-11 修）：MOCK 下身份/角色全部来自客户端请求头
+      # （X-Mock-User，默认主体带 admin + platform_admin），漏配 = 任何能连到端口的人
+      # 都能自称管理员。要本地跑 MOCK 请在 .env 里设 AGENTICORCHA_AUTH_MOCK_ENABLED=true
+      # （.env.example 已有）。生产用 JWT：AGENTICORCHA_AUTH_MODE=JWT + mock.enabled=false。
       AGENTICORCHA_AUTH_MODE: ${AGENTICORCHA_AUTH_MODE:-MOCK}
-      AGENTICORCHA_AUTH_MOCK_ENABLED: ${AGENTICORCHA_AUTH_MOCK_ENABLED:-true}
+      AGENTICORCHA_AUTH_MOCK_ENABLED: ${AGENTICORCHA_AUTH_MOCK_ENABLED:-false}
       AGENTICORCHA_AUTH_MOCK_USER: ${AGENTICORCHA_AUTH_MOCK_USER:-dev_admin}
       # 覆盖 application-dev.yml 的 localhost PG → 容器内 postgres 服务
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/agenticorcha_console_dev

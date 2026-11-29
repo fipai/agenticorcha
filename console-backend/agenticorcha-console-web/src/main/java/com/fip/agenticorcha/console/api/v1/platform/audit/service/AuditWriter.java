@@ -52,6 +52,7 @@ public class AuditWriter {
             row.setResource(truncate(resource, MAX_RESOURCE_LEN));
             row.setResourceId(truncate(resourceId, MAX_RESOURCE_ID_LEN));
             row.setTenantId(principal != null ? principal.tenantId() : null);
+            row.setTenantUuid(principal != null ? principal.tenantUuid() : null);
             row.setIpAddress(truncate(ipAddress, 64));
             row.setUserAgent(truncate(userAgent, MAX_USER_AGENT_LEN));
             repo.save(row);

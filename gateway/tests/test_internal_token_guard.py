@@ -11,6 +11,8 @@
 3. 生产口径 + 空值 → 启动被拒
 4. 生产口径 + 短于 32 字符 → 启动被拒
 5. 生产口径 + 强随机值 → 放行
+6. **AUTH_REQUIRED 根本没声明 → 启动被拒**（2026-11-11 第 24 轮补）
+7. AUTH_REQUIRED 声明成不认识的值 → 启动被拒（同上）
 """
 
 import os
@@ -29,7 +31,7 @@ def _guard(um, auth_required: str, fip_token: str, admin_token: str) -> None:
         "AGENTICORCHA_INTERNAL_ADMIN_TOKEN": admin_token,
     }
     with mock.patch.dict(os.environ, env, clear=False):
-        um._assert_internal_token_strength()
+        um._assert_auth_config()
 
 
 def _expect_rejected(um, **kwargs) -> None:
@@ -40,7 +42,24 @@ def _expect_rejected(um, **kwargs) -> None:
     raise AssertionError(f"应该被拒绝但放行了: {kwargs}")
 
 
+def _expect_rejected_without_auth_required(um) -> None:
+    """AUTH_REQUIRED 压根没声明时必须拒绝 —— 漏配不等于「不鉴权」。"""
+    env = {
+        "AGENTICORCHA_FIP_API_TOKEN": STRONG,
+        "AGENTICORCHA_INTERNAL_ADMIN_TOKEN": STRONG,
+    }
+    with mock.patch.dict(os.environ, env, clear=False):
+        os.environ.pop("AUTH_REQUIRED", None)
+        try:
+            um._assert_auth_config()
+        except RuntimeError:
+            return
+    raise AssertionError("AUTH_REQUIRED 未声明时应该被拒绝但放行了")
+
+
 def main() -> None:
+    # 导入前必须先声明 AUTH_REQUIRED —— 模块导入期就会做这个检查。
+    os.environ.setdefault("AUTH_REQUIRED", "false")
     import gateway.unified_main as um
 
     # 1. dev 模式：弱口令是有意为之，放行
@@ -61,6 +80,11 @@ def main() -> None:
 
     # 5. 生产口径：强随机值放行
     _guard(um, "true", STRONG, STRONG)
+
+    # 6/7. AUTH_REQUIRED 缺失或不认识 ⇒ 拒绝（不允许默默降级）
+    _expect_rejected_without_auth_required(um)
+    _expect_rejected(um, auth_required="maybe", fip_token=STRONG, admin_token=STRONG)
+    _expect_rejected(um, auth_required="", fip_token=STRONG, admin_token=STRONG)
 
     print("internal token guard tests passed")
 

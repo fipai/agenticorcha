@@ -64,12 +64,12 @@ public class AuditExportService {
     private static final int FETCH_SIZE = 200;
     private static final String[] COLUMNS = {
             "id", "timestamp", "actor_id", "actor_name", "action", "outcome",
-            "resource", "resource_id", "tenant_id",
+            "resource", "resource_id", "tenant_id", "tenant_uuid",
             "ip_address", "user_agent"
     };
     private static final String SELECT_SQL =
             "SELECT id, timestamp, actor_id, actor_name, action, outcome, resource, "
-                    + "resource_id, tenant_id, ip_address, user_agent "
+                    + "resource_id, tenant_id, tenant_uuid, ip_address, user_agent "
                     + "FROM audit_logs ORDER BY timestamp DESC";
 
     /**
@@ -192,6 +192,8 @@ public class AuditExportService {
         sb.append(',');
         appendCsv(sb, rs.getString("tenant_id"));
         sb.append(',');
+        appendCsv(sb, rs.getString("tenant_uuid"));
+        sb.append(',');
         appendCsv(sb, rs.getString("ip_address"));
         sb.append(',');
         appendCsv(sb, rs.getString("user_agent"));
@@ -210,6 +212,7 @@ public class AuditExportService {
         values.add(jsonString(rs.getString("resource")));
         values.add(jsonString(rs.getString("resource_id")));
         values.add(jsonString(rs.getString("tenant_id")));
+        values.add(jsonString(rs.getString("tenant_uuid")));
         values.add(jsonString(rs.getString("ip_address")));
         values.add(jsonString(rs.getString("user_agent")));
         writer.write("{");

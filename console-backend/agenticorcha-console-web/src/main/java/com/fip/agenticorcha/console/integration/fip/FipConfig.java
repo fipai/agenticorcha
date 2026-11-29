@@ -44,19 +44,30 @@ public class FipConfig {
                 .build();
     }
 
+    /**
+     * direct-llm 专用通道。
+     *
+     * <p><b>超时单独给</b>：shared 的 3s connect / 5s read 是给 CRUD 用的，
+     * 而 direct-llm 是一次真实的模型生成 —— 生产实测单次 5.4 秒、125 帧，
+     * 5 秒的 read 会把正常的长回答砍成超时失败。connect 给 3s（够区分「服务没起来」）。
+     *
+     * <p><b>不挂 InternalTokenInterceptor</b>：direct-llm 是同机的 FastAPI，没有内部令牌鉴权；
+     * 而这个拦截器发的是 {@code X-Internal-Token}（共享密钥）与 slug 形态的
+     * {@code X-Tenant-Id}（direct-llm 不认）。把共享密钥发给一个用不上的服务，
+     * 只是平白扩大它的暴露面。请求在后台线程上发，SecurityContext 里本来也没有主体。
+     */
     @Bean(name = "fipDirectLlmRestTemplate")
     public RestTemplate fipDirectLlmRestTemplate(
             RestTemplateBuilder builder,
-            @Value("${agenticorcha.fip.connect-timeout-ms}") int connectTimeoutMs,
-            @Value("${agenticorcha.fip.read-timeout-ms}") int readTimeoutMs,
+            @Value("${agenticorcha.fip.directllm-connect-timeout-ms:3000}") int connectTimeoutMs,
+            @Value("${agenticorcha.fip.directllm-read-timeout-ms:180000}") int readTimeoutMs,
             @Value("${agenticorcha.fip.directllm-base-url}") String baseUrl,
-            TraceIdInterceptor traceIdInterceptor,
-            InternalTokenInterceptor internalTokenInterceptor) {
+            TraceIdInterceptor traceIdInterceptor) {
         return builder
                 .rootUri(baseUrl)
                 .connectTimeout(Duration.ofMillis(connectTimeoutMs))
                 .readTimeout(Duration.ofMillis(readTimeoutMs))
-                .additionalInterceptors(traceIdInterceptor, internalTokenInterceptor)
+                .additionalInterceptors(traceIdInterceptor)
                 .build();
     }
 

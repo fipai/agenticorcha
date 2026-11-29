@@ -19,6 +19,7 @@ public record AuditLogDto(
         String resource,
         String resourceId,
         String tenantId,
+        String tenantUuid,
         Map<String, Object> before,
         Map<String, Object> after,
         String ipAddress,

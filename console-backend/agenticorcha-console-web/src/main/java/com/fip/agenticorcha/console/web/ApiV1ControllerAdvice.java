@@ -37,7 +37,10 @@ public class ApiV1ControllerAdvice {
     @ExceptionHandler(BizException.class)
     public ResponseEntity<ErrorResponse> handleBiz(BizException e, HttpServletRequest req) {
         ErrorCode code = e.getCode();
-        return ResponseEntity.status(code.getHttpStatus()).body(ErrorResponse.of(req, code));
+        // 只有显式标记为面向用户的异常才把 detail 透出去；其余一律用错误码的
+        // 默认文案 —— detail 里可能有上游异常原文，透出去就是泄露。
+        String message = e.isUserFacing() ? e.getDetail() : null;
+        return ResponseEntity.status(code.getHttpStatus()).body(ErrorResponse.of(req, code, message));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

@@ -167,4 +167,38 @@ class ApiV1ControllerAdviceTest {
         assertThat(resp.getBody().errorCode()).isEqualTo("FIP_UNREACHABLE");
         assertThat(resp.getBody().errorMessage()).isEqualTo("fip_platform unreachable");
     }
+
+    /**
+     * 标了 userFacing 的异常，detail 要原样回给人 ——
+     * 「审批门禁请到审批中心处理」这种文案，用户看不到就等于没写。
+     */
+    @Test
+    void userFacingBizExceptionPutsItsMessageOnTheWire() {
+        BizException ex = BizException.userFacing(ErrorCode.RESOURCE_CONFLICT,
+                "该任务启用了审批门禁，决策由系统自动提交，请到审批中心处理");
+
+        ResponseEntity<ErrorResponse> resp = advice.handleBiz(ex, request);
+
+        assertThat(resp.getStatusCode().value()).isEqualTo(409);
+        assertThat(resp.getBody().errorCode()).isEqualTo("RESOURCE_CONFLICT");
+        assertThat(resp.getBody().errorMessage()).isEqualTo("该任务启用了审批门禁，决策由系统自动提交，请到审批中心处理");
+    }
+
+    /**
+     * 没标 userFacing 的异常，detail 不许出网。
+     *
+     * <p>{@code FipFallbacks} 会把上游异常的原文当 detail 传进来，
+     * 那边可能是内网地址、密钥片段或者别人的报文 —— 漏出去就是信息泄露。
+     */
+    @Test
+    void ordinaryBizExceptionKeepsGenericMessageSoUpstreamDetailDoesNotLeak() {
+        BizException ex = new BizException(ErrorCode.FIP_UNREACHABLE,
+                "connect to http://10.0.0.7:8090 failed, token=sk-live-abc123");
+
+        ResponseEntity<ErrorResponse> resp = advice.handleBiz(ex, request);
+
+        assertThat(resp.getBody().errorMessage()).isEqualTo("fip_platform unreachable");
+        assertThat(resp.getBody().errorMessage()).doesNotContain("sk-live-abc123");
+        assertThat(resp.getBody().errorMessage()).doesNotContain("10.0.0.7");
+    }
 }

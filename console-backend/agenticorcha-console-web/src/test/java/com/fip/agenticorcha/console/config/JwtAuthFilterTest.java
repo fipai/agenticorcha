@@ -139,6 +139,23 @@ class JwtAuthFilterTest {
     }
 
     @Test
+    @DisplayName("§6 /api/v1/me without agenticorcha scope → allowed (读自己身份不该被产品权限卡住)")
+    void meEndpointExemptFromProductScope() throws Exception {
+        Jwt jwt = baseJwt(c -> c.claim("product_scopes", List.of("datacognis")));
+        filter = filterWith(c -> jwt, AuthMode.JWT);
+
+        MockHttpServletRequest req = new MockHttpServletRequest("GET", "/api/v1/me");
+        req.addHeader("Authorization", "Bearer tok");
+        req.addHeader("X-Tenant-Id", "t-1");
+        MockHttpServletResponse resp = new MockHttpServletResponse();
+        filter.doFilter(req, resp, chain);
+
+        assertThat(resp.getStatus()).isEqualTo(200);
+        assertThat(chain.invoked).isTrue();
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNotNull();
+    }
+
+    @Test
     @DisplayName("§6 tenant_id == null → 403 AUTH_FORBIDDEN")
     void nullTenantIdRejected() throws Exception {
         Jwt jwt = baseJwt(c -> c.claim("tenant_id", null));
@@ -319,7 +336,6 @@ class JwtAuthFilterTest {
         String raw = switch (mode) {
             case JWT -> "JWT";
             case MOCK -> "MOCK";
-            case CAS -> "CAS";
         };
         return new JwtAuthFilter(decoder, new AuthModeResolver(raw));
     }

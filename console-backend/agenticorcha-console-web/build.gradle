@@ -84,6 +84,15 @@ tasks.named('test') {
     if (skipDockerTests != null) {
         systemProperty 'skip.docker.tests', skipDockerTests
     }
+    // 认证模式的「显式声明」在这里补上（2026-11-11 修）。
+    // 测试走 dev profile（application.yml 的 spring.profiles.active 默认值），
+    // 而 dev profile 的 mock.enabled 现在默认 false —— 那是故意的：
+    // 「落进 dev profile」本身不构成「MOCK 是有意的」。
+    // 所以测试进程必须显式声明它要 MOCK，否则 AuthModeGuard 会拒绝启动、
+    // 所有 @SpringBootTest 上下文都起不来。
+    // 外部已显式设置时以外部为准（便于测 JWT 模式）。
+    environment 'AGENTICORCHA_AUTH_MOCK_ENABLED',
+            (System.getenv('AGENTICORCHA_AUTH_MOCK_ENABLED') ?: 'true')
 }
 
 // 独立打包为可执行 jar（不是 library）

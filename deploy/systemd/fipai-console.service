@@ -9,6 +9,11 @@ Documentation=https://github.com/fipai/agenticorcha
 Wants=network-online.target orcha-gateway.service
 After=network-online.target
 
+# 崩了要能自己爬起来, 但别热循环: 默认的 10s/5 限流会让「启动即失败」的服务
+# 5 次就永久死掉 (start request repeated too quickly), 没人再拉它.
+StartLimitIntervalSec=60
+StartLimitBurst=10
+
 [Service]
 Type=simple
 User=wangsheng
@@ -18,12 +23,20 @@ EnvironmentFile=/opt/console/runtime.env
 Environment=PYTHONUNBUFFERED=1
 Environment=JAVA_HOME=/usr/lib/jvm/java-21-openjdk
 ExecStart=/usr/lib/jvm/java-21-openjdk/bin/java -Xms256m -Xmx512m -Dspring.profiles.active=prod -Dserver.port=8088 -jar /opt/console/agenticorcha-console-web.jar
-ExecStop=/bin/kill -QUIT $MAINPID
-Restart=on-failure
+Restart=always
 RestartSec=5s
 TimeoutStartSec=120s
 TimeoutStopSec=30s
-KillSignal=SIGQUIT
+# 不用 ExecStop: `/bin/kill -QUIT $MAINPID` 在主进程已退出时 $MAINPID 为空,
+# kill 报错退出 1 → systemd 判成 Failed with result 'exit-code'.
+# 直接用 KillSignal 由 systemd 发给整个 cgroup.
+#
+# JVM 的优雅退出信号是 SIGTERM (走 shutdown hook → Spring 优雅关停 → Hikari 关池);
+# SIGQUIT 对 JVM 只是 dump 线程栈, 进程不会退, 只能等 TimeoutStopSec 耗尽再 SIGKILL.
+KillSignal=SIGTERM
+# JVM 收到 SIGTERM 退出码是 143 (128+15), 不声明的话 systemd 记成 Result=exit-code,
+# 停个服务就把 unit 留在 failed 状态.
+SuccessExitStatus=143 SIGTERM
 UMask=0027
 LimitNOFILE=65536
 
