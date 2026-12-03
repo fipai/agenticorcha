@@ -11,7 +11,7 @@ from unittest.mock import patch
 import httpx
 from starlette.requests import Request
 
-from gateway_proxy import (
+from gateway.front_proxy import (
     DockerComposeRestarter,
     FrontGateway,
     INTERNAL_ADMIN_TOKEN_ENV,

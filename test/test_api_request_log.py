@@ -9,7 +9,8 @@ from pathlib import Path
 
 import httpx
 
-from api_request_log import (
+from gateway.api_request_log import (
+    _log_httpx_response,
     api_request_log_context,
     format_api_request_record,
     reset_api_request_counter,
@@ -46,8 +47,6 @@ class TestApiRequestLog(unittest.TestCase):
                     content=b'{"model":"x","messages":[]}',
                 )
                 response = httpx.Response(200, request=request)
-                from api_request_log import _log_httpx_response
-
                 _log_httpx_response(response)
 
             lines = path.read_text(encoding="utf-8").strip().splitlines()

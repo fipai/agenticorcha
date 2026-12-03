@@ -10,7 +10,7 @@ from unittest.mock import patch
 import httpx
 from starlette.requests import Request
 
-from gateway_proxy import (
+from gateway.front_proxy import (
     DockerComposeRestarter,
     FrontGateway,
     GATEWAY_MAX_WAIT_SECONDS_ENV,

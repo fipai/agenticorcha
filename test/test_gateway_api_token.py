@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from agent_gateway import API_TOKEN_ENV, WEB_PASSWORD_ENV, WEB_USERNAME_ENV, create_app
 from model_config import load_models
-from user_registry import load_users
+from agent.user_registry import load_users
 from langgraph.checkpoint.memory import MemorySaver
 
 

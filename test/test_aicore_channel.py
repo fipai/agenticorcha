@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from aicore_channel import (
+from agent.aicore_channel import (
     AICORE_REQUEST_TYPE,
     AicoreChatOpenAI,
     aicore_request_scope,
@@ -13,10 +13,10 @@ from aicore_channel import (
     get_aicore_context,
     partner_aicore_model_id,
 )
-from agent_stream import _extract_reasoning_from_chunk
-from model_config import ModelConfig
+from agent.agent_stream import _extract_reasoning_from_chunk
+from agent.model_config import ModelConfig
 from langchain_core.messages import AIMessageChunk
-from local_model import create_chat_model_from_config
+from agent.local_model import create_chat_model_from_config
 
 
 class TestAicoreChannel(unittest.TestCase):

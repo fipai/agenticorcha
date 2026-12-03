@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import httpx
 
-from gateway_proxy import (
+from gateway.front_proxy import (
     AGENT_DRAIN_TIMEOUT_SECONDS_ENV,
     AGENT_HEALTH_TIMEOUT_SECONDS_ENV,
     DockerComposeRestarter,

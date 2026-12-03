@@ -29,7 +29,7 @@ from file_deploy import (
 from local_command_sandbox import ExecuteResponse
 from agent_gateway import create_app, _resolve_file_deploy_sandbox
 from model_config import load_models
-from user_registry import load_users
+from agent.user_registry import load_users
 from langgraph.checkpoint.memory import MemorySaver
 
 

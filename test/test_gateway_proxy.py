@@ -7,7 +7,7 @@ import unittest
 
 import httpx
 
-from gateway_proxy import (
+from gateway.front_proxy import (
     BufferedRequest,
     DockerComposeRestarter,
     FrontGateway,

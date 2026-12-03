@@ -14,7 +14,7 @@ from typing_extensions import TypedDict
 
 from agent_gateway import create_app, chat_thread_id
 from model_config import load_models
-from user_registry import load_users
+from agent.user_registry import load_users
 from session_history import (
     InvalidBranchIndexError,
     build_branch_points,

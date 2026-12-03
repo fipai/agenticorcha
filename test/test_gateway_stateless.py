@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import os
 import unittest
+import unittest.mock
 
 from agent_gateway import create_app
 from model_config import load_models
 from langgraph.checkpoint.memory import MemorySaver
+
+ADMIN_TOKEN = "test-internal-admin-token"
 
 
 class TestGatewayStateless(unittest.TestCase):
@@ -66,12 +70,19 @@ class TestGatewayStateless(unittest.TestCase):
         except ImportError:
             self.skipTest("fastapi not installed")
 
-        with unittest.mock.patch(
-            "agent_gateway.try_load_users",
-            return_value=None,
+        with unittest.mock.patch.dict(
+            os.environ,
+            {"AGENTICORCHA_INTERNAL_ADMIN_TOKEN": ADMIN_TOKEN},
         ):
-            with TestClient(self.app) as client:
-                response = client.post("/api/admin/reload-config")
+            with unittest.mock.patch(
+                "agent_gateway.try_load_users",
+                return_value=None,
+            ):
+                with TestClient(self.app) as client:
+                    response = client.post(
+                        "/api/admin/reload-config",
+                        headers={"Authorization": f"Bearer {ADMIN_TOKEN}"},
+                    )
         self.assertEqual(response.status_code, 200)
         data = response.json()
         self.assertTrue(data.get("stateless_users"))

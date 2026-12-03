@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import os
 import unittest
+import unittest.mock
 
 from agent_gateway import create_app, chat_thread_id
 from model_config import ModelConfig, load_models
-from user_registry import load_users
+from agent.user_registry import load_users
 from langgraph.checkpoint.memory import MemorySaver
+
+ADMIN_TOKEN = "test-internal-admin-token"
 
 
 class TestDemoGatewayUsers(unittest.TestCase):
@@ -108,8 +112,15 @@ class TestDemoGatewayUsers(unittest.TestCase):
         except ImportError:
             self.skipTest("fastapi not installed")
 
-        with TestClient(self.app) as client:
-            response = client.post("/api/admin/reload-config")
+        with unittest.mock.patch.dict(
+            os.environ,
+            {"AGENTICORCHA_INTERNAL_ADMIN_TOKEN": ADMIN_TOKEN},
+        ):
+            with TestClient(self.app) as client:
+                response = client.post(
+                    "/api/admin/reload-config",
+                    headers={"Authorization": f"Bearer {ADMIN_TOKEN}"},
+                )
         self.assertEqual(response.status_code, 200)
         data = response.json()
         self.assertIn("users", data)

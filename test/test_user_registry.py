@@ -8,12 +8,12 @@ import unittest
 import unittest.mock
 from pathlib import Path
 
-from user_registry import GatewayUser, get_user, load_users, resolve_user_registry, try_load_users
+from agent.user_registry import GatewayUser, get_user, load_users, resolve_user_registry, try_load_users
 
 
 class TestGatewayUsers(unittest.TestCase):
     def test_load_default_config(self) -> None:
-        from user_registry import DEFAULT_USERS_PATH
+        from agent.user_registry import DEFAULT_USERS_PATH
 
         if not DEFAULT_USERS_PATH.is_file():
             self.skipTest("config/users.json not present")
@@ -33,7 +33,7 @@ class TestGatewayUsers(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             missing = Path(tmp) / "users.json"
             with unittest.mock.patch(
-                "user_registry.DEFAULT_USERS_PATH",
+                "agent.user_registry.DEFAULT_USERS_PATH",
                 missing,
             ):
                 registry, stateless = resolve_user_registry()
@@ -41,7 +41,7 @@ class TestGatewayUsers(unittest.TestCase):
             self.assertTrue(stateless)
 
     def test_get_user_unknown_raises(self) -> None:
-        from user_registry import DEFAULT_USERS_PATH
+        from agent.user_registry import DEFAULT_USERS_PATH
 
         if not DEFAULT_USERS_PATH.is_file():
             self.skipTest("config/users.json not present")
