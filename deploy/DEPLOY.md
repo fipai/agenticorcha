@@ -113,6 +113,24 @@ sudo bash /opt/orcha/deploy/release-rollback.sh 2026-09-28-1
 
 ---
 
+## 运行环境与鉴权配置
+
+| 变量 | 放哪 | 值 | 说明 |
+|---|---|---|---|
+| `AGENTICORCHA_RUNTIME_ENV` | systemd unit（写死）或 `runtime.env` | `prod` | 运行环境判定。**不靠命令行参数** —— 生产启动命令是 `python -m uvicorn ...`，`argv[1] == '-m'`，只认 argv 会永远回落 dev。 |
+| `AUTH_REQUIRED` | `runtime.env` | `true` | 必须**显式声明**。缺失/非法 → 服务拒绝启动（端口从未打开）。`prod` 口径下为 false → 拒绝启动。 |
+| `AGENTICORCHA_FIP_API_TOKEN` | `secrets.env`（sops） | `openssl rand -hex 32` | 内部共享令牌。unified gateway 的写接口、direct_llm 的 `/fast_direct_llm`、Console 的写接口，三方共用这一把。仓库里公开过的弱口令在 `prod` 口径下会拒绝启动。 |
+
+**dotenv 语义**：`override=False` —— OS 环境变量（runtime.env + secrets.env）优先，
+env 文件只填补缺失的键。生产配置以 runtime.env / secrets.env 为准。
+
+**direct_llm 的聊天入口不对外**：nginx 只放行 `/direct-llm/health`，
+`/direct-llm/fast_direct_llm` 明确 404 —— 那个端点要求 `X-Internal-Token`，
+浏览器拿不到共享密钥。真正的调用方是 unified gateway（代理时注入令牌）
+和 Console（Java 侧带令牌），都走 `127.0.0.1:7998`。
+
+---
+
 ## ECS 首次配置（一次性）
 
 ```bash

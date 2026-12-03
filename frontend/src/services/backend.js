@@ -10,8 +10,8 @@ const DEV_FALLBACK = Boolean(ENV.DEV)
 
 const API_BASE = {
   UNIFIED: ENV.VITE_UNIFIED_URL || (DEV_FALLBACK ? 'http://localhost:9998' : ''),
-  // 生产环境 DirectLLM 由 nginx 的 /direct-llm/ 反代(→7998),前缀必须带上;
-  // 本地直连 7998。
+  // 只用于健康检查。聊天入口 /direct-llm/fast_direct_llm 已收口:
+  // direct_llm 现在要求内部令牌,浏览器拿不到共享密钥,nginx 也不再对外代理它。
   DIRECTLLM: ENV.VITE_DIRECTLLM_URL || (DEV_FALLBACK ? 'http://localhost:7998' : '/direct-llm'),
   // 控制面(Console):走同源 /admin/api/。生产 nginx 把 /admin/api/ 反代到 Console,
   // dev 下 vite proxy 把同样的路径转给本机 8088 —— 两边同形,不存在环境差异。

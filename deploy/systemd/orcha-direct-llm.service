@@ -15,6 +15,11 @@ User=wangsheng
 Group=wangsheng
 WorkingDirectory=/opt/orcha
 Environment=PYTHONUNBUFFERED=1
+# 运行环境在这里写死，不靠命令行参数：启动命令是
+# `python -m uvicorn workflow.direct_llm.main:app`，argv[1] == '-m'，
+# 只认 argv[1] 的判定会永远回落 dev ⇒ 生产那份 .env 一直没生效。
+# runtime.env 在后面，仍可覆盖（要临时按 dev 起时改 runtime.env 即可）。
+Environment=AGENTICORCHA_RUNTIME_ENV=prod
 EnvironmentFile=/opt/orcha/runtime.env
 ExecStart=/opt/orcha/launch-direct-llm.sh
 ExecReload=/bin/kill -HUP $MAINPID

@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import cast
 
 # ── 第三方 ────────────────────────────────────────────────────────────────────────
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from jinja2 import Environment, FileSystemLoader
 from punq import Container, Scope
@@ -41,7 +41,9 @@ from starlette.responses import StreamingResponse
 from yaml import safe_load
 
 # ── 内部模块 ──────────────────────────────────────────────────────────────────────
+from shared.runtime_env import assert_auth_config, load_env_files, resolve_runtime_env
 from .api import KnowledgeRetriever, LangFlowClient
+from .auth import enforce_auth
 from .direct_llm import DirectLLM
 from .entity import ChatRequest, Chat, AgentData
 from .entity.env import Env
@@ -71,38 +73,35 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent  # 项目根目录
 
 
 # ═══════════════════════════════════════════════════════════════════════════════════
-# 0. 环境文件 — 根据命令行参数加载对应 .env
+# 0. 环境文件 — 按运行环境加载对应 .env
 # ═══════════════════════════════════════════════════════════════════════════════════
 
+#: 解析出来的运行环境（prod/dev）—— 启动自检用它判断「是不是生产口径」。
+_RUNTIME_ENV = 'dev'
+
+
 def _load_env_file() -> str:
-    """根据环境变量或命令行参数解析并加载对应的 .env 文件。
+    """解析运行环境并加载对应的 .env 文件，返回加载的文件名。
 
     映射关系：
       prod  →  .env      （生产环境）
       dev   →  .env.dev  （开发环境）
 
-    规则：
-      - DIRECTLLM_RUNTIME_ENV=prod/dev → 优先生效
-      - sys.argv[1] 传入 'prod' 或 'dev' → 加载对应文件
-      - 无参数（IDE 直接运行）          → 默认 .env.dev
+    规则（与统一网关同一份实现，见 shared/runtime_env.py）：
+      - AGENTICORCHA_RUNTIME_ENV=prod/dev → 权威来源（systemd unit 里写死）
+      - DIRECTLLM_RUNTIME_ENV=prod/dev   → 旧变量名，保留兼容
+      - sys.argv[1] 传入 'prod' 或 'dev' → 次选
+      - 无参数                          → 默认 .env.dev
+
+    以前只认 argv[1]，而生产启动命令是 `python -m uvicorn workflow.direct_llm.main:app`
+    （argv[1] == '-m'）⇒ 永远回落 .env.dev ⇒ 生产那份 .env 一直没生效。
     """
-    from dotenv import load_dotenv
+    global _RUNTIME_ENV
 
-    env_map = {
-        'prod': '.env',
-        'dev': '.env.dev',
-    }
-
-    env_arg = getenv('DIRECTLLM_RUNTIME_ENV', '').strip().lower()
-    if env_arg in env_map:
-        env_file = env_map[env_arg]
-    elif len(sys.argv) > 1 and sys.argv[1] in env_map:
-        env_file = env_map[sys.argv[1]]
-    else:
-        env_file = '.env.dev'
-
-    load_dotenv(BASE_DIR / env_file)
-    return env_file
+    resolved = resolve_runtime_env(sys.argv, legacy_env_var='DIRECTLLM_RUNTIME_ENV')
+    _RUNTIME_ENV = resolved
+    env_file_path = load_env_files(resolved, BASE_DIR)
+    return env_file_path.name
 
 
 # ═══════════════════════════════════════════════════════════════════════════════════
@@ -346,15 +345,16 @@ async def health_check():
     }
 
 
-@app.post('/fast_direct_llm', summary='流式应答通道')
+@app.post('/fast_direct_llm', summary='流式应答通道', dependencies=[Depends(enforce_auth)])
 async def fast_channel_v2(raw_request: Request):
     """核心业务路由：接收多轮对话请求，返回 SSE 流式响应。
 
     流程：
-      1. 解析原始 body（既支持完整 ChatRequest，也兼容简化的 ``{message: ...}``）
-      2. 兜底填充 ``env`` / ``agent_data`` / ``user_chats``，避免下游裸取字段时崩
-      3. 记录请求日志（含 conversation_id / env / agent_data / user_chats 数量）
-      4. 构造 StreamingResponse，设置 SSE 相关响应头
+      1. 校验内部令牌（AUTH_REQUIRED=true 时强制 X-Internal-Token）
+      2. 解析原始 body（既支持完整 ChatRequest，也兼容简化的 ``{message: ...}``）
+      3. 兜底填充 ``env`` / ``agent_data`` / ``user_chats``，避免下游裸取字段时崩
+      4. 记录请求日志（含 conversation_id / env / agent_data / user_chats 数量）
+      5. 构造 StreamingResponse，设置 SSE 相关响应头
     """
     channel = cast(DirectLLM, _container.resolve(DirectLLM))
 
@@ -437,7 +437,7 @@ def bootstrap() -> FastAPI:
     """
     一站式启动流水线：
 
-        logging → DI container → monitoring → lifecycle → routes
+        env → logging → 鉴权自检 → DI container → monitoring → lifecycle → routes
 
     返回配置完毕的 FastAPI 应用实例。
     """
@@ -450,11 +450,20 @@ def bootstrap() -> FastAPI:
     _logger = _setup_logging()
     _logger.info('已加载环境配置文件: %s', _env_file)
 
-    # Step 2: 依赖注入容器
+    # Step 2: 鉴权自检 —— 必须在建 DB 引擎之前、端口打开之前。
+    # 配置非法 ⇒ RuntimeError ⇒ 进程在模块导入期就退出 ⇒ 端口从未打开。
+    assert_auth_config(
+        runtime_env=_RUNTIME_ENV,
+        token_env_names=('AGENTICORCHA_FIP_API_TOKEN',),
+        service_label='direct_llm',
+        log=_logger,
+    )
+
+    # Step 3: 依赖注入容器
     _container = _build_container()
     _logger = cast(Logger, _container.resolve(Logger))   # 替换为容器托管的 logger
 
-    # Step 3: 可观测性
+    # Step 4: 可观测性
     _setup_monitoring(app, _logger)
 
     _logger.info('DirectLLM 初始化完成')

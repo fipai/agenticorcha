@@ -14,7 +14,6 @@ from logging import Logger, getLogger
 from pathlib import Path
 from typing import Any
 
-from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 import httpx
@@ -24,6 +23,13 @@ from starlette.responses import JSONResponse, Response, StreamingResponse
 from yaml import safe_load
 
 from shared.llm_util import LlmUtil
+from shared.runtime_env import (
+    assert_auth_config,
+    auth_required,
+    load_env_files,
+    parse_auth_required,
+    resolve_runtime_env,
+)
 from gateway.skill_handle import SkillDescriptionService
 from gateway.unified_gateway import UnifiedGateway, _principal_tenant
 from gateway.identity_claims import (
@@ -159,36 +165,11 @@ logger = _setup_logging()
 # ── 启动自检：暴露当前鉴权配置，便于 ops / docker logs 排查 ────────────────────
 # 写接口 + admin 代理始终由 _require_internal 强制 X-Internal-Token
 # AUTH_REQUIRED 仅控制读接口是否匿名通过；生产部署必须翻 true
-_AUTH_REQUIRED_TRUE = frozenset({"true", "1", "yes", "on"})
-_AUTH_REQUIRED_FALSE = frozenset({"false", "0", "no", "off"})
-
-
-def _parse_auth_required(raw: str | None) -> bool:
-    """把 AUTH_REQUIRED 解析成布尔值；**缺失 / 空 / 不认识的值一律报错**。
-
-    以前这里是 `os.getenv("AUTH_REQUIRED", "false")` —— 漏配就等于「不鉴权」，
-    读接口对全网匿名放行，而日志里只有一行 "AUTH_REQUIRED=False"，没人会去读。
-    配置漏掉是运维事故，默默降级是安全事故 —— 所以宁可起不来。
-    """
-    value = (raw or "").strip().lower()
-    if not value:
-        raise RuntimeError(
-            "AUTH_REQUIRED 未声明：必须显式写成 true（生产）或 false（本地开发）。"
-            "不声明就默认放行 = 读接口对全网匿名可访问。"
-        )
-    if value in _AUTH_REQUIRED_TRUE:
-        return True
-    if value in _AUTH_REQUIRED_FALSE:
-        return False
-    raise RuntimeError(
-        f"AUTH_REQUIRED 的值 {value!r} 不认识：只接受 true / false"
-        f"（也接受 1 / 0、yes / no、on / off）。"
-    )
-
-
-def _auth_required() -> bool:
-    """每次都重新读环境变量 —— 缓存会被 mock.patch.dict 之类的改值污染。"""
-    return _parse_auth_required(os.getenv("AUTH_REQUIRED"))
+#
+# 判定与自检的实现放在 shared/runtime_env.py —— unified gateway 与 direct_llm
+# 共用同一份口径，两边各写一份迟早会漂移（direct_llm 以前压根没有这套检查）。
+_parse_auth_required = parse_auth_required
+_auth_required = auth_required
 
 
 def _log_auth_state() -> None:
@@ -208,116 +189,57 @@ def _log_auth_state() -> None:
     )
 
 
-# 这些值进过仓库就不再是秘密 —— 公开源码里任何人都能对生产 gateway 写库。
-# dev-internal-123 真的在生产当过凭据，直到 2026-11-04 才轮换掉。
-_PUBLISHED_WEAK_INTERNAL_TOKENS = frozenset(
-    {
-        "dev-internal-123",
-        "change-me-internal",
-        "your-random-token",
-        "your-random-internal-token",
-    }
-)
-_MIN_INTERNAL_TOKEN_LENGTH = 32
+#: 解析出来的运行环境 —— _assert_auth_config 用它判断「是不是生产口径」。
+_RUNTIME_ENV = "dev"
 
 
 def _assert_auth_config() -> None:
-    """AUTH_REQUIRED=true 就是生产模式：内部写接口的凭据必须是强随机值。
+    """启动自检：鉴权配置不合法 ⇒ RuntimeError ⇒ 进程在模块导入期退出。
 
     与 Console 侧 ProdAuthGuard 同一口径 —— 宁可在启动时炸掉，
     也不要让一个可猜测的凭据静默守在写接口前面。
-
-    这里的第一个动作不是检查口令，而是**要求 AUTH_REQUIRED 被显式声明** ——
-    声明本身缺失/非法 ⇒ RuntimeError ⇒ 进程在模块导入期就退出，
-    端口从未打开。
     """
-    auth_required = _auth_required()  # 缺失 / 非法 ⇒ RuntimeError（fail-fast）
-    if not auth_required:
-        logger.warning(
-            "[startup] AUTH_REQUIRED=false —— 这是**开发口径**：读接口对全网匿名放行，"
-            "内部写接口的凭据强度也不做检查。生产部署必须是 true。"
-        )
-        return  # dev 模式：dev-internal-123 是有意为之
-    for env_name in ("AGENTICORCHA_FIP_API_TOKEN", "AGENTICORCHA_INTERNAL_ADMIN_TOKEN"):
-        value = (os.getenv(env_name) or "").strip()
-        if not value:
-            raise RuntimeError(
-                f"{env_name} 未配置：生产模式不允许内部写接口用空凭据。"
-                f"生成方式: openssl rand -hex 32"
-            )
-        if value in _PUBLISHED_WEAK_INTERNAL_TOKENS:
-            raise RuntimeError(
-                f"{env_name} 是仓库里公开过的弱口令，生产上等于没有凭据。"
-                f"生成方式: openssl rand -hex 32"
-            )
-        if len(value) < _MIN_INTERNAL_TOKEN_LENGTH:
-            raise RuntimeError(
-                f"{env_name} 长度不足 {_MIN_INTERNAL_TOKEN_LENGTH} 字符。"
-                f"生成方式: openssl rand -hex 32"
-            )
+    assert_auth_config(
+        runtime_env=_RUNTIME_ENV,
+        token_env_names=("AGENTICORCHA_FIP_API_TOKEN", "AGENTICORCHA_INTERNAL_ADMIN_TOKEN"),
+        service_label="unified_gateway",
+        log=logger,
+    )
 
 
 def _resolve_runtime_env(argv: list[str]) -> str:
-    if len(argv) > 1 and argv[1] in {"prod", "dev"}:
-        return argv[1]
-    if len(argv) > 1:
-        logger.warning("Unsupported runtime environment %s, fallback to dev", argv[1])
-    return "dev"
+    """运行环境判定：AGENTICORCHA_RUNTIME_ENV 环境变量优先，argv[1] 次之。
+
+    以前这里只认 argv[1] ∈ {prod, dev}，而生产启动命令是
+    `python -m uvicorn gateway.unified_main:app`（argv[1] == '-m'）
+    ⇒ 永远回落 dev ⇒ 生产那份 .env 一直没生效。
+    """
+    return resolve_runtime_env(argv)
 
 
 def _load_runtime_env() -> str:
-    runtime_env = _resolve_runtime_env(sys.argv)
-    env_file_name = ".env" if runtime_env == "prod" else ".env.dev"
-    env_file_path = BASE_DIR / env_file_name
-    local_env_path = BASE_DIR / ".env.local"
-    prod_env_path = BASE_DIR / ".env"
+    global _RUNTIME_ENV
 
-    # dotenv 用的是 override=True —— 加载完 env 文件后的值才是真正生效的值。
-    # 这里先记住加载前的值，才能披露「AUTH_REQUIRED 到底来自哪」。
-    auth_required_before = os.getenv("AUTH_REQUIRED")
+    resolved = _resolve_runtime_env(sys.argv)
+    # override=False：OS 环境变量（生产的 runtime.env + secrets.env）优先，
+    # env 文件只填补缺失的键。以前用 override=True，一份过期的 .env 就能盖掉
+    # runtime.env 里的正确配置 —— 正好和「prod 判定要改对」一起修。
+    env_file_path = load_env_files(resolved, BASE_DIR)
+    _RUNTIME_ENV = resolved
 
-    if not env_file_path.exists():
-        logger.warning("Runtime env file not found: %s", env_file_path)
-    load_dotenv(env_file_path, override=True)
-
-    if local_env_path.exists():
-        load_dotenv(local_env_path, override=True)
-        logger.info("Loaded local secrets: %s", local_env_path)
-
-    auth_required_after = os.getenv("AUTH_REQUIRED")
-    if auth_required_before != auth_required_after:
-        logger.warning(
-            "AUTH_REQUIRED 在加载 env 文件后从 %r 变成 %r（dotenv override=True）—— "
-            "生效值以 env 文件为准，OS 环境变量里的值被覆盖了。",
-            auth_required_before,
-            auth_required_after,
-        )
-    elif auth_required_after is None:
+    if os.getenv("AUTH_REQUIRED") is None:
         logger.warning(
             "AUTH_REQUIRED 未在任何地方声明（OS 环境变量与 env 文件都没有）—— "
             "服务会以「鉴权配置非法」拒绝启动。"
         )
 
-    # 只披露、不修：把 prod/dev 判定改对会让 9 月 29 日那份旧 .env 真的被加载，
-    # 而 load_dotenv(override=True) 会用它**覆盖** runtime.env 里的正确配置 ——
-    # 修一半比不修更危险。要修就得连带把 override 语义一起改，属于另一件事。
-    if runtime_env != "prod" and prod_env_path.exists():
-        logger.warning(
-            "解析出的运行环境是 %r，但 %s 存在且**从未被加载** —— "
-            "_resolve_runtime_env() 只认 argv[1] ∈ {prod, dev}，"
-            "而生产启动命令是 `python -m uvicorn gateway.unified_main:app`（argv[1] == '-m'）"
-            "⇒ 回落 dev 分支 ⇒ 生产用的 .env 一直没生效。",
-            runtime_env,
-            prod_env_path,
-        )
-
     chatapi_base_url = os.getenv("CHATAPI_BASE_URL", "")
     api_key = os.getenv("CHATAPI_API_KEY", "")
-    logger.info("Runtime environment: %s", runtime_env)
+    logger.info("Runtime environment: %s", resolved)
     logger.info("Runtime env file: %s", env_file_path)
     logger.info("CHATAPI_BASE_URL: %s", chatapi_base_url)
     logger.info("CHATAPI_API_KEY configured: %s", bool(api_key and api_key.lower() != "null"))
-    return runtime_env
+    return resolved
 
 
 _load_runtime_env()

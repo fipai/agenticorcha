@@ -235,6 +235,11 @@ services:
     environment:
       # direct_llm 从 /work/.env.dev 加载配置（由 load_dotenv 读入）
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      # 内部令牌：/fast_direct_llm 要求 X-Internal-Token，比对这把共享密钥。
+      # 与 unified_gateway / Console 三方必须一致。
+      AGENTICORCHA_FIP_API_TOKEN: ${AGENTICORCHA_FIP_API_TOKEN:-dev-internal-123}
+      # 鉴权开关：dev 默认 false；生产部署必须翻 true（prod 口径下 false 会拒绝启动）。
+      AUTH_REQUIRED: ${AUTH_REQUIRED:-false}
     command:
       - .venv/bin/uvicorn
       - workflow.direct_llm.main:app

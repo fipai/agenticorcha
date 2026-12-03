@@ -33,6 +33,10 @@ import java.util.regex.Pattern;
  * <p>响应体按 {@code byte[]} 收再手工 UTF-8 解码：这条通道的 Content-Type
  * 在错误路径上没有 charset，而 {@code StringHttpMessageConverter} 默认按 ISO-8859-1 解，
  * 中文会变乱码。
+ *
+ * <p><b>内部令牌</b>：direct-llm 的这个端点要求 {@code X-Internal-Token}，
+ * 头由 {@link InternalTokenInterceptor} 挂在 {@code fipDirectLlmRestTemplate} 上注入 ——
+ * 客户端自己不拼这个头，密钥只走服务端到服务端。
  */
 @Component
 public class DirectLlmChatClient {

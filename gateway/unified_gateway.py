@@ -90,6 +90,15 @@ def _ensure_request_headers(headers: dict[str, str], body: bytes) -> dict[str, s
     return headers
 
 
+def _internal_token() -> str:
+    """内部共享令牌（与 Console / direct_llm 共用同一把）。
+
+    代理到 direct_llm 时由网关注入 —— 浏览器拿不到这把密钥，
+    所以聊天入口不能直接对外暴露。
+    """
+    return (os.getenv("AGENTICORCHA_FIP_API_TOKEN") or "").strip()
+
+
 def _forward_response_headers(headers: httpx.Headers) -> dict[str, str]:
     return {
         key: value
@@ -544,12 +553,25 @@ class UnifiedGateway:
             )
         return pool
 
-    async def _proxy_post(self, url: str, request: Request, body: bytes) -> StreamingResponse:
+    async def _proxy_post(
+        self,
+        url: str,
+        request: Request,
+        body: bytes,
+        internal_token: str = "",
+    ) -> StreamingResponse:
         if self._client is None:
             await self.startup()
         assert self._client is not None
 
         headers = _ensure_request_headers(_forward_request_headers(request.headers), body)
+        if internal_token:
+            # direct_llm 要求 X-Internal-Token。客户端带来的同名头一律丢掉 ——
+            # 网关注入的这一把才是服务端配置的那一把，不能让外部覆盖。
+            headers = {
+                k: v for k, v in headers.items() if k.lower() != "x-internal-token"
+            }
+            headers["X-Internal-Token"] = internal_token
         logger.info("Proxy POST %s body_bytes=%d", url, len(body))
         upstream_request = self._client.build_request(
             "POST",
@@ -651,6 +673,7 @@ class UnifiedGateway:
                 his_query_route_info={},
             )
 
+        internal_token = ""
         if route == "single_agent":
             if not self.single_agent_url:
                 raise HTTPException(status_code=503, detail="SINGLE_AGENT_URL is not configured")
@@ -659,8 +682,11 @@ class UnifiedGateway:
             if not self.direct_llm_url:
                 raise HTTPException(status_code=503, detail="DIRECTLLM_URL is not configured")
             url = _join_url(self.direct_llm_url, DIRECTLLM_CHAT_PATH)
+            # direct_llm 现在要求内部令牌 —— 浏览器拿不到这把共享密钥，
+            # 由网关注入（服务端到服务端，密钥不落到客户端手里）。
+            internal_token = _internal_token()
 
-        return await self._proxy_post(url, request, body)
+        return await self._proxy_post(url, request, body, internal_token=internal_token)
 
     @staticmethod
     def _user_chats_contents(payload: Any) -> list[str]:

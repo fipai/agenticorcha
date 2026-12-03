@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.jsonPath;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
@@ -30,15 +31,37 @@ class DirectLlmChatClientTest {
 
     private static final String START = "{\"type\":\"start\",\"feedback_id\":\"c1#q1\",\"question_id\":\"q1\",\"conversation_id\":\"c1\"}";
 
+    /** direct-llm 现在要求内部令牌 —— 请求必须带上它。 */
+    private static final String INTERNAL_TOKEN = "0123456789abcdef0123456789abcdef";
+
     private RestTemplate rest;
     private MockRestServiceServer server;
     private DirectLlmChatClient client;
 
     @BeforeEach
     void setUp() {
-        rest = new RestTemplateBuilder().rootUri("http://localhost:7998").build();
+        InternalTokenInterceptor tokenInterceptor =
+                new InternalTokenInterceptor(new FipInternalTokenProvider(INTERNAL_TOKEN));
+        rest = new RestTemplateBuilder()
+                .rootUri("http://localhost:7998")
+                .additionalInterceptors(tokenInterceptor)
+                .build();
         server = MockRestServiceServer.createServer(rest);
         client = new DirectLlmChatClient(rest, new ObjectMapper());
+    }
+
+    @Test
+    void sendsInternalTokenHeader() {
+        server.expect(requestTo("http://localhost:7998/fast_direct_llm"))
+                .andExpect(header(InternalTokenInterceptor.HEADER_INTERNAL_TOKEN, INTERNAL_TOKEN))
+                .andRespond(withSuccess(frames(
+                        START,
+                        "{\"type\":\"generating\",\"content\":\"ok\"}",
+                        "{\"type\":\"end\",\"token_total\":{\"deepseek-chat\":1}}"),
+                        MediaType.TEXT_EVENT_STREAM));
+
+        client.chat(request());
+        server.verify();
     }
 
     private DirectLlmChatRequest request() {

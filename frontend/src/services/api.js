@@ -168,33 +168,12 @@ export function chatWithUnified(conversationId, message, env = {}, options = {})
 }
 
 /**
- * DirectLLM 数字人对话
+ * 数字人对话走 unified gateway（chatWithUnified）。
+ *
+ * 以前这里还有个 chatWithDirectLLM，直连 /direct-llm/fast_direct_llm ——
+ * 那条路径已经收口：direct_llm 现在要求内部令牌，浏览器拿不到共享密钥，
+ * nginx 也不再对外代理聊天入口。数字人对话请用 chatWithUnified。
  */
-export function chatWithDirectLLM(conversationId, message, env = {}, options = {}) {
-  const payload = {
-    conversation_id: conversationId,
-    feedback_id: `feedback-${Date.now()}`,
-    agent_data: {
-      role_name: options.roleName || '数字人助手',
-      role_settings: options.roleSettings || '你是一个专业的农业助手',
-      llm_name: options.llmName || 'deepseek-v4',
-      temperature: options.temperature || '0.7',
-    },
-    env: {
-      user_id: env.userId || env.user_id || 0,
-      enterprise_id: env.enterpriseId || env.enterprise_id || 0,
-      group_id: env.groupId || env.group_id || 0,
-      device_id: env.deviceId || '0',
-    },
-    user_chats: [{ role: 'user', content: message, dataset_token: '' }],
-    knowledge_base: [],
-    zsk_knowledge: { knowledge_base_ids: [], knowledge_ids: [] },
-    langflow: [],
-    knowledge_base_type: 2,
-  }
-
-  return streamSSE(`${API_BASE.DIRECTLLM}/fast_direct_llm`, payload, options)
-}
 
 /**
  * 健康检查

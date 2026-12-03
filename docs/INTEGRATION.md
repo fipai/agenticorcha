@@ -210,11 +210,14 @@ data: {"type": "end", "time": 1234567890, "token_total": {"deepseek-v4-flash": 1
 
 **端口**：7998
 **用途**：数字人对话、RAG 检索、图表生成
-**认证**：无
+**认证**：内部令牌 `X-Internal-Token` —— `AUTH_REQUIRED=true` 时强制，比对
+`AGENTICORCHA_FIP_API_TOKEN`（与 unified gateway / Console 共用同一把共享密钥）。
+浏览器拿不到这把密钥，所以 nginx 只放行 `/direct-llm/health`，聊天入口不对外暴露。
 
 ```bash
 POST http://localhost:7998/fast_direct_llm
 Content-Type: application/json
+X-Internal-Token: <AGENTICORCHA_FIP_API_TOKEN>
 ```
 
 **请求体**：
@@ -394,7 +397,7 @@ origins = [
 | Front Proxy `/api/chat` | `Authorization: Bearer <token>` |
 | Front Proxy `/api/partner/chat` | `Authorization: Bearer <token>` |
 | Unified Gateway `/api/v1/chat` | 无 |
-| DirectLLM `/fast_direct_llm` | 无 |
+| DirectLLM `/fast_direct_llm` | `X-Internal-Token`（`AUTH_REQUIRED=true` 时强制） |
 
 ### 5.2 Docker 环境变量
 
@@ -435,7 +438,7 @@ gateway:
 
 交给 Unified Gateway 自动路由，或直接调用对应服务：
 - 强制走 skill：请求中带 `at_general_skill_info.name`
-- 强制走 workflow：调用 DirectLLM 直接
+- 强制走 workflow：调用 DirectLLM 直接（需带 `X-Internal-Token`；浏览器走不了这条路）
 
 ---
 

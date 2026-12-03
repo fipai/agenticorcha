@@ -69,10 +69,10 @@
 
 ### 2.3 DirectLLM（`/fast_direct_llm`，FastAPI :7998）
 
-| 方法 | 路径 | 用途 | AgenticOrchaConsole 是否调用 |
-|---|---|---|---|
-| GET | `/health` | 健康检查 | ✅ |
-| POST | `/fast_direct_llm` | 流式应答（fallback 路径）| ❌ 用户侧；仅监控 |
+| 方法 | 路径 | 用途 | 认证 | AgenticOrchaConsole 是否调用 |
+|---|---|---|---|---|
+| GET | `/health` | 健康检查 | 无 | ✅ |
+| POST | `/fast_direct_llm` | 流式应答（fallback 路径）| `X-Internal-Token`（`AUTH_REQUIRED=true` 时强制）| ❌ 用户侧；仅监控 |
 
 ---
 
