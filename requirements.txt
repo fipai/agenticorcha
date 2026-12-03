@@ -41,7 +41,12 @@ langchain-openai>=0.2.0
 redis>=5.0.0
 
 # Deepagents
-# deepagents @ git+https://github.com/deepagents/deepagents.git
+# 必须钉版本：agent/tool_description_middleware.py 要从
+# deepagents.middleware.filesystem 导入 EXECUTION_SYSTEM_PROMPT 和
+# FILESYSTEM_SYSTEM_PROMPT，这两个名字在 0.7.0 起被改成内部实现，
+# 装最新版 ⇒ 那个模块 import 就炸 ⇒ 网关起不来。
+# 上限锁在 0.6.12（0.6.x 的最后一版，仍带这两个常量）。
+deepagents==0.6.12
 
 # LLM providers
 openai>=1.0.0
