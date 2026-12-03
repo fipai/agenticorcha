@@ -20,6 +20,10 @@ env/
 .env
 .env.*
 !.env.example
+# iCloud 冲突副本里的密钥：".env 2" / ".env 2.local"。
+# `.env.*` 匹配不到它们（".env" 后面是空格不是点），`git add -A` 会把明文密钥提交上去。
+.env 2
+.env 2.*
 
 # 真实模型配置 —— 含 api_key，绝不入库。仓里只有 models.json.example。
 config/models.json
@@ -79,7 +83,24 @@ docker/postgres/pgdata/
 ### iCloud 冲突副本 ###
 # iCloud 同步会在仓库里生成 "Foo 2.java" / "Foo 2.class" 这类副本，
 # 它们进 javac 会导致「类重复」编译失败，污染 git 状态。
-* [0-9].*
+#
+# 按扩展名逐个列出，而不是笼统的 "* [0-9].*" —— 后者会把"第 2 章.md"这类正常
+# 文档名一起吞掉，`git add .` 静默跳过，文件永远进不了版本库，比误提交更难发现。
+* [0-9].java
+* [0-9].class
+* [0-9].yml
+* [0-9].yaml
+* [0-9].xml
+* [0-9].properties
+* [0-9].json
+* [0-9].sql
+* [0-9].sh
+* [0-9].ts
+* [0-9].tsx
+* [0-9].js
+* [0-9].css
+* [0-9].vue
+* [0-9].py
 
 # WIP 目录（未编译的中间产物，不入库）
 console-backend/_wip-uncompiled/
