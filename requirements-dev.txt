@@ -1,4 +1,4 @@
--r requirements.txt
+-r requirements.lock
 
 # 测试依赖 —— 不进生产镜像，只给 pytest 用。
 pytest==8.3.3
