@@ -13,6 +13,17 @@ jobs:
       stack: python
       working-directory: '.'
       requirements: requirements-dev.txt
+      # ---- 列存在性实测闸门 --------------------------------------------
+      # 目录里写的列名必须在真实表上存在。schema 用**产品自己的 Alembic 迁移**
+      # 建出来 —— 手抄的 schema 迟早跟产品漂移，闸门就验的是空气。
+      # dev 默认 SQLite，实测就用 SQLite（生产切 PG，但列名一样）。
+      column-gate-store: 'sqlite:/opt/orcha/data/dev.db'
+      column-gate-kind: 'sqlite'
+      # 相对路径 —— 按 .column-gate/ 解析，跟建 schema 那步指着同一个文件。
+      column-gate-target: 'orcha.db'
+      column-gate-seed-command: >-
+        DATABASE_URL="sqlite:///$GATE_DIR/orcha.db"
+        python -m alembic -c db/alembic.ini upgrade head
       # --ignore 列表 = **隔离区**：这些文件引用的源码根本不在仓里，
       # 在任何机器上都必然失败，不是回归，隔离掉才不会淹没真正的红。
       #
@@ -84,3 +95,28 @@ jobs:
       contract-gate: false
       frontend-directory: console-frontend
       frontend-command: pnpm run build
+
+  console-backend-column-gate:
+    # console-backend 是 Gradle 工程，它的构建目前没有进 CI（嵌套在
+    # console-backend/.github/workflows/ 里的 workflow 不会被 GitHub 执行 ——
+    # 只有仓根的 .github/workflows/ 算）。这一 job 只跑**列存在性闸门**：
+    # 目录里 console 审计源写的列名必须在真实表上存在。
+    #
+    # schema 用 console-backend 自己的 Flyway 迁移建出来 —— 手抄的 schema
+    # 迟早跟产品漂移，闸门就验的是空气了。
+    uses: fipai/fip-contracts/.github/workflows/build-test.yml@main
+    with:
+      stack: contract
+      working-directory: 'console-backend/agenticorcha-console-web'
+      postgres: true
+      postgres-databases: agenticorcha_console
+      column-gate-store: 'rds:agenticorcha_console'
+      column-gate-kind: 'pg'
+      column-gate-target: 'postgresql://postgres:postgres@127.0.0.1:5432/agenticorcha_console'
+      # 客户端在 postgres 容器里 —— runner 镜像不一定带 psql，容器里一定带。
+      column-gate-client: 'docker exec -i ci-postgres psql'
+      column-gate-seed-command: >-
+        python3 "$GATE_CONTRACT/conformance/seed_store.py"
+        --stores "$GATE_DIR/stores.json"
+        --store "$GATE_STORE"
+        --sql-dir src/main/resources/db/migration
