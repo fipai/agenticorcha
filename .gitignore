@@ -21,6 +21,9 @@ env/
 .env.*
 !.env.example
 
+# 真实模型配置 —— 含 api_key，绝不入库。仓里只有 models.json.example。
+config/models.json
+
 # Logs
 logs/
 *.log

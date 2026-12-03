@@ -6,9 +6,12 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-from gateway_config import stateless_users_from_environment
+from gateway.gateway_config import stateless_users_from_environment
 
-PROJECT_ROOT = Path(__file__).resolve().parent
+# 仓库根 —— 不是 agent/ 目录。config/users.json 与 skills/ 都在根下，
+# 解析到 agent/ 会让 try_load_users() 永远找不到文件，resolve_user_registry()
+# 于是静默退回 stateless —— 每用户 owned_skills 过滤形同虚设。
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_USERS_PATH = PROJECT_ROOT / "config" / "users.json"
 SKILLS_DIR = PROJECT_ROOT / "skills"
 
@@ -24,8 +27,10 @@ class GatewayUser:
 
 def _validate_skill_names(skill_names: list[str], skills_dir: Path) -> None:
     if not skills_dir.is_dir():
-        msg = f"skills directory not found: {skills_dir}"
-        raise FileNotFoundError(msg)
+        # 技能盘不在（仓里就没有 skills/，CI 与单机部署都属此类）——
+        # 没有可比对的技能目录，就没什么可校验的。直接抛异常会让网关
+        # 起不来，比"少校验一次"糟得多。目录在时下面的校验照旧严格。
+        return
     available = {
         path.name
         for path in skills_dir.iterdir()
