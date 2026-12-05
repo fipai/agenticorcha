@@ -7,12 +7,16 @@ import com.fip.agenticorcha.console.api.v1.tasks.domain.TaskRun;
 import com.fip.agenticorcha.console.api.v1.tasks.domain.TaskStepRun;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.BusinessDeliverableContentDto;
 import com.fip.agenticorcha.console.api.v1.tasks.dto.BusinessDeliverableListItemDto;
+import com.fip.agenticorcha.console.api.v1.tasks.dto.CreateTaskRequest;
+import com.fip.agenticorcha.console.api.v1.tasks.dto.DeliverableSpecRequest;
+import com.fip.agenticorcha.console.api.v1.tasks.dto.TaskRunDto;
 import com.fip.agenticorcha.console.api.v1.tasks.repo.BusinessDeliverableRepository;
 import com.fip.agenticorcha.console.api.v1.tasks.repo.DeliverableSpecRepository;
 import com.fip.agenticorcha.console.api.v1.tasks.repo.TaskDefinitionRepository;
 import com.fip.agenticorcha.console.api.v1.tasks.repo.TaskRunRepository;
 import com.fip.agenticorcha.console.api.v1.tasks.repo.TaskStepRunRepository;
 import com.fip.agenticorcha.console.common.principal.UserPrincipal;
+import com.fip.agenticorcha.console.integration.fip.DecisionOpsClient;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -29,6 +33,7 @@ import org.springframework.data.domain.PageRequest;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 class TaskServiceReviewTest {
@@ -38,6 +43,7 @@ class TaskServiceReviewTest {
     @Mock DeliverableSpecRepository deliverableSpecRepository;
     @Mock BusinessDeliverableRepository deliverableRepository;
     @Mock TaskExecutionPort executionPort;
+    @Mock DecisionOpsClient decisionOpsClient;
     @Spy ObjectMapper objectMapper = new ObjectMapper();
     @InjectMocks TaskService service;
 
@@ -103,5 +109,44 @@ class TaskServiceReviewTest {
 
         assertEquals(1, result.total());
         assertEquals("销售日报", result.items().get(0).name());
+    }
+
+    @Test
+    void approvedIterationStartsDecisionOpsBeforeCreatingExecutionRun() {
+        UUID caseId = UUID.randomUUID();
+        UUID iterationId = UUID.randomUUID();
+        UUID taskId = UUID.randomUUID();
+        UUID runId = UUID.randomUUID();
+        UserPrincipal principal = new UserPrincipal(
+                "operator-1", "operator-1", "tenant-1",
+                "00000000-0000-0000-0000-000000000001",
+                java.util.Set.of("admin"), java.util.Set.of(), java.util.Set.of("agenticorcha"),
+                UserPrincipal.SOURCE_MOCK, "Operator", "", "");
+        CreateTaskRequest request = new CreateTaskRequest(
+                "线索转化率改进", "执行已批准的线索跟进流程优化", "EXECUTION", "agent-1",
+                "MANUAL", null, "{}", "{}",
+                List.of(new DeliverableSpecRequest("REPORT", "改进执行报告", true, "markdown", null, null)));
+        TaskDefinition saved = new TaskDefinition();
+        saved.setId(taskId);
+        saved.setTenantId("tenant-1");
+        when(taskRepository.save(any(TaskDefinition.class))).thenReturn(saved);
+        when(taskRepository.findByTenantIdAndId("tenant-1", taskId)).thenReturn(Optional.of(saved));
+        when(runRepository.findByTenantIdAndTaskDefinitionIdOrderByCreatedAtDesc(any(), any()))
+                .thenReturn(List.of());
+        when(runRepository.save(any(TaskRun.class))).thenAnswer(invocation -> {
+            TaskRun run = invocation.getArgument(0);
+            run.setId(runId);
+            return run;
+        });
+        when(executionPort.execute(any(TaskDefinition.class), any(UUID.class)))
+                .thenReturn(new TaskExecutionPort.ExecutionResult("PENDING", null, null));
+
+        TaskRunDto result = service.runApprovedIteration(
+                principal, caseId, iterationId, request, "rsi-iteration-1");
+
+        verify(decisionOpsClient).transitionIteration(
+                principal, caseId, iterationId, "START_EXECUTION", "rsi-iteration-1");
+        assertEquals(runId, result.id());
+        assertEquals("PENDING", result.status());
     }
 }

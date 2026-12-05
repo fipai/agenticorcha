@@ -21,6 +21,7 @@ import com.fip.agenticorcha.console.api.v1.tasks.repo.DeliverableSpecRepository;
 import com.fip.agenticorcha.console.api.v1.tasks.repo.TaskDefinitionRepository;
 import com.fip.agenticorcha.console.api.v1.tasks.repo.TaskRunRepository;
 import com.fip.agenticorcha.console.api.v1.tasks.repo.TaskStepRunRepository;
+import com.fip.agenticorcha.console.integration.fip.DecisionOpsClient;
 import com.fip.agenticorcha.console.common.error.BizException;
 import com.fip.agenticorcha.console.common.error.ErrorCode;
 import com.fip.agenticorcha.console.common.page.PageRequest;
@@ -47,6 +48,7 @@ public class TaskService {
     private final DeliverableSpecRepository deliverableSpecRepository;
     private final BusinessDeliverableRepository deliverableRepository;
     private final TaskExecutionPort executionPort;
+    private final DecisionOpsClient decisionOpsClient;
     private final ObjectMapper objectMapper;
     @Autowired(required = false)
     private ScheduleTaskService scheduleTaskService;
@@ -100,6 +102,24 @@ public class TaskService {
         TaskDefinition task = find(principal, taskId);
         String tenantId = tenant(principal);
         return startRun(task, tenantId, "MANUAL", null);
+    }
+
+    /**
+     * Start an AgenticOrcha task only after DecisionOps accepts the iteration's
+     * approved execution transition. The same key protects both the remote
+     * transition and the local TaskRun from retry duplication.
+     */
+    @Transactional
+    public TaskRunDto runApprovedIteration(UserPrincipal principal, UUID caseId, UUID iterationId,
+                                           CreateTaskRequest request, String idempotencyKey) {
+        if (idempotencyKey == null || idempotencyKey.isBlank()) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "Idempotency-Key is required");
+        }
+        TaskDto task = create(principal, request);
+        decisionOpsClient.transitionIteration(
+                principal, caseId, iterationId, "START_EXECUTION", idempotencyKey.trim());
+        TaskDefinition definition = find(principal, task.id());
+        return startRun(definition, tenant(principal), "RSI_ITERATION:" + iterationId, idempotencyKey.trim());
     }
 
     @Transactional

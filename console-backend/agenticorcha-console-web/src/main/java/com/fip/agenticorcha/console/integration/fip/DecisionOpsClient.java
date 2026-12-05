@@ -83,7 +83,17 @@ public class DecisionOpsClient {
     @SuppressWarnings("unchecked")
     public Map<String, Object> transitionIteration(UserPrincipal principal, UUID caseId,
                                                     UUID iterationId, String action) {
-        HttpHeaders headers = headers(principal, null);
+        return transitionIteration(principal, caseId, iterationId, action, null);
+    }
+
+    /** Advance an iteration with a caller-owned idempotency key. */
+    @CircuitBreaker(name = "fip-unified", fallbackMethod = "transitionIterationWithKeyFallback")
+    @Retry(name = "fip-unified")
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> transitionIteration(UserPrincipal principal, UUID caseId,
+                                                    UUID iterationId, String action,
+                                                    String idempotencyKey) {
+        HttpHeaders headers = headers(principal, idempotencyKey);
         Map<String, Object> result = rest.postForObject(
                 "/api/cases/{caseId}/iterations/{iterationId}/transition",
                 new HttpEntity<>(Map.of("action", action), headers), Map.class,
@@ -116,6 +126,13 @@ public class DecisionOpsClient {
     private Map<String, Object> transitionIterationFallback(UserPrincipal principal, UUID caseId,
                                                              UUID iterationId, String action,
                                                              Throwable t) {
+        throw FipFallbacks.translate("transitionIteration(" + iterationId + ")", t);
+    }
+
+    @SuppressWarnings("unused")
+    private Map<String, Object> transitionIterationWithKeyFallback(UserPrincipal principal, UUID caseId,
+                                                                    UUID iterationId, String action,
+                                                                    String idempotencyKey, Throwable t) {
         throw FipFallbacks.translate("transitionIteration(" + iterationId + ")", t);
     }
 
