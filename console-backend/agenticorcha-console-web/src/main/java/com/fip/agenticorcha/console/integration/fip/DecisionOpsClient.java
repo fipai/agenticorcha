@@ -49,11 +49,91 @@ public class DecisionOpsClient {
         return result == null ? Map.of() : result;
     }
 
+    /** Open one governed RSI iteration for a DecisionOps Case. */
+    @CircuitBreaker(name = "fip-unified", fallbackMethod = "openIterationFallback")
+    @Retry(name = "fip-unified")
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> openIteration(UserPrincipal principal, UUID caseId,
+                                              int iterationNumber, String idempotencyKey) {
+        HttpHeaders headers = headers(principal, idempotencyKey);
+        Map<String, Object> body = Map.of("iterationNumber", iterationNumber);
+        Map<String, Object> result = rest.postForObject(
+                "/api/cases/{caseId}/iterations",
+                new HttpEntity<>(body, headers), Map.class, caseId);
+        return result == null ? Map.of() : result;
+    }
+
+    /** Record an AgenticOrcha-generated improvement proposal on an iteration. */
+    @CircuitBreaker(name = "fip-unified", fallbackMethod = "recordProposalFallback")
+    @Retry(name = "fip-unified")
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> recordProposal(UserPrincipal principal, UUID caseId,
+                                               UUID iterationId, Map<String, Object> proposal) {
+        HttpHeaders headers = headers(principal, null);
+        Map<String, Object> result = rest.postForObject(
+                "/api/cases/{caseId}/iterations/{iterationId}/proposal",
+                new HttpEntity<>(Map.of("payload", proposal), headers), Map.class,
+                caseId, iterationId);
+        return result == null ? Map.of() : result;
+    }
+
+    /** Advance an iteration through a named, server-validated lifecycle action. */
+    @CircuitBreaker(name = "fip-unified", fallbackMethod = "transitionIterationFallback")
+    @Retry(name = "fip-unified")
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> transitionIteration(UserPrincipal principal, UUID caseId,
+                                                    UUID iterationId, String action) {
+        HttpHeaders headers = headers(principal, null);
+        Map<String, Object> result = rest.postForObject(
+                "/api/cases/{caseId}/iterations/{iterationId}/transition",
+                new HttpEntity<>(Map.of("action", action), headers), Map.class,
+                caseId, iterationId);
+        return result == null ? Map.of() : result;
+    }
+
     @SuppressWarnings("unused")
     private Map<String, Object> createDecisionFallback(UserPrincipal principal, UUID caseId,
                                                         String idempotencyKey, Map<String, Object> body,
                                                         Throwable t) {
         throw FipFallbacks.translate("createDecision(" + caseId + ")", t);
+    }
+
+    @SuppressWarnings("unused")
+    private Map<String, Object> openIterationFallback(UserPrincipal principal, UUID caseId,
+                                                       int iterationNumber, String idempotencyKey,
+                                                       Throwable t) {
+        throw FipFallbacks.translate("openIteration(" + caseId + ")", t);
+    }
+
+    @SuppressWarnings("unused")
+    private Map<String, Object> recordProposalFallback(UserPrincipal principal, UUID caseId,
+                                                       UUID iterationId, Map<String, Object> proposal,
+                                                       Throwable t) {
+        throw FipFallbacks.translate("recordProposal(" + iterationId + ")", t);
+    }
+
+    @SuppressWarnings("unused")
+    private Map<String, Object> transitionIterationFallback(UserPrincipal principal, UUID caseId,
+                                                             UUID iterationId, String action,
+                                                             Throwable t) {
+        throw FipFallbacks.translate("transitionIteration(" + iterationId + ")", t);
+    }
+
+    private HttpHeaders headers(UserPrincipal principal, String idempotencyKey) {
+        UUID tenantId;
+        try {
+            tenantId = UUID.fromString(principal.tenantUuid());
+        } catch (RuntimeException ex) {
+            throw new BizException(ErrorCode.VALIDATION_ERROR, "DecisionOps requires tenant_uuid claim", ex);
+        }
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setBearerAuth(bearerToken());
+        headers.set("X-Tenant-Id", tenantId.toString());
+        if (idempotencyKey != null && !idempotencyKey.isBlank()) {
+            headers.set("Idempotency-Key", idempotencyKey.trim());
+        }
+        return headers;
     }
 
     private String bearerToken() {
