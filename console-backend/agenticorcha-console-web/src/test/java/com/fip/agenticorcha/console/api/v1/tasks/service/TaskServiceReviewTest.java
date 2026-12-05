@@ -34,6 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 @ExtendWith(MockitoExtension.class)
 class TaskServiceReviewTest {
@@ -148,5 +149,26 @@ class TaskServiceReviewTest {
                 principal, caseId, iterationId, "START_EXECUTION", "rsi-iteration-1");
         assertEquals(runId, result.id());
         assertEquals("PENDING", result.status());
+    }
+
+    @Test
+    void duplicateApprovedIterationKeyReturnsExistingRunWithoutRemoteReplay() {
+        UserPrincipal principal = UserPrincipal.mock("operator-1");
+        UUID runId = UUID.randomUUID();
+        TaskRun existing = new TaskRun();
+        existing.setId(runId);
+        existing.setTaskDefinitionId(UUID.randomUUID());
+        existing.setTenantId("default-tenant");
+        existing.setStatus("RUNNING");
+        existing.setTriggerSource("RSI_ITERATION");
+        when(runRepository.findByTenantIdAndIdempotencyKey("default-tenant", "rsi-iteration-1"))
+                .thenReturn(Optional.of(existing));
+
+        TaskRunDto result = service.runApprovedIteration(
+                principal, UUID.randomUUID(), UUID.randomUUID(), null, "rsi-iteration-1");
+
+        assertEquals(runId, result.id());
+        assertEquals("RUNNING", result.status());
+        verifyNoInteractions(decisionOpsClient, taskRepository, executionPort);
     }
 }

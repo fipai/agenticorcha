@@ -115,11 +115,15 @@ public class TaskService {
         if (idempotencyKey == null || idempotencyKey.isBlank()) {
             throw new BizException(ErrorCode.VALIDATION_ERROR, "Idempotency-Key is required");
         }
+        String tenantId = tenant(principal);
+        TaskRun existing = runRepository.findByTenantIdAndIdempotencyKey(tenantId, idempotencyKey.trim())
+                .orElse(null);
+        if (existing != null) return toDto(existing);
         TaskDto task = create(principal, request);
         decisionOpsClient.transitionIteration(
                 principal, caseId, iterationId, "START_EXECUTION", idempotencyKey.trim());
         TaskDefinition definition = find(principal, task.id());
-        return startRun(definition, tenant(principal), "RSI_ITERATION:" + iterationId, idempotencyKey.trim());
+        return startRun(definition, tenantId, "RSI_ITERATION:" + iterationId, idempotencyKey.trim());
     }
 
     @Transactional
