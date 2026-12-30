@@ -13,6 +13,7 @@ import json
 import os
 import sys
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,10 +24,34 @@ if str(ROOT) not in sys.path:
 _TMP_DB = Path(tempfile.gettempdir()) / "orcha_judgement_test.db"
 if _TMP_DB.exists():
     _TMP_DB.unlink()
-os.environ["DATABASE_URL"] = f"sqlite:///{_TMP_DB}"
 
 import db.database as _db  # noqa: E402
 from shared import judgement as judgement_lib  # noqa: E402
+
+
+@contextmanager
+def _isolated_db():
+    """把 db.database 的引擎临时绑到本测试的临时 SQLite，退出时还原。
+
+    ``db.database`` 把 engine / sessionmaker 缓存在 module-global 里，整套一起跑时
+    早已被别的测试模块绑到别处（那个库甚至是只读的），**只改环境变量不生效** ——
+    必须清掉 cache 才会重新读 ``DATABASE_URL``（同 ``tests/integration/_pg_fixture.py``）。
+    """
+    saved_url = os.environ.get("DATABASE_URL")
+    saved_engine, saved_factory = _db._engine, _db._SessionLocal
+    os.environ["DATABASE_URL"] = f"sqlite:///{_TMP_DB}"
+    _db._engine = None
+    _db._SessionLocal = None
+    try:
+        yield
+    finally:
+        if _db._engine is not None:
+            _db._engine.dispose()
+        _db._engine, _db._SessionLocal = saved_engine, saved_factory
+        if saved_url is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = saved_url
 
 
 def _build(**overrides):
@@ -117,43 +142,45 @@ def test_没有单一胜者时不指一个() -> None:
 
 
 def test_落库后索引列是文档的投影() -> None:
-    _db.init_db()
-    doc = _build()
-    written = judgement_lib.record_judgement(
-        doc,
-        tenant_id="20",
-        tenant_uuid=None,
-        subject_type="skill_route",
-        subject_id="conv-1",
-    )
-    assert written == doc["judgement_id"]
+    with _isolated_db():
+        _db.init_db()
+        doc = _build()
+        written = judgement_lib.record_judgement(
+            doc,
+            tenant_id="20",
+            tenant_uuid=None,
+            subject_type="skill_route",
+            subject_id="conv-1",
+        )
+        assert written == doc["judgement_id"]
 
-    from db.models import JudgementRecord
+        from db.models import JudgementRecord
 
-    with _db.session_scope() as s:
-        row = s.query(JudgementRecord).filter_by(id=doc["judgement_id"]).one()
+        with _db.session_scope() as s:
+            row = s.query(JudgementRecord).filter_by(id=doc["judgement_id"]).one()
 
-    assert row.id == doc["judgement_id"]
-    assert row.basis_method == doc["basis"]["method"]
-    assert row.basis_rule_ref == doc["basis"]["rule_ref"]
-    assert row.confidence_score == doc["confidence"]["score"]
-    assert bool(row.simulation_is_mock) == doc["simulation"]["is_mock"]
-    assert row.tenant_id == "20"
-    # 本产品换算不出 Account 的 tenant_uuid —— 留空，不猜
-    assert row.tenant_uuid is None
-    # 文档是权威来源，存进去再读出来还是同一份
-    assert json.loads(row.judgement) == doc
+        assert row.id == doc["judgement_id"]
+        assert row.basis_method == doc["basis"]["method"]
+        assert row.basis_rule_ref == doc["basis"]["rule_ref"]
+        assert row.confidence_score == doc["confidence"]["score"]
+        assert bool(row.simulation_is_mock) == doc["simulation"]["is_mock"]
+        assert row.tenant_id == "20"
+        # 本产品换算不出 Account 的 tenant_uuid —— 留空，不猜
+        assert row.tenant_uuid is None
+        # 文档是权威来源，存进去再读出来还是同一份
+        assert json.loads(row.judgement) == doc
 
 
 def test_写库失败不掀桌() -> None:
     doc = _build(judgement_id="j-fail")
-    # 主键冲突 = 写不进去
-    _db.init_db()
-    judgement_lib.record_judgement(doc, tenant_id="20", tenant_uuid=None,
-                                  subject_type="skill_route", subject_id="conv-1")
-    again = judgement_lib.record_judgement(doc, tenant_id="20", tenant_uuid=None,
-                                           subject_type="skill_route", subject_id="conv-1")
-    assert again is None, "写不进去要让调用方知道，但不能让主业务失败"
+    with _isolated_db():
+        # 主键冲突 = 写不进去
+        _db.init_db()
+        judgement_lib.record_judgement(doc, tenant_id="20", tenant_uuid=None,
+                                      subject_type="skill_route", subject_id="conv-1")
+        again = judgement_lib.record_judgement(doc, tenant_id="20", tenant_uuid=None,
+                                               subject_type="skill_route", subject_id="conv-1")
+        assert again is None, "写不进去要让调用方知道，但不能让主业务失败"
 
 
 def test_候选池为空时显式空数组() -> None:

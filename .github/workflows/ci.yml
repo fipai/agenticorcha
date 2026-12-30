@@ -50,7 +50,6 @@ jobs:
       #   test_history_system_prompt.py     ← 历史消息重放进 system prompt
       #   test_shell_filesystem_commands.py ← read 的流式输出
       #   test_stream_log.py                ← debug 旁路写 stderr
-      #   tests/test_judgement.py           ← 落库后索引列是文档的投影
       #
       # 把源码补回仓里（或确认功能已下线后删掉这些测试）时，从这里移除对应行。
       test-command: >-
@@ -72,7 +71,6 @@ jobs:
         --ignore=test/test_history_system_prompt.py
         --ignore=test/test_shell_filesystem_commands.py
         --ignore=test/test_stream_log.py
-        --ignore=tests/test_judgement.py
       env: >-
         {
           "PYTHONPATH": ".:agent:shared:utils:api:entity:gateway:workflow:llm_tools:nlp",
