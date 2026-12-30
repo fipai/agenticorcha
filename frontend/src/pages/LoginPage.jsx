@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Logomark } from '../components/Logomark'
 import { useUserStore } from '../stores/userStore'
+import { inIframe, isEmbedded, loginUrl } from '../app/embed'
 
 export default function LoginPage() {
   const navigate = useNavigate()
@@ -11,9 +12,27 @@ export default function LoginPage() {
   // 整段被摇掉,生产包里不会出现任何本地凭据。
   const localMode = import.meta.env.DEV && import.meta.env.VITE_LOCAL_AUTH !== 'false'
 
+  // 被嵌在 iframe 里时不能顶层跳登录：sandbox 没给 allow-top-navigation，
+  // 自动跳转会静默失败，人就卡在一个永远转不走的框里。
+  if (!localMode && isEmbedded() && inIframe()) {
+    return (
+      <LoginShell>
+        <p className="text-slate-500">当前会话已失效，请重新登录。</p>
+        <a
+          className="mt-4 inline-block text-sm text-brand-600 underline"
+          href={loginUrl(window.location.href)}
+          target="_blank"
+          rel="noreferrer"
+        >
+          在新窗口登录
+        </a>
+      </LoginShell>
+    )
+  }
+
   if (!localMode) {
     const target = window.location.origin + '/'
-    window.location.href = 'https://home.fipai.cn/login?redirect=' + encodeURIComponent(target)
+    window.location.href = loginUrl(target)
     return <LoginShell><p className="text-slate-500">正在跳转到统一登录...</p></LoginShell>
   }
 

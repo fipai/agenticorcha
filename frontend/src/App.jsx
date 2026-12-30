@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import Layout from './components/layout/Layout'
+import { inIframe, isEmbedded, loginUrl, postToShell } from './app/embed'
+import { useReportNav } from './hooks/useReportNav'
 import ChatPage from './pages/ChatPage'
 import ConversationPage from './pages/ConversationPage'
 import AgentsPage from './pages/AgentsPage'
@@ -36,6 +38,16 @@ import { useUserStore } from './stores/userStore'
 // loadCurrentUser() 失败 (401 / 解析失败) 即视为未登录.
 function RequireAuth({ children }) {
   const { isLoggedIn, loading } = useUserStore()
+  // 嵌在 home 工作台里时不能自己跳登录页：登录页被嵌在框里没法用，
+  // 而且 iframe 的 sandbox 没给 allow-top-navigation，自动顶层跳转会静默失败。
+  // 所以只通知外壳，由外壳做顶层跳转。
+  const embedded = isEmbedded() && inIframe()
+
+  useEffect(() => {
+    if (!loading && !isLoggedIn && embedded) {
+      postToShell({ type: 'fip:auth-required' })
+    }
+  }, [loading, isLoggedIn, embedded])
 
   if (loading) {
     return (
@@ -45,10 +57,34 @@ function RequireAuth({ children }) {
     )
   }
   if (!isLoggedIn) {
+    if (embedded) {
+      // 外壳没接住消息（被别的嵌入方嵌了）时，至少给人一条能点的路 ——
+      // 新窗口打开登录页是用户点击触发，不受 sandbox 限制。
+      return (
+        <div className="h-screen flex items-center justify-center bg-slate-50 p-6 text-center">
+          <div className="space-y-3">
+            <p className="text-sm text-slate-500">当前会话已失效，请重新登录。</p>
+            <a
+              className="inline-block text-sm text-brand-600 underline"
+              href={loginUrl(window.location.href)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              在新窗口登录
+            </a>
+          </div>
+        </div>
+      )
+    }
     return <Navigate to="/login" replace />
   }
 
   return children
+}
+
+function NavReporter() {
+  useReportNav()
+  return null
 }
 
 function App() {
@@ -69,6 +105,7 @@ function App() {
 
   return (
     <BrowserRouter>
+      <NavReporter />
       <Routes>
         {/* 公开路由 */}
         <Route path="/login" element={<LoginPage />} />
