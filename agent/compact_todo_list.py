@@ -1,5 +1,9 @@
-from __future__ import annotations
-"""Compact ``write_todos`` tool results: show only changed items."""
+"""Compact ``write_todos`` tool results: show only changed items.
+
+不要加 ``from __future__ import annotations``：注解一旦变成字符串，
+langchain 读 ``_injected_args_keys`` 时认不出 ``ToolRuntime``，
+打上补丁的 write_todos 就再也拿不到 runtime，一调用就 TypeError。
+"""
 
 from typing import Any
 
