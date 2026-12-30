@@ -57,35 +57,62 @@ def _expect_rejected_without_auth_required(um) -> None:
     raise AssertionError("AUTH_REQUIRED 未声明时应该被拒绝但放行了")
 
 
-def main() -> None:
-    # 导入前必须先声明 AUTH_REQUIRED —— 模块导入期就会做这个检查。
+def _um():
+    """导入前必须先声明 AUTH_REQUIRED —— 模块导入期就会做这个检查。"""
     os.environ.setdefault("AUTH_REQUIRED", "false")
     import gateway.unified_main as um
 
-    # 1. dev 模式：弱口令是有意为之，放行
-    _guard(um, "false", "dev-internal-123", "dev-internal-123")
+    return um
 
-    # 2. 生产口径：仓库里公开过的弱口令一律拒绝
+
+def test_dev_模式弱口令放行() -> None:
+    """dev 模式：弱口令是有意为之，放行。"""
+    _guard(_um(), "false", "dev-internal-123", "dev-internal-123")
+
+
+def test_生产口径拒绝仓库公开过的弱口令() -> None:
+    um = _um()
     for weak in ("dev-internal-123", "change-me-internal", "your-random-token",
                  "your-random-internal-token"):
         _expect_rejected(um, auth_required="true", fip_token=weak, admin_token=STRONG)
         _expect_rejected(um, auth_required="true", fip_token=STRONG, admin_token=weak)
 
-    # 3. 生产口径：空值拒绝
+
+def test_生产口径拒绝空值() -> None:
+    um = _um()
     _expect_rejected(um, auth_required="true", fip_token="", admin_token=STRONG)
     _expect_rejected(um, auth_required="true", fip_token=STRONG, admin_token="   ")
 
-    # 4. 生产口径：短于 32 字符拒绝
-    _expect_rejected(um, auth_required="true", fip_token="short", admin_token=STRONG)
 
-    # 5. 生产口径：强随机值放行
-    _guard(um, "true", STRONG, STRONG)
+def test_生产口径拒绝短令牌() -> None:
+    _expect_rejected(_um(), auth_required="true", fip_token="short", admin_token=STRONG)
 
-    # 6/7. AUTH_REQUIRED 缺失或不认识 ⇒ 拒绝（不允许默默降级）
+
+def test_生产口径强随机值放行() -> None:
+    _guard(_um(), "true", STRONG, STRONG)
+
+
+def test_AUTH_REQUIRED_缺失或不认识时拒绝启动() -> None:
+    """漏配不等于「不鉴权」—— 缺失、非法值、空串都必须拒绝。"""
+    um = _um()
     _expect_rejected_without_auth_required(um)
     _expect_rejected(um, auth_required="maybe", fip_token=STRONG, admin_token=STRONG)
     _expect_rejected(um, auth_required="", fip_token=STRONG, admin_token=STRONG)
 
+
+CASES = [
+    test_dev_模式弱口令放行,
+    test_生产口径拒绝仓库公开过的弱口令,
+    test_生产口径拒绝空值,
+    test_生产口径拒绝短令牌,
+    test_生产口径强随机值放行,
+    test_AUTH_REQUIRED_缺失或不认识时拒绝启动,
+]
+
+
+def main() -> None:
+    for case in CASES:
+        case()
     print("internal token guard tests passed")
 
 
