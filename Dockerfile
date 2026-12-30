@@ -17,10 +17,11 @@ ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
 
 WORKDIR /build
 
-# 仅 requirements.txt 先装(利用 layer cache)
-COPY requirements.txt ./
-# 用 --user 装到 /build/deps,后面 COPY 到 /root/.env-pkgs
-RUN pip install --user -r requirements.txt
+# 装依赖走锁文件 —— requirements.txt 里全是 >= 区间,同一份代码两次构建
+# 装出来的版本可以不一样,线上跑的是哪一版没人说得清。
+COPY requirements.lock ./
+# 用 --user 装到 /root/.local,后面 COPY 到 runtime 阶段
+RUN pip install --user -r requirements.lock
 
 # ── Stage 2: runtime ─────────────────────────────────────────
 FROM python:3.11-slim AS runtime
