@@ -4,6 +4,7 @@ import com.fip.agenticorcha.console.integration.fip.DirectLlmAgentException;
 import com.fip.agenticorcha.console.integration.fip.DirectLlmChatClient;
 import com.fip.agenticorcha.console.integration.fip.DirectLlmChatRequest;
 import com.fip.agenticorcha.console.integration.fip.DirectLlmReply;
+import com.fip.agenticorcha.console.integration.fip.FipTokenUsageClient;
 import com.fip.chatbot.schedule.domain.StructuredAgentExecutionRequest;
 import com.fip.chatbot.schedule.domain.StructuredAgentExecutionResult;
 import com.fip.chatbot.schedule.event.StructuredTaskReplyEvent;
@@ -24,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -42,6 +44,7 @@ class DirectLlmStructuredTaskExecutionServiceTest {
     private DirectLlmChatClient client;
     private RecordingPublisher publisher;
     private AgentExecutionProperties properties;
+    private FipTokenUsageClient usageClient;
     private DirectLlmStructuredTaskExecutionService service;
 
     /** 记录发布出去的事件，并给测试一个「等事件到达」的抓手。 */
@@ -62,7 +65,8 @@ class DirectLlmStructuredTaskExecutionServiceTest {
         publisher = new RecordingPublisher();
         properties = new AgentExecutionProperties();
         properties.setEnabled(true);
-        service = new DirectLlmStructuredTaskExecutionService(client, publisher, properties);
+        usageClient = mock(FipTokenUsageClient.class);
+        service = new DirectLlmStructuredTaskExecutionService(client, publisher, properties, usageClient);
     }
 
     @AfterEach
@@ -160,6 +164,33 @@ class DirectLlmStructuredTaskExecutionServiceTest {
         assertEquals("AGENT_LLM_MOCK_RESPONSE", failure.errorCode());
         assertTrue(publisher.events.stream().noneMatch(StructuredTaskReplyEvent.class::isInstance),
                 "失败绝不能走成功通道 —— 否则 run 会被标成 SUCCEEDED");
+    }
+
+    /**
+     * 成功跑完必须把用量上报出去 —— 这条路以前完全不报，DashboardToken 的总量
+     * 因此少算了任务中心这一块消耗。
+     */
+    @Test
+    void successfulRunReportsTokenUsage() {
+        when(client.chat(any())).thenReturn(new DirectLlmReply(
+                "conv-1", "q1", "今天销量 12 万", "text", Map.of("deepseek-chat", 268)));
+
+        service.execute(request());
+
+        verify(usageClient, timeout(5000)).report(
+                "conv-1", "tenant-1", "sales-agent", Map.of("deepseek-chat", 268));
+    }
+
+    /** 失败的那次没有模型调用，也就没有消耗 —— 不许凭空报一行。 */
+    @Test
+    void failedRunDoesNotReportUsage() throws Exception {
+        when(client.chat(any())).thenThrow(
+                new DirectLlmAgentException("AGENT_LLM_MOCK_RESPONSE", "拿到的是 mock 旁路的应答"));
+
+        service.execute(request());
+
+        assertTrue(publisher.latch.await(5, TimeUnit.SECONDS));
+        verify(usageClient, never()).report(any(), any(), any(), any());
     }
 
     @Test

@@ -4,6 +4,7 @@ import com.fip.agenticorcha.console.integration.fip.DirectLlmAgentException;
 import com.fip.agenticorcha.console.integration.fip.DirectLlmChatClient;
 import com.fip.agenticorcha.console.integration.fip.DirectLlmChatRequest;
 import com.fip.agenticorcha.console.integration.fip.DirectLlmReply;
+import com.fip.agenticorcha.console.integration.fip.FipTokenUsageClient;
 import com.fip.chatbot.schedule.domain.StructuredAgentExecutionRequest;
 import com.fip.chatbot.schedule.domain.StructuredAgentExecutionResult;
 import com.fip.chatbot.schedule.event.StructuredTaskReplyEvent;
@@ -59,15 +60,18 @@ public class DirectLlmStructuredTaskExecutionService implements StructuredTaskEx
     private final DirectLlmChatClient client;
     private final ApplicationEventPublisher publisher;
     private final AgentExecutionProperties properties;
+    private final FipTokenUsageClient usageClient;
     private final ThreadPoolExecutor executor;
     private final ExecutorService failurePublisher;
 
     public DirectLlmStructuredTaskExecutionService(DirectLlmChatClient client,
                                                    ApplicationEventPublisher publisher,
-                                                   AgentExecutionProperties properties) {
+                                                   AgentExecutionProperties properties,
+                                                   FipTokenUsageClient usageClient) {
         this.client = client;
         this.publisher = publisher;
         this.properties = properties;
+        this.usageClient = usageClient;
         int threads = Math.max(1, properties.getWorkerThreads());
         int capacity = Math.max(1, properties.getQueueCapacity());
         this.executor = new ThreadPoolExecutor(threads, threads, 60L, TimeUnit.SECONDS,
@@ -136,6 +140,10 @@ public class DirectLlmStructuredTaskExecutionService implements StructuredTaskEx
         String runId = request.getTaskRunId();
         try {
             DirectLlmReply reply = client.chat(buildChatRequest(request));
+            // 用量上报在发事件之前，且与 run 的结局无关：模型真跑过了，消耗就发生了 ——
+            // 哪怕这条 run 已被取消、回复会被监听器丢掉，那笔 token 也得记上。
+            usageClient.report(reply.conversationId(), request.getTenantId(),
+                    request.getAgentCode(), reply.tokenTotal());
             // historyContent 传 null：LLM 的回复正文可能是一段 JSON，里面带 "url" 字段，
             // 会被 TaskReplyEventListener 当成文件产出物 —— 那是凭空多出一个 DATASET。
             publisher.publishEvent(new StructuredTaskReplyEvent(

@@ -59,13 +59,15 @@ def record_token_usage(
     token_total: dict[str, int] | None = None,
     *,
     model: str | None = None,
+    provider: str | None = None,
     prompt_tokens: int | None = None,
     completion_tokens: int | None = None,
     cache_hit_tokens: int | None = None,
     cache_miss_tokens: int | None = None,
     tenant: dict[str, Any] | None = None,
     is_mock: bool = False,
-) -> None:
+    at: datetime | None = None,
+) -> int | None:
     """把一次 LLM 调用的 token 用量写进 token_usage 表。
 
     **数量**取 ``token_total`` 各模型之和；``token_total`` 为空且不是 mock 时
@@ -87,7 +89,12 @@ def record_token_usage(
     token 最多的那个（总量对、模型归属会失真）。完整分布存在这一列，
     阶段 1 按 model 精确计价时用。
 
+    **provider**：调用方自己知道 vendor 时传进来（agent gateway 从模型配置里读得到）；
+    不知道就留 None，按模型名前缀推 —— 认不出来的用前缀本身，不编造。
+
     **计量失败不让业务失败** —— 落库异常只记 WARNING。
+
+    返回落库行的 id；没有可记的用量（total<=0 且不是 mock）或落库失败时返回 None。
     """
     # 整段计算都在 try 内 —— 文档承诺的是「计量失败不让业务失败」，
     # 只把落库包起来不算数：tenant 传进来的不是 dict、或 token_total 里
@@ -96,11 +103,11 @@ def record_token_usage(
         totals = {
             str(k): int(v)
             for k, v in (token_total or {}).items()
-            if isinstance(v, (int, float)) and int(v) > 0
+            if isinstance(v, (int, float)) and not isinstance(v, bool) and int(v) > 0
         }
         total = sum(totals.values())
         if total <= 0 and not is_mock:
-            return
+            return None
 
         # 形状不对的 tenant 按「没有租户」处理 —— 这一行照样落（消耗是真的），
         # 只是租户键留空。直接 `.get` 会抛 AttributeError，那一行就整段丢了。
@@ -108,6 +115,7 @@ def record_token_usage(
         tenant_id = tenant.get("tenant_id")
         tenant_uuid = tenant.get("tenant_uuid")
         model_name = max(totals, key=lambda k: totals[k]) if totals else (model or "mock")
+        vendor = "mock" if is_mock else (provider or vendor_of(model_name))
 
         with session_scope() as s:
             row = TokenUsage(
@@ -116,7 +124,7 @@ def record_token_usage(
                 tenant_id=(str(tenant_id) if tenant_id is not None else None),
                 tenant_uuid=(str(tenant_uuid) if tenant_uuid is not None else None),
                 agent_name=agent_name or None,
-                provider=("mock" if is_mock else vendor_of(model_name))[:32],
+                provider=vendor[:32],
                 model=model_name[:64],
                 prompt_tokens=prompt_tokens,
                 completion_tokens=completion_tokens,
@@ -127,10 +135,11 @@ def record_token_usage(
                 per_model=(
                     json.dumps(totals, ensure_ascii=False) if len(totals) > 1 else None
                 ),
-                at=datetime.now(timezone.utc),
+                at=at or datetime.now(timezone.utc),
             )
             s.add(row)
             s.flush()
+            row_id = row.id
         logger.info(
             "token_usage recorded conv=%s model=%s total=%d mock=%s tenant=%s",
             conv_id,
@@ -139,5 +148,7 @@ def record_token_usage(
             is_mock,
             tenant_uuid or tenant_id,
         )
+        return row_id
     except Exception as e:  # 计量失败不该让业务失败
         logger.warning("token_usage 落库失败 conv=%s: %s", conv_id, e)
+        return None

@@ -1161,16 +1161,24 @@ async def observability_dashboard(
 
 @app.post("/api/v1/internal/token_usage", dependencies=[Depends(_require_internal)])
 async def internal_record_token_usage(body: dict[str, Any]) -> dict[str, Any]:
-    """Agent gateway 在 chat 流结束时调用 — 写入一条 token_usage。
+    """上报一条 token_usage —— agent gateway 的 chat 流结束、以及 Console 的
+    direct-llm 任务执行完都走这里。
+
+    落库统一交给 :func:`gateway.usage_recorder.record_token_usage`，口径只有一份：
+    拆分列拿不到就留 NULL、多模型分布进 ``per_model``、mock 照留痕不进账。
+    这个接口以前自己拼行，缺的字段被 ``int(... or 0)`` 写成 0 ——
+    Console 的 Token 页会把 0 渲染成「没消耗 prompt token」这种不存在的结论。
 
     body 字段(可选):conversation_id, user_id, tenant_id, tenant_uuid, agent_name,
-    provider, model, prompt_tokens, completion_tokens, total_tokens,
-    cache_hit_tokens, cache_miss_tokens, is_mock。
+    provider, model, token_total(模型名→token 数), prompt_tokens, completion_tokens,
+    total_tokens, cache_hit_tokens, cache_miss_tokens, is_mock, at。
 
     tenant_uuid 是跨产品统一租户键（Account 的 tenant_uuid），与 tenant_id 并存。
     拿不到就留 null,不猜:没有依据的键比空键更糟。
     """
     from datetime import datetime, timezone
+
+    from gateway.usage_recorder import record_token_usage
 
     at_raw = body.get("at")
     at = None
@@ -1182,37 +1190,46 @@ async def internal_record_token_usage(body: dict[str, Any]) -> dict[str, Any]:
         except ValueError:
             at = None
 
-    prompt = int(body.get("prompt_tokens") or 0)
-    completion = int(body.get("completion_tokens") or 0)
-    total = int(body.get("total_tokens") or 0)
-    if total <= 0:
-        total = prompt + completion
+    token_total = body.get("token_total")
+    if not isinstance(token_total, dict):
+        # 老形状（agent gateway）：只有一个 model + 一个总量。
+        # 模型名拿不到时记 "unknown" —— 是「不知道」不是编造，但这一行消耗是真的，不能丢。
+        total = _optional_int(body.get("total_tokens"))
+        if total is None:
+            prompt = _optional_int(body.get("prompt_tokens"))
+            completion = _optional_int(body.get("completion_tokens"))
+            if prompt is not None and completion is not None:
+                total = prompt + completion
+        token_total = {(body.get("model") or "unknown"): total} if total else {}
 
-    with _dev_session() as s:
-        row = _TokenUsage(
-            conversation_id=(body.get("conversation_id") or None),
-            user_id=body.get("user_id") if isinstance(body.get("user_id"), int) else None,
-            tenant_id=(body.get("tenant_id") or None),
-            tenant_uuid=(body.get("tenant_uuid") or None),
-            agent_name=(body.get("agent_name") or None),
-            provider=(body.get("provider") or "unknown")[:32],
-            model=(body.get("model") or "")[:64],
-            prompt_tokens=prompt,
-            completion_tokens=completion,
-            total_tokens=total,
-            cache_hit_tokens=int(body.get("cache_hit_tokens") or 0),
-            cache_miss_tokens=int(body.get("cache_miss_tokens") or 0),
-            is_mock=1 if body.get("is_mock") else 0,
-            at=at or datetime.now(timezone.utc),
-        )
-        s.add(row)
-        s.flush()
-        rid = row.id
-    logger.info(
-        "token_usage recorded id=%s conv=%s agent=%s total=%d",
-        rid, row.conversation_id, row.agent_name, total,
+    user_id = body.get("user_id")
+    rid = record_token_usage(
+        body.get("conversation_id") or None,
+        user_id if isinstance(user_id, int) and not isinstance(user_id, bool) else None,
+        body.get("agent_name") or None,
+        token_total,
+        model=body.get("model") or None,
+        provider=body.get("provider") or None,
+        prompt_tokens=_optional_int(body.get("prompt_tokens")),
+        completion_tokens=_optional_int(body.get("completion_tokens")),
+        cache_hit_tokens=_optional_int(body.get("cache_hit_tokens")),
+        cache_miss_tokens=_optional_int(body.get("cache_miss_tokens")),
+        tenant={"tenant_id": body.get("tenant_id"), "tenant_uuid": body.get("tenant_uuid")},
+        is_mock=bool(body.get("is_mock")),
+        at=at,
     )
-    return {"id": rid, "ok": True}
+    return {"id": rid, "ok": rid is not None}
+
+
+def _optional_int(raw: Any) -> int | None:
+    """上报里没给这个字段就是「拿不到」，返回 None —— 不写 0。"""
+    if isinstance(raw, bool) or raw is None:
+        return None
+    if isinstance(raw, (int, float)):
+        return int(raw)
+    if isinstance(raw, str) and raw.strip().lstrip("-").isdigit():
+        return int(raw.strip())
+    return None
 
 
 # ── P2-2: 大数据量导出 endpoint ────────────────────────────────────────
