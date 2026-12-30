@@ -51,7 +51,7 @@ PAYLOAD = {
     "env": {"user_id": "23", "group_id": "1", "enterprise_id": "20"},
 }
 
-TENANT = {"tenant_uuid": "a26709be-0000-0000-0000-000000000000"}
+TENANT = {"tenant_id": "20", "tenant_uuid": "a26709be-0000-0000-0000-000000000000"}
 
 
 def _fixed_scores(scores: dict[str, float]):
@@ -70,6 +70,7 @@ def _run_route(
     scores: dict[str, float],
     llm_result: dict | None = None,
     payload: dict | None = None,
+    tenant: dict | None = None,
 ):
     """跑一次路由判定，返回落痕文档与落库参数。"""
     captured: dict = {}
@@ -81,6 +82,7 @@ def _run_route(
 
     gateway = ug.UnifiedGateway()
     body = payload if payload is not None else PAYLOAD
+    tenant_ctx = tenant if tenant is not None else TENANT
 
     with mock.patch.object(ug, "_skill_match_score", new=_fixed_scores(scores)), \
          mock.patch.object(
@@ -93,9 +95,9 @@ def _run_route(
             with mock.patch.object(
                 ug.LlmUtil, "match_skill", new=mock.AsyncMock(return_value=llm_result)
             ):
-                asyncio.run(gateway.choose_route(body, TENANT))
+                asyncio.run(gateway.choose_route(body, tenant_ctx))
         else:
-            asyncio.run(gateway.choose_route(body, TENANT))
+            asyncio.run(gateway.choose_route(body, tenant_ctx))
 
     return captured
 
@@ -122,7 +124,7 @@ def test_规则命中落规则型留痕() -> None:
     assert doc["tradeoffs"][0]["dimension"] == "skill_route"
     assert "日报技能" in doc["tradeoffs"][0]["rejected"]
 
-    # 租户两列：tenant_id 是本产品的数字 id，tenant_uuid 是跨产品键
+    # 租户两列都取自已验签身份：tenant_id 是本产品的数字 id，tenant_uuid 是跨产品键
     assert got["kwargs"]["tenant_id"] == "20"
     assert got["kwargs"]["tenant_uuid"] == TENANT["tenant_uuid"]
     assert got["kwargs"]["subject_type"] == "skill_route"
@@ -224,6 +226,29 @@ def test_触发词只认结构化字段() -> None:
     assert "生成工作周报" in attrs["description_excerpt"]
 
 
+def test_租户取自已验签身份而不是请求体() -> None:
+    """请求体里的 enterprise_id 是业务参数，不是租户身份。
+
+    拿它当租户键，等于让调用方自己声明自己属于哪个租户 —— 留痕会记到别人头上。
+    """
+    payload = dict(PAYLOAD)
+    payload["env"] = {"user_id": "23", "group_id": "1", "enterprise_id": "999"}
+
+    got = _run_route({"周报技能": 88.0, "日报技能": 41.2}, payload=payload)
+
+    assert got["kwargs"]["tenant_id"] == "20", "留痕的租户必须是已验签的那个"
+
+
+def test_没有已验签租户时留空不猜() -> None:
+    """匿名/内部调用拿不到已验签租户 —— 留空，不从请求体补。"""
+    got = _run_route(
+        {"周报技能": 88.0, "日报技能": 41.2},
+        tenant={"tenant_uuid": "a26709be-0000-0000-0000-000000000000"},
+    )
+
+    assert got["kwargs"]["tenant_id"] is None, "没有依据的租户键比空键更糟"
+
+
 CASES = [
     test_规则命中落规则型留痕,
     test_模型消歧命中时规则指纹键在值为空,
@@ -231,6 +256,8 @@ CASES = [
     test_客户端点名技能不落痕,
     test_候选池为空时显式空数组,
     test_触发词只认结构化字段,
+    test_租户取自已验签身份而不是请求体,
+    test_没有已验签租户时留空不猜,
 ]
 
 

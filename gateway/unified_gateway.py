@@ -327,9 +327,23 @@ class UnifiedGateway:
         try:
             conversation_id = self._field(payload, "conversation_id", "conversationId")
             env = self._field(payload, "env")
-            enterprise_id = self._field(env, "enterprise_id", "enterpriseId")
-            tenant_id = str(enterprise_id) if enterprise_id is not None else None
+            # 租户取自已验签身份，请求体里的 enterprise_id 只是业务参数 ——
+            # 拿它当租户键，等于让调用方自己声明自己属于哪个租户。
+            verified_tenant_id = (tenant or {}).get("tenant_id")
+            tenant_id = str(verified_tenant_id) if verified_tenant_id is not None else None
             tenant_uuid = (tenant or {}).get("tenant_uuid")
+            body_enterprise_id = self._field(env, "enterprise_id", "enterpriseId")
+            if (
+                tenant_id is not None
+                and body_enterprise_id is not None
+                and str(body_enterprise_id) != tenant_id
+            ):
+                logger.warning(
+                    "route judgement: body enterprise_id=%s 与已验签 tenant_id=%s 不一致，"
+                    "留痕按已验签租户记",
+                    body_enterprise_id,
+                    tenant_id,
+                )
 
             is_mock = bool(
                 getattr(SkillDescriptionService, "_use_mock", False)
