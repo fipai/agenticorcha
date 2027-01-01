@@ -47,10 +47,6 @@ public class AlibabaNLSServiceImpl implements AlibabaNLSService {
         if (!ACCESS_KEY_MAP.containsKey(accessKeyId)) {
             return SysResult.fail("accessKeyId不存在");
         }
-        //***REMOVED_ALIBABA_KEY***:***REMOVED_ALIBABA_SECRET***
-//        String accessKeyId = "***REMOVED_ALIBABA_KEY***";
-//        String accessKeySecret = "***REMOVED_ALIBABA_SECRET***";
-//        log.info("accessKeyId="+accessKeyId+"; accessKeySecret="+accessKeySecret);
         AccessToken accessToken = new AccessToken(accessKeyId, ACCESS_KEY_MAP.get(accessKeyId));
         JSONObject res = null;
         try {
